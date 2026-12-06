@@ -182,48 +182,55 @@
     font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px;
     min-height: 28px;
   }
-  .scan-current-num { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
-  .scan-score-row { display: flex; gap: 8px; align-items: center; }
-  .scan-score-input {
-    width: 90px; padding: 10px; border: 2px solid #334155; border-radius: 10px;
-    font-size: 24px; font-family: 'Bebas Neue',monospace; text-align: center;
-    background: #0f172a; color: #f1f5f9; outline: none;
-    transition: border .15s;
+  .scan-current-num { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+
+  /* quick score buttons */
+  .scan-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .btn-quick-score {
+    flex: 1; min-width: 48px; padding: 10px 4px;
+    background: #0f172a; border: 2px solid #334155; border-radius: 10px;
+    color: #94a3b8; font-size: 15px; font-family: 'Bebas Neue',monospace;
+    cursor: pointer; text-align: center; transition: all .12s;
+    line-height: 1;
   }
-  .scan-score-input:focus { border-color: var(--primary); }
-  .scan-score-input.has-value { border-color: var(--primary); color: #6ee7b7; }
-  .scan-score-max { font-size: 13px; color: #64748b; }
+  .btn-quick-score:hover { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
+  .btn-quick-score.active { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
+  .btn-quick-score .qs-label { font-size: 9px; font-family: 'Noto Sans Thai',sans-serif; color: #64748b; display: block; margin-top: 1px; }
+  .btn-quick-custom {
+    flex: 0 0 auto; width: 100%; padding: 8px 10px;
+    background: #0f172a; border: 1.5px dashed #334155; border-radius: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .scan-score-input {
+    flex: 1; padding: 6px 8px; border: none; border-radius: 6px;
+    font-size: 20px; font-family: 'Bebas Neue',monospace; text-align: center;
+    background: transparent; color: #f1f5f9; outline: none; min-width: 0;
+  }
+  .scan-score-max { font-size: 13px; color: #64748b; white-space: nowrap; }
+
   .scan-note-input {
-    width: 100%; margin-top: 8px; padding: 8px 10px;
+    width: 100%; padding: 8px 10px;
     border: 1.5px solid #334155; border-radius: 8px;
     background: #0f172a; color: #f1f5f9; font-size: 13px;
-    font-family: 'Noto Sans Thai',sans-serif; outline: none;
+    font-family: 'Noto Sans Thai',sans-serif; outline: none; margin-bottom: 10px;
   }
   .scan-note-input:focus { border-color: #64748b; }
   .scan-note-input::placeholder { color: #475569; }
-  .btn-scan-confirm {
-    margin-top: 10px; width: 100%; padding: 11px; border-radius: 10px;
-    background: var(--primary); border: none; color: white;
-    font-size: 14px; font-weight: 700; font-family: 'Noto Sans Thai',sans-serif;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: background .15s;
-  }
-  .btn-scan-confirm:hover { background: var(--primary-hover); }
-  .btn-scan-confirm:disabled { background: #134e4a; color: #2dd4bf; cursor: not-allowed; }
-  .btn-scan-confirm i { width: 16px; height: 16px; }
 
   /* scan log */
   .scan-log { flex: 1; overflow-y: auto; padding: 10px 0; }
   .scan-log-header { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 6px; }
   .scan-log-item {
     display: flex; align-items: center; gap: 10px;
-    padding: 8px 16px; border-bottom: 1px solid #1e293b; transition: background .1s;
+    padding: 8px 16px; border-bottom: 1px solid #1e293b;
+    cursor: pointer; transition: background .1s;
   }
   .scan-log-item:hover { background: #0f172a; }
+  .scan-log-item.editing { background: #0c2a1a; border-left: 3px solid var(--primary); }
   .scan-log-name { flex: 1; font-size: 13px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .scan-log-score { font-size: 16px; font-family: 'Bebas Neue',monospace; color: #6ee7b7; }
-  .scan-log-score.unsaved { color: #fbbf24; }
   .scan-log-score.empty { color: #475569; font-size: 12px; font-family: 'Noto Sans Thai',sans-serif; }
+  .scan-log-edit-hint { font-size: 10px; color: #475569; margin-left: 2px; }
   .scan-count-bar {
     padding: 10px 16px; background: #0f172a; border-top: 1px solid #334155;
     display: flex; justify-content: space-between; align-items: center;
@@ -311,18 +318,18 @@
           <p>รอสแกน QR บัตรนักเรียน<br>กล้องพร้อมแล้ว</p>
         </div>
         <div id="scan-student-form" style="display:none">
-          <div class="scan-current-label">กำลังบันทึกคะแนน</div>
+          <div class="scan-current-label" id="scan-current-label">กำลังบันทึกคะแนน</div>
           <div class="scan-current-name" id="scan-stu-name">—</div>
           <div class="scan-current-num" id="scan-stu-num">—</div>
-          <div class="scan-score-row">
-            <input type="number" class="scan-score-input" id="scan-score-val" min="0" placeholder="0"
+          <!-- quick score buttons (generated dynamically) -->
+          <div class="scan-quick-btns" id="scan-quick-btns"></div>
+          <!-- custom score input -->
+          <div class="btn-quick-custom">
+            <input type="number" class="scan-score-input" id="scan-score-val" min="0" placeholder="กรอกเอง"
               oninput="onScanScoreInput(this)" onkeydown="onScanScoreKey(event)">
             <div class="scan-score-max" id="scan-score-max">/ —</div>
           </div>
-          <input type="text" class="scan-note-input" id="scan-note-val" placeholder="หมายเหตุ (ไม่บังคับ)">
-          <button class="btn-scan-confirm" onclick="confirmScanScore()">
-            <i data-lucide="check"></i>บันทึก (Enter)
-          </button>
+          <input type="text" class="scan-note-input" id="scan-note-val" placeholder="หมายเหตุ (ไม่บังคับ)" style="margin-top:8px">
         </div>
       </div>
       <!-- scan log -->
@@ -372,7 +379,11 @@ async function callAPI(action, extra = {}) {
 
 async function init() {
   const setup = await callAPI('getSetupData');
-  if (!setup.ok) return;
+  console.log('getSetupData:', setup);
+  if (!setup.ok) {
+    document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดข้อมูลไม่ได้: ${setup.error||'unknown'}</div>`;
+    return;
+  }
   const sections = setup.sections || [];
   const subjects = setup.subjects || [];
   const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
@@ -381,8 +392,11 @@ async function init() {
     const sub = subMap[s.subjectId] || {};
     return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
   }).join('');
+  if (!sections.length) {
+    document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">ยังไม่มีกลุ่มเรียน — ไปสร้างที่ <a href="setup.html">ตั้งค่า</a></div>';
+  }
   const saved = localStorage.getItem('kk_current_section');
-  if (saved) { sel.value = saved; loadScorebook(); }
+  if (saved) { sel.value = saved; if (sel.value === saved) loadScorebook(); }
 }
 
 async function loadScorebook() {
@@ -393,11 +407,13 @@ async function loadScorebook() {
   const r = await callAPI('getScorebook', { courseSectionId: sectionId });
   if (!r.ok) {
     document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;
+    console.error('getScorebook error:', r);
     return;
   }
+  console.log('getScorebook ok:', r);
   scoreData = r; dirtyScores = {}; updateDirtyUI();
   renderTabs(); renderScoreTable();
-  document.getElementById('assign-tabs-area').style.display = scoreData.assignments?.length ? '' : 'none';
+  document.getElementById('assign-tabs-area').style.display = '';
 }
 
 function renderTabs() {
@@ -558,33 +574,80 @@ async function handleQR(qrText) {
   }
   if (!r.ok) { showToast('QR ไม่รู้จัก', 'err'); return; }
 
-  // duplicate check: already in log this scan session?
-  const already = scanLog.find(e => e.studentId === r.studentId);
-  if (already) { showToast(`${r.name} สแกนแล้ว`, 'err'); return; }
+  // ถ้าสแกนคนที่บันทึกไปแล้ว → เปิดแก้ไขแทน
+  const alreadyIdx = scanLog.findIndex(e => e.studentId === r.studentId);
+  if (alreadyIdx >= 0) {
+    showToast(`${r.name} — แตะรายการล่างเพื่อแก้คะแนน`, '');
+    editLogEntry(alreadyIdx);
+    return;
+  }
 
-  // show student in right panel
-  pendingScanStudent = r;
+  showStudentPanel(r, false);
+}
+
+function showStudentPanel(student, isEditing, logIdx) {
+  pendingScanStudent = { ...student, logIdx: isEditing ? logIdx : undefined };
+
   const assign = (scoreData?.assignments||[]).find(a => a.assignmentId === currentAssignId);
-  const key = currentAssignId + '_' + r.studentId;
-  const existing = dirtyScores[key] !== undefined ? dirtyScores[key] : (scoreData?.scores?.[key] ?? '');
+  const key = currentAssignId + '_' + student.studentId;
+  const existing = isEditing
+    ? (scanLog[logIdx]?.score ?? '')
+    : (dirtyScores[key] !== undefined ? dirtyScores[key] : (scoreData?.scores?.[key] ?? ''));
 
   document.getElementById('scan-idle-msg').style.display = 'none';
   document.getElementById('scan-student-form').style.display = '';
-  document.getElementById('scan-stu-name').textContent = r.name;
-  document.getElementById('scan-stu-num').textContent = 'เลขที่ ' + (r.num || '—') + ' · ' + (r.schoolId || r.studentId || '');
+  document.getElementById('scan-current-label').textContent = isEditing ? 'แก้ไขคะแนน' : 'กำลังบันทึกคะแนน';
+  document.getElementById('scan-stu-name').textContent = student.name;
+  document.getElementById('scan-stu-num').textContent = 'เลขที่ ' + (student.num || '—');
   document.getElementById('scan-score-max').textContent = '/ ' + (assign?.maxScore ?? '—');
+
   const inp = document.getElementById('scan-score-val');
   inp.value = existing; inp.max = assign?.maxScore ?? '';
-  inp.className = 'scan-score-input' + (inp.value !== '' ? ' has-value' : '');
-  document.getElementById('scan-note-val').value = '';
+  document.getElementById('scan-note-val').value = isEditing ? (scanLog[logIdx]?.note ?? '') : '';
 
+  renderQuickButtons(assign?.maxScore, existing);
   lucide.createIcons();
   if (navigator.vibrate) navigator.vibrate(50);
-  setTimeout(() => inp.focus(), 80);
+}
+
+function renderQuickButtons(maxScore, currentVal) {
+  const max = Number(maxScore) || 0;
+  const container = document.getElementById('scan-quick-btns');
+  if (!max) { container.innerHTML = ''; return; }
+
+  // คำนวณ quick scores: เต็ม, 80%, 60%, 0 (deduplicate)
+  const pcts = [
+    { pct: 100, label: 'เต็ม' },
+    { pct: 80,  label: '80%'  },
+    { pct: 60,  label: '60%'  },
+    { pct: 0,   label: '0'    },
+  ];
+  const seen = new Set();
+  const btns = [];
+  pcts.forEach(p => {
+    const v = Math.round(max * p.pct / 100);
+    if (!seen.has(v)) { seen.add(v); btns.push({ v, label: p.label }); }
+  });
+
+  container.innerHTML = btns.map(b => `
+    <button class="btn-quick-score${String(currentVal) === String(b.v) ? ' active' : ''}"
+      onclick="tapQuickScore(${b.v})">
+      ${b.v}<span class="qs-label">${b.label}</span>
+    </button>`).join('');
+}
+
+function tapQuickScore(val) {
+  document.getElementById('scan-score-val').value = val;
+  // highlight active
+  document.querySelectorAll('.btn-quick-score').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  // บันทึกทันที
+  confirmScanScore();
 }
 
 function onScanScoreInput(el) {
-  el.classList.toggle('has-value', el.value !== '');
+  // deactivate quick buttons ถ้าพิมพ์เอง
+  document.querySelectorAll('.btn-quick-score').forEach(b => b.classList.remove('active'));
 }
 
 function onScanScoreKey(e) {
@@ -600,15 +663,31 @@ function confirmScanScore() {
   updateDirtyUI();
   renderScoreTable();
 
-  // push to scan log
-  scanLog.unshift({ studentId: pendingScanStudent.studentId, name: pendingScanStudent.name,
-    num: pendingScanStudent.num, score: scoreVal, note: noteVal });
-  document.getElementById('scan-done-count').textContent = scanLog.length;
+  const isEditing = pendingScanStudent.logIdx !== undefined;
+  if (isEditing) {
+    // อัพเดท log ที่มีอยู่
+    scanLog[pendingScanStudent.logIdx].score = scoreVal;
+    scanLog[pendingScanStudent.logIdx].note  = noteVal;
+  } else {
+    // เพิ่มใน log
+    scanLog.unshift({ studentId: pendingScanStudent.studentId, name: pendingScanStudent.name,
+      num: pendingScanStudent.num, score: scoreVal, note: noteVal });
+    document.getElementById('scan-done-count').textContent = scanLog.length;
+  }
   renderScanLog();
 
   if (navigator.vibrate) navigator.vibrate(60);
   pendingScanStudent = null;
-  showScanIdle();   // back to waiting
+  showScanIdle();
+}
+
+function editLogEntry(idx) {
+  const entry = scanLog[idx];
+  if (!entry) return;
+  showStudentPanel({ studentId: entry.studentId, name: entry.name, num: entry.num },
+    true, idx);
+  // scroll log item ให้มี highlight
+  renderScanLog(idx);
 }
 
 function showScanIdle() {
@@ -616,16 +695,18 @@ function showScanIdle() {
   document.getElementById('scan-student-form').style.display = 'none';
 }
 
-function renderScanLog() {
+function renderScanLog(editingIdx) {
   const log = document.getElementById('scan-log');
-  const header = '<div class="scan-log-header">บันทึกล่าสุด</div>';
-  if (!scanLog.length) { log.innerHTML = header; return; }
-  log.innerHTML = header + scanLog.map(e => {
+  const header = '<div class="scan-log-header">บันทึกล่าสุด — แตะเพื่อแก้ไข</div>';
+  if (!scanLog.length) { log.innerHTML = '<div class="scan-log-header">บันทึกล่าสุด</div>'; return; }
+  log.innerHTML = header + scanLog.map((e, i) => {
     const scoreClass = e.score !== '' ? 'scan-log-score' : 'scan-log-score empty';
     const scoreText  = e.score !== '' ? e.score : '—';
-    return `<div class="scan-log-item">
+    const isActive   = i === editingIdx;
+    return `<div class="scan-log-item${isActive?' editing':''}" onclick="editLogEntry(${i})">
       <div class="scan-log-name">${e.num ? 'เลขที่ '+e.num+' · ' : ''}${e.name}</div>
       <div class="${scoreClass}">${scoreText}</div>
+      <span class="scan-log-edit-hint">✎</span>
     </div>`;
   }).join('');
 }

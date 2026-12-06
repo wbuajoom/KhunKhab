@@ -7,704 +7,606 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
   :root {
-    --bg: #121212; --surface: #1E1E1E; --surface2: #2A2A2A;
-    --border: #333333; --border2: #444444;
-    --primary: #FF3D00; --primary-hover: #E63600;
-    --secondary: #00E5FF; --tertiary: #FFEA00;
-    --text: #FAFAFA; --text-muted: #B0B0B0; --text-dim: #757575;
-    --success: #00E676; --warning: #FFEA00; --error: #FF1744;
+    --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
+    --border: #E5E7EB; --border2: #D1D5DB;
+    --primary: #059669; --primary-hover: #047857; --primary-light: #ECFDF5;
+    --text: #111827; --text-muted: #6B7280; --text-dim: #9CA3AF;
+    --success: #10B981; --warning: #F59E0B; --error: #EF4444; --info: #3B82F6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Noto Sans Thai', 'Work Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  body { font-family: 'Noto Sans Thai','Work Sans',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
 
   .topbar {
     background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 0 20px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; display: flex; align-items: center; gap: 10px;
     height: 56px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
-  .btn-back {
-    background: none; border: none; cursor: pointer; color: var(--text-muted);
-    display: flex; align-items: center; padding: 4px; border-radius: 6px; transition: color 0.15s;
-  }
-  .btn-back:hover { color: var(--text); }
+  .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
+  .btn-back:hover { background: var(--surface2); color: var(--text); }
   .btn-back i { width: 20px; height: 20px; }
-  .topbar-title {
-    font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.03em;
-    color: var(--text); flex: 1; display: flex; align-items: center; gap: 8px;
-  }
-  .topbar-title i { width: 18px; height: 18px; color: var(--primary); }
+  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
 
-  .container { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+  .container { max-width: 860px; margin: 0 auto; padding: 16px; }
 
   /* Tabs */
-  .tabs { display: flex; gap: 0; border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
-  .tab {
-    flex: 1; padding: 11px; text-align: center;
-    background: var(--surface); border: none; cursor: pointer;
-    font-size: 13px; font-weight: 500; color: var(--text-dim);
-    font-family: 'Noto Sans Thai', sans-serif;
-    border-right: 1px solid var(--border); transition: all 0.15s;
-  }
-  .tab:last-child { border-right: none; }
-  .tab.active { background: var(--primary); color: white; font-weight: 700; }
-  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+  .tabs { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+  .tab { flex: 1; padding: 8px 12px; border: none; background: none; cursor: pointer; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-muted); font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+  .tab i { width: 14px; height: 14px; }
+  .tab.active { background: var(--primary); color: white; }
+  .tab:not(.active):hover { background: var(--surface2); color: var(--text); }
 
-  /* Cards */
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 20px; margin-bottom: 14px;
+  /* Section select */
+  .field-group { margin-bottom: 14px; }
+  .field-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
+  .field-group select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
+    font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface);
+    color: var(--text); outline: none; transition: border .15s; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
   }
-  .card-title {
-    font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.03em;
-    color: var(--text); margin-bottom: 4px;
-  }
-  .card-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+  .field-group select:focus { border-color: var(--primary); }
 
-  /* Form */
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 7px; }
-  .field input, .field select {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text); border-radius: 8px;
-    font-size: 14px; font-family: 'Noto Sans Thai', sans-serif; transition: all 0.15s;
+  /* Actions bar */
+  .actions-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { flex: 1; min-width: 180px; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 8px 12px 8px 36px; border: 1.5px solid var(--border2); border-radius: 8px;
+    font-size: 13px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface);
+    color: var(--text); outline: none; transition: border .15s;
   }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,61,0,0.12); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .search-wrap input:focus { border-color: var(--primary); }
+  .search-wrap .s-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+  .search-wrap .s-icon i { width: 14px; height: 14px; }
 
-  /* Buttons */
   .btn {
-    padding: 9px 18px; border: none; cursor: pointer;
-    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
-    transition: all 0.15s; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
   }
   .btn i { width: 14px; height: 14px; }
   .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 16px rgba(255,61,0,0.3); }
-  .btn-primary:disabled { background: var(--surface2); color: var(--text-dim); cursor: not-allowed; box-shadow: none; }
-  .btn-secondary { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border2); }
-  .btn-secondary:hover { background: var(--surface); color: var(--text); }
-  .btn-danger { background: rgba(255,23,68,0.12); color: var(--error); border: 1px solid rgba(255,23,68,0.3); }
-  .btn-danger:hover { background: rgba(255,23,68,0.2); }
-  .btn-ghost { background: none; border: 1px solid var(--border2); color: var(--text-muted); }
-  .btn-ghost:hover { border-color: var(--secondary); color: var(--secondary); }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .btn-sm i { width: 12px; height: 12px; }
-  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+  .btn-secondary { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border2); }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
 
-  /* Section select */
-  .section-select-inline {
-    width: 100%; padding: 10px 14px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text); border-radius: 8px;
-    font-size: 14px; font-family: 'Noto Sans Thai', sans-serif;
-    margin-bottom: 14px; outline: none; transition: all 0.15s;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23757575' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
-  }
-  .section-select-inline:focus { border-color: var(--primary); }
-
-  /* Stats */
-  .stats { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .stat {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 10px 16px; text-align: center; flex: 1; min-width: 70px;
-  }
-  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--primary); letter-spacing: 0.02em; }
-  .stat-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-
-  /* Search */
-  .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-  .search-bar input {
-    flex: 1; padding: 10px 14px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text); border-radius: 8px;
-    font-size: 14px; font-family: 'Noto Sans Thai', sans-serif; outline: none; transition: all 0.15s;
-  }
-  .search-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,61,0,0.12); }
-  .search-bar input::placeholder { color: var(--text-dim); }
-
-  /* Student list */
-  .student-list { display: flex; flex-direction: column; gap: 4px; }
-  .student-item {
-    display: flex; align-items: center; padding: 12px 14px;
-    background: var(--surface); border: 1px solid var(--border);
-    gap: 10px; cursor: pointer; transition: all 0.1s;
-  }
-  .student-item:hover { background: var(--surface2); border-color: var(--border2); }
-  .student-item.selected { border-color: var(--primary); background: rgba(255,61,0,0.06); }
-  .stu-num {
-    width: 32px; text-align: center; font-family: 'Bebas Neue', sans-serif;
-    font-size: 18px; color: var(--primary); flex-shrink: 0;
-  }
-  .stu-info { flex: 1; min-width: 0; }
-  .stu-info strong { display: block; font-size: 14px; color: var(--text); font-weight: 500; }
-  .stu-info span { font-size: 12px; color: var(--text-dim); font-family: 'Work Sans', monospace; }
-
-  /* CSV */
-  .csv-area {
-    width: 100%; min-height: 120px; padding: 12px;
-    border: 1px solid var(--border2); background: var(--surface2); color: var(--text);
-    border-radius: 8px; font-size: 13px; font-family: 'Work Sans', monospace; resize: vertical;
-    outline: none; transition: all 0.15s;
-  }
-  .csv-area:focus { border-color: var(--primary); }
-  .csv-preview { margin-top: 12px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th {
-    background: var(--surface2); color: var(--text-dim); font-weight: 600;
-    padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border2);
-    font-size: 11px; letter-spacing: 0.05em;
-  }
-  td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+  /* Student table */
+  .table-wrap { border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th { background: var(--surface2); color: var(--text-dim); font-size: 11px; font-weight: 700; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); letter-spacing: 0.04em; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
   tr:hover td { background: var(--surface2); }
-  .row-err td { background: rgba(255,23,68,0.08); color: var(--error); }
+  .td-num { width: 40px; text-align: center; color: var(--text-dim); font-size: 13px; font-weight: 600; }
+  .td-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .td-id { font-size: 12px; color: var(--text-dim); font-family: 'Work Sans',monospace; }
+  .td-actions { width: 100px; text-align: right; }
+  .btn-icon { background: none; border: none; cursor: pointer; color: var(--text-dim); padding: 5px; border-radius: 6px; transition: all .15s; display: inline-flex; }
+  .btn-icon:hover { background: var(--surface2); color: var(--primary); }
+  .btn-icon.del:hover { color: var(--error); background: #FEF2F2; }
+  .btn-icon i { width: 15px; height: 15px; }
+  .badge-active { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: var(--primary-light); color: var(--primary); }
+  .badge-inactive { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border2); }
 
-  /* Pane */
-  .pane { display: none; }
-  .pane.active { display: block; }
-
-  /* Modal */
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
-    display: none; align-items: flex-end; justify-content: center; padding: 0;
+  /* Import area */
+  .import-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .drop-area {
+    border: 2px dashed var(--border2); border-radius: 10px; padding: 32px 20px; text-align: center;
+    cursor: pointer; transition: all .2s; margin-bottom: 16px;
   }
+  .drop-area:hover, .drop-area.drag { border-color: var(--primary); background: var(--primary-light); }
+  .drop-area i { width: 40px; height: 40px; color: var(--text-dim); margin-bottom: 10px; }
+  .drop-area p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+  .drop-area .drop-hint { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+
+  .import-preview { display: none; }
+  .preview-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+  .preview-table-wrap table th { font-size: 11px; }
+  .preview-table-wrap table td { font-size: 13px; }
+  .row-ok { }
+  .row-err td { background: #FEF2F2 !important; }
+  .row-err-msg { font-size: 11px; color: var(--error); }
+
+  /* Modals */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-bg.open { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--border2); border-bottom: none;
-    padding: 24px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
-    border-radius: 12px 12px 0 0;
+    background: var(--surface); border-radius: 16px; padding: 24px;
+    width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
   }
-  .modal-title {
-    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.03em;
-    color: var(--text); margin-bottom: 20px;
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .modal-title i { width: 18px; height: 18px; color: var(--primary); }
+  .modal-field { margin-bottom: 14px; }
+  .modal-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .modal-field input, .modal-field select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
+    font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface2);
+    color: var(--text); outline: none; transition: border .15s;
   }
+  .modal-field input:focus, .modal-field select:focus { border-color: var(--primary); background: var(--surface); }
+  .modal-row { display: flex; gap: 10px; }
+  .modal-row .modal-field { flex: 1; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
 
-  /* QR Modal (centered) */
-  .modal-bg.modal-center { align-items: center; padding: 16px; }
-  .modal-center .modal {
-    border-radius: 8px; border: 1px solid var(--border2);
-    max-width: 340px; text-align: center;
+  /* Student picker modal */
+  .search-students-input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
+    font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface2);
+    color: var(--text); outline: none; margin-bottom: 12px; transition: border .15s;
   }
+  .search-students-input:focus { border-color: var(--primary); background: var(--surface); }
+  .student-picker-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .picker-item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 13px; transition: background .1s; }
+  .picker-item:last-child { border-bottom: none; }
+  .picker-item:hover { background: var(--primary-light); color: var(--primary); }
+  .picker-item.selected { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .picker-item .p-id { font-size: 11px; color: var(--text-dim); }
+  .picker-item.selected .p-id { color: var(--primary); opacity: .7; }
 
-  .loading { color: var(--text-dim); font-size: 14px; text-align: center; padding: 24px; }
-  .empty { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
+  /* QR Card modal */
+  .qr-modal { max-width: 320px; text-align: center; }
+  #qr-container { margin: 16px auto; display: flex; justify-content: center; }
+  .qr-student-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .qr-student-id { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; font-family: 'Work Sans',monospace; }
 
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    background: var(--surface2); border: 1px solid var(--border2); color: var(--text);
-    padding: 12px 20px; border-radius: 8px; font-size: 14px; z-index: 999;
-    opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap;
-  }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; background: var(--text); color: white; }
   .toast.show { opacity: 1; }
-  .toast.err { border-color: rgba(255,23,68,0.4); background: rgba(255,23,68,0.12); color: var(--error); }
+  .toast.err { background: var(--error); }
+  .toast.ok  { background: var(--success); }
 
-  .file-label {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; border: 1px solid var(--border2); background: var(--surface2);
-    color: var(--text-muted); border-radius: 8px; cursor: pointer; font-size: 13px;
-    font-weight: 600; transition: all 0.15s;
-  }
-  .file-label i { width: 14px; height: 14px; }
-  .file-label:hover { border-color: var(--primary); color: var(--primary); }
+  .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
+  .empty { text-align: center; padding: 40px 16px; color: var(--text-dim); }
+  .empty i { width: 40px; height: 40px; color: var(--border2); margin-bottom: 10px; }
 
-  #qr-modal-img canvas { border: 3px solid var(--primary); }
-
-  @media (max-width: 600px) {
-    .row, .row3 { grid-template-columns: 1fr; }
+  @media print {
+    body > *:not(.print-target) { display: none !important; }
+    .print-target { display: block; }
+    .qr-card-print { text-align: center; padding: 20px; font-family: 'Noto Sans Thai',sans-serif; }
+    .qr-card-print h2 { font-size: 16px; margin-bottom: 4px; }
+    .qr-card-print p { font-size: 13px; color: #666; }
   }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <button class="btn-back" onclick="window.location.href='dashboard.html'">
-    <i data-lucide="arrow-left"></i>
-  </button>
-  <div class="topbar-title"><i data-lucide="users"></i>นักเรียน</div>
-  <button class="btn btn-primary btn-sm" onclick="openAddModal()">
-    <i data-lucide="plus"></i>เพิ่ม
-  </button>
+  <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>
+  <div class="topbar-title">นักเรียน</div>
 </div>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('section')" id="tab-section">รายชื่อในวิชา</button>
-    <button class="tab" onclick="switchTab('all')" id="tab-all">นักเรียนทั้งหมด</button>
-    <button class="tab" onclick="switchTab('import')" id="tab-import">Import CSV</button>
+    <button class="tab active" id="tab-section" onclick="switchTab('section')"><i data-lucide="users"></i>รายชื่อในวิชา</button>
+    <button class="tab" id="tab-all" onclick="switchTab('all')"><i data-lucide="database"></i>นักเรียนทั้งหมด</button>
+    <button class="tab" id="tab-import" onclick="switchTab('import')"><i data-lucide="file-up"></i>Import CSV</button>
   </div>
 
-  <!-- TAB: section -->
-  <div class="pane active" id="pane-section">
-    <select class="section-select-inline" id="section-select" onchange="loadSectionStudents()">
-      <option value="">— เลือกกลุ่มเรียน —</option>
-    </select>
-    <div class="stats" id="section-stats" style="display:none">
-      <div class="stat"><div class="stat-num" id="stat-count">0</div><div class="stat-label">นักเรียน</div></div>
+  <!-- Tab: Section students -->
+  <div id="pane-section">
+    <div class="field-group">
+      <label>กลุ่มเรียน</label>
+      <select id="section-select" onchange="loadSectionStudents()">
+        <option value="">— เลือกกลุ่มเรียน —</option>
+      </select>
     </div>
-    <div style="margin-bottom:10px">
-      <button class="btn btn-ghost btn-sm" onclick="openAddToSectionModal()" id="btn-add-to-section" style="display:none">
-        <i data-lucide="user-plus"></i>เพิ่มนักเรียนเข้าวิชานี้
-      </button>
-    </div>
-    <div id="section-student-list" class="student-list">
-      <div class="empty">เลือกกลุ่มเรียนเพื่อดูรายชื่อ</div>
-    </div>
-  </div>
-
-  <!-- TAB: all -->
-  <div class="pane" id="pane-all">
-    <div class="search-bar">
-      <input type="text" id="search-input" placeholder="ค้นหาชื่อ หรือรหัสนักเรียน..." oninput="filterStudents()">
-    </div>
-    <div id="all-student-list" class="student-list">
-      <div class="loading">กำลังโหลด...</div>
-    </div>
-  </div>
-
-  <!-- TAB: import -->
-  <div class="pane" id="pane-import">
-    <div class="card">
-      <div class="card-title">Import จาก CSV</div>
-      <p class="card-sub">วางข้อมูล CSV หรืออัปโหลดไฟล์</p>
-      <div class="field">
-        <label>เพิ่มเข้ากลุ่มเรียน (ไม่บังคับ)</label>
-        <select id="import-section" class="section-select-inline" style="margin:0">
-          <option value="">— ไม่เพิ่มเข้ากลุ่มเรียน —</option>
-        </select>
+    <div class="actions-bar">
+      <div class="search-wrap">
+        <span class="s-icon"><i data-lucide="search"></i></span>
+        <input type="search" placeholder="ค้นหานักเรียน..." oninput="filterStudents(this.value,'section')">
       </div>
-      <div class="field">
-        <label>รูปแบบ CSV</label>
-        <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;font-family:'Work Sans',monospace">
-          เลขที่, รหัสนักเรียน, ชื่อ, นามสกุล, ชื่อเล่น, เพศ
+      <button class="btn btn-primary" onclick="openAddToSectionModal()"><i data-lucide="user-plus"></i>เพิ่มในกลุ่ม</button>
+    </div>
+    <div id="section-list"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูรายชื่อ</div></div>
+  </div>
+
+  <!-- Tab: All students -->
+  <div id="pane-all" style="display:none">
+    <div class="actions-bar">
+      <div class="search-wrap">
+        <span class="s-icon"><i data-lucide="search"></i></span>
+        <input type="search" placeholder="ค้นหาชื่อ / รหัส..." oninput="filterStudents(this.value,'all')">
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()"><i data-lucide="user-plus"></i>เพิ่มนักเรียน</button>
+    </div>
+    <div id="all-list"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+
+  <!-- Tab: Import -->
+  <div id="pane-import" style="display:none">
+    <div class="import-card">
+      <div class="drop-area" id="drop-area" onclick="document.getElementById('csv-file').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div style="display:flex;justify-content:center"><i data-lucide="upload"></i></div>
+        <p><strong>คลิกเพื่อเลือกไฟล์ CSV</strong></p>
+        <p class="drop-hint">หรือลากไฟล์มาวาง<br>คอลัมน์: studentId, prefix, firstName, lastName, nickname (optional)</p>
+        <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="readFile(this)">
+      </div>
+      <div class="import-preview" id="import-preview">
+        <div class="preview-table-wrap">
+          <table id="preview-table"></table>
         </div>
-        <textarea class="csv-area" id="csv-input" placeholder="1,02341,สมชาย,ใจดี,ชาย,ชาย&#10;2,02342,สมหญิง,รักเรียน,หญิง,หญิง"></textarea>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <label class="file-label">
-          <i data-lucide="file-up"></i>เลือกไฟล์
-          <input type="file" accept=".csv,.txt" style="display:none" onchange="readFile(this)">
-        </label>
-        <button class="btn btn-primary" onclick="parseCSV()">
-          <i data-lucide="eye"></i>ตรวจสอบข้อมูล
-        </button>
-      </div>
-    </div>
-    <div id="import-preview" style="display:none">
-      <div class="card">
-        <div class="card-title">ตรวจสอบก่อน Import</div>
-        <div id="import-summary" class="card-sub"></div>
-        <div class="csv-preview">
-          <table id="preview-table">
-            <thead><tr><th>#</th><th>รหัส</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>เพศ</th><th>สถานะ</th></tr></thead>
-            <tbody id="preview-body"></tbody>
-          </table>
-        </div>
-        <div class="actions">
-          <button class="btn btn-secondary" onclick="document.getElementById('import-preview').style.display='none'">ยกเลิก</button>
-          <button class="btn btn-primary" id="btn-confirm-import" onclick="confirmImport()">
-            <i data-lucide="upload"></i>Import เลย
-          </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span id="preview-summary" style="font-size:13px;color:var(--text-muted);flex:1"></span>
+          <button class="btn btn-secondary" onclick="clearImport()"><i data-lucide="x"></i>ล้าง</button>
+          <button class="btn btn-primary" onclick="confirmImport()"><i data-lucide="save"></i>นำเข้า</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modal: เพิ่มนักเรียน -->
+<!-- Add Student Modal -->
 <div class="modal-bg" id="modal-add">
   <div class="modal">
-    <div class="modal-title">เพิ่มนักเรียนใหม่</div>
-    <div class="row">
-      <div class="field">
-        <label>รหัสนักเรียน <span style="color:var(--error)">*</span></label>
-        <input type="text" id="add-sid" placeholder="02341" maxlength="10">
-      </div>
-      <div class="field">
-        <label>เพศ</label>
-        <select id="add-gender">
-          <option value="">—</option>
-          <option value="ชาย">ชาย</option>
-          <option value="หญิง">หญิง</option>
+    <div class="modal-title"><i data-lucide="user-plus"></i>เพิ่มนักเรียนใหม่</div>
+    <div class="modal-field">
+      <label>รหัสนักเรียน (5 หลัก) *</label>
+      <input type="text" id="f-id" maxlength="5" placeholder="เช่น 02341">
+    </div>
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>คำนำหน้า</label>
+        <select id="f-prefix">
+          <option>เด็กชาย</option>
+          <option>เด็กหญิง</option>
+          <option>นาย</option>
+          <option>นางสาว</option>
         </select>
       </div>
     </div>
-    <div class="row">
-      <div class="field">
-        <label>ชื่อ <span style="color:var(--error)">*</span></label>
-        <input type="text" id="add-fname" placeholder="สมชาย">
+    <div class="modal-row">
+      <div class="modal-field">
+        <label>ชื่อ *</label>
+        <input type="text" id="f-fname" placeholder="ชื่อ">
       </div>
-      <div class="field">
-        <label>นามสกุล <span style="color:var(--error)">*</span></label>
-        <input type="text" id="add-lname" placeholder="ใจดี">
+      <div class="modal-field">
+        <label>นามสกุล *</label>
+        <input type="text" id="f-lname" placeholder="นามสกุล">
       </div>
     </div>
-    <div class="field">
+    <div class="modal-field">
       <label>ชื่อเล่น</label>
-      <input type="text" id="add-nick" placeholder="ชาย">
+      <input type="text" id="f-nick" placeholder="ชื่อเล่น (ไม่บังคับ)">
     </div>
-    <div class="actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-add')">ยกเลิก</button>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-add').classList.remove('open')">ยกเลิก</button>
       <button class="btn btn-primary" onclick="saveStudent()"><i data-lucide="save"></i>บันทึก</button>
     </div>
   </div>
 </div>
 
-<!-- Modal: เพิ่มเข้าวิชา -->
-<div class="modal-bg" id="modal-add-to-section">
+<!-- Add to Section Modal -->
+<div class="modal-bg" id="modal-add-section">
   <div class="modal">
-    <div class="modal-title">เพิ่มนักเรียนเข้ากลุ่มเรียน</div>
-    <div class="field">
-      <label>ค้นหานักเรียน</label>
-      <input type="text" id="modal-search" placeholder="พิมพ์ชื่อหรือรหัส..." oninput="filterModalStudents()">
-    </div>
-    <div id="modal-student-list" class="student-list" style="max-height:280px;overflow-y:auto;margin-bottom:12px"></div>
-    <div class="field">
-      <label>เลขที่ในวิชา</label>
-      <input type="number" id="modal-stunum" placeholder="1" min="1">
-    </div>
-    <div id="modal-selected" style="font-size:13px;color:var(--success);min-height:20px;margin-bottom:8px"></div>
-    <div class="actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-add-to-section')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="addToSection()"><i data-lucide="user-plus"></i>เพิ่มเข้าวิชา</button>
+    <div class="modal-title"><i data-lucide="user-plus"></i>เพิ่มนักเรียนเข้ากลุ่ม</div>
+    <input type="search" class="search-students-input" placeholder="ค้นหาชื่อ / รหัส..." oninput="filterModalStudents(this.value)" id="modal-search">
+    <div class="student-picker-list" id="picker-list"></div>
+    <p id="selected-hint" style="font-size:12px;color:var(--primary);margin-top:8px;min-height:18px"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-add-section').classList.remove('open')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="addToSection()"><i data-lucide="save"></i>เพิ่ม</button>
     </div>
   </div>
 </div>
 
-<!-- Modal: QR Card -->
-<div class="modal-bg modal-center" id="modal-qr">
-  <div class="modal">
-    <div class="modal-title" id="qr-modal-name">บัตร QR</div>
-    <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px" id="qr-modal-sid"></p>
-    <div id="qr-modal-img" style="display:flex;justify-content:center;margin-bottom:16px"></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn-secondary" onclick="closeModal('modal-qr')">ปิด</button>
-      <button class="btn btn-primary" onclick="printQRCard()"><i data-lucide="printer"></i>พิมพ์บัตร</button>
+<!-- QR Card Modal -->
+<div class="modal-bg" id="modal-qr">
+  <div class="modal qr-modal">
+    <div class="modal-title" style="justify-content:center"><i data-lucide="id-card"></i>บัตร QR นักเรียน</div>
+    <div class="qr-student-name" id="qr-name">—</div>
+    <div class="qr-student-id" id="qr-id">—</div>
+    <div id="qr-container"></div>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-qr').classList.remove('open')"><i data-lucide="x"></i>ปิด</button>
+      <button class="btn btn-primary" onclick="printQRCard()"><i data-lucide="printer"></i>พิมพ์</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 lucide.createIcons();
 const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 const token = localStorage.getItem('kk_token');
 if (!token) location.href = 'index.html';
 
-let currentQR = {};
-let allStudents = [], sectionStudents = [], allSections = [];
-let selectedStudentId = null, parsedRows = [], currentTab = 'section';
-
-function showQR(studentId, name, schoolId, qrToken, e) {
-  if (e) e.stopPropagation();
-  if (!qrToken) { showToast('ยังไม่มี QR token', true); return; }
-  currentQR = { studentId, name, schoolId, qrToken };
-  document.getElementById('qr-modal-name').textContent = name;
-  document.getElementById('qr-modal-sid').textContent = 'รหัส: ' + schoolId;
-  const container = document.getElementById('qr-modal-img');
-  container.innerHTML = '';
-  new QRCode(container, {
-    text: qrToken, width: 220, height: 220,
-    colorDark: '#FF3D00', colorLight: '#1E1E1E',
-    correctLevel: QRCode.CorrectLevel.M
-  });
-  openModal('modal-qr');
-}
-
-function printQRCard() {
-  const { name, schoolId, qrToken } = currentQR;
-  const canvas = document.querySelector('#qr-modal-img canvas');
-  const qrDataUrl = canvas ? canvas.toDataURL() : '';
-  const win = window.open('', '_blank');
-  win.document.write(`<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>บัตร QR — ${name}</title>
-<style>
-  @page { size: 85.6mm 54mm; margin: 0; }
-  body { margin: 0; font-family: 'Noto Sans Thai', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: white; }
-  .card { width: 85.6mm; height: 54mm; border: 1.5px solid #333; display: flex; align-items: center; padding: 5mm; gap: 4mm; box-sizing: border-box; }
-  .qr-img { width: 36mm; height: 36mm; flex-shrink: 0; }
-  .info { flex: 1; overflow: hidden; }
-  .label { font-size: 7pt; color: #999; margin-bottom: 2mm; }
-  .name { font-size: 11pt; font-weight: 700; color: #111; line-height: 1.3; word-break: break-word; }
-  .sid { font-size: 9pt; color: #444; margin-top: 2mm; font-family: monospace; }
-  .brand { font-size: 7pt; color: #bbb; margin-top: 3mm; letter-spacing: 0.05em; }
-</style></head><body>
-<div class="card">
-  <img class="qr-img" src="${qrDataUrl}">
-  <div class="info">
-    <div class="label">บัตรนักเรียน</div>
-    <div class="name">${name}</div>
-    <div class="sid">${schoolId}</div>
-    <div class="brand">KHUNKHAB</div>
-  </div>
-</div>
-<script>window.onload=()=>{ window.print(); }<\/script>
-</body></html>`);
-  win.document.close();
-}
+let allStudents = [], sectionStudents = [], allSectionsStudents = [];
+let selectedStudentForSection = null;
+let currentTab = 'section';
 
 async function callAPI(action, extra = {}) {
-  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
+  const readActions = ['getBootstrap','getSetupData','getStudents','getAttendanceRoster','getScorebook'];
   if (readActions.includes(action)) {
     const params = new URLSearchParams({ action, token });
-    Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object' ? JSON.stringify(v) : v));
+    Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object'?JSON.stringify(v):v));
     const r = await fetch(API_URL + '?' + params.toString());
     return r.json();
   } else {
-    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, token, ...extra }) });
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action, token, ...extra }) });
     return r.json();
   }
 }
 
 async function init() {
   const setup = await callAPI('getSetupData');
-  if (!setup.ok) { showToast('โหลดข้อมูลไม่ได้', true); return; }
-  allSections = setup.sections || [];
-  const subMap = {};
-  (setup.subjects||[]).forEach(s => subMap[s.subjectId] = s);
-  const opts = allSections.map(s => {
-    const sub = subMap[s.subjectId] || {};
-    return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
-  }).join('');
-  document.getElementById('section-select').innerHTML = '<option value="">— เลือกกลุ่มเรียน —</option>' + opts;
-  document.getElementById('import-section').innerHTML = '<option value="">— ไม่เพิ่มเข้ากลุ่มเรียน —</option>' + opts;
-  const r = await callAPI('getStudents');
-  if (r.ok) { allStudents = r.students || []; renderAllStudents(); }
-  const saved = localStorage.getItem('kk_current_section');
-  if (saved) { document.getElementById('section-select').value = saved; loadSectionStudents(); }
+  const studentsRes = await callAPI('getStudents');
+  if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
+  if (setup.ok) {
+    const sections = setup.sections || [], subjects = setup.subjects || [];
+    const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
+    const sel = document.getElementById('section-select');
+    sel.innerHTML = '<option value="">— เลือกกลุ่มเรียน —</option>' + sections.map(s => {
+      const sub = subMap[s.subjectId] || {};
+      return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
+    }).join('');
+    const saved = localStorage.getItem('kk_current_section');
+    if (saved) { sel.value = saved; loadSectionStudents(); }
+  }
 }
 
 function switchTab(tab) {
   currentTab = tab;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.getElementById('pane-' + tab).classList.add('active');
+  ['section','all','import'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('pane-'+t).style.display = t===tab ? '' : 'none';
+  });
+  lucide.createIcons();
 }
 
 async function loadSectionStudents() {
   const sectionId = document.getElementById('section-select').value;
-  const list = document.getElementById('section-student-list');
-  const btn = document.getElementById('btn-add-to-section');
-  const stats = document.getElementById('section-stats');
-  if (!sectionId) {
-    list.innerHTML = '<div class="empty">เลือกกลุ่มเรียนเพื่อดูรายชื่อ</div>';
-    btn.style.display = 'none'; stats.style.display = 'none'; return;
-  }
+  if (!sectionId) { document.getElementById('section-list').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูรายชื่อ</div>'; return; }
   localStorage.setItem('kk_current_section', sectionId);
-  btn.style.display = '';
-  list.innerHTML = '<div class="loading">กำลังโหลด...</div>';
-  const r = await callAPI('getStudents', { courseSectionId: sectionId });
-  if (!r.ok) { list.innerHTML = '<div class="empty">โหลดไม่ได้</div>'; return; }
+  document.getElementById('section-list').innerHTML = '<div class="loading">กำลังโหลด...</div>';
+  const r = await callAPI('getAttendanceRoster', { courseSectionId: sectionId });
+  if (!r.ok) { document.getElementById('section-list').innerHTML = '<div class="loading">โหลดไม่ได้</div>'; return; }
   sectionStudents = r.students || [];
-  document.getElementById('stat-count').textContent = sectionStudents.length;
-  stats.style.display = sectionStudents.length ? 'flex' : 'none';
-  if (!sectionStudents.length) {
-    list.innerHTML = '<div class="empty">ยังไม่มีนักเรียนในกลุ่มเรียนนี้</div>'; return;
+  renderSectionStudents(sectionStudents);
+}
+
+function renderSectionStudents(students) {
+  if (!students.length) {
+    document.getElementById('section-list').innerHTML = '<div class="empty"><div style="display:flex;justify-content:center"><i data-lucide="users"></i></div><p>ยังไม่มีนักเรียนในกลุ่มนี้</p></div>';
+    lucide.createIcons(); return;
   }
-  list.innerHTML = sectionStudents.map(s => `
-    <div class="student-item">
-      <div class="stu-num">${s.studentNumber||'—'}</div>
-      <div class="stu-info">
-        <strong>${s.firstName} ${s.lastName}${s.nickname ? ' ('+s.nickname+')' : ''}</strong>
-        <span>${s.schoolStudentId||s.studentId}</span>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="showQR('${s.studentId}','${s.firstName} ${s.lastName}','${s.schoolStudentId||''}','${s.qrToken||''}',event)" title="QR บัตร">
-        <i data-lucide="id-card"></i>
-      </button>
-      <button class="btn btn-danger btn-sm" onclick="removeFromSection('${s.courseStudentId}',event)">
-        <i data-lucide="x"></i>
-      </button>
-    </div>`).join('');
+  document.getElementById('section-list').innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>รหัส</th><th style="width:90px">สถานะ</th><th style="width:90px"></th></tr></thead>
+      <tbody>${students.map(s => `
+        <tr>
+          <td class="td-num">${s.studentNumber||'—'}</td>
+          <td class="td-name">${s.prefix||''} ${s.firstName} ${s.lastName}${s.nickname?' ('+s.nickname+')':''}</td>
+          <td class="td-id">${s.studentId}</td>
+          <td>${s.active!==false?'<span class="badge-active">ใช้งาน</span>':'<span class="badge-inactive">ไม่ใช้งาน</span>'}</td>
+          <td class="td-actions">
+            <button class="btn-icon" onclick="showQR('${s.studentId}','${s.firstName} ${s.lastName}')" title="QR"><i data-lucide="id-card"></i></button>
+            <button class="btn-icon del" onclick="removeFromSection('${s.courseStudentId||s.studentId}')" title="ลบออกจากกลุ่ม"><i data-lucide="x"></i></button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
   lucide.createIcons();
 }
 
-async function removeFromSection(courseStudentId, e) {
-  e.stopPropagation();
-  if (!confirm('ลบนักเรียนคนนี้ออกจากกลุ่มเรียน?')) return;
-  const r = await callAPI('removeStudentFromSection', { courseStudentId });
-  if (!r.ok) { showToast(r.error||'ลบไม่ได้', true); return; }
-  showToast('ลบออกจากกลุ่มเรียนแล้ว');
-  loadSectionStudents();
+async function removeFromSection(courseStudentId) {
+  if (!confirm('ยืนยันนำออกจากกลุ่มเรียน?')) return;
+  const r = await callAPI('removeFromSection', { courseStudentId });
+  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด','err'); return; }
+  showToast('นำออกแล้ว','ok'); loadSectionStudents();
 }
 
-function renderAllStudents(filter = '') {
-  const list = document.getElementById('all-student-list');
-  let arr = allStudents;
-  if (filter) {
-    const q = filter.toLowerCase();
-    arr = arr.filter(s =>
-      (s.firstName||'').toLowerCase().includes(q) ||
-      (s.lastName||'').toLowerCase().includes(q) ||
-      (s.schoolStudentId||'').includes(q) ||
-      (s.nickname||'').toLowerCase().includes(q)
-    );
+function renderAllStudents(students) {
+  if (!students.length) {
+    document.getElementById('all-list').innerHTML = '<div class="empty"><div style="display:flex;justify-content:center"><i data-lucide="users"></i></div><p>ยังไม่มีนักเรียนในระบบ</p></div>';
+    lucide.createIcons(); return;
   }
-  if (!arr.length) { list.innerHTML = '<div class="empty">ไม่พบนักเรียน</div>'; return; }
-  list.innerHTML = arr.map(s => `
-    <div class="student-item">
-      <div class="stu-info">
-        <strong>${s.firstName} ${s.lastName}${s.nickname ? ' ('+s.nickname+')' : ''}</strong>
-        <span>${s.schoolStudentId||''} · ${s.gender||''}</span>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="showQR('${s.studentId}','${s.firstName} ${s.lastName}','${s.schoolStudentId||''}','${s.qrToken||''}',event)" title="QR บัตร">
-        <i data-lucide="id-card"></i>
-      </button>
-    </div>`).join('');
+  document.getElementById('all-list').innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody>${students.map(s => `
+        <tr>
+          <td class="td-id">${s.studentId}</td>
+          <td class="td-name">${s.prefix||''} ${s.firstName} ${s.lastName}${s.nickname?' ('+s.nickname+')':''}</td>
+          <td>${s.active!==false?'<span class="badge-active">ใช้งาน</span>':'<span class="badge-inactive">ไม่ใช้งาน</span>'}</td>
+          <td class="td-actions">
+            <button class="btn-icon" onclick="showQR('${s.studentId}','${s.firstName} ${s.lastName}')" title="QR"><i data-lucide="id-card"></i></button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
   lucide.createIcons();
 }
 
-function filterStudents() { renderAllStudents(document.getElementById('search-input').value); }
+function filterStudents(q, pane) {
+  const list = pane==='all' ? allStudents : sectionStudents;
+  const filtered = !q ? list : list.filter(s =>
+    (s.firstName+s.lastName+s.nickname+s.studentId).toLowerCase().includes(q.toLowerCase())
+  );
+  if (pane==='all') renderAllStudents(filtered);
+  else renderSectionStudents(filtered);
+}
 
 function openAddModal() {
-  ['add-sid','add-fname','add-lname','add-nick'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('add-gender').value = '';
-  openModal('modal-add');
+  ['f-id','f-fname','f-lname','f-nick'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('modal-add').classList.add('open');
   lucide.createIcons();
+  setTimeout(()=>document.getElementById('f-id').focus(),100);
 }
 
 async function saveStudent() {
-  const schoolStudentId = document.getElementById('add-sid').value.trim();
-  const firstName = document.getElementById('add-fname').value.trim();
-  const lastName  = document.getElementById('add-lname').value.trim();
-  const nickname  = document.getElementById('add-nick').value.trim();
-  const gender    = document.getElementById('add-gender').value;
-  if (!schoolStudentId || !firstName || !lastName) { showToast('กรุณากรอกรหัส ชื่อ และนามสกุล', true); return; }
-  const r = await callAPI('saveStudent', { schoolStudentId, firstName, lastName, nickname, gender });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่ม ' + firstName + ' ' + lastName + ' แล้ว');
-  closeModal('modal-add');
-  const all = await callAPI('getStudents');
-  if (all.ok) { allStudents = all.students; renderAllStudents(); }
+  const studentId = document.getElementById('f-id').value.trim();
+  const firstName = document.getElementById('f-fname').value.trim();
+  const lastName = document.getElementById('f-lname').value.trim();
+  if (!studentId||studentId.length!==5) { showToast('รหัสนักเรียนต้องเป็น 5 หลัก','err'); return; }
+  if (!firstName||!lastName) { showToast('กรุณากรอกชื่อและนามสกุล','err'); return; }
+  const r = await callAPI('saveStudent', {
+    studentId,
+    prefix: document.getElementById('f-prefix').value,
+    firstName, lastName,
+    nickname: document.getElementById('f-nick').value.trim()
+  });
+  if (!r.ok) { showToast(r.error||'บันทึกไม่ได้','err'); return; }
+  showToast('บันทึกนักเรียนแล้ว','ok');
+  document.getElementById('modal-add').classList.remove('open');
+  const studentsRes = await callAPI('getStudents');
+  if (studentsRes.ok) { allStudents = studentsRes.students||[]; renderAllStudents(allStudents); }
 }
 
 function openAddToSectionModal() {
-  selectedStudentId = null;
-  document.getElementById('modal-search').value = '';
-  document.getElementById('modal-stunum').value = (sectionStudents.length + 1) || 1;
-  document.getElementById('modal-selected').textContent = '';
+  if (!document.getElementById('section-select').value) { showToast('เลือกกลุ่มเรียนก่อน','err'); return; }
+  selectedStudentForSection = null;
+  document.getElementById('modal-search').value='';
+  document.getElementById('selected-hint').textContent='';
   renderModalStudents(allStudents);
-  openModal('modal-add-to-section');
+  document.getElementById('modal-add-section').classList.add('open');
   lucide.createIcons();
 }
 
-function renderModalStudents(arr) {
-  const list = document.getElementById('modal-student-list');
-  const inSection = new Set(sectionStudents.map(s => s.studentId));
-  const filtered = arr.filter(s => !inSection.has(s.studentId));
-  if (!filtered.length) { list.innerHTML = '<div class="empty">ไม่พบ</div>'; return; }
-  list.innerHTML = filtered.map(s => `
-    <div class="student-item ${selectedStudentId===s.studentId?'selected':''}"
-         onclick="selectStudent('${s.studentId}','${s.firstName} ${s.lastName}')">
-      <div class="stu-info">
-        <strong>${s.firstName} ${s.lastName}${s.nickname?' ('+s.nickname+')':''}</strong>
-        <span>${s.schoolStudentId||''}</span>
-      </div>
+function renderModalStudents(students) {
+  const list = document.getElementById('picker-list');
+  if (!students.length) { list.innerHTML = '<div class="loading" style="padding:16px">ไม่พบ</div>'; return; }
+  list.innerHTML = students.slice(0,40).map(s => `
+    <div class="picker-item ${selectedStudentForSection?.studentId===s.studentId?'selected':''}" onclick="selectStudent('${s.studentId}')">
+      <span>${s.prefix||''} ${s.firstName} ${s.lastName}</span>
+      <div class="p-id">${s.studentId}${s.nickname?' · '+s.nickname:''}</div>
     </div>`).join('');
 }
 
-function filterModalStudents() {
-  const q = document.getElementById('modal-search').value.toLowerCase();
-  const arr = q ? allStudents.filter(s =>
-    (s.firstName||'').toLowerCase().includes(q) ||
-    (s.lastName||'').toLowerCase().includes(q) ||
-    (s.schoolStudentId||'').includes(q)
-  ) : allStudents;
-  renderModalStudents(arr);
+function filterModalStudents(q) {
+  const filtered = !q ? allStudents : allStudents.filter(s =>
+    (s.firstName+s.lastName+s.studentId+s.nickname).toLowerCase().includes(q.toLowerCase())
+  );
+  renderModalStudents(filtered);
 }
 
-function selectStudent(id, name) {
-  selectedStudentId = id;
-  document.getElementById('modal-selected').textContent = '✓ เลือก: ' + name;
-  filterModalStudents();
+function selectStudent(studentId) {
+  selectedStudentForSection = allStudents.find(s=>s.studentId===studentId)||null;
+  const q = document.getElementById('modal-search').value;
+  const list = !q ? allStudents : allStudents.filter(s=>(s.firstName+s.lastName+s.studentId+s.nickname).toLowerCase().includes(q.toLowerCase()));
+  renderModalStudents(list);
+  document.getElementById('selected-hint').textContent = selectedStudentForSection
+    ? `เลือก: ${selectedStudentForSection.prefix||''} ${selectedStudentForSection.firstName} ${selectedStudentForSection.lastName}`
+    : '';
 }
 
 async function addToSection() {
+  if (!selectedStudentForSection) { showToast('เลือกนักเรียนก่อน','err'); return; }
   const sectionId = document.getElementById('section-select').value;
-  if (!sectionId) { showToast('กรุณาเลือกกลุ่มเรียนก่อน', true); return; }
-  if (!selectedStudentId) { showToast('กรุณาเลือกนักเรียนก่อน', true); return; }
-  const studentNumber = document.getElementById('modal-stunum').value;
-  const r = await callAPI('addStudentToSection', { courseSectionId: sectionId, studentId: selectedStudentId, studentNumber: studentNumber || '' });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มนักเรียนเข้ากลุ่มเรียนแล้ว');
-  closeModal('modal-add-to-section');
+  const r = await callAPI('addStudentToSection', { courseSectionId: sectionId, studentId: selectedStudentForSection.studentId });
+  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด','err'); return; }
+  showToast(`เพิ่ม ${selectedStudentForSection.firstName} แล้ว`,'ok');
+  document.getElementById('modal-add-section').classList.remove('open');
   loadSectionStudents();
 }
 
+// CSV Import
 function readFile(input) {
   const file = input.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => { document.getElementById('csv-input').value = e.target.result; };
-  reader.readAsText(file, 'UTF-8');
+  reader.onload = e => { parseCSV(e.target.result); input.value=''; };
+  reader.readAsText(file,'UTF-8');
 }
 
-function parseCSV() {
-  const raw = document.getElementById('csv-input').value.trim();
-  if (!raw) { showToast('กรุณาวางข้อมูล CSV', true); return; }
-  const lines = raw.split('\n').filter(l => l.trim());
-  parsedRows = [];
-  const tbody = document.getElementById('preview-body');
-  tbody.innerHTML = '';
-  let errCount = 0;
-  lines.forEach((line, i) => {
-    const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-    const clean = cols.map(c => c.trim().replace(/^["']|["']$/g, ''));
-    let studentNumber='', schoolStudentId='', firstName='', lastName='', nickname='', gender='', err='';
-    if (clean.length >= 6) [studentNumber, schoolStudentId, firstName, lastName, nickname, gender] = clean;
-    else if (clean.length === 5) [schoolStudentId, firstName, lastName, nickname, gender] = clean;
-    else if (clean.length === 4) [schoolStudentId, firstName, lastName, nickname] = clean;
-    else if (clean.length === 3) [schoolStudentId, firstName, lastName] = clean;
-    else { err = 'ข้อมูลน้อยเกินไป'; errCount++; }
-    if (!err && (!schoolStudentId || !firstName || !lastName)) { err = 'ขาดรหัสหรือชื่อ'; errCount++; }
-    const row = { studentNumber, schoolStudentId, firstName, lastName, nickname, gender, _err: err };
-    parsedRows.push(row);
-    const tr = document.createElement('tr');
-    if (err) tr.className = 'row-err';
-    tr.innerHTML = `<td>${i+1}</td><td>${schoolStudentId}</td><td>${firstName}</td><td>${lastName}</td><td>${nickname}</td><td>${gender}</td><td>${err||'✓'}</td>`;
-    tbody.appendChild(tr);
+function onDragOver(e) { e.preventDefault(); document.getElementById('drop-area').classList.add('drag'); }
+function onDragLeave(e) { document.getElementById('drop-area').classList.remove('drag'); }
+function onDrop(e) {
+  e.preventDefault(); document.getElementById('drop-area').classList.remove('drag');
+  const file = e.dataTransfer.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => parseCSV(ev.target.result);
+  reader.readAsText(file,'UTF-8');
+}
+
+let parsedRows = [];
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
+  parsedRows = lines.slice(1).map((line,i) => {
+    const vals = line.split(',').map(v=>v.trim().replace(/^"|"$/g,''));
+    const obj = { _line: i+2 };
+    headers.forEach((h,idx) => obj[h]=vals[idx]||'');
+    obj._errors = [];
+    if (!obj.studentid||obj.studentid.length!==5) obj._errors.push('รหัสต้อง 5 หลัก');
+    if (!obj.firstname) obj._errors.push('ไม่มีชื่อ');
+    if (!obj.lastname) obj._errors.push('ไม่มีนามสกุล');
+    return obj;
   });
-  const good = parsedRows.filter(r => !r._err).length;
-  document.getElementById('import-summary').innerHTML =
-    `พบ <strong>${parsedRows.length}</strong> แถว — นำเข้าได้ <strong style="color:var(--success)">${good}</strong> แถว${errCount?' — ผิดพลาด <strong style="color:var(--error)">'+errCount+'</strong> แถว':''}`;
-  document.getElementById('import-preview').style.display = '';
-  document.getElementById('btn-confirm-import').disabled = good === 0;
-  lucide.createIcons();
+  const preview = document.getElementById('import-preview');
+  const pt = document.getElementById('preview-table');
+  const errCount = parsedRows.filter(r=>r._errors.length).length;
+  document.getElementById('preview-summary').textContent = `ทั้งหมด ${parsedRows.length} แถว  |  ข้อผิดพลาด ${errCount} แถว  |  พร้อมนำเข้า ${parsedRows.length-errCount} แถว`;
+  pt.innerHTML = `<thead><tr><th>บรรทัด</th><th>รหัส</th><th>คำนำหน้า</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>หมายเหตุ</th></tr></thead>
+  <tbody>${parsedRows.map(r=>`
+    <tr class="${r._errors.length?'row-err':'row-ok'}">
+      <td>${r._line}</td>
+      <td>${r.studentid||'—'}</td>
+      <td>${r.prefix||''}</td>
+      <td>${r.firstname||'—'}</td>
+      <td>${r.lastname||'—'}</td>
+      <td>${r.nickname||''}</td>
+      <td class="row-err-msg">${r._errors.join(', ')}</td>
+    </tr>`).join('')}
+  </tbody>`;
+  preview.style.display=''; lucide.createIcons();
+}
+
+function clearImport() {
+  parsedRows=[]; document.getElementById('import-preview').style.display='none';
 }
 
 async function confirmImport() {
-  const good = parsedRows.filter(r => !r._err);
-  if (!good.length) return;
-  const sectionId = document.getElementById('import-section').value;
-  const btn = document.getElementById('btn-confirm-import');
-  btn.disabled = true; btn.textContent = 'กำลัง Import...';
-  const r = await callAPI('importStudents', { students: good, courseSectionId: sectionId || null });
-  btn.disabled = false;
-  btn.innerHTML = '<i data-lucide="upload"></i>Import เลย';
-  lucide.createIcons();
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast(`Import สำเร็จ: เพิ่ม ${r.added} คน, อัปเดต ${r.updated} คน`);
-  document.getElementById('csv-input').value = '';
-  document.getElementById('import-preview').style.display = 'none';
-  const all = await callAPI('getStudents');
-  if (all.ok) { allStudents = all.students; renderAllStudents(); }
-  if (sectionId) { document.getElementById('section-select').value = sectionId; loadSectionStudents(); }
+  const valid = parsedRows.filter(r=>!r._errors.length).map(r=>({
+    studentId: r.studentid, prefix: r.prefix||'', firstName: r.firstname, lastName: r.lastname, nickname: r.nickname||''
+  }));
+  if (!valid.length) { showToast('ไม่มีแถวที่นำเข้าได้','err'); return; }
+  const r = await callAPI('importStudents', { students: valid });
+  if (!r.ok) { showToast(r.error||'นำเข้าไม่ได้','err'); return; }
+  showToast(`นำเข้า ${valid.length} คน ✓`,'ok');
+  clearImport();
+  const studentsRes = await callAPI('getStudents');
+  if (studentsRes.ok) { allStudents = studentsRes.students||[]; renderAllStudents(allStudents); }
 }
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-bg').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
-});
+// QR Card
+function showQR(studentId, name) {
+  document.getElementById('qr-name').textContent = name;
+  document.getElementById('qr-id').textContent = studentId;
+  const container = document.getElementById('qr-container');
+  container.innerHTML = '';
+  new QRCode(container, { text: 'KHUNKHAB:S:' + studentId, width: 180, height: 180, colorDark: '#111827', colorLight: '#ffffff' });
+  document.getElementById('modal-qr').classList.add('open');
+  lucide.createIcons();
+}
 
-function showToast(msg, isErr=false) {
+function printQRCard() {
+  const name = document.getElementById('qr-name').textContent;
+  const id = document.getElementById('qr-id').textContent;
+  const qrCanvas = document.querySelector('#qr-container canvas');
+  if (!qrCanvas) return;
+  const dataUrl = qrCanvas.toDataURL();
+  const w = window.open('','_blank','width=400,height=500');
+  w.document.write(`<!DOCTYPE html><html><head><title>QR บัตรนักเรียน</title><style>
+    body{font-family:'Noto Sans Thai',sans-serif;text-align:center;padding:30px;margin:0}
+    img{display:block;margin:0 auto 10px}
+    h2{font-size:20px;margin:0 0 4px}p{font-size:14px;color:#666;margin:0}
+  </style></head><body>
+  <img src="${dataUrl}" width="200" height="200">
+  <h2>${name}</h2><p>${id}</p>
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function showToast(msg, type='') {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast' + (isErr ? ' err' : '');
+  t.textContent = msg; t.className = 'toast' + (type?' '+type:'');
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
+  setTimeout(()=>t.classList.remove('show'), 2500);
 }
 
 init();

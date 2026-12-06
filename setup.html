@@ -3,319 +3,311 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>คุณคาบ — ตั้งค่าระบบ</title>
+<title>คุณคาบ — ตั้งค่า</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
   :root {
-    --bg: #121212; --surface: #1E1E1E; --surface2: #2A2A2A;
-    --border: #333333; --border2: #444444;
-    --primary: #FF3D00; --primary-hover: #E63600;
-    --secondary: #00E5FF; --tertiary: #FFEA00;
-    --text: #FAFAFA; --text-muted: #B0B0B0; --text-dim: #757575;
-    --success: #00E676; --warning: #FFEA00; --error: #FF1744;
+    --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
+    --border: #E5E7EB; --border2: #D1D5DB;
+    --primary: #059669; --primary-hover: #047857; --primary-light: #ECFDF5;
+    --text: #111827; --text-muted: #6B7280; --text-dim: #9CA3AF;
+    --success: #10B981; --warning: #F59E0B; --error: #EF4444; --info: #3B82F6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Noto Sans Thai', 'Work Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  body { font-family: 'Noto Sans Thai','Work Sans',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
 
   .topbar {
     background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 0 20px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; display: flex; align-items: center; gap: 10px;
     height: 56px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
-  .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 4px; border-radius: 6px; transition: color 0.15s; }
-  .btn-back:hover { color: var(--text); }
+  .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
+  .btn-back:hover { background: var(--surface2); color: var(--text); }
   .btn-back i { width: 20px; height: 20px; }
-  .topbar-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.03em; flex: 1; display: flex; align-items: center; gap: 8px; }
-  .topbar-title i { width: 18px; height: 18px; color: var(--primary); }
+  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
 
-  .container { max-width: 720px; margin: 0 auto; padding: 20px 16px; }
+  .container { max-width: 760px; margin: 0 auto; padding: 16px; }
 
-  /* Step nav */
-  .steps { display: flex; gap: 0; border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; }
-  .step-btn {
-    flex: 1; padding: 10px 4px; text-align: center; background: var(--surface);
-    border: none; cursor: pointer; color: var(--text-dim);
-    border-right: 1px solid var(--border); transition: all 0.15s;
-    font-family: 'Noto Sans Thai', sans-serif;
+  /* Step navigator */
+  .steps-nav {
+    display: flex; align-items: center; gap: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 20px; overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }
-  .step-btn:last-child { border-right: none; }
-  .step-btn .num { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.03em; line-height: 1; }
-  .step-btn .label { display: block; font-size: 11px; margin-top: 2px; }
-  .step-btn.active { background: var(--primary); color: white; }
-  .step-btn.done { background: rgba(0,230,118,0.08); color: var(--success); border-color: rgba(0,230,118,0.2); }
-  .step-btn.done .num { color: var(--success); }
-  .step-btn:hover:not(.active):not(.done) { background: var(--surface2); color: var(--text); }
-
-  /* Cards */
-  .card { background: var(--surface); border: 1px solid var(--border); padding: 20px; margin-bottom: 14px; }
-  .card-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.03em; color: var(--text); margin-bottom: 4px; }
-  .card-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 18px; }
-
-  /* Form */
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 7px; }
-  .field input, .field select {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text); border-radius: 8px;
-    font-size: 14px; font-family: 'Noto Sans Thai', sans-serif; outline: none; transition: all 0.15s;
-    appearance: none;
+  .step-item { display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; padding: 4px 8px; border-radius: 8px; transition: background .15s; }
+  .step-item:hover { background: var(--surface2); }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue',sans-serif; font-size: 16px; color: var(--text-dim);
+    background: var(--surface2); flex-shrink: 0; transition: all .2s;
   }
-  .field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,61,0,0.12); }
-  .field select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23757575' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
-  }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .step-label { font-size: 13px; font-weight: 600; color: var(--text-muted); transition: color .15s; }
+  .step-item.active .step-num { background: var(--primary); border-color: var(--primary); color: white; }
+  .step-item.active .step-label { color: var(--primary); }
+  .step-item.done .step-num { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .step-item.done .step-label { color: var(--text-muted); }
+  .step-sep { width: 24px; height: 2px; background: var(--border); flex-shrink: 0; margin: 0 2px; }
+  .step-sep.done { background: var(--primary); opacity: .4; }
 
-  /* Checkbox */
-  .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-  .check-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
-  .check-row label { font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  /* Section card */
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .section-card h3 i { width: 16px; height: 16px; color: var(--primary); }
+
+  /* Form row */
+  .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .form-field { flex: 1; min-width: 140px; }
+  .form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 5px; }
+  .form-field input, .form-field select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
+    font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface2);
+    color: var(--text); outline: none; transition: border .15s;
+  }
+  .form-field input:focus, .form-field select:focus { border-color: var(--primary); background: var(--surface); }
+  .form-field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer; }
 
   /* Buttons */
   .btn {
-    padding: 9px 18px; border: none; cursor: pointer; font-size: 13px; font-weight: 600;
-    font-family: 'Noto Sans Thai', sans-serif; transition: all 0.15s; border-radius: 8px;
-    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
   }
   .btn i { width: 14px; height: 14px; }
   .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 16px rgba(255,61,0,0.3); }
-  .btn-secondary { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border2); }
-  .btn-secondary:hover { background: var(--surface); color: var(--text); }
-  .btn-danger { background: rgba(255,23,68,0.1); color: var(--error); border: 1px solid rgba(255,23,68,0.25); }
-  .btn-danger:hover { background: rgba(255,23,68,0.2); }
-  .btn-ghost { background: none; border: 1px solid var(--border2); color: var(--text-muted); }
-  .btn-ghost:hover { border-color: var(--secondary); color: var(--secondary); }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .btn-sm i { width: 12px; height: 12px; }
-  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
-  .actions-nav { display: flex; gap: 8px; justify-content: space-between; margin-top: 4px; }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+  .btn-secondary { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border2); }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .btn-add { margin-top: 6px; }
 
-  /* Item list */
-  .item-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
-  .item {
-    display: flex; align-items: center; padding: 11px 14px;
-    background: var(--surface2); border: 1px solid var(--border);
-    gap: 10px;
+  /* List items */
+  .item-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .item-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    transition: border-color .15s;
   }
-  .item-info { flex: 1; min-width: 0; }
-  .item-info strong { display: block; font-size: 14px; color: var(--text); font-weight: 500; }
-  .item-info span { font-size: 12px; color: var(--text-dim); font-family: 'Work Sans', monospace; }
+  .item-row:hover { border-color: var(--border2); }
+  .item-main { flex: 1; min-width: 0; }
+  .item-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .btn-del { background: none; border: none; cursor: pointer; color: var(--text-dim); padding: 5px; border-radius: 6px; display: flex; transition: all .15s; }
+  .btn-del:hover { background: #FEF2F2; color: var(--error); }
+  .btn-del i { width: 14px; height: 14px; }
 
-  /* Badges */
-  .badge { padding: 2px 8px; border-radius: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
-  .badge-active { background: rgba(0,230,118,0.12); color: var(--success); border: 1px solid rgba(0,230,118,0.3); }
-  .badge-inactive { background: var(--surface); color: var(--text-dim); border: 1px solid var(--border2); }
-  .badge-primary { background: rgba(255,61,0,0.12); color: var(--primary); border: 1px solid rgba(255,61,0,0.3); }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-active { background: var(--primary-light); color: var(--primary); }
+  .badge-inactive { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border2); }
+  .badge-info { background: #EFF6FF; color: var(--info); }
 
-  /* Panes */
-  .pane { display: none; }
-  .pane.active { display: block; }
-
-  /* Loading */
-  .loading { color: var(--text-dim); font-size: 13px; padding: 12px 0; }
-  .empty { color: var(--text-dim); font-size: 13px; padding: 12px 0; font-style: italic; }
+  /* Nav actions */
+  .nav-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
 
   /* Toast */
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    background: var(--surface2); border: 1px solid var(--border2); color: var(--text);
-    padding: 11px 20px; border-radius: 8px; font-size: 14px; z-index: 999;
-    opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap;
-  }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; background: var(--text); color: white; }
   .toast.show { opacity: 1; }
-  .toast.err { border-color: rgba(255,23,68,0.4); background: rgba(255,23,68,0.1); color: var(--error); }
-  .toast.ok { border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.08); color: var(--success); }
+  .toast.err { background: var(--error); }
+  .toast.ok  { background: var(--success); }
 
-  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  .loading { text-align: center; padding: 24px; color: var(--text-dim); font-size: 14px; }
+  .info-hint { font-size: 12px; color: var(--text-dim); margin-top: 8px; padding: 10px 12px; background: var(--surface2); border-radius: 8px; border-left: 3px solid var(--border2); }
+  .warn-hint { font-size: 12px; color: #92400E; margin-top: 8px; padding: 10px 12px; background: #FFFBEB; border-radius: 8px; border-left: 3px solid var(--warning); }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <button class="btn-back" onclick="window.location.href='dashboard.html'">
-    <i data-lucide="arrow-left"></i>
-  </button>
-  <div class="topbar-title"><i data-lucide="settings"></i>ตั้งค่าระบบ</div>
+  <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>
+  <div class="topbar-title">ตั้งค่าระบบ</div>
 </div>
 
 <div class="container">
-  <!-- Step nav -->
-  <div class="steps">
-    <button class="step-btn active" onclick="goStep(1)" id="s1">
-      <span class="num">1</span><span class="label">ปีการศึกษา</span>
-    </button>
-    <button class="step-btn" onclick="goStep(2)" id="s2">
-      <span class="num">2</span><span class="label">วิชา</span>
-    </button>
-    <button class="step-btn" onclick="goStep(3)" id="s3">
-      <span class="num">3</span><span class="label">กลุ่มเรียน</span>
-    </button>
-    <button class="step-btn" onclick="goStep(4)" id="s4">
-      <span class="num">4</span><span class="label">ช่วงเวลา</span>
-    </button>
-    <button class="step-btn" onclick="goStep(5)" id="s5">
-      <span class="num">5</span><span class="label">ตารางสอน</span>
-    </button>
+  <!-- Step navigator -->
+  <div class="steps-nav" id="steps-nav">
+    <div class="step-item active" id="step-btn-1" onclick="goStep(1)">
+      <div class="step-num">1</div>
+      <span class="step-label">ปีการศึกษา</span>
+    </div>
+    <div class="step-sep" id="sep-1"></div>
+    <div class="step-item" id="step-btn-2" onclick="goStep(2)">
+      <div class="step-num">2</div>
+      <span class="step-label">วิชา</span>
+    </div>
+    <div class="step-sep" id="sep-2"></div>
+    <div class="step-item" id="step-btn-3" onclick="goStep(3)">
+      <div class="step-num">3</div>
+      <span class="step-label">กลุ่มเรียน</span>
+    </div>
+    <div class="step-sep" id="sep-3"></div>
+    <div class="step-item" id="step-btn-4" onclick="goStep(4)">
+      <div class="step-num">4</div>
+      <span class="step-label">คาบเรียน</span>
+    </div>
+    <div class="step-sep" id="sep-4"></div>
+    <div class="step-item" id="step-btn-5" onclick="goStep(5)">
+      <div class="step-num">5</div>
+      <span class="step-label">ตารางสอน</span>
+    </div>
   </div>
 
-  <!-- STEP 1: ปีการศึกษา -->
-  <div class="pane active" id="pane1">
-    <div class="card">
-      <div class="card-title">ปีการศึกษา</div>
-      <p class="card-sub">กำหนดปีการศึกษาที่ใช้งานและวันเริ่มต้น-สิ้นสุด</p>
-      <div id="year-list" class="item-list"></div>
-      <div class="field"><label>ชื่อปีการศึกษา เช่น 2567, 2568</label>
-        <input type="text" id="year-name" placeholder="2568">
-      </div>
-      <div class="row">
-        <div class="field"><label>วันเริ่มต้น</label><input type="date" id="year-start"></div>
-        <div class="field"><label>วันสิ้นสุด</label><input type="date" id="year-end"></div>
-      </div>
-      <div class="check-row">
-        <input type="checkbox" id="year-active" checked>
-        <label for="year-active">ตั้งเป็นปีการศึกษาที่ใช้งานอยู่ (Active)</label>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="addYear()"><i data-lucide="plus"></i>เพิ่มปีการศึกษา</button>
-      </div>
-    </div>
-
-    <div class="card" id="semester-card" style="display:none">
-      <div class="card-title">เทอมการศึกษา</div>
-      <p class="card-sub">เพิ่มเทอมสำหรับปีการศึกษาที่เลือก</p>
-      <div class="field"><label>ปีการศึกษา</label><select id="sem-year"></select></div>
-      <div id="sem-list" class="item-list"></div>
-      <div class="row">
-        <div class="field">
-          <label>เทอมที่</label>
-          <select id="sem-num">
-            <option value="1">เทอม 1</option>
-            <option value="2">เทอม 2</option>
-            <option value="3">เทอม 3 (พิเศษ)</option>
+  <!-- Step 1: Academic Year & Semester -->
+  <div id="pane-1">
+    <div class="section-card">
+      <h3><i data-lucide="calendar"></i>ปีการศึกษา</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ปีการศึกษา (พ.ศ.)</label>
+          <input type="text" id="year-name" placeholder="เช่น 2567" maxlength="4">
+        </div>
+        <div class="form-field">
+          <label>สถานะ</label>
+          <select id="year-status">
+            <option value="active">ใช้งาน (active)</option>
+            <option value="upcoming">กำลังจะมา</option>
+            <option value="closed">ปิดแล้ว</option>
           </select>
         </div>
-        <div class="field" style="display:flex;align-items:flex-end">
-          <div class="check-row" style="margin-bottom:0">
-            <input type="checkbox" id="sem-active" checked>
-            <label for="sem-active">Active</label>
-          </div>
-        </div>
       </div>
-      <div class="row">
-        <div class="field"><label>วันเริ่มต้น</label><input type="date" id="sem-start"></div>
-        <div class="field"><label>วันสิ้นสุด</label><input type="date" id="sem-end"></div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="addSemester()"><i data-lucide="plus"></i>เพิ่มเทอม</button>
-      </div>
+      <button class="btn btn-primary btn-add" onclick="addYear()"><i data-lucide="plus"></i>เพิ่มปีการศึกษา</button>
+      <div class="item-list" id="year-list"></div>
     </div>
 
-    <div class="actions-nav">
-      <div></div>
-      <button class="btn btn-primary" onclick="goStep(2)">ถัดไป <i data-lucide="arrow-right"></i></button>
+    <div class="section-card">
+      <h3><i data-lucide="layers"></i>ภาคเรียน</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ปีการศึกษา</label>
+          <select id="sem-year"></select>
+        </div>
+        <div class="form-field">
+          <label>ภาคเรียนที่</label>
+          <select id="sem-num">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3 (พิเศษ)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>วันเริ่มต้น</label>
+          <input type="date" id="sem-start">
+        </div>
+        <div class="form-field">
+          <label>วันสิ้นสุด</label>
+          <input type="date" id="sem-end">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-add" onclick="addSemester()"><i data-lucide="plus"></i>เพิ่มภาคเรียน</button>
+      <div class="item-list" id="sem-list"></div>
     </div>
   </div>
 
-  <!-- STEP 2: วิชา -->
-  <div class="pane" id="pane2">
-    <div class="card">
-      <div class="card-title">วิชา</div>
-      <p class="card-sub">กำหนดรายวิชาที่สอนในโรงเรียน</p>
-      <div id="subject-list" class="item-list"></div>
-      <div class="row">
-        <div class="field"><label>รหัสวิชา</label><input type="text" id="sub-code" placeholder="ง21101"></div>
-        <div class="field"><label>ชื่อวิชา</label><input type="text" id="sub-name" placeholder="การงานอาชีพ 1"></div>
+  <!-- Step 2: Subjects -->
+  <div id="pane-2" style="display:none">
+    <div class="section-card">
+      <h3><i data-lucide="book-open"></i>รายวิชา</h3>
+      <div class="form-row">
+        <div class="form-field" style="max-width:120px">
+          <label>รหัสวิชา</label>
+          <input type="text" id="sub-code" placeholder="ง21101">
+        </div>
+        <div class="form-field">
+          <label>ชื่อวิชา</label>
+          <input type="text" id="sub-name" placeholder="การงานอาชีพ 1">
+        </div>
       </div>
-      <div class="row">
-        <div class="field">
+      <div class="form-row">
+        <div class="form-field">
           <label>ระดับชั้น</label>
           <select id="sub-grade">
-            <option value="">ทุกระดับ</option>
             <option>ม.1</option><option>ม.2</option><option>ม.3</option>
             <option>ม.4</option><option>ม.5</option><option>ม.6</option>
           </select>
         </div>
-        <div class="field"><label>หน่วยกิต</label>
-          <input type="number" id="sub-credit" placeholder="1" min="0.5" step="0.5" value="1">
+        <div class="form-field">
+          <label>หน่วยกิต</label>
+          <input type="number" id="sub-credit" value="1" min="0" max="10">
+        </div>
+        <div class="form-field">
+          <label>ชั่วโมง/สัปดาห์</label>
+          <input type="number" id="sub-hours" value="2" min="1" max="20">
         </div>
       </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="addSubject()"><i data-lucide="plus"></i>เพิ่มวิชา</button>
-      </div>
-    </div>
-    <div class="actions-nav">
-      <button class="btn btn-secondary" onclick="goStep(1)"><i data-lucide="arrow-left"></i>ย้อนกลับ</button>
-      <button class="btn btn-primary" onclick="goStep(3)">ถัดไป <i data-lucide="arrow-right"></i></button>
+      <button class="btn btn-primary btn-add" onclick="addSubject()"><i data-lucide="plus"></i>เพิ่มรายวิชา</button>
+      <div class="item-list" id="sub-list"></div>
     </div>
   </div>
 
-  <!-- STEP 3: กลุ่มเรียน -->
-  <div class="pane" id="pane3">
-    <div class="card">
-      <div class="card-title">กลุ่มเรียน</div>
-      <p class="card-sub">สร้างกลุ่มเรียนสำหรับแต่ละวิชา เช่น ง21101 ม.1/1</p>
-      <div id="section-list" class="item-list"></div>
-      <div class="row">
-        <div class="field"><label>วิชา</label><select id="sec-subject"></select></div>
-        <div class="field"><label>ปีการศึกษา</label><select id="sec-year" onchange="updateSecSem()"></select></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>เทอม</label><select id="sec-sem"></select></div>
-        <div class="field"><label>ชื่อกลุ่ม เช่น ม.1/1</label>
-          <input type="text" id="sec-name" placeholder="ม.1/1">
+  <!-- Step 3: Course Sections -->
+  <div id="pane-3" style="display:none">
+    <div class="section-card">
+      <h3><i data-lucide="users"></i>กลุ่มเรียน (CourseSection)</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>วิชา</label>
+          <select id="sec-subject"></select>
+        </div>
+        <div class="form-field">
+          <label>ภาคเรียน</label>
+          <select id="sec-sem"></select>
         </div>
       </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="addSection()"><i data-lucide="plus"></i>เพิ่มกลุ่มเรียน</button>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ชื่อกลุ่ม / Section</label>
+          <input type="text" id="sec-name" placeholder="เช่น ม.1/1 หรือ กลุ่ม A">
+        </div>
       </div>
-    </div>
-    <div class="actions-nav">
-      <button class="btn btn-secondary" onclick="goStep(2)"><i data-lucide="arrow-left"></i>ย้อนกลับ</button>
-      <button class="btn btn-primary" onclick="goStep(4)">ถัดไป <i data-lucide="arrow-right"></i></button>
-    </div>
-  </div>
-
-  <!-- STEP 4: ช่วงเวลา -->
-  <div class="pane" id="pane4">
-    <div class="card">
-      <div class="card-title">ช่วงเวลาเรียน</div>
-      <p class="card-sub">กำหนดคาบเรียนแต่ละคาบ เช่น คาบ 1 = 08:30–09:20</p>
-      <div id="slot-list" class="item-list"></div>
-      <div class="row">
-        <div class="field"><label>ชื่อคาบ</label><input type="text" id="slot-name" placeholder="คาบ 1"></div>
-        <div class="field"><label>ลำดับ</label><input type="number" id="slot-order" placeholder="1" min="1" value="1"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>เวลาเริ่ม</label><input type="time" id="slot-start" value="08:30"></div>
-        <div class="field"><label>เวลาสิ้นสุด</label><input type="time" id="slot-end" value="09:20"></div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-ghost btn-sm" onclick="loadDefaultSlots()">
-          <i data-lucide="list"></i>โหลดตัวอย่างคาบ 1–8
-        </button>
-        <button class="btn btn-primary" onclick="addSlot()"><i data-lucide="plus"></i>เพิ่มช่วงเวลา</button>
-      </div>
-    </div>
-    <div class="actions-nav">
-      <button class="btn btn-secondary" onclick="goStep(3)"><i data-lucide="arrow-left"></i>ย้อนกลับ</button>
-      <button class="btn btn-primary" onclick="goStep(5)">ถัดไป <i data-lucide="arrow-right"></i></button>
+      <button class="btn btn-primary btn-add" onclick="addSection()"><i data-lucide="plus"></i>เพิ่มกลุ่มเรียน</button>
+      <div class="item-list" id="sec-list"></div>
     </div>
   </div>
 
-  <!-- STEP 5: ตารางสอน -->
-  <div class="pane" id="pane5">
-    <div class="card">
-      <div class="card-title">ตารางสอน</div>
-      <p class="card-sub">กำหนดว่าสอนวิชาไหน วันอะไร คาบไหน</p>
-      <div id="schedule-list" class="item-list"></div>
-      <div class="field"><label>กลุ่มเรียน</label><select id="sch-section"></select></div>
-      <div class="row">
-        <div class="field">
-          <label>วันสอน</label>
+  <!-- Step 4: Time Slots -->
+  <div id="pane-4" style="display:none">
+    <div class="section-card">
+      <h3><i data-lucide="clock"></i>คาบเรียน (TimeSlot)</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>ชื่อคาบ</label>
+          <input type="text" id="slot-name" placeholder="เช่น คาบ 1">
+        </div>
+        <div class="form-field">
+          <label>เริ่ม</label>
+          <input type="time" id="slot-start">
+        </div>
+        <div class="form-field">
+          <label>สิ้นสุด</label>
+          <input type="time" id="slot-end">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-add" onclick="addSlot()"><i data-lucide="plus"></i>เพิ่มคาบ</button>
+        <button class="btn btn-secondary btn-add" onclick="loadDefaultSlots()"><i data-lucide="list"></i>ใช้คาบมาตรฐาน (8 คาบ)</button>
+      </div>
+      <div class="item-list" id="slot-list"></div>
+    </div>
+  </div>
+
+  <!-- Step 5: Schedule -->
+  <div id="pane-5" style="display:none">
+    <div class="section-card">
+      <h3><i data-lucide="calendar-days"></i>ตารางสอน</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>กลุ่มเรียน</label>
+          <select id="sch-section"></select>
+        </div>
+        <div class="form-field">
+          <label>วัน</label>
           <select id="sch-day">
             <option value="1">จันทร์</option>
             <option value="2">อังคาร</option>
@@ -326,21 +318,39 @@
             <option value="0">อาทิตย์</option>
           </select>
         </div>
-        <div class="field"><label>คาบ</label><select id="sch-slot"></select></div>
       </div>
-      <div class="field"><label>ห้องเรียน/สถานที่ (ไม่บังคับ)</label>
-        <input type="text" id="sch-location" placeholder="ห้อง 211">
+      <div class="form-row">
+        <div class="form-field">
+          <label>คาบเริ่ม</label>
+          <select id="sch-slot-start"></select>
+        </div>
+        <div class="form-field">
+          <label>คาบสิ้นสุด</label>
+          <select id="sch-slot-end"></select>
+        </div>
       </div>
-      <div class="actions">
-        <button class="btn btn-primary" onclick="addSchedule()"><i data-lucide="plus"></i>เพิ่มตารางสอน</button>
+      <div class="form-row">
+        <div class="form-field">
+          <label>สถานที่ (ไม่บังคับ)</label>
+          <input type="text" id="sch-loc" placeholder="เช่น ห้อง 213">
+        </div>
       </div>
+      <button class="btn btn-primary btn-add" onclick="addSchedule()"><i data-lucide="plus"></i>เพิ่มตารางสอน</button>
+      <div class="item-list" id="sch-list"></div>
     </div>
-    <div class="actions-nav">
-      <button class="btn btn-secondary" onclick="goStep(4)"><i data-lucide="arrow-left"></i>ย้อนกลับ</button>
-      <button class="btn btn-primary" onclick="finishSetup()">
-        <i data-lucide="check"></i>เสร็จสิ้น ไปหน้าหลัก
-      </button>
+
+    <div class="section-card" style="border-color:var(--primary);background:var(--primary-light)">
+      <h3 style="color:var(--primary)"><i data-lucide="check-circle-2"></i>เสร็จสิ้นการตั้งค่า</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">ตรวจสอบข้อมูลทั้งหมดเรียบร้อยแล้ว กดปุ่มด้านล่างเพื่อเริ่มใช้งานระบบ</p>
+      <button class="btn btn-primary" onclick="finishSetup()"><i data-lucide="check"></i>เริ่มใช้งานคุณคาบ</button>
     </div>
+  </div>
+
+  <!-- Nav buttons -->
+  <div class="nav-actions">
+    <button class="btn btn-secondary" id="btn-prev" onclick="goStep(currentStep-1)" style="display:none"><i data-lucide="arrow-left"></i>ย้อนกลับ</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary" id="btn-next" onclick="goStep(currentStep+1)">ถัดไป<i data-lucide="arrow-right"></i></button>
   </div>
 </div>
 
@@ -349,19 +359,18 @@
 <script>
 lucide.createIcons();
 const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
-const DAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const token = localStorage.getItem('kk_token');
+if (!token) location.href = 'index.html';
 
-let token = localStorage.getItem('kk_token');
-let data = { years:[], semesters:[], subjects:[], sections:[], slots:[], entries:[] };
-let currentStep = 1;
-
-if (!token) { location.href = 'index.html'; }
+let setupData = { years: [], semesters: [], subjects: [], sections: [], timeSlots: [], schedules: [] };
+let currentStep = 1; const TOTAL_STEPS = 5;
+const DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 
 async function callAPI(action, extra = {}) {
-  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook'];
+  const readActions = ['getBootstrap','getSetupData'];
   if (readActions.includes(action)) {
     const params = new URLSearchParams({ action, token });
-    Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object' ? JSON.stringify(v) : v));
+    Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object'?JSON.stringify(v):v));
     const r = await fetch(API_URL + '?' + params.toString());
     return r.json();
   } else {
@@ -372,8 +381,11 @@ async function callAPI(action, extra = {}) {
 
 async function loadData() {
   const r = await callAPI('getSetupData');
-  if (!r.ok) { showToast('โหลดข้อมูลไม่ได้: ' + (r.error||''), true); return; }
-  data = r;
+  if (!r.ok) { showToast('โหลดข้อมูลไม่ได้','err'); return; }
+  setupData = {
+    years: r.years||[], semesters: r.semesters||[], subjects: r.subjects||[],
+    sections: r.sections||[], timeSlots: r.timeSlots||[], schedules: r.schedules||[]
+  };
   renderAll();
 }
 
@@ -384,99 +396,87 @@ function renderAll() {
 }
 
 function goStep(n) {
+  if (n<1||n>TOTAL_STEPS) return;
   currentStep = n;
-  document.querySelectorAll('.pane').forEach((p,i) => p.classList.toggle('active', i+1===n));
-  document.querySelectorAll('.step-btn').forEach((b,i) => {
-    b.classList.remove('active','done');
-    if (i+1===n) b.classList.add('active');
-    else if (i+1<n) b.classList.add('done');
-  });
-  updateSelects();
+  for (let i=1;i<=TOTAL_STEPS;i++) {
+    document.getElementById('pane-'+i).style.display = i===n?'':'none';
+    const btn = document.getElementById('step-btn-'+i);
+    btn.classList.toggle('active', i===n);
+    btn.classList.toggle('done', i<n);
+    if (i<TOTAL_STEPS) {
+      const sep = document.getElementById('sep-'+i);
+      sep.classList.toggle('done', i<n);
+    }
+  }
+  document.getElementById('btn-prev').style.display = n>1 ? '' : 'none';
+  document.getElementById('btn-next').style.display = n<TOTAL_STEPS ? '' : 'none';
   lucide.createIcons();
 }
 
-// ─── YEAR ─────────────────────────────────────────────────────
+/* ── YEARS ── */
 function renderYears() {
-  const el = document.getElementById('year-list');
-  if (!data.years.length) { el.innerHTML = '<p class="empty">ยังไม่มีปีการศึกษา</p>'; return; }
-  el.innerHTML = data.years.map(y => `
-    <div class="item">
-      <div class="item-info">
-        <strong>ปีการศึกษา ${y.yearName||y.year||y.academicYearId}</strong>
-        <span>${y.startDate||''} – ${y.endDate||''}</span>
+  const list = document.getElementById('year-list');
+  if (!setupData.years.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีปีการศึกษา กรอกข้อมูลด้านบนแล้วกดเพิ่ม</p>'; return; }
+  list.innerHTML = setupData.years.map(y => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">ปีการศึกษา ${y.name||y.yearId}</div>
+        <div class="item-sub">${y.status==='active'?'<span class="badge badge-active">ใช้งาน</span>':y.status==='upcoming'?'<span class="badge badge-info">กำลังจะมา</span>':'<span class="badge badge-inactive">ปิด</span>'}</div>
       </div>
-      <span class="badge ${y.status==='active'?'badge-active':'badge-inactive'}">${y.status}</span>
-      <button class="btn btn-danger btn-sm" onclick="delItem('AcademicYears','academicYearId','${y.academicYearId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
+      <button class="btn-del" onclick="delItem('year','${y.yearId}')"><i data-lucide="x"></i></button>
     </div>`).join('');
-  document.getElementById('semester-card').style.display = data.years.length ? '' : 'none';
   lucide.createIcons();
 }
 
 async function addYear() {
-  const yearName = document.getElementById('year-name').value.trim();
-  if (!yearName) { showToast('กรุณาใส่ชื่อปีการศึกษา', true); return; }
-  const r = await callAPI('saveAcademicYear', {
-    yearName,
-    startDate: document.getElementById('year-start').value,
-    endDate:   document.getElementById('year-end').value,
-    setActive: document.getElementById('year-active').checked,
-  });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มปีการศึกษา ' + yearName + ' แล้ว');
-  document.getElementById('year-name').value = '';
+  const name = document.getElementById('year-name').value.trim();
+  const status = document.getElementById('year-status').value;
+  if (!name) { showToast('กรอกปีการศึกษา','err'); return; }
+  const r = await callAPI('addAcademicYear', { name, status });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  document.getElementById('year-name').value='';
+  showToast('เพิ่มปีการศึกษาแล้ว','ok');
   await loadData();
 }
 
-// ─── SEMESTER ─────────────────────────────────────────────────
+/* ── SEMESTERS ── */
 function renderSemesters() {
-  const el = document.getElementById('sem-list');
-  if (!data.semesters.length) { el.innerHTML = ''; return; }
-  el.innerHTML = data.semesters.map(s => {
-    const y = data.years.find(y => y.academicYearId === s.academicYearId);
-    return `<div class="item">
-      <div class="item-info">
-        <strong>เทอม ${s.semesterNumber||s.semester} ปี ${y?(y.yearName||y.year):s.academicYearId}</strong>
-        <span>${s.startDate||''} – ${s.endDate||''}</span>
+  const list = document.getElementById('sem-list');
+  if (!setupData.semesters.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีภาคเรียน</p>'; return; }
+  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.yearId]=y.name||y.yearId);
+  list.innerHTML = setupData.semesters.map(s => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">ภาคเรียน ${s.semesterNumber} / ${yearMap[s.academicYearId]||s.academicYearId}</div>
+        <div class="item-sub">${s.startDate||'—'} ถึง ${s.endDate||'—'}</div>
       </div>
-      <span class="badge ${s.status==='active'?'badge-active':'badge-inactive'}">${s.status}</span>
-      <button class="btn btn-danger btn-sm" onclick="delItem('Semesters','semesterId','${s.semesterId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
-    </div>`;
-  }).join('');
+      <button class="btn-del" onclick="delItem('semester','${s.semesterId}')"><i data-lucide="x"></i></button>
+    </div>`).join('');
   lucide.createIcons();
 }
 
 async function addSemester() {
   const academicYearId = document.getElementById('sem-year').value;
-  if (!academicYearId) { showToast('กรุณาเลือกปีการศึกษา', true); return; }
-  const r = await callAPI('saveSemester', {
-    academicYearId,
-    semesterNumber: document.getElementById('sem-num').value,
-    startDate:      document.getElementById('sem-start').value,
-    endDate:        document.getElementById('sem-end').value,
-    setActive:      document.getElementById('sem-active').checked,
-  });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มเทอมแล้ว');
-  await loadData();
+  const semesterNumber = document.getElementById('sem-num').value;
+  const startDate = document.getElementById('sem-start').value;
+  const endDate = document.getElementById('sem-end').value;
+  if (!academicYearId) { showToast('เลือกปีการศึกษา','err'); return; }
+  const r = await callAPI('addSemester', { academicYearId, semesterNumber, startDate, endDate });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  showToast('เพิ่มภาคเรียนแล้ว','ok'); await loadData();
 }
 
-// ─── SUBJECT ──────────────────────────────────────────────────
+/* ── SUBJECTS ── */
 function renderSubjects() {
-  const el = document.getElementById('subject-list');
-  if (!data.subjects.length) { el.innerHTML = '<p class="empty">ยังไม่มีวิชา</p>'; return; }
-  el.innerHTML = data.subjects.map(s => `
-    <div class="item">
-      <div class="item-info">
-        <strong>${s.subjectCode} ${s.subjectName}</strong>
-        <span>${s.defaultGradeLevel||'ทุกระดับ'} · ${s.credit} หน่วยกิต</span>
+  const list = document.getElementById('sub-list');
+  if (!setupData.subjects.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีรายวิชา</p>'; return; }
+  list.innerHTML = setupData.subjects.map(s => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">${s.subjectCode} — ${s.subjectName}</div>
+        <div class="item-sub">${s.defaultGradeLevel||''} · ${s.credit||0} หน่วยกิต · ${s.defaultHours||0} ชม./สัปดาห์</div>
       </div>
-      <button class="btn btn-danger btn-sm" onclick="delItem('Subjects','subjectId','${s.subjectId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
+      <button class="btn-del" onclick="delItem('subject','${s.subjectId}')"><i data-lucide="x"></i></button>
     </div>`).join('');
   lucide.createIcons();
 }
@@ -484,121 +484,104 @@ function renderSubjects() {
 async function addSubject() {
   const subjectCode = document.getElementById('sub-code').value.trim();
   const subjectName = document.getElementById('sub-name').value.trim();
-  if (!subjectCode||!subjectName) { showToast('กรุณาใส่รหัสและชื่อวิชา', true); return; }
-  const r = await callAPI('saveSubject', {
-    subjectCode, subjectName,
-    defaultGradeLevel: document.getElementById('sub-grade').value,
-    credit: document.getElementById('sub-credit').value,
-  });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มวิชา ' + subjectCode + ' แล้ว');
-  document.getElementById('sub-code').value = '';
-  document.getElementById('sub-name').value = '';
-  await loadData();
+  const defaultGradeLevel = document.getElementById('sub-grade').value;
+  const credit = document.getElementById('sub-credit').value;
+  const defaultHours = document.getElementById('sub-hours').value;
+  if (!subjectCode||!subjectName) { showToast('กรอกรหัสและชื่อวิชา','err'); return; }
+  const r = await callAPI('addSubject', { subjectCode, subjectName, defaultGradeLevel, credit: Number(credit), defaultHours: Number(defaultHours) });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  document.getElementById('sub-code').value=''; document.getElementById('sub-name').value='';
+  showToast('เพิ่มรายวิชาแล้ว','ok'); await loadData();
 }
 
-// ─── SECTION ──────────────────────────────────────────────────
+/* ── SECTIONS ── */
 function renderSections() {
-  const el = document.getElementById('section-list');
-  if (!data.sections.length) { el.innerHTML = '<p class="empty">ยังไม่มีกลุ่มเรียน</p>'; return; }
-  el.innerHTML = data.sections.map(s => {
-    const sub = data.subjects.find(x => x.subjectId === s.subjectId);
-    return `<div class="item">
-      <div class="item-info">
-        <strong>${sub?sub.subjectCode:''} ${s.sectionName}</strong>
-        <span>${sub?sub.subjectName:s.subjectId}</span>
+  const list = document.getElementById('sec-list');
+  if (!setupData.sections.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีกลุ่มเรียน</p>'; return; }
+  const subMap = {}; setupData.subjects.forEach(s=>subMap[s.subjectId]=s);
+  const semMap = {}; setupData.semesters.forEach(s=>semMap[s.semesterId]=s);
+  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.yearId]=y.name||y.yearId);
+  list.innerHTML = setupData.sections.map(s => {
+    const sub = subMap[s.subjectId]||{}; const sem = semMap[s.semesterId]||{};
+    return `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">${sub.subjectCode||''} ${s.sectionName}</div>
+        <div class="item-sub">${sub.subjectName||''} · ภาค ${sem.semesterNumber||'—'} / ${yearMap[sem.academicYearId]||'—'}</div>
       </div>
-      <span class="badge badge-primary">${s.status}</span>
-      <button class="btn btn-danger btn-sm" onclick="delItem('CourseSections','courseSectionId','${s.courseSectionId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
+      <button class="btn-del" onclick="delItem('section','${s.courseSectionId}')"><i data-lucide="x"></i></button>
     </div>`;
   }).join('');
   lucide.createIcons();
 }
 
 async function addSection() {
-  const subjectId      = document.getElementById('sec-subject').value;
-  const academicYearId = document.getElementById('sec-year').value;
-  const semesterId     = document.getElementById('sec-sem').value;
-  const sectionName    = document.getElementById('sec-name').value.trim();
-  if (!subjectId||!academicYearId||!semesterId||!sectionName) {
-    showToast('กรุณากรอกข้อมูลให้ครบ', true); return;
-  }
-  const r = await callAPI('saveCourseSection', { subjectId, academicYearId, semesterId, sectionName });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มกลุ่มเรียน ' + sectionName + ' แล้ว');
-  document.getElementById('sec-name').value = '';
-  await loadData();
+  const subjectId = document.getElementById('sec-subject').value;
+  const semesterId = document.getElementById('sec-sem').value;
+  const sectionName = document.getElementById('sec-name').value.trim();
+  if (!subjectId||!semesterId||!sectionName) { showToast('กรอกข้อมูลให้ครบ','err'); return; }
+  const r = await callAPI('addCourseSection', { subjectId, semesterId, sectionName });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  document.getElementById('sec-name').value='';
+  showToast('เพิ่มกลุ่มเรียนแล้ว','ok'); await loadData();
 }
 
-// ─── TIMESLOTS ────────────────────────────────────────────────
-const DEFAULT_SLOTS = [
-  {name:'คาบ 1',startTime:'08:30',endTime:'09:20',order:1},
-  {name:'คาบ 2',startTime:'09:20',endTime:'10:10',order:2},
-  {name:'คาบ 3',startTime:'10:10',endTime:'11:00',order:3},
-  {name:'คาบ 4',startTime:'11:00',endTime:'11:50',order:4},
-  {name:'คาบ 5',startTime:'12:40',endTime:'13:30',order:5},
-  {name:'คาบ 6',startTime:'13:30',endTime:'14:20',order:6},
-  {name:'คาบ 7',startTime:'14:20',endTime:'15:10',order:7},
-  {name:'คาบ 8',startTime:'15:10',endTime:'16:00',order:8},
-];
-
+/* ── TIME SLOTS ── */
 function renderSlots() {
-  const el = document.getElementById('slot-list');
-  if (!data.slots.length) { el.innerHTML = '<p class="empty">ยังไม่มีช่วงเวลา</p>'; return; }
-  const sorted = [...data.slots].sort((a,b) => Number(a.order)-Number(b.order));
-  el.innerHTML = sorted.map(s => `
-    <div class="item">
-      <div class="item-info">
-        <strong>${s.name}</strong>
-        <span>${s.startTime} – ${s.endTime}</span>
+  const list = document.getElementById('slot-list');
+  if (!setupData.timeSlots.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีคาบ กดปุ่ม "ใช้คาบมาตรฐาน" เพื่อใส่คาบ 8 คาบอัตโนมัติ</p>'; return; }
+  const sorted = [...setupData.timeSlots].sort((a,b)=>(a.order||0)-(b.order||0));
+  list.innerHTML = sorted.map(s => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">${s.name}</div>
+        <div class="item-sub">${s.startTime} — ${s.endTime}</div>
       </div>
-      <button class="btn btn-danger btn-sm" onclick="delItem('TimeSlots','timeSlotId','${s.timeSlotId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
+      <button class="btn-del" onclick="delItem('slot','${s.slotId}')"><i data-lucide="x"></i></button>
     </div>`).join('');
   lucide.createIcons();
 }
 
 async function addSlot() {
-  const name      = document.getElementById('slot-name').value.trim();
+  const name = document.getElementById('slot-name').value.trim();
   const startTime = document.getElementById('slot-start').value;
-  const endTime   = document.getElementById('slot-end').value;
-  const order     = document.getElementById('slot-order').value;
-  if (!name||!startTime||!endTime) { showToast('กรุณากรอกข้อมูลให้ครบ', true); return; }
-  const r = await callAPI('saveTimeSlot', { name, startTime, endTime, order });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่ม ' + name + ' แล้ว');
-  const nextOrder = Number(order) + 1;
-  document.getElementById('slot-order').value = nextOrder;
-  document.getElementById('slot-name').value = 'คาบ ' + nextOrder;
-  await loadData();
+  const endTime = document.getElementById('slot-end').value;
+  if (!name||!startTime||!endTime) { showToast('กรอกข้อมูลให้ครบ','err'); return; }
+  const r = await callAPI('addTimeSlot', { name, startTime, endTime });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  document.getElementById('slot-name').value=''; document.getElementById('slot-start').value=''; document.getElementById('slot-end').value='';
+  showToast('เพิ่มคาบแล้ว','ok'); await loadData();
 }
 
 async function loadDefaultSlots() {
-  if (!confirm('โหลดตัวอย่างคาบ 1-8 (08:30–16:00) ใช่ไหม?')) return;
-  for (const s of DEFAULT_SLOTS) await callAPI('saveTimeSlot', s);
-  showToast('โหลดตัวอย่างคาบสำเร็จ');
-  await loadData();
+  const defaults = [
+    {name:'คาบ 1',startTime:'08:00',endTime:'09:00'},{name:'คาบ 2',startTime:'09:00',endTime:'10:00'},
+    {name:'คาบ 3',startTime:'10:00',endTime:'11:00'},{name:'คาบ 4',startTime:'11:00',endTime:'12:00'},
+    {name:'คาบ 5',startTime:'13:00',endTime:'14:00'},{name:'คาบ 6',startTime:'14:00',endTime:'15:00'},
+    {name:'คาบ 7',startTime:'15:00',endTime:'16:00'},{name:'คาบ 8',startTime:'16:00',endTime:'17:00'}
+  ];
+  for (const s of defaults) await callAPI('addTimeSlot', s);
+  showToast('เพิ่มคาบมาตรฐาน 8 คาบ ✓','ok'); await loadData();
 }
 
-// ─── SCHEDULE ─────────────────────────────────────────────────
+/* ── SCHEDULE ── */
 function renderSchedule() {
-  const el = document.getElementById('schedule-list');
-  if (!data.entries.length) { el.innerHTML = '<p class="empty">ยังไม่มีตารางสอน</p>'; return; }
-  el.innerHTML = data.entries.map(e => {
-    const sec  = data.sections.find(s => s.courseSectionId===e.courseSectionId);
-    const sub  = sec ? data.subjects.find(x => x.subjectId===sec.subjectId) : null;
-    const slot = data.slots.find(s => s.timeSlotId===e.timeSlotId);
-    return `<div class="item">
-      <div class="item-info">
-        <strong>${DAY_NAMES[Number(e.dayOfWeek)]||e.dayOfWeek} · ${slot?slot.name:e.timeSlotId}</strong>
-        <span>${sub?sub.subjectCode:''} ${sec?sec.sectionName:''} ${e.locationId?'· '+e.locationId:''} ${slot?'· '+slot.startTime+'–'+slot.endTime:''}</span>
+  const list = document.getElementById('sch-list');
+  if (!setupData.schedules.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีตารางสอน</p>'; return; }
+  const subMap = {}; setupData.subjects.forEach(s=>subMap[s.subjectId]=s);
+  const secMap = {}; setupData.sections.forEach(s=>secMap[s.courseSectionId]=s);
+  const slotMap = {}; setupData.timeSlots.forEach(s=>slotMap[s.slotId]=s);
+  list.innerHTML = setupData.schedules.map(sch => {
+    const sec = secMap[sch.courseSectionId]||{};
+    const sub = subMap[sec.subjectId]||{};
+    const slotS = slotMap[sch.startSlotId]||{}; const slotE = slotMap[sch.endSlotId]||{};
+    return `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-name">${DAYS[sch.dayOfWeek]||'—'} · ${sub.subjectCode||''} ${sec.sectionName||''}</div>
+        <div class="item-sub">${slotS.name||''} ${slotS.startTime?'('+slotS.startTime:''} — ${slotE.endTime||''}) ${sch.location?'· '+sch.location:''}</div>
       </div>
-      <button class="btn btn-danger btn-sm" onclick="delItem('ScheduleEntries','scheduleEntryId','${e.scheduleEntryId}')">
-        <i data-lucide="x"></i>ลบ
-      </button>
+      <button class="btn-del" onclick="delItem('schedule','${sch.scheduleId}')"><i data-lucide="x"></i></button>
     </div>`;
   }).join('');
   lucide.createIcons();
@@ -606,68 +589,81 @@ function renderSchedule() {
 
 async function addSchedule() {
   const courseSectionId = document.getElementById('sch-section').value;
-  const dayOfWeek       = document.getElementById('sch-day').value;
-  const timeSlotId      = document.getElementById('sch-slot').value;
-  const locationText    = document.getElementById('sch-location').value.trim();
-  if (!courseSectionId||!timeSlotId) { showToast('กรุณาเลือกกลุ่มเรียนและคาบ', true); return; }
-  const r = await callAPI('saveScheduleEntry', { courseSectionId, dayOfWeek: Number(dayOfWeek), timeSlotId, locationId: locationText });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด', true); return; }
-  showToast('เพิ่มตารางสอนแล้ว');
-  document.getElementById('sch-location').value = '';
-  await loadData();
+  const dayOfWeek = document.getElementById('sch-day').value;
+  const startSlotId = document.getElementById('sch-slot-start').value;
+  const endSlotId = document.getElementById('sch-slot-end').value;
+  const location = document.getElementById('sch-loc').value.trim();
+  if (!courseSectionId||!startSlotId||!endSlotId) { showToast('กรอกข้อมูลให้ครบ','err'); return; }
+  const r = await callAPI('addScheduleEntry', { courseSectionId, dayOfWeek: Number(dayOfWeek), startSlotId, endSlotId, location });
+  if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
+  document.getElementById('sch-loc').value='';
+  showToast('เพิ่มตารางสอนแล้ว','ok'); await loadData();
 }
 
-// ─── Delete ───────────────────────────────────────────────────
-async function delItem(sheet, idField, idValue) {
-  if (!confirm('ลบข้อมูลนี้?')) return;
-  const r = await callAPI('deleteItem', { sheet, idField, idValue });
-  if (!r.ok) { showToast(r.error||'ลบไม่ได้', true); return; }
-  showToast('ลบแล้ว');
-  await loadData();
+/* ── DELETE ── */
+async function delItem(type, id) {
+  const labels = { year:'ปีการศึกษา', semester:'ภาคเรียน', subject:'รายวิชา', section:'กลุ่มเรียน', slot:'คาบ', schedule:'ตารางสอน' };
+  if (!confirm(`ยืนยันลบ ${labels[type]||type}?`)) return;
+  const actions = { year:'delAcademicYear', semester:'delSemester', subject:'delSubject', section:'delCourseSection', slot:'delTimeSlot', schedule:'delScheduleEntry' };
+  const idKeys = { year:'yearId', semester:'semesterId', subject:'subjectId', section:'courseSectionId', slot:'slotId', schedule:'scheduleId' };
+  const r = await callAPI(actions[type], { [idKeys[type]]: id });
+  if (!r.ok) { showToast(r.error||'ลบไม่ได้','err'); return; }
+  showToast('ลบแล้ว','ok'); await loadData();
 }
 
-// ─── Selects ──────────────────────────────────────────────────
+/* ── SELECT POPULATION ── */
 function updateSelects() {
-  document.getElementById('sem-year').innerHTML =
-    data.years.map(y => `<option value="${y.academicYearId}">ปี ${y.yearName||y.year}</option>`).join('') ||
-    '<option value="">ยังไม่มีปีการศึกษา</option>';
-  document.getElementById('sec-subject').innerHTML =
-    data.subjects.map(s => `<option value="${s.subjectId}">${s.subjectCode} ${s.subjectName}</option>`).join('') ||
-    '<option value="">ยังไม่มีวิชา</option>';
-  document.getElementById('sec-year').innerHTML =
-    data.years.map(y => `<option value="${y.academicYearId}">ปี ${y.yearName||y.year}</option>`).join('') ||
-    '<option value="">ยังไม่มีปีการศึกษา</option>';
+  // semester year select
+  const semYear = document.getElementById('sem-year');
+  semYear.innerHTML = setupData.years.length
+    ? setupData.years.map(y=>`<option value="${y.yearId}">${y.name||y.yearId}</option>`).join('')
+    : '<option value="">— ไม่มีปีการศึกษา —</option>';
+
+  // section subject/sem select
+  const secSub = document.getElementById('sec-subject');
+  secSub.innerHTML = setupData.subjects.length
+    ? setupData.subjects.map(s=>`<option value="${s.subjectId}">${s.subjectCode} ${s.subjectName}</option>`).join('')
+    : '<option value="">— เพิ่มรายวิชาก่อน —</option>';
   updateSecSem();
-  document.getElementById('sch-section').innerHTML =
-    data.sections.map(s => {
-      const sub = data.subjects.find(x => x.subjectId===s.subjectId);
-      return `<option value="${s.courseSectionId}">${sub?sub.subjectCode:''} ${s.sectionName}</option>`;
-    }).join('') || '<option value="">ยังไม่มีกลุ่มเรียน</option>';
-  const sorted = [...data.slots].sort((a,b) => Number(a.order)-Number(b.order));
-  document.getElementById('sch-slot').innerHTML =
-    sorted.map(s => `<option value="${s.timeSlotId}">${s.name} (${s.startTime}–${s.endTime})</option>`).join('') ||
-    '<option value="">ยังไม่มีช่วงเวลา</option>';
+
+  // schedule section select
+  const schSec = document.getElementById('sch-section');
+  schSec.innerHTML = setupData.sections.length
+    ? setupData.sections.map(s=>`<option value="${s.courseSectionId}">${s.sectionName}</option>`).join('')
+    : '<option value="">— เพิ่มกลุ่มเรียนก่อน —</option>';
+
+  // schedule slot selects
+  const slotStart = document.getElementById('sch-slot-start');
+  const slotEnd = document.getElementById('sch-slot-end');
+  const sorted = [...setupData.timeSlots].sort((a,b)=>(a.order||0)-(b.order||0));
+  const slotOptions = sorted.length
+    ? sorted.map(s=>`<option value="${s.slotId}">${s.name} (${s.startTime})</option>`).join('')
+    : '<option value="">— เพิ่มคาบก่อน —</option>';
+  slotStart.innerHTML = slotOptions;
+  slotEnd.innerHTML = sorted.length
+    ? sorted.map(s=>`<option value="${s.slotId}">${s.name} (${s.endTime})</option>`).join('')
+    : '<option value="">— เพิ่มคาบก่อน —</option>';
+  lucide.createIcons();
 }
 
 function updateSecSem() {
-  const yearId = document.getElementById('sec-year').value;
-  const sems = data.semesters.filter(s => s.academicYearId === yearId);
-  document.getElementById('sec-sem').innerHTML =
-    sems.map(s => `<option value="${s.semesterId}">เทอม ${s.semesterNumber||s.semester}</option>`).join('') ||
-    '<option value="">ยังไม่มีเทอม</option>';
+  const semSel = document.getElementById('sec-sem');
+  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.yearId]=y.name||y.yearId);
+  semSel.innerHTML = setupData.semesters.length
+    ? setupData.semesters.map(s=>`<option value="${s.semesterId}">ภาค ${s.semesterNumber} / ${yearMap[s.academicYearId]||'—'}</option>`).join('')
+    : '<option value="">— เพิ่มภาคเรียนก่อน —</option>';
 }
 
-function finishSetup() {
-  localStorage.removeItem('kk_bootstrap');
-  location.href = 'dashboard.html';
+async function finishSetup() {
+  showToast('บันทึกการตั้งค่าแล้ว ✓','ok');
+  setTimeout(()=>window.location.href='dashboard.html', 1000);
 }
 
-function showToast(msg, isErr=false) {
+function showToast(msg, type='') {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast' + (isErr ? ' err' : ' ok');
+  t.textContent = msg; t.className = 'toast' + (type?' '+type:'');
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2800);
+  setTimeout(()=>t.classList.remove('show'), 2500);
 }
 
 loadData();

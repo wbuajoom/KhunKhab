@@ -9,33 +9,47 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Noto Sans Thai', sans-serif; background: #f9fafb; color: #111827; }
 
-  /* Nav */
+  /* ─── Top Nav ─── */
   .nav {
     background: white;
     border-bottom: 1px solid #e5e7eb;
     padding: 0 20px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0;
     height: 56px;
     position: sticky; top: 0; z-index: 100;
   }
-  .nav-brand { font-weight: 700; font-size: 18px; color: #064e3b; }
-  .nav-user { font-size: 13px; color: #6b7280; display: flex; align-items: center; gap: 8px; }
+  .nav-brand { font-weight: 700; font-size: 18px; color: #064e3b; margin-right: 24px; white-space: nowrap; }
+
+  /* Desktop nav links */
+  .nav-links { display: flex; gap: 4px; flex: 1; }
+  .nav-link {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-link:hover { background: #f3f4f6; color: #111827; }
+  .nav-link.active { background: #d1fae5; color: #065f46; }
+
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .nav-user-name { font-size: 13px; color: #6b7280; }
   .btn-logout { background: none; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 12px; font-size: 12px; cursor: pointer; color: #6b7280; font-family: inherit; }
   .btn-logout:hover { border-color: #ef4444; color: #ef4444; }
-  .btn-setup { background: none; border: 1px solid #d1fae5; border-radius: 8px; padding: 4px 12px; font-size: 12px; cursor: pointer; color: #059669; font-family: inherit; text-decoration: none; }
-  .btn-setup:hover { background: #d1fae5; }
 
-  /* Main */
+  /* ─── Main ─── */
   .main { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
   .greeting { font-size: 20px; font-weight: 600; color: #111827; margin-bottom: 4px; }
   .date-label { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
-
-  /* Section */
   .section-title { font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
 
-  /* Period card */
+  /* ─── Period cards ─── */
   .period-card {
     background: white;
     border-radius: 16px;
@@ -45,41 +59,52 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.06);
     transition: all 0.15s;
   }
-  .period-card.current {
-    border-color: #10b981;
-    background: #f0fdf4;
-  }
+  .period-card.current { border-color: #10b981; background: #f0fdf4; }
   .period-card.past { opacity: 0.6; }
   .period-time { font-size: 13px; color: #6b7280; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
   .badge-now { background: #10b981; color: white; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
   .period-subject { font-size: 17px; font-weight: 600; color: #111827; margin-bottom: 4px; }
   .period-meta { font-size: 13px; color: #6b7280; margin-bottom: 16px; }
   .period-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn-action {
-    padding: 8px 16px;
-    border-radius: 10px;
-    border: none;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
+  .btn-action { padding: 8px 16px; border-radius: 10px; border: none; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
   .btn-primary { background: #10b981; color: white; }
   .btn-primary:hover { background: #059669; }
   .btn-secondary { background: #f3f4f6; color: #374151; }
   .btn-secondary:hover { background: #e5e7eb; }
 
-  /* Empty state */
-  .empty { text-align: center; padding: 48px 16px; color: #9ca3af; }
-  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  /* ─── Quick access grid (เมื่อไม่มีคาบ) ─── */
+  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px; }
+  .quick-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .quick-card:hover { border-color: #10b981; box-shadow: 0 2px 8px rgba(16,185,129,0.15); transform: translateY(-1px); }
+  .quick-icon { font-size: 28px; }
+  .quick-title { font-size: 15px; font-weight: 600; color: #111827; }
+  .quick-desc { font-size: 12px; color: #9ca3af; }
 
-  /* Skeleton */
+  /* ─── Empty state ─── */
+  .empty { text-align: center; padding: 32px 16px 16px; color: #9ca3af; }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-text { font-size: 15px; margin-bottom: 4px; color: #6b7280; }
+  .empty-sub { font-size: 13px; }
+
+  /* ─── Skeleton ─── */
   .skeleton { background: #e5e7eb; border-radius: 8px; animation: pulse 1.5s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
   .sk-card { height: 120px; border-radius: 16px; margin-bottom: 12px; }
 
-  /* Bottom nav (mobile) */
+  /* ─── Bottom nav (mobile only) ─── */
   .bottom-nav {
     display: none;
     position: fixed; bottom: 0; left: 0; right: 0;
@@ -89,27 +114,44 @@
     z-index: 100;
   }
   .bottom-nav-inner { display: flex; justify-content: space-around; }
-  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 16px; text-decoration: none; color: #9ca3af; font-size: 11px; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px; text-decoration: none; color: #9ca3af; font-size: 11px; }
   .nav-item.active { color: #10b981; }
   .nav-item span:first-child { font-size: 22px; }
 
+  /* ─── Responsive ─── */
   @media (max-width: 768px) {
+    .nav-links { display: none; }
     .bottom-nav { display: block; }
     .main { padding-bottom: 80px; }
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 400px) {
+    .quick-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
+<!-- Top Navigation -->
 <nav class="nav">
   <div class="nav-brand">📚 คุณคาบ</div>
-  <div class="nav-user">
-    <a href="setup.html" class="btn-setup">⚙️ ตั้งค่า</a>
-    <span id="nav-name">...</span>
+
+  <!-- Desktop nav links -->
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link active">🏠 วันนี้</a>
+    <a href="attendance.html" class="nav-link">✅ เช็กชื่อ</a>
+    <a href="scorebook.html" class="nav-link">📊 คะแนน</a>
+    <a href="students.html" class="nav-link">👨‍🎓 นักเรียน</a>
+    <a href="setup.html" class="nav-link">⚙️ ตั้งค่า</a>
+  </div>
+
+  <div class="nav-right">
+    <span class="nav-user-name" id="nav-name">...</span>
     <button class="btn-logout" onclick="logout()">ออก</button>
   </div>
 </nav>
 
+<!-- Main Content -->
 <main class="main">
   <div class="greeting" id="greeting">สวัสดี...</div>
   <div class="date-label" id="date-label">กำลังโหลด...</div>
@@ -119,8 +161,34 @@
     <div class="skeleton sk-card"></div>
     <div class="skeleton sk-card"></div>
   </div>
+
+  <!-- Quick access (แสดงเสมอ) -->
+  <div class="section-title" style="margin-top: 28px;">เมนูหลัก</div>
+  <div class="quick-grid">
+    <a href="attendance.html" class="quick-card">
+      <div class="quick-icon">✅</div>
+      <div class="quick-title">เช็กชื่อ</div>
+      <div class="quick-desc">บันทึกการเข้าเรียน</div>
+    </a>
+    <a href="scorebook.html" class="quick-card">
+      <div class="quick-icon">📊</div>
+      <div class="quick-title">บันทึกคะแนน</div>
+      <div class="quick-desc">งาน, ทดสอบ, คะแนน</div>
+    </a>
+    <a href="students.html" class="quick-card">
+      <div class="quick-icon">👨‍🎓</div>
+      <div class="quick-title">นักเรียน</div>
+      <div class="quick-desc">รายชื่อ, import</div>
+    </a>
+    <a href="setup.html" class="quick-card">
+      <div class="quick-icon">⚙️</div>
+      <div class="quick-title">ตั้งค่าระบบ</div>
+      <div class="quick-desc">ปี, เทอม, วิชา, ตาราง</div>
+    </a>
+  </div>
 </main>
 
+<!-- Bottom Nav (mobile) -->
 <nav class="bottom-nav">
   <div class="bottom-nav-inner">
     <a href="dashboard.html" class="nav-item active">
@@ -149,19 +217,19 @@ const name = localStorage.getItem('kk_name') || 'คุณครู';
 document.getElementById('nav-name').textContent = name;
 document.getElementById('greeting').textContent = 'สวัสดี ' + name;
 
-// Date
+// Date (Thai)
 const DOW = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const MONTHS = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const now = new Date();
-const dateStr = `วัน${DOW[now.getDay()]}ที่ ${now.getDate()} ${['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][now.getMonth()+1]} ${now.getFullYear()+543}`;
-document.getElementById('date-label').textContent = dateStr;
+document.getElementById('date-label').textContent =
+  `วัน${DOW[now.getDay()]}ที่ ${now.getDate()} ${MONTHS[now.getMonth()+1]} ${now.getFullYear()+543}`;
 
-// Load data
+// Load schedule
 async function load() {
   try {
     const res = await callAPI('getBootstrap');
     if (!res.ok) {
       if (res.error === 'Unauthorized') {
-        // Token หมดอายุ — ล้างแล้ว login ใหม่
         localStorage.clear();
         location.href = 'index.html';
         return;
@@ -179,7 +247,12 @@ async function load() {
 function renderSchedule(schedule) {
   const container = document.getElementById('schedule-container');
   if (!schedule || !schedule.entries || schedule.entries.length === 0) {
-    container.innerHTML = `<div class="empty"><div class="empty-icon">🎉</div><div>ไม่มีคาบสอนวันนี้</div></div>`;
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🎉</div>
+        <div class="empty-text">ไม่มีคาบสอนวันนี้</div>
+        <div class="empty-sub">ใช้เมนูหลักด้านล่างเพื่อเข้าถึงฟีเจอร์ต่างๆ</div>
+      </div>`;
     return;
   }
 
@@ -189,15 +262,13 @@ function renderSchedule(schedule) {
         ${e.startTime} – ${e.endTime}
         ${e.isCurrent ? '<span class="badge-now">คาบนี้</span>' : ''}
       </div>
-      <div class="period-subject">${e.subjectName || e.subjectCode}</div>
-      <div class="period-meta">${e.sectionName}${e.location ? ' · ' + e.location : ''}</div>
+      <div class="period-subject">${e.subjectName || e.subjectCode || 'วิชา'}</div>
+      <div class="period-meta">${e.sectionName || ''}${e.location ? ' · ' + e.location : ''}</div>
       <div class="period-actions">
-        <button class="btn-action btn-primary"
-          onclick="goAttendance('${e.courseSectionId}')">
+        <button class="btn-action btn-primary" onclick="go('attendance.html','${e.courseSectionId}')">
           ✅ เช็กชื่อ
         </button>
-        <button class="btn-action btn-secondary"
-          onclick="goScorebook('${e.courseSectionId}')">
+        <button class="btn-action btn-secondary" onclick="go('scorebook.html','${e.courseSectionId}')">
           📊 คะแนน
         </button>
       </div>
@@ -205,14 +276,9 @@ function renderSchedule(schedule) {
   `).join('');
 }
 
-function goAttendance(sectionId) {
-  localStorage.setItem('kk_current_section', sectionId);
-  window.location.href = 'attendance.html';
-}
-
-function goScorebook(sectionId) {
-  localStorage.setItem('kk_current_section', sectionId);
-  window.location.href = 'scorebook.html';
+function go(page, sectionId) {
+  if (sectionId) localStorage.setItem('kk_current_section', sectionId);
+  window.location.href = page;
 }
 
 function logout() {
@@ -221,20 +287,28 @@ function logout() {
 }
 
 async function callAPI(action, extra = {}) {
-  const token = localStorage.getItem('kk_token');
-  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook'];
+  const tok = localStorage.getItem('kk_token');
+  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
+  let res;
   if (readActions.includes(action)) {
-    const params = new URLSearchParams({ action, token });
+    const params = new URLSearchParams({ action, token: tok });
     Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object' ? JSON.stringify(v) : v));
-    const res = await fetch(API_URL + '?' + params.toString());
-    return res.json();
+    const r = await fetch(API_URL + '?' + params.toString());
+    res = await r.json();
+  } else {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action, token: tok, ...extra }),
+    });
+    res = await r.json();
   }
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ action, token, ...extra }),
-  });
-  return res.json();
+  if (!res.ok && res.error === 'Unauthorized') {
+    localStorage.clear();
+    location.href = 'index.html';
+    return res;
+  }
+  return res;
 }
 
 load();

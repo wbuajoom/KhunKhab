@@ -249,7 +249,10 @@ async function loadRoster() {
   document.getElementById('actions-bar').style.display = 'none';
 
   const r = await callAPI('getAttendanceRoster', { courseSectionId: sectionId });
-  if (!r.ok) { document.getElementById('roster-area').innerHTML = '<div class="loading">โหลดไม่ได้</div>'; return; }
+  if (!r.ok) {
+    document.getElementById('roster-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;
+    return;
+  }
   roster = r.students || [];
   localStatus = {};
   roster.forEach(s => { localStatus[s.studentId] = s.status || ''; });
@@ -352,7 +355,7 @@ function scanFrame() {
   if (!video.videoWidth) return;
   const canvas = document.getElementById('scanner-canvas');
   canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(video, 0, 0);
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const code = jsQR(img.data, img.width, img.height);
@@ -364,17 +367,23 @@ function scanFrame() {
 }
 
 async function handleQR(qrText) {
-  const r = await callAPI('resolveStudentQR', { qrToken: qrText, courseSectionId: document.getElementById('section-select').value });
-  if (!r.ok) { showToast('QR ไม่รู้จัก', 'err'); return; }
-  const { studentId, name } = r;
-  if (!localStatus[studentId] && localStatus[studentId] !== '') {
-    showToast(`${name} ไม่อยู่ในกลุ่มนี้`, 'err'); return;
+  // ค้นหาจาก local roster ก่อน — เร็วและไม่ต้องผ่าน API
+  const found = roster.find(s => s.qrToken === qrText);
+  if (found) {
+    setStatus(found.studentId, 'present');
+    scanCount++;
+    document.getElementById('scanner-count').textContent = `สแกนแล้ว ${scanCount} คน`;
+    showToast(`✓ ${found.firstName} ${found.lastName} — มา`, 'ok');
+    if (navigator.vibrate) navigator.vibrate(80);
+    return;
   }
-  setStatus(studentId, 'present');
-  scanCount++;
-  document.getElementById('scanner-count').textContent = `สแกนแล้ว ${scanCount} คน`;
-  showToast(`✓ ${name} — มา`, 'ok');
-  if (navigator.vibrate) navigator.vibrate(80);
+  // ไม่พบใน roster — ถามจาก API ว่านักเรียนคนนี้คือใคร
+  const r = await callAPI('resolveStudentQR', { qrToken: qrText, courseSectionId: document.getElementById('section-select').value });
+  if (!r.ok) {
+    showToast(`QR ไม่รู้จัก`, 'err');
+    return;
+  }
+  showToast(`${r.name} ไม่อยู่ในกลุ่มเรียนนี้`, 'err');
 }
 
 function showToast(msg, type='') {

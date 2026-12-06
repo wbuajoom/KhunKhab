@@ -244,7 +244,10 @@ async function loadScorebook() {
   localStorage.setItem('kk_current_section', sectionId);
   document.getElementById('score-area').innerHTML = '<div class="loading">กำลังโหลด...</div>';
   const r = await callAPI('getScorebook', { courseSectionId: sectionId });
-  if (!r.ok) { document.getElementById('score-area').innerHTML = '<div class="loading">โหลดไม่ได้</div>'; return; }
+  if (!r.ok) {
+    document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;
+    return;
+  }
   scoreData = r; dirtyScores = {}; updateDirtyUI();
   renderTabs(); renderScoreTable();
   document.getElementById('assign-tabs-area').style.display = scoreData.assignments?.length ? '' : 'none';

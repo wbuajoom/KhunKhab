@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ประวัติการเช็กชื่อ — คุณคาบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --primary: #0d9488;
+    --primary-light: #f0fdfa;
+    --primary-dark: #0f766e;
+    --surface: #fff;
+    --bg: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --present: #22c55e;
+    --absent:  #ef4444;
+    --leave:   #3b82f6;
+    --late:    #f59e0b;
+    --activity:#8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans Thai', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ─── Top Nav ─── */
+  .topnav {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topnav a { text-decoration: none; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .topnav a:hover { color: var(--primary); }
+  .topnav .sep { color: var(--border); }
+  .topnav .title { font-weight: 700; color: var(--text); font-size: 15px; }
+
+  /* ─── Layout ─── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ─── Filter Bar ─── */
+  .filter-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
+  .filter-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .filter-group select, .filter-group input {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 14px; color: var(--text); background: var(--bg);
+  }
+  .filter-group select:focus, .filter-group input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* ─── Summary Cards ─── */
+  .summary-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .summary-row { grid-template-columns: repeat(2, 1fr); } }
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; text-align: center;
+  }
+  .summary-card .s-num { font-size: 26px; font-weight: 800; }
+  .summary-card .s-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .s-present { color: var(--present); }
+  .s-absent  { color: var(--absent);  }
+  .s-leave   { color: var(--leave);   }
+  .s-late    { color: var(--late);    }
+  .s-activity{ color: var(--activity);}
+
+  /* ─── View Toggle ─── */
+  .view-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .view-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer; font-family: inherit; }
+  .view-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* ─── Session List (by-date view) ─── */
+  .session-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .session-header {
+    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    cursor: pointer; user-select: none;
+  }
+  .session-header:hover { background: var(--primary-light); }
+  .session-date { font-weight: 700; font-size: 15px; }
+  .session-meta { font-size: 13px; color: var(--text-muted); flex: 1; }
+  .session-pills { display: flex; gap: 6px; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .pill-p { background: #dcfce7; color: #16a34a; }
+  .pill-a { background: #fee2e2; color: #dc2626; }
+  .pill-l { background: #dbeafe; color: #2563eb; }
+  .pill-t { background: #fef3c7; color: #d97706; }
+  .session-body { display: none; padding: 0 16px 12px; }
+  .session-body.open { display: block; }
+  .session-body table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .session-body th { text-align: left; padding: 6px 8px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  .session-body td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; }
+
+  /* ─── Student Summary (by-student view) ─── */
+  .student-summary-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .student-summary-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .student-summary-table th { text-align: left; padding: 10px 14px; color: var(--text-muted); font-size: 12px; font-weight: 700; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .student-summary-table td { padding: 9px 14px; border-bottom: 1px solid #f1f5f9; }
+  .student-summary-table tr:last-child td { border-bottom: none; }
+  .student-summary-table tr:hover td { background: var(--primary-light); }
+  .bar-wrap { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 1px; min-width: 80px; }
+  .bar-seg { height: 100%; }
+
+  /* ─── Status badge ─── */
+  .status-p { background: #dcfce7; color: #16a34a; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+  .status-a { background: #fee2e2; color: #dc2626; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+  .status-l { background: #dbeafe; color: #2563eb; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+  .status-t { background: #fef3c7; color: #d97706; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+  .status-v { background: #ede9fe; color: #7c3aed; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+
+  /* ─── Loading / Empty ─── */
+  .loading { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .loading i { width: 36px; height: 36px; opacity: .3; margin-bottom: 8px; display: block; margin-inline: auto; }
+  .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px; height: 20px; margin: 8px 0; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ─── Toast ─── */
+  .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { padding: 10px 16px; border-radius: 10px; color: #fff; font-size: 14px; animation: slideIn .2s; }
+  .toast.ok  { background: #16a34a; }
+  .toast.err { background: #dc2626; }
+  @keyframes slideIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .container { padding: 12px; }
+    .filter-bar { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="topnav">
+  <a href="index.html"><i data-lucide="arrow-left"></i></a>
+  <span class="sep">/</span>
+  <span class="title">ประวัติการเช็กชื่อ</span>
+</nav>
+
+<div class="container">
+
+  <!-- Filter -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>กลุ่มเรียน</label>
+      <select id="section-select"><option value="">— เลือกกลุ่มเรียน —</option></select>
+    </div>
+    <div class="filter-group">
+      <label>จากวันที่</label>
+      <input type="date" id="date-from">
+    </div>
+    <div class="filter-group">
+      <label>ถึงวันที่</label>
+      <input type="date" id="date-to">
+    </div>
+    <button class="btn btn-primary" onclick="loadHistory()"><i data-lucide="search"></i>โหลดข้อมูล</button>
+    <button class="btn btn-secondary" onclick="exportCSV()"><i data-lucide="download"></i>CSV</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row" id="summary-row" style="display:none">
+    <div class="summary-card"><div class="s-num" id="sum-sessions">—</div><div class="s-label">คาบที่เช็ก</div></div>
+    <div class="summary-card"><div class="s-num s-present" id="sum-present">—</div><div class="s-label">มา</div></div>
+    <div class="summary-card"><div class="s-num s-absent" id="sum-absent">—</div><div class="s-label">ขาด</div></div>
+    <div class="summary-card"><div class="s-num s-leave" id="sum-leave">—</div><div class="s-label">ลา</div></div>
+    <div class="summary-card"><div class="s-num s-late" id="sum-late">—</div><div class="s-label">สาย</div></div>
+  </div>
+
+  <!-- View Toggle -->
+  <div class="view-toggle" id="view-toggle" style="display:none">
+    <button class="view-btn active" id="btn-bydate" onclick="switchView('date')">แบ่งตามวัน</button>
+    <button class="view-btn" id="btn-bystudent" onclick="switchView('student')">แบ่งตามนักเรียน</button>
+  </div>
+
+  <!-- Content -->
+  <div id="content">
+    <div class="loading" id="initial-msg">
+      <i data-lucide="calendar-search"></i>
+      <p>เลือกกลุ่มเรียนแล้วกด "โหลดข้อมูล"</p>
+    </div>
+  </div>
+
+</div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const TOKEN_KEY = 'kk_token';
+
+let currentView = 'date';
+let historyData = null; // { sessions: [...], records: [...], students: [...] }
+
+// ─── Auth ───────────────────────────────────────────────────
+function getToken() { return localStorage.getItem(TOKEN_KEY); }
+
+async function callAPI(action, params = {}) {
+  const token = getToken();
+  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents','getAttendanceHistory','getAttendanceSummary'];
+  if (readActions.includes(action)) {
+    const qs = new URLSearchParams({ action, token, ...params }).toString();
+    const r  = await fetch(API_URL + '?' + qs);
+    return r.json();
+  }
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action, token, ...params }),
+  });
+  return r.json();
+}
+
+// ─── Boot ───────────────────────────────────────────────────
+async function boot() {
+  if (!getToken()) { window.location.href = 'index.html'; return; }
+  lucide.createIcons();
+  const r = await callAPI('getBootstrap');
+  if (!r.ok) { window.location.href = 'index.html'; return; }
+
+  const sel = document.getElementById('section-select');
+  (r.mySections || []).forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.courseSectionId;
+    opt.textContent = `${s.subjectCode} ${s.sectionName}`;
+    sel.appendChild(opt);
+  });
+
+  // default dates: 60 days range
+  const today = new Date();
+  const from  = new Date(today); from.setDate(from.getDate() - 60);
+  document.getElementById('date-to').value   = fmtDate(today);
+  document.getElementById('date-from').value = fmtDate(from);
+
+  // รับ ?section= จาก URL แล้ว auto-select
+  const urlParams = new URLSearchParams(window.location.search);
+  const preSection = urlParams.get('section');
+  if (preSection) {
+    const sel = document.getElementById('section-select');
+    // รอ options โหลด แล้วเลือก
+    setTimeout(() => {
+      sel.value = preSection;
+      if (sel.value === preSection) loadHistory();
+    }, 100);
+  }
+
+  lucide.createIcons();
+}
+
+// ─── Load History ───────────────────────────────────────────
+async function loadHistory() {
+  const sectionId = document.getElementById('section-select').value;
+  if (!sectionId) { showToast('เลือกกลุ่มเรียนก่อน', 'err'); return; }
+
+  const dateFrom = document.getElementById('date-from').value;
+  const dateTo   = document.getElementById('date-to').value;
+
+  document.getElementById('content').innerHTML = `
+    <div class="loading">
+      <div class="skeleton" style="width:100%;height:60px;border-radius:14px"></div>
+      <div class="skeleton" style="width:100%;height:60px;border-radius:14px;margin-top:8px"></div>
+      <div class="skeleton" style="width:100%;height:60px;border-radius:14px;margin-top:8px"></div>
+    </div>`;
+  document.getElementById('summary-row').style.display = 'none';
+  document.getElementById('view-toggle').style.display = 'none';
+
+  const r = await callAPI('getAttendanceHistory', { courseSectionId: sectionId, dateFrom, dateTo });
+  if (!r.ok) { showToast(r.error || 'โหลดข้อมูลไม่สำเร็จ', 'err'); return; }
+
+  historyData = r;
+  updateSummary(r);
+  document.getElementById('summary-row').style.display = '';
+  document.getElementById('view-toggle').style.display = '';
+  renderView();
+}
+
+function updateSummary(r) {
+  document.getElementById('sum-sessions').textContent = r.sessions.length;
+  let p=0, a=0, l=0, t=0;
+  r.records.forEach(rec => {
+    if (rec.status === 'present')  p++;
+    else if (rec.status === 'absent')   a++;
+    else if (rec.status === 'leave')    l++;
+    else if (rec.status === 'late')     t++;
+  });
+  document.getElementById('sum-present').textContent = p;
+  document.getElementById('sum-absent').textContent  = a;
+  document.getElementById('sum-leave').textContent   = l;
+  document.getElementById('sum-late').textContent    = t;
+}
+
+// ─── Render View ────────────────────────────────────────────
+function switchView(v) {
+  currentView = v;
+  document.getElementById('btn-bydate').classList.toggle('active', v === 'date');
+  document.getElementById('btn-bystudent').classList.toggle('active', v === 'student');
+  renderView();
+}
+
+function renderView() {
+  if (!historyData) return;
+  if (currentView === 'date') renderByDate();
+  else renderByStudent();
+  lucide.createIcons();
+}
+
+// ── By Date ─────────────────────────────────────────────────
+function renderByDate() {
+  const { sessions, records, students } = historyData;
+  if (!sessions.length) {
+    document.getElementById('content').innerHTML = '<div class="loading"><i data-lucide="inbox"></i><p>ไม่มีข้อมูลในช่วงวันที่เลือก</p></div>';
+    lucide.createIcons(); return;
+  }
+
+  const stuMap = {};
+  students.forEach(s => { stuMap[s.studentId] = s; });
+
+  const recBySession = {};
+  records.forEach(r => {
+    if (!recBySession[r.sessionId]) recBySession[r.sessionId] = [];
+    recBySession[r.sessionId].push(r);
+  });
+
+  const thaiDays = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+  const html = sessions
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((ses, idx) => {
+      const recs = recBySession[ses.sessionId] || [];
+      const p = recs.filter(r=>r.status==='present').length;
+      const a = recs.filter(r=>r.status==='absent').length;
+      const l = recs.filter(r=>r.status==='leave').length;
+      const t = recs.filter(r=>r.status==='late').length;
+      const v = recs.filter(r=>r.status==='activity').length;
+
+      const d = new Date(ses.date);
+      const dayName = thaiDays[d.getDay()] || '';
+      const dateLabel = ses.date.split('-').reverse().join('/');
+
+      const recRows = recs
+        .sort((a,b) => {
+          const sa = stuMap[a.studentId]; const sb = stuMap[b.studentId];
+          return Number((sa||{}).studentNumber||0) - Number((sb||{}).studentNumber||0);
+        })
+        .map(r => {
+          const stu = stuMap[r.studentId] || {};
+          return `<tr>
+            <td>${stu.studentNumber||'—'}</td>
+            <td>${stu.firstName||''} ${stu.lastName||''}</td>
+            <td><span class="status-${r.status?.[0]||'?'}">${statusThai(r.status)}</span></td>
+            <td style="color:var(--text-muted);font-size:12px">${r.note||''}</td>
+          </tr>`;
+        }).join('');
+
+      return `<div class="session-card">
+        <div class="session-header" onclick="toggleSession('ses-${idx}')">
+          <span class="session-date">${dayName} ${dateLabel}</span>
+          <span class="session-meta">${recs.length} คน</span>
+          <span class="session-pills">
+            ${p ? `<span class="pill pill-p">มา ${p}</span>` : ''}
+            ${a ? `<span class="pill pill-a">ขาด ${a}</span>` : ''}
+            ${l ? `<span class="pill pill-l">ลา ${l}</span>`  : ''}
+            ${t ? `<span class="pill pill-t">สาย ${t}</span>` : ''}
+            ${v ? `<span class="pill" style="background:#ede9fe;color:#7c3aed">กิจกรรม ${v}</span>` : ''}
+          </span>
+          <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--text-muted)"></i>
+        </div>
+        <div class="session-body" id="ses-${idx}">
+          <table>
+            <thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead>
+            <tbody>${recRows || '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">ไม่มีข้อมูล</td></tr>'}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join('');
+
+  document.getElementById('content').innerHTML = html;
+  lucide.createIcons();
+}
+
+function toggleSession(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+// ── By Student ───────────────────────────────────────────────
+function renderByStudent() {
+  const { sessions, records, students } = historyData;
+  if (!students.length) {
+    document.getElementById('content').innerHTML = '<div class="loading"><i data-lucide="inbox"></i><p>ไม่มีข้อมูลนักเรียน</p></div>';
+    lucide.createIcons(); return;
+  }
+
+  const totalSessions = sessions.length;
+  const recByStu = {};
+  records.forEach(r => {
+    if (!recByStu[r.studentId]) recByStu[r.studentId] = [];
+    recByStu[r.studentId].push(r);
+  });
+
+  const rows = students.map(stu => {
+    const recs = recByStu[stu.studentId] || [];
+    const p = recs.filter(r=>r.status==='present').length;
+    const a = recs.filter(r=>r.status==='absent').length;
+    const l = recs.filter(r=>r.status==='leave').length;
+    const t = recs.filter(r=>r.status==='late').length;
+    const v = recs.filter(r=>r.status==='activity').length;
+    const pct = totalSessions > 0 ? Math.round(p / totalSessions * 100) : 0;
+
+    const barW = totalSessions > 0 ? 100 / totalSessions : 0;
+    const bar = `<div class="bar-wrap">
+      ${p ? `<div class="bar-seg" style="width:${p*barW}%;background:#22c55e"></div>` : ''}
+      ${l ? `<div class="bar-seg" style="width:${l*barW}%;background:#3b82f6"></div>` : ''}
+      ${t ? `<div class="bar-seg" style="width:${t*barW}%;background:#f59e0b"></div>` : ''}
+      ${v ? `<div class="bar-seg" style="width:${v*barW}%;background:#8b5cf6"></div>` : ''}
+      ${a ? `<div class="bar-seg" style="width:${a*barW}%;background:#ef4444"></div>` : ''}
+    </div>`;
+
+    return `<tr>
+      <td>${stu.studentNumber||'—'}</td>
+      <td>${stu.firstName} ${stu.lastName}</td>
+      <td style="color:var(--present);font-weight:700">${p}</td>
+      <td style="color:var(--absent);font-weight:700">${a}</td>
+      <td style="color:var(--leave);font-weight:700">${l}</td>
+      <td style="color:var(--late);font-weight:700">${t}</td>
+      <td style="font-weight:700">${pct}%</td>
+      <td>${bar}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="student-summary-table">
+      <table>
+        <thead><tr>
+          <th>#</th><th>ชื่อ-สกุล</th>
+          <th style="color:var(--present)">มา</th>
+          <th style="color:var(--absent)">ขาด</th>
+          <th style="color:var(--leave)">ลา</th>
+          <th style="color:var(--late)">สาย</th>
+          <th>เปอร์เซ็นต์</th>
+          <th style="min-width:100px">สัดส่วน</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  lucide.createIcons();
+}
+
+// ─── Export CSV ──────────────────────────────────────────────
+function exportCSV() {
+  if (!historyData) { showToast('โหลดข้อมูลก่อน', 'err'); return; }
+  const { sessions, records, students } = historyData;
+  const stuMap = {};
+  students.forEach(s => { stuMap[s.studentId] = s; });
+  const sesMap = {};
+  sessions.forEach(s => { sesMap[s.sessionId] = s; });
+
+  const rows = [['วันที่','เลขที่','ชื่อ','นามสกุล','สถานะ','หมายเหตุ']];
+  records
+    .sort((a,b) => {
+      const sa = sesMap[a.sessionId]||{}, sb = sesMap[b.sessionId]||{};
+      return sa.date.localeCompare(sb.date) || Number((stuMap[a.studentId]||{}).studentNumber||0) - Number((stuMap[b.studentId]||{}).studentNumber||0);
+    })
+    .forEach(r => {
+      const ses = sesMap[r.sessionId] || {};
+      const stu = stuMap[r.studentId] || {};
+      rows.push([ses.date||'', stu.studentNumber||'', stu.firstName||'', stu.lastName||'', statusThai(r.status), r.note||'']);
+    });
+
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'attendance_history.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Utils ───────────────────────────────────────────────────
+function fmtDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function statusThai(s) {
+  return { present:'มา', absent:'ขาด', leave:'ลา', late:'สาย', activity:'กิจกรรม' }[s] || s || '—';
+}
+
+function showToast(msg, type='ok') {
+  const wrap = document.getElementById('toast-wrap');
+  const el   = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+boot();
+</script>
+</body>
+</html>

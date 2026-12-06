@@ -175,6 +175,7 @@
     <button class="btn btn-secondary" onclick="bulkSet('present')"><i data-lucide="users"></i>มาทั้งหมด</button>
     <button class="btn btn-secondary" onclick="bulkSet('absent')"><i data-lucide="user-x"></i>ขาดทั้งหมด</button>
     <button class="btn btn-secondary" onclick="clearAll()"><i data-lucide="rotate-ccw"></i>ล้าง</button>
+    <button class="btn btn-secondary" onclick="goHistory()"><i data-lucide="history"></i>ประวัติ</button>
     <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
     <button class="btn btn-primary btn-save" id="btn-save" onclick="saveAttendance()" disabled>
       <i data-lucide="save"></i>บันทึก
@@ -329,6 +330,12 @@ async function saveAttendance() {
 }
 
 // QR Scanner
+function goHistory() {
+  const sectionId = document.getElementById('section-select').value;
+  const url = 'attendance-history.html' + (sectionId ? '?section=' + encodeURIComponent(sectionId) : '');
+  window.location.href = url;
+}
+
 function openScanner() {
   scanCount = 0; document.getElementById('scanner-count').textContent = 'สแกนแล้ว 0 คน';
   document.getElementById('scanner-overlay').classList.add('open');

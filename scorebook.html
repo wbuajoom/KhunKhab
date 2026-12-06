@@ -378,7 +378,17 @@ function scanFrame() {
 
 async function handleQR(qrText) {
   const sectionId = document.getElementById('section-select').value;
-  const r = await callAPI('resolveStudentQR', { qrToken: qrText, courseSectionId: sectionId });
+  // แยก payload ออกจาก prefix KHUNKHAB:S:
+  const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
+  // หาจาก local roster ก่อน (match qrToken หรือ studentId)
+  const students = scoreData?.students || [];
+  const localStudent = students.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
+  let r;
+  if (localStudent) {
+    r = { ok: true, studentId: localStudent.studentId, name: localStudent.firstName + ' ' + localStudent.lastName };
+  } else {
+    r = await callAPI('resolveStudentQR', { qrToken: payload, courseSectionId: sectionId });
+  }
   if (!r.ok) { showToast('QR ไม่รู้จัก', 'err'); return; }
   pendingScanStudent = r;
   closeScanner();

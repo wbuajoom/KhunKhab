@@ -367,8 +367,10 @@ function scanFrame() {
 }
 
 async function handleQR(qrText) {
-  // ค้นหาจาก local roster ก่อน — เร็วและไม่ต้องผ่าน API
-  const found = roster.find(s => s.qrToken === qrText);
+  // แยก payload ออกจาก prefix KHUNKHAB:S:
+  const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
+  // ค้นหาจาก local roster — match ทั้ง qrToken และ studentId (internal)
+  const found = roster.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
   if (found) {
     setStatus(found.studentId, 'present');
     scanCount++;

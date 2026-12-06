@@ -420,10 +420,10 @@ function renderYears() {
   list.innerHTML = setupData.years.map(y => `
     <div class="item-row">
       <div class="item-main">
-        <div class="item-name">ปีการศึกษา ${y.name||y.yearId}</div>
+        <div class="item-name">ปีการศึกษา ${y.name||y.yearName||y.year||y.academicYearId}</div>
         <div class="item-sub">${y.status==='active'?'<span class="badge badge-active">ใช้งาน</span>':y.status==='upcoming'?'<span class="badge badge-info">กำลังจะมา</span>':'<span class="badge badge-inactive">ปิด</span>'}</div>
       </div>
-      <button class="btn-del" onclick="delItem('year','${y.yearId}')"><i data-lucide="x"></i></button>
+      <button class="btn-del" onclick="delItem('year','${y.academicYearId||y.yearId}')"><i data-lucide="x"></i></button>
     </div>`).join('');
   lucide.createIcons();
 }
@@ -443,7 +443,7 @@ async function addYear() {
 function renderSemesters() {
   const list = document.getElementById('sem-list');
   if (!setupData.semesters.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีภาคเรียน</p>'; return; }
-  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.yearId]=y.name||y.yearId);
+  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.academicYearId||y.yearId]=y.name||y.yearName||y.year||y.academicYearId);
   list.innerHTML = setupData.semesters.map(s => `
     <div class="item-row">
       <div class="item-main">
@@ -570,7 +570,7 @@ function renderSchedule() {
   if (!setupData.schedules.length) { list.innerHTML = '<p class="info-hint">ยังไม่มีตารางสอน</p>'; return; }
   const subMap = {}; setupData.subjects.forEach(s=>subMap[s.subjectId]=s);
   const secMap = {}; setupData.sections.forEach(s=>secMap[s.courseSectionId]=s);
-  const slotMap = {}; setupData.timeSlots.forEach(s=>slotMap[s.slotId]=s);
+  const slotMap = {}; setupData.timeSlots.forEach(s=>{ slotMap[s.timeSlotId||s.slotId]=s; slotMap[s.slotId]=s; });
   list.innerHTML = setupData.schedules.map(sch => {
     const sec = secMap[sch.courseSectionId]||{};
     const sub = subMap[sec.subjectId]||{};
@@ -616,7 +616,7 @@ function updateSelects() {
   // semester year select
   const semYear = document.getElementById('sem-year');
   semYear.innerHTML = setupData.years.length
-    ? setupData.years.map(y=>`<option value="${y.yearId}">${y.name||y.yearId}</option>`).join('')
+    ? setupData.years.map(y=>`<option value="${y.academicYearId||y.yearId}">${y.name||y.yearName||y.year||y.academicYearId}</option>`).join('')
     : '<option value="">— ไม่มีปีการศึกษา —</option>';
 
   // section subject/sem select
@@ -637,18 +637,18 @@ function updateSelects() {
   const slotEnd = document.getElementById('sch-slot-end');
   const sorted = [...setupData.timeSlots].sort((a,b)=>(a.order||0)-(b.order||0));
   const slotOptions = sorted.length
-    ? sorted.map(s=>`<option value="${s.slotId}">${s.name} (${s.startTime})</option>`).join('')
+    ? sorted.map(s=>`<option value="${s.timeSlotId||s.slotId}">${s.name} (${s.startTime})</option>`).join('')
     : '<option value="">— เพิ่มคาบก่อน —</option>';
   slotStart.innerHTML = slotOptions;
   slotEnd.innerHTML = sorted.length
-    ? sorted.map(s=>`<option value="${s.slotId}">${s.name} (${s.endTime})</option>`).join('')
+    ? sorted.map(s=>`<option value="${s.timeSlotId||s.slotId}">${s.name} (${s.endTime})</option>`).join('')
     : '<option value="">— เพิ่มคาบก่อน —</option>';
   lucide.createIcons();
 }
 
 function updateSecSem() {
   const semSel = document.getElementById('sec-sem');
-  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.yearId]=y.name||y.yearId);
+  const yearMap = {}; setupData.years.forEach(y=>yearMap[y.academicYearId||y.yearId]=y.name||y.yearName||y.year||y.academicYearId);
   semSel.innerHTML = setupData.semesters.length
     ? setupData.semesters.map(s=>`<option value="${s.semesterId}">ภาค ${s.semesterNumber} / ${yearMap[s.academicYearId]||'—'}</option>`).join('')
     : '<option value="">— เพิ่มภาคเรียนก่อน —</option>';

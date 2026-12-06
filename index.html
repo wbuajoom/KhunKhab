@@ -64,27 +64,6 @@
   }
   .btn-google svg { flex-shrink: 0; }
 
-  .divider { text-align: center; color: var(--text-dim); font-size: 12px; margin: 16px 0; position: relative; }
-  .divider::before, .divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--border); }
-  .divider::before { left:0; } .divider::after { right:0; }
-
-  .field { margin-bottom: 12px; }
-  .field label { display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:5px; }
-  .field input {
-    width:100%; padding:10px 12px; border:1.5px solid var(--border2);
-    border-radius:8px; font-size:14px; font-family:'Noto Sans Thai',sans-serif;
-    outline:none; transition:border .15s; background:var(--surface2); color:var(--text);
-  }
-  .field input:focus { border-color:var(--primary); background:var(--surface); box-shadow:0 0 0 3px rgba(5,150,105,0.1); }
-
-  .btn-primary {
-    width:100%; padding:11px; border-radius:10px; border:none; cursor:pointer;
-    background:var(--primary); color:white; font-size:14px; font-weight:700;
-    font-family:'Noto Sans Thai',sans-serif; transition:all .15s;
-  }
-  .btn-primary:hover { background:var(--primary-hover); box-shadow:0 4px 12px rgba(5,150,105,0.3); }
-  .btn-primary:disabled { background:#A7F3D0; cursor:not-allowed; box-shadow:none; }
-
   .error-msg {
     margin-top: 12px; padding: 10px 12px; border-radius: 8px;
     background: #FEF2F2; border: 1px solid #FECACA; color: var(--error);
@@ -114,57 +93,48 @@
       เข้าสู่ระบบด้วย Google
     </button>
 
-    <div class="divider">หรือ</div>
-
-    <div class="field">
-      <label>Token (สำหรับทดสอบ)</label>
-      <input type="text" id="token-input" placeholder="วาง token ที่ได้จาก Google Apps Script">
-    </div>
-    <button class="btn-primary" onclick="loginToken()">เข้าสู่ระบบ</button>
     <div class="error-msg" id="error-msg"></div>
   </div>
 
   <div class="footer-note">คุณคาบ · ระบบจัดการห้องเรียนสำหรับครู</div>
 </div>
 
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 lucide.createIcons();
-const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const CLIENT_ID = '275550795528-l1ea3np27p8qfm0ls7mdc1tba2mct0dt.apps.googleusercontent.com';
+const API_URL   = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 
 if (localStorage.getItem('kk_token')) location.href = 'dashboard.html';
 
 function loginGoogle() {
-  const w = window.open(API_URL + '?action=getAuthUrl', '_blank', 'width=500,height=600');
-  window.addEventListener('message', e => {
-    if (e.data && e.data.type === 'KK_TOKEN') {
-      localStorage.setItem('kk_token', e.data.token);
-      location.href = 'dashboard.html';
-    }
-  }, { once: true });
+  if (!window.google) {
+    showError('Google Sign-In ยังโหลดไม่เสร็จ กรุณารอสักครู่แล้วลองใหม่');
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID,
+    callback: handleCredential,
+    ux_mode: 'popup'
+  });
+  google.accounts.id.prompt();
 }
 
-async function loginToken() {
-  const token = document.getElementById('token-input').value.trim();
-  if (!token) { showError('กรุณาใส่ token'); return; }
-  const btn = document.querySelector('.btn-primary');
-  btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+function handleCredential(response) {
+  const token = response.credential;
+  localStorage.setItem('kk_token', token);
   try {
-    const r = await fetch(API_URL + '?action=getBootstrap&token=' + encodeURIComponent(token));
-    const d = await r.json();
-    if (d.ok) {
-      localStorage.setItem('kk_token', token);
-      location.href = 'dashboard.html';
-    } else {
-      showError(d.error || 'Token ไม่ถูกต้อง');
-    }
-  } catch(e) { showError('เชื่อมต่อไม่ได้ กรุณาลองใหม่'); }
-  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    localStorage.setItem('kk_name',  payload.name  || payload.email);
+    localStorage.setItem('kk_email', payload.email);
+  } catch(_) {}
+  location.href = 'dashboard.html';
 }
 
 function showError(msg) {
   const el = document.getElementById('error-msg');
   el.textContent = msg; el.style.display = '';
-  setTimeout(() => el.style.display = 'none', 4000);
+  setTimeout(() => el.style.display = 'none', 5000);
 }
 </script>
 </body>

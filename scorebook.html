@@ -418,17 +418,41 @@ function showScoreInput(student) {
   if (navigator.vibrate) navigator.vibrate(100);
 }
 
-function confirmScanScore() {
+async function confirmScanScore() {
   if (!pendingScanStudent) return;
   const score = document.getElementById('scanner-score').value;
-  const key = currentAssignmentId + '_' + pendingScanStudent.studentId;
-  dirtyScores[key] = score;
+  if (score === '' || score === null) { showToast('กรุณาใส่คะแนน'); return; }
 
-  document.getElementById('scanner-input').style.display = 'none';
-  document.getElementById('scanner-status').textContent = '✅ บันทึก ' + pendingScanStudent.firstName + ': ' + score + ' คะแนน';
+  const student = pendingScanStudent;
+  const key = currentAssignmentId + '_' + student.studentId;
+
+  // บันทึกใน local state ก่อน
+  dirtyScores[key] = score;
   pendingScanStudent = null;
 
-  // Resume scanning
+  document.getElementById('scanner-input').style.display = 'none';
+  document.getElementById('scanner-status').textContent = '⏳ กำลังบันทึก ' + student.firstName + '...';
+
+  // Save ไปที่ server ทันที
+  try {
+    const res = await callAPI('saveScores', {
+      courseSectionId: currentSectionId,
+      scores: [{ assignmentId: currentAssignmentId, studentId: student.studentId, score: parseFloat(score) }]
+    });
+    if (!res.ok) throw new Error(res.error);
+
+    // อัพเดท scoreMap
+    scoreMap[key] = score;
+    delete dirtyScores[key];
+
+    document.getElementById('scanner-status').textContent =
+      '✅ ' + student.firstName + ' ได้ ' + score + ' คะแนน';
+    if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+  } catch(err) {
+    document.getElementById('scanner-status').textContent = '❌ บันทึกไม่ได้: ' + err.message;
+  }
+
+  // พร้อมสแกนคนต่อไป
   lastScanned = '';
 }
 

@@ -233,31 +233,25 @@ function renderDashboard(d) {
   const todayStr = now.toLocaleDateString('th-TH', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
   const nowMins = now.getHours() * 60 + now.getMinutes();
 
-  const slots = d.slots || [];
-  const entries = d.entries || [];
-  const sections = d.sections || [];
-  const subjects = d.subjects || [];
-  const attendance = d.attendanceSummary || {};
+  // getBootstrap คืน todaySchedule.entries (enriched) และ mySections
+  const todaySchedule = d.todaySchedule || {};
+  const mySections    = d.mySections    || [];
+  const attendance    = d.attendanceSummary || {};
 
-  const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
-  const slotMap = {}; slots.forEach(s => slotMap[s.timeSlotId] = s);
-  const secMap = {}; sections.forEach(s => secMap[s.courseSectionId] = s);
-
-  const todayEntries = entries.filter(e => Number(e.dayOfWeek) === todayDow)
-    .sort((a,b) => {
-      const sa = slotMap[a.timeSlotId]; const sb = slotMap[b.timeSlotId];
-      return (sa ? Number(sa.order||0) : 0) - (sb ? Number(sb.order||0) : 0);
-    });
+  // todaySchedule.entries มีข้อมูลครบแล้ว (subjectCode, subjectName, sectionName, startTime, endTime, isCurrent, isPast)
+  const todayEntries = (todaySchedule.entries || [])
+    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
 
   function minsOf(t) { if (!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; }
 
+  // isCurrent/isPast คำนวณจาก server แต่ server ใช้เวลา Bangkok ตอน deploy
+  // คำนวณใหม่ฝั่ง client เพื่อให้แม่นยำ
   let currentEntry = null, nextEntry = null;
   for (const e of todayEntries) {
-    const slot = slotMap[e.timeSlotId];
-    if (!slot) continue;
-    const s = minsOf(slot.startTime), en = minsOf(slot.endTime);
-    if (s <= nowMins && nowMins < en) { currentEntry = e; break; }
-    if (s > nowMins && !nextEntry) nextEntry = e;
+    if (!e.startTime || !e.endTime) continue;
+    const s = minsOf(e.startTime), en = minsOf(e.endTime);
+    if (s <= nowMins && nowMins < en) { currentEntry = e; }
+    else if (s > nowMins && !nextEntry) { nextEntry = e; }
   }
 
   let html = `<p style="font-size:13px;color:var(--text-dim);margin-bottom:16px">วัน${todayStr}</p>`;
@@ -269,20 +263,16 @@ function renderDashboard(d) {
   } else {
     html += `<div class="period-list">`;
     for (const e of todayEntries) {
-      const slot = slotMap[e.timeSlotId];
-      const sec = secMap[e.courseSectionId];
-      const sub = sec ? subMap[sec.subjectId] : null;
       const isCurrent = e === currentEntry;
-      const isNext = e === nextEntry;
-      const slotStart = slot?.startTime || '';
-      const slotEnd = slot?.endTime || '';
-      const hasAtt = attendance[e.courseSectionId + '_' + (now.toISOString().slice(0,10))];
-      const timeStr = slotStart && slotEnd ? `${slotStart} – ${slotEnd}` : (slot?.name || '');
+      const isNext    = e === nextEntry;
+      const timeStr   = e.startTime && e.endTime ? `${e.startTime} – ${e.endTime}` : '';
+      const todayISO  = now.toISOString().slice(0, 10);
+      const hasAtt    = attendance[e.courseSectionId + '_' + todayISO];
       html += `<div class="period-card${isCurrent?' current':isNext?' next':''}">
         <div class="period-time">${timeStr}</div>
         <div class="period-info">
-          <strong>${sub?.subjectCode || ''} ${sec?.sectionName || ''}${isCurrent?'<span class="chip-now">กำลังสอน</span>':''}</strong>
-          <span>${sub?.subjectName || ''} ${e.locationId ? '· ' + e.locationId : ''}</span>
+          <strong>${e.subjectCode || ''} ${e.sectionName || ''}${isCurrent?'<span class="chip-now">กำลังสอน</span>':''}</strong>
+          <span>${e.subjectName || ''}${e.location ? ' · ' + e.location : ''}</span>
         </div>
         <div class="period-actions">
           <a href="attendance.html?sectionId=${e.courseSectionId}" class="btn-sm btn-action">
@@ -295,8 +285,9 @@ function renderDashboard(d) {
   }
 
   // summary
-  const pendingAtt = todayEntries.filter(e => !attendance[e.courseSectionId + '_' + (now.toISOString().slice(0,10))]).length;
-  const pending = d.pendingWorkSummary || {};
+  const todayISO2  = now.toISOString().slice(0, 10);
+  const pendingAtt = todayEntries.filter(e => !attendance[e.courseSectionId + '_' + todayISO2]).length;
+  const pending    = d.pendingWorkSummary || {};
 
   html += `<div class="section-label">ภาพรวมวันนี้</div>`;
   html += `<div class="summary-grid">

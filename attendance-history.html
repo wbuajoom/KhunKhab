@@ -111,12 +111,35 @@
   /* ─── Student Summary (by-student view) ─── */
   .student-summary-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .student-summary-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .student-summary-table th { text-align: left; padding: 10px 14px; color: var(--text-muted); font-size: 12px; font-weight: 700; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .student-summary-table th {
+    text-align: left; padding: 10px 14px; color: var(--text-muted); font-size: 12px; font-weight: 700;
+    background: var(--bg); border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap; user-select: none;
+  }
+  .student-summary-table th:hover { color: var(--primary); }
+  .student-summary-table th.sort-asc::after  { content: ' ↑'; color: var(--primary); }
+  .student-summary-table th.sort-desc::after { content: ' ↓'; color: var(--primary); }
   .student-summary-table td { padding: 9px 14px; border-bottom: 1px solid #f1f5f9; }
   .student-summary-table tr:last-child td { border-bottom: none; }
-  .student-summary-table tr:hover td { background: var(--primary-light); }
+  .student-summary-table tbody tr { cursor: pointer; transition: background .12s; }
+  .student-summary-table tbody tr:hover td { background: var(--primary-light); }
+  .student-summary-table tbody tr.risk td { background: #fff7ed; }
+  .student-summary-table tbody tr.risk:hover td { background: #fed7aa; }
+  .student-summary-table tbody tr.danger td { background: #fef2f2; }
+  .student-summary-table tbody tr.danger:hover td { background: #fecaca; }
   .bar-wrap { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 1px; min-width: 80px; }
   .bar-seg { height: 100%; }
+  .pct-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pct-ok     { background: #dcfce7; color: #16a34a; }
+  .pct-risk   { background: #ffedd5; color: #c2410c; }
+  .pct-danger { background: #fee2e2; color: #b91c1c; }
+
+  /* ─── Detail drawer ─── */
+  .detail-row { display: none; }
+  .detail-row.open { display: table-row; }
+  .detail-cell { padding: 0 14px 14px; }
+  .detail-inner { background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+  .detail-inner .day-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .day-chip { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 
   /* ─── Status badge ─── */
   .status-p { background: #dcfce7; color: #16a34a; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
@@ -149,7 +172,7 @@
 
 <!-- Nav -->
 <nav class="topnav">
-  <a href="index.html"><i data-lucide="arrow-left"></i></a>
+  <a href="dashboard.html"><i data-lucide="arrow-left"></i></a>
   <span class="sep">/</span>
   <span class="title">ประวัติการเช็กชื่อ</span>
 </nav>
@@ -172,6 +195,7 @@
     </div>
     <button class="btn btn-primary" onclick="loadHistory()"><i data-lucide="search"></i>โหลดข้อมูล</button>
     <button class="btn btn-secondary" onclick="exportCSV()"><i data-lucide="download"></i>CSV</button>
+    <button class="btn btn-secondary" id="btn-csv-summary" onclick="exportCSVSummary()" style="display:none"><i data-lucide="download"></i>CSV สรุปรายคน</button>
   </div>
 
   <!-- Summary -->
@@ -309,6 +333,7 @@ function switchView(v) {
   currentView = v;
   document.getElementById('btn-bydate').classList.toggle('active', v === 'date');
   document.getElementById('btn-bystudent').classList.toggle('active', v === 'student');
+  document.getElementById('btn-csv-summary').style.display = v === 'student' ? '' : 'none';
   renderView();
 }
 
@@ -399,6 +424,10 @@ function toggleSession(id) {
 }
 
 // ── By Student ───────────────────────────────────────────────
+let stuSortCol  = 'pct';   // 'num','name','present','absent','leave','late','pct'
+let stuSortDir  = 'asc';   // 'asc'=น้อยไปมาก 'desc'=มากไปน้อย — ค่า default pct asc = มาน้อยขึ้นก่อน
+let openStuRows = new Set(); // studentIds with detail open
+
 function renderByStudent() {
   const { sessions, records, students } = historyData;
   if (!students.length) {
@@ -407,13 +436,16 @@ function renderByStudent() {
   }
 
   const totalSessions = sessions.length;
-  const recByStu = {};
+  const recByStu  = {};
   records.forEach(r => {
     if (!recByStu[r.studentId]) recByStu[r.studentId] = [];
     recByStu[r.studentId].push(r);
   });
+  const sesMap = {};
+  sessions.forEach(s => { sesMap[s.sessionId] = s; });
 
-  const rows = students.map(stu => {
+  // build stats per student
+  const stuStats = students.map(stu => {
     const recs = recByStu[stu.studentId] || [];
     const p = recs.filter(r=>r.status==='present').length;
     const a = recs.filter(r=>r.status==='absent').length;
@@ -421,47 +453,162 @@ function renderByStudent() {
     const t = recs.filter(r=>r.status==='late').length;
     const v = recs.filter(r=>r.status==='activity').length;
     const pct = totalSessions > 0 ? Math.round(p / totalSessions * 100) : 0;
+    return { ...stu, p, a, l, t, v, pct, recs };
+  });
 
-    const barW = totalSessions > 0 ? 100 / totalSessions : 0;
-    const bar = `<div class="bar-wrap">
-      ${p ? `<div class="bar-seg" style="width:${p*barW}%;background:#22c55e"></div>` : ''}
-      ${l ? `<div class="bar-seg" style="width:${l*barW}%;background:#3b82f6"></div>` : ''}
-      ${t ? `<div class="bar-seg" style="width:${t*barW}%;background:#f59e0b"></div>` : ''}
-      ${v ? `<div class="bar-seg" style="width:${v*barW}%;background:#8b5cf6"></div>` : ''}
-      ${a ? `<div class="bar-seg" style="width:${a*barW}%;background:#ef4444"></div>` : ''}
-    </div>`;
+  // sort
+  stuStats.sort((x, y) => {
+    let va, vb;
+    if (stuSortCol==='num')     { va=Number(x.studentNumber||0); vb=Number(y.studentNumber||0); }
+    else if (stuSortCol==='name')    { va=x.firstName; vb=y.firstName; }
+    else if (stuSortCol==='present') { va=x.p; vb=y.p; }
+    else if (stuSortCol==='absent')  { va=x.a; vb=y.a; }
+    else if (stuSortCol==='leave')   { va=x.l; vb=y.l; }
+    else if (stuSortCol==='late')    { va=x.t; vb=y.t; }
+    else                             { va=x.pct; vb=y.pct; } // pct
+    if (va < vb) return stuSortDir==='asc' ? -1 : 1;
+    if (va > vb) return stuSortDir==='asc' ?  1 : -1;
+    return 0;
+  });
 
-    return `<tr>
-      <td>${stu.studentNumber||'—'}</td>
-      <td>${stu.firstName} ${stu.lastName}</td>
-      <td style="color:var(--present);font-weight:700">${p}</td>
-      <td style="color:var(--absent);font-weight:700">${a}</td>
-      <td style="color:var(--leave);font-weight:700">${l}</td>
-      <td style="color:var(--late);font-weight:700">${t}</td>
-      <td style="font-weight:700">${pct}%</td>
-      <td>${bar}</td>
-    </tr>`;
+  const thCols = [
+    { key:'num',     label:'#' },
+    { key:'name',    label:'ชื่อ-สกุล' },
+    { key:'present', label:'มา',  color:'var(--present)' },
+    { key:'absent',  label:'ขาด', color:'var(--absent)'  },
+    { key:'leave',   label:'ลา',  color:'var(--leave)'   },
+    { key:'late',    label:'สาย', color:'var(--late)'    },
+    { key:'pct',     label:'%มา' },
+    { key:'',        label:'สัดส่วน' },
+  ];
+
+  const thHtml = thCols.map(c => {
+    if (!c.key) return `<th style="min-width:100px">สัดส่วน</th>`;
+    const cls = stuSortCol===c.key ? (stuSortDir==='asc'?'sort-asc':'sort-desc') : '';
+    const col = c.color ? `style="color:${c.color}"` : '';
+    return `<th class="${cls}" ${col} onclick="sortByStudent('${c.key}')">${c.label}</th>`;
   }).join('');
 
-  document.getElementById('content').innerHTML = `
+  const barW = totalSessions > 0 ? 100 / totalSessions : 0;
+
+  const rows = stuStats.map(stu => {
+    const pct    = stu.pct;
+    const riskCls = pct < 70 ? 'danger' : pct < 80 ? 'risk' : '';
+    const pctCls  = pct < 70 ? 'pct-danger' : pct < 80 ? 'pct-risk' : 'pct-ok';
+    const isOpen  = openStuRows.has(stu.studentId);
+
+    const bar = `<div class="bar-wrap">
+      ${stu.p ? `<div class="bar-seg" style="width:${stu.p*barW}%;background:#22c55e" title="มา ${stu.p}"></div>` : ''}
+      ${stu.l ? `<div class="bar-seg" style="width:${stu.l*barW}%;background:#3b82f6" title="ลา ${stu.l}"></div>` : ''}
+      ${stu.t ? `<div class="bar-seg" style="width:${stu.t*barW}%;background:#f59e0b" title="สาย ${stu.t}"></div>` : ''}
+      ${stu.v ? `<div class="bar-seg" style="width:${stu.v*barW}%;background:#8b5cf6" title="กิจ ${stu.v}"></div>` : ''}
+      ${stu.a ? `<div class="bar-seg" style="width:${stu.a*barW}%;background:#ef4444" title="ขาด ${stu.a}"></div>` : ''}
+    </div>`;
+
+    // detail: days sorted by date, only non-present
+    const badRecs = stu.recs
+      .filter(r => r.status !== 'present')
+      .sort((a,b) => {
+        const da = (sesMap[a.sessionId]||{}).date||'';
+        const db = (sesMap[b.sessionId]||{}).date||'';
+        return da.localeCompare(db);
+      });
+
+    const chipColors = { absent:'#fee2e2:#dc2626', leave:'#dbeafe:#2563eb', late:'#fef3c7:#d97706', activity:'#ede9fe:#7c3aed' };
+    const detailChips = badRecs.length === 0
+      ? '<span style="color:var(--text-muted)">มาครบทุกคาบ 🎉</span>'
+      : badRecs.map(r => {
+          const ses = sesMap[r.sessionId] || {};
+          const d   = ses.date ? ses.date.split('-').reverse().join('/') : '—';
+          const [bg,tc] = (chipColors[r.status]||'#f1f5f9:#374151').split(':');
+          const note = r.note ? ` (${r.note})` : '';
+          return `<span class="day-chip" style="background:${bg};color:${tc}">${d} ${statusThai(r.status)}${note}</span>`;
+        }).join('');
+
+    const mainRow = `<tr class="${riskCls}" onclick="toggleStuDetail('${stu.studentId}')">
+      <td>${stu.studentNumber||'—'}</td>
+      <td><strong>${stu.firstName} ${stu.lastName}</strong></td>
+      <td style="color:var(--present);font-weight:700">${stu.p}</td>
+      <td style="color:var(--absent);font-weight:700">${stu.a}</td>
+      <td style="color:var(--leave);font-weight:700">${stu.l}</td>
+      <td style="color:var(--late);font-weight:700">${stu.t}</td>
+      <td><span class="pct-badge ${pctCls}">${pct}%</span></td>
+      <td>${bar}</td>
+    </tr>`;
+
+    const detailRow = `<tr class="detail-row${isOpen?' open':''}" id="detail-${stu.studentId}">
+      <td class="detail-cell" colspan="8">
+        <div class="detail-inner">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">คาบที่ไม่ได้มา / ผิดปกติ (${badRecs.length} ครั้ง)</div>
+          <div class="day-list">${detailChips}</div>
+        </div>
+      </td>
+    </tr>`;
+
+    return mainRow + detailRow;
+  }).join('');
+
+  const dangerCount = stuStats.filter(s => s.pct < 70).length;
+  const riskCount   = stuStats.filter(s => s.pct >= 70 && s.pct < 80).length;
+  const legendHtml  = (dangerCount || riskCount) ? `
+    <div style="display:flex;gap:12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap">
+      ${dangerCount ? `<span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;background:#fecaca;border-radius:3px;display:inline-block"></span>มาน้อยกว่า 70% (${dangerCount} คน)</span>` : ''}
+      ${riskCount   ? `<span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;background:#fed7aa;border-radius:3px;display:inline-block"></span>มาน้อยกว่า 80% (${riskCount} คน)</span>` : ''}
+      <span style="color:var(--text-muted)">กดแถวเพื่อดูรายละเอียด</span>
+    </div>` : `<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">กดแถวเพื่อดูวันที่ขาด/ลา/สาย</div>`;
+
+  document.getElementById('content').innerHTML = legendHtml + `
     <div class="student-summary-table">
       <table>
-        <thead><tr>
-          <th>#</th><th>ชื่อ-สกุล</th>
-          <th style="color:var(--present)">มา</th>
-          <th style="color:var(--absent)">ขาด</th>
-          <th style="color:var(--leave)">ลา</th>
-          <th style="color:var(--late)">สาย</th>
-          <th>เปอร์เซ็นต์</th>
-          <th style="min-width:100px">สัดส่วน</th>
-        </tr></thead>
+        <thead><tr>${thHtml}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
   lucide.createIcons();
 }
 
+function sortByStudent(col) {
+  if (stuSortCol === col) stuSortDir = stuSortDir==='asc' ? 'desc' : 'asc';
+  else { stuSortCol = col; stuSortDir = col==='pct'||col==='absent' ? 'asc' : 'desc'; }
+  renderByStudent();
+}
+
+function toggleStuDetail(studentId) {
+  if (openStuRows.has(studentId)) openStuRows.delete(studentId);
+  else openStuRows.add(studentId);
+  const row = document.getElementById('detail-' + studentId);
+  if (row) row.classList.toggle('open', openStuRows.has(studentId));
+}
+
 // ─── Export CSV ──────────────────────────────────────────────
+function exportCSVSummary() {
+  if (!historyData) { showToast('โหลดข้อมูลก่อน', 'err'); return; }
+  const { sessions, records, students } = historyData;
+  const totalSessions = sessions.length;
+  const recByStu = {};
+  records.forEach(r => {
+    if (!recByStu[r.studentId]) recByStu[r.studentId] = [];
+    recByStu[r.studentId].push(r);
+  });
+  const rows = [['เลขที่','ชื่อ','นามสกุล','มา','ขาด','ลา','สาย','กิจกรรม','%มา','คาบทั้งหมด']];
+  students.sort((a,b)=>Number(a.studentNumber||0)-Number(b.studentNumber||0)).forEach(stu => {
+    const recs = recByStu[stu.studentId] || [];
+    const p = recs.filter(r=>r.status==='present').length;
+    const a = recs.filter(r=>r.status==='absent').length;
+    const l = recs.filter(r=>r.status==='leave').length;
+    const t = recs.filter(r=>r.status==='late').length;
+    const v = recs.filter(r=>r.status==='activity').length;
+    const pct = totalSessions > 0 ? Math.round(p/totalSessions*100) : 0;
+    rows.push([stu.studentNumber||'', stu.firstName||'', stu.lastName||'', p, a, l, t, v, pct+'%', totalSessions]);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a2   = document.createElement('a');
+  a2.href = url; a2.download = 'attendance_summary.csv'; a2.click();
+  URL.revokeObjectURL(url);
+}
+
 function exportCSV() {
   if (!historyData) { showToast('โหลดข้อมูลก่อน', 'err'); return; }
   const { sessions, records, students } = historyData;

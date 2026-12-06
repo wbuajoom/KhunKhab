@@ -64,6 +64,7 @@
     font-size: 12px; cursor: pointer; font-family: inherit; background: white;
     transition: all 0.1s;
   }
+  .student-card.unset { border-left: 3px solid #e5e7eb; opacity: 0.75; }
   .s-btn.active-present { background: #dcfce7; border-color: #10b981; color: #065f46; font-weight: 600; }
   .s-btn.active-absent  { background: #fee2e2; border-color: #ef4444; color: #991b1b; font-weight: 600; }
   .s-btn.active-leave   { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 600; }
@@ -218,7 +219,7 @@ function renderRoster() {
     return;
   }
   container.innerHTML = roster.map((s, i) => `
-    <div class="student-card" id="card-${s.studentId}">
+    <div class="student-card ${!s.status ? 'unset' : ''}" id="card-${s.studentId}">
       <div class="stu-num">${s.studentNumber || i+1}</div>
       <div class="stu-info">
         <div class="stu-name">${s.firstName} ${s.lastName}</div>
@@ -240,12 +241,11 @@ function setStatus(studentId, status) {
   stu.status = status;
   isDirty = true;
 
-  // Update just this card's buttons
   const card = document.getElementById('card-' + studentId);
   if (card) {
+    card.classList.remove('unset');
     card.querySelectorAll('.s-btn').forEach(btn => btn.className = 's-btn');
     const map = { present: 'active-present', absent: 'active-absent', leave: 'active-leave', late: 'active-late' };
-    const labels = ['มา','ขาด','ลา','สาย'];
     const statuses = ['present','absent','leave','late'];
     card.querySelectorAll('.s-btn').forEach((btn, i) => {
       if (statuses[i] === status) btn.classList.add(map[status]);
@@ -277,15 +277,25 @@ async function saveAttendance() {
   btn.textContent = 'กำลังบันทึก...';
 
   try {
-    const records = roster.map(s => ({
-      studentId: s.studentId,
-      status: s.status,
-      method: 'manual',
-    }));
+    const records = roster
+      .filter(s => s.status)   // ส่งเฉพาะที่เลือกสถานะแล้ว
+      .map(s => ({
+        studentId: s.studentId,
+        status: s.status,
+        method: 'manual',
+      }));
+    if (!records.length) {
+      showToast('⚠️ ยังไม่ได้เลือกสถานะนักเรียนคนใดเลย');
+      btn.disabled = false;
+      btn.textContent = 'บันทึกการเช็กชื่อ';
+      return;
+    }
+    const unset = roster.length - records.length;
     const res = await callAPI('saveAttendance', { courseSectionId: currentSectionId, records });
     if (!res.ok) throw new Error(res.error);
     isDirty = false;
-    showToast(`✅ บันทึกแล้ว ${res.saved} คน`);
+    const unsetMsg = unset > 0 ? ` (ยังไม่ได้เลือก ${unset} คน)` : '';
+    showToast(`✅ บันทึกแล้ว ${res.saved} คน${unsetMsg}`);
   } catch(err) {
     showToast('❌ ' + err.message);
   } finally {

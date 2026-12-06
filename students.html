@@ -363,8 +363,8 @@ async function loadSectionStudents() {
   if (!sectionId) { document.getElementById('section-list').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูรายชื่อ</div>'; return; }
   localStorage.setItem('kk_current_section', sectionId);
   document.getElementById('section-list').innerHTML = '<div class="loading">กำลังโหลด...</div>';
-  const r = await callAPI('getAttendanceRoster', { courseSectionId: sectionId });
-  if (!r.ok) { document.getElementById('section-list').innerHTML = '<div class="loading">โหลดไม่ได้</div>'; return; }
+  const r = await callAPI('getStudents', { courseSectionId: sectionId });
+  if (!r.ok) { document.getElementById('section-list').innerHTML = '<div class="loading">โหลดไม่ได้: ' + (r.error||'') + '</div>'; return; }
   sectionStudents = r.students || [];
   renderSectionStudents(sectionStudents);
 }

@@ -119,14 +119,132 @@
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
   .modal-student { font-size: 15px; font-weight: 600; color: var(--text); padding: 12px; background: var(--surface2); border-radius: 8px; margin-bottom: 14px; text-align: center; }
 
-  /* Scanner overlay */
-  .scanner-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.9); flex-direction: column; align-items: center; justify-content: center; }
-  .scanner-overlay.open { display: flex; }
-  .scanner-box { width: 240px; height: 240px; border-radius: 12px; overflow: hidden; border: 3px solid var(--primary); box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5), 0 0 20px rgba(5,150,105,0.5); }
+  /* ─── Split-screen Scanner Mode ─── */
+  .scan-mode-overlay {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: #0f172a; flex-direction: column;
+  }
+  .scan-mode-overlay.open { display: flex; }
+
+  /* top bar */
+  .scan-topbar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    background: #1e293b; border-bottom: 1px solid #334155; flex-shrink: 0;
+  }
+  .scan-topbar-title { flex: 1; font-size: 14px; font-weight: 700; color: #f1f5f9; }
+  .scan-topbar-assign { font-size: 12px; color: #94a3b8; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-close-scanner {
+    padding: 7px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: white; border-radius: 8px; cursor: pointer; font-size: 13px;
+    font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-close-scanner i { width: 14px; height: 14px; }
+
+  /* split body */
+  .scan-body {
+    display: grid; grid-template-columns: 1fr 320px;
+    flex: 1; overflow: hidden;
+  }
+  @media (max-width: 680px) {
+    .scan-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  }
+
+  /* camera pane */
+  .scan-camera-pane {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #000; position: relative; overflow: hidden;
+  }
   #scanner-video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scanner-label { color: white; margin-top: 20px; font-size: 14px; }
-  .btn-close-scanner { margin-top: 20px; padding: 10px 24px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 8px; }
-  .btn-close-scanner i { width: 16px; height: 16px; }
+  .scan-reticle {
+    position: absolute; width: 200px; height: 200px;
+    border: 3px solid var(--primary); border-radius: 12px;
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.45);
+    pointer-events: none;
+  }
+  .scan-camera-label {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.8); font-size: 13px; white-space: nowrap;
+    background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px;
+  }
+
+  /* right pane */
+  .scan-right-pane {
+    background: #1e293b; display: flex; flex-direction: column;
+    border-left: 1px solid #334155; overflow: hidden;
+  }
+
+  /* current student card */
+  .scan-current {
+    padding: 16px; border-bottom: 1px solid #334155; flex-shrink: 0;
+  }
+  .scan-current-label { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+  .scan-current-name {
+    font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px;
+    min-height: 28px;
+  }
+  .scan-current-num { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+  .scan-score-row { display: flex; gap: 8px; align-items: center; }
+  .scan-score-input {
+    width: 90px; padding: 10px; border: 2px solid #334155; border-radius: 10px;
+    font-size: 24px; font-family: 'Bebas Neue',monospace; text-align: center;
+    background: #0f172a; color: #f1f5f9; outline: none;
+    transition: border .15s;
+  }
+  .scan-score-input:focus { border-color: var(--primary); }
+  .scan-score-input.has-value { border-color: var(--primary); color: #6ee7b7; }
+  .scan-score-max { font-size: 13px; color: #64748b; }
+  .scan-note-input {
+    width: 100%; margin-top: 8px; padding: 8px 10px;
+    border: 1.5px solid #334155; border-radius: 8px;
+    background: #0f172a; color: #f1f5f9; font-size: 13px;
+    font-family: 'Noto Sans Thai',sans-serif; outline: none;
+  }
+  .scan-note-input:focus { border-color: #64748b; }
+  .scan-note-input::placeholder { color: #475569; }
+  .btn-scan-confirm {
+    margin-top: 10px; width: 100%; padding: 11px; border-radius: 10px;
+    background: var(--primary); border: none; color: white;
+    font-size: 14px; font-weight: 700; font-family: 'Noto Sans Thai',sans-serif;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background .15s;
+  }
+  .btn-scan-confirm:hover { background: var(--primary-hover); }
+  .btn-scan-confirm:disabled { background: #134e4a; color: #2dd4bf; cursor: not-allowed; }
+  .btn-scan-confirm i { width: 16px; height: 16px; }
+
+  /* scan log */
+  .scan-log { flex: 1; overflow-y: auto; padding: 10px 0; }
+  .scan-log-header { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 6px; }
+  .scan-log-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-bottom: 1px solid #1e293b; transition: background .1s;
+  }
+  .scan-log-item:hover { background: #0f172a; }
+  .scan-log-name { flex: 1; font-size: 13px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scan-log-score { font-size: 16px; font-family: 'Bebas Neue',monospace; color: #6ee7b7; }
+  .scan-log-score.unsaved { color: #fbbf24; }
+  .scan-log-score.empty { color: #475569; font-size: 12px; font-family: 'Noto Sans Thai',sans-serif; }
+  .scan-count-bar {
+    padding: 10px 16px; background: #0f172a; border-top: 1px solid #334155;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .scan-count-text { font-size: 12px; color: #64748b; }
+  .scan-count-num { font-size: 14px; font-weight: 700; color: #94a3b8; }
+  .btn-scan-save-all {
+    padding: 7px 14px; background: #ca8a04; border: none; color: white;
+    border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
+    font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 5px;
+  }
+  .btn-scan-save-all:hover { background: #a16207; }
+  .btn-scan-save-all i { width: 13px; height: 13px; }
+
+  /* idle state */
+  .scan-idle {
+    text-align: center; padding: 24px 16px; color: #475569;
+  }
+  .scan-idle i { width: 36px; height: 36px; margin-bottom: 10px; display: block; margin-inline: auto; opacity: .4; }
+  .scan-idle p { font-size: 13px; line-height: 1.6; }
 
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; background: var(--text); color: white; }
   .toast.show { opacity: 1; }
@@ -167,35 +285,62 @@
   <div id="score-area"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div></div>
 </div>
 
-<!-- Score input modal (from scanner) -->
-<div class="modal-bg" id="modal-score">
-  <div class="modal">
-    <div class="modal-title"><i data-lucide="star" style="display:inline;width:16px;height:16px;vertical-align:middle;margin-right:6px;color:var(--warning)"></i>บันทึกคะแนน</div>
-    <p class="modal-sub" id="modal-assign-name">ชื่องาน</p>
-    <div class="modal-student" id="modal-student-name">—</div>
-    <div class="modal-field">
-      <label>คะแนน (เต็ม <span id="modal-max">—</span>)</label>
-      <input type="number" id="modal-score-input" min="0" placeholder="0">
+<!-- Split-screen QR Scanner -->
+<div class="scan-mode-overlay" id="scan-mode-overlay">
+  <!-- top bar -->
+  <div class="scan-topbar">
+    <div class="scan-topbar-title"><i data-lucide="scan-line" style="display:inline;width:16px;height:16px;vertical-align:middle;margin-right:6px;color:#34d399"></i>สแกน QR — ให้คะแนน</div>
+    <div class="scan-topbar-assign" id="scan-assign-label">—</div>
+    <button class="btn-close-scanner" onclick="closeScanner()"><i data-lucide="x"></i>ปิด</button>
+  </div>
+  <!-- body: camera | panel -->
+  <div class="scan-body">
+    <!-- left: camera -->
+    <div class="scan-camera-pane">
+      <video id="scanner-video" autoplay playsinline muted></video>
+      <canvas id="scanner-canvas" style="display:none"></canvas>
+      <div class="scan-reticle"></div>
+      <div class="scan-camera-label">ชี้กล้องไปที่ QR บัตรนักเรียน</div>
     </div>
-    <div class="modal-field">
-      <label>หมายเหตุ</label>
-      <input type="text" id="modal-note" placeholder="ไม่บังคับ" style="font-size:14px;font-family:'Noto Sans Thai',sans-serif;letter-spacing:0">
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal()">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="confirmScanScore()"><i data-lucide="check"></i>บันทึก</button>
+    <!-- right: score panel -->
+    <div class="scan-right-pane">
+      <!-- current student -->
+      <div class="scan-current" id="scan-current-area">
+        <div class="scan-idle" id="scan-idle-msg">
+          <i data-lucide="scan-line"></i>
+          <p>รอสแกน QR บัตรนักเรียน<br>กล้องพร้อมแล้ว</p>
+        </div>
+        <div id="scan-student-form" style="display:none">
+          <div class="scan-current-label">กำลังบันทึกคะแนน</div>
+          <div class="scan-current-name" id="scan-stu-name">—</div>
+          <div class="scan-current-num" id="scan-stu-num">—</div>
+          <div class="scan-score-row">
+            <input type="number" class="scan-score-input" id="scan-score-val" min="0" placeholder="0"
+              oninput="onScanScoreInput(this)" onkeydown="onScanScoreKey(event)">
+            <div class="scan-score-max" id="scan-score-max">/ —</div>
+          </div>
+          <input type="text" class="scan-note-input" id="scan-note-val" placeholder="หมายเหตุ (ไม่บังคับ)">
+          <button class="btn-scan-confirm" onclick="confirmScanScore()">
+            <i data-lucide="check"></i>บันทึก (Enter)
+          </button>
+        </div>
+      </div>
+      <!-- scan log -->
+      <div class="scan-log" id="scan-log">
+        <div class="scan-log-header">บันทึกล่าสุด</div>
+      </div>
+      <!-- count bar -->
+      <div class="scan-count-bar">
+        <div>
+          <div class="scan-count-text">สแกนแล้ว</div>
+          <div class="scan-count-num"><span id="scan-done-count">0</span> คน</div>
+        </div>
+        <button class="btn-scan-save-all" onclick="saveAndClose()">
+          <i data-lucide="save"></i>บันทึกทั้งหมด & ปิด
+        </button>
+      </div>
     </div>
   </div>
-</div>
-
-<!-- QR Scanner -->
-<div class="scanner-overlay" id="scanner-overlay">
-  <div class="scanner-box">
-    <video id="scanner-video" autoplay playsinline muted></video>
-    <canvas id="scanner-canvas" style="display:none"></canvas>
-  </div>
-  <div class="scanner-label" id="scanner-label">สแกน QR บัตรนักเรียน</div>
-  <button class="btn-close-scanner" onclick="closeScanner()"><i data-lucide="x"></i>ปิดกล้อง</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -208,7 +353,9 @@ if (!token) location.href = 'index.html';
 
 let scoreData = null, dirtyScores = {}, currentAssignId = null;
 let scannerStream = null, scanInterval = null;
-let pendingScanStudent = null;
+let pendingScanStudent = null;   // student awaiting score confirmation in split panel
+let scanLog = [];                // { studentId, name, num, score, note }
+let lastScanned = '', lastScannedTime = 0;
 
 async function callAPI(action, extra = {}) {
   const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
@@ -338,11 +485,22 @@ async function saveScores() {
   renderScoreTable();
 }
 
-// Scanner for QR check
+// ─── Split-screen Scanner ───────────────────────────────────────────────────
+
 function openScanner() {
-  document.getElementById('scanner-label').textContent = 'สแกน QR บัตรนักเรียน';
-  document.getElementById('scanner-overlay').classList.add('open');
+  if (!currentAssignId) { showToast('เลือกงานก่อนสแกน', 'err'); return; }
+  const assign = (scoreData?.assignments||[]).find(a => a.assignmentId === currentAssignId);
+  document.getElementById('scan-assign-label').textContent = assign ? assign.title + ' (/' + assign.maxScore + ')' : '—';
+  scanLog = [];
+  pendingScanStudent = null;
+  document.getElementById('scan-done-count').textContent = '0';
+  renderScanLog();
+  showScanIdle();
+
+  const overlay = document.getElementById('scan-mode-overlay');
+  overlay.classList.add('open');
   lucide.createIcons();
+
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
     .then(stream => {
       scannerStream = stream;
@@ -354,20 +512,27 @@ function openScanner() {
 }
 
 function closeScanner() {
-  clearInterval(scanInterval);
+  clearInterval(scanInterval); scanInterval = null;
   if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
-  document.getElementById('scanner-overlay').classList.remove('open');
+  document.getElementById('scan-mode-overlay').classList.remove('open');
+  pendingScanStudent = null;
 }
 
-let lastScanned = '', lastScannedTime = 0;
+function saveAndClose() {
+  // flush any pending student without score (skip) then save
+  updateDirtyUI();
+  renderScoreTable();
+  closeScanner();
+  showToast(`รวม ${Object.keys(dirtyScores).length} รายการ — กด "บันทึกคะแนน" เพื่อส่ง`, 'ok');
+}
+
 function scanFrame() {
   const video = document.getElementById('scanner-video');
   if (!video.videoWidth) return;
   const canvas = document.getElementById('scanner-canvas');
   canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, 0, 0);
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const img = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
   const code = jsQR(img.data, img.width, img.height);
   if (!code) return;
   const qr = code.data;
@@ -378,45 +543,95 @@ function scanFrame() {
 
 async function handleQR(qrText) {
   const sectionId = document.getElementById('section-select').value;
-  // แยก payload ออกจาก prefix KHUNKHAB:S:
   const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
-  // หาจาก local roster ก่อน (match qrToken หรือ studentId)
   const students = scoreData?.students || [];
-  const localStudent = students.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
+  const localStudent = students.find(s =>
+    s.qrToken === payload || s.studentId === payload || s.qrToken === qrText
+  );
   let r;
   if (localStudent) {
-    r = { ok: true, studentId: localStudent.studentId, name: localStudent.firstName + ' ' + localStudent.lastName };
+    r = { ok: true, studentId: localStudent.studentId,
+      name: localStudent.firstName + ' ' + localStudent.lastName,
+      num: localStudent.studentNumber };
   } else {
     r = await callAPI('resolveStudentQR', { qrToken: payload, courseSectionId: sectionId });
   }
   if (!r.ok) { showToast('QR ไม่รู้จัก', 'err'); return; }
+
+  // duplicate check: already in log this scan session?
+  const already = scanLog.find(e => e.studentId === r.studentId);
+  if (already) { showToast(`${r.name} สแกนแล้ว`, 'err'); return; }
+
+  // show student in right panel
   pendingScanStudent = r;
-  closeScanner();
   const assign = (scoreData?.assignments||[]).find(a => a.assignmentId === currentAssignId);
-  document.getElementById('modal-assign-name').textContent = assign ? assign.title : '';
-  document.getElementById('modal-max').textContent = assign ? assign.maxScore : '—';
-  document.getElementById('modal-student-name').textContent = r.name;
   const key = currentAssignId + '_' + r.studentId;
   const existing = dirtyScores[key] !== undefined ? dirtyScores[key] : (scoreData?.scores?.[key] ?? '');
-  document.getElementById('modal-score-input').value = existing;
-  document.getElementById('modal-note').value = '';
-  document.getElementById('modal-score').classList.add('open');
+
+  document.getElementById('scan-idle-msg').style.display = 'none';
+  document.getElementById('scan-student-form').style.display = '';
+  document.getElementById('scan-stu-name').textContent = r.name;
+  document.getElementById('scan-stu-num').textContent = 'เลขที่ ' + (r.num || '—') + ' · ' + (r.schoolId || r.studentId || '');
+  document.getElementById('scan-score-max').textContent = '/ ' + (assign?.maxScore ?? '—');
+  const inp = document.getElementById('scan-score-val');
+  inp.value = existing; inp.max = assign?.maxScore ?? '';
+  inp.className = 'scan-score-input' + (inp.value !== '' ? ' has-value' : '');
+  document.getElementById('scan-note-val').value = '';
+
   lucide.createIcons();
-  setTimeout(() => document.getElementById('modal-score-input').focus(), 100);
+  if (navigator.vibrate) navigator.vibrate(50);
+  setTimeout(() => inp.focus(), 80);
+}
+
+function onScanScoreInput(el) {
+  el.classList.toggle('has-value', el.value !== '');
+}
+
+function onScanScoreKey(e) {
+  if (e.key === 'Enter') { e.preventDefault(); confirmScanScore(); }
 }
 
 function confirmScanScore() {
   if (!pendingScanStudent || !currentAssignId) return;
-  const scoreVal = document.getElementById('modal-score-input').value;
+  const scoreVal = document.getElementById('scan-score-val').value;
+  const noteVal  = document.getElementById('scan-note-val').value;
   const key = currentAssignId + '_' + pendingScanStudent.studentId;
   dirtyScores[key] = scoreVal;
-  updateDirtyUI(); renderScoreTable();
-  closeModal();
-  showToast(`บันทึก ${pendingScanStudent.name} → ${scoreVal} ✓`, 'ok');
+  updateDirtyUI();
+  renderScoreTable();
+
+  // push to scan log
+  scanLog.unshift({ studentId: pendingScanStudent.studentId, name: pendingScanStudent.name,
+    num: pendingScanStudent.num, score: scoreVal, note: noteVal });
+  document.getElementById('scan-done-count').textContent = scanLog.length;
+  renderScanLog();
+
   if (navigator.vibrate) navigator.vibrate(60);
+  pendingScanStudent = null;
+  showScanIdle();   // back to waiting
 }
 
-function closeModal() { document.getElementById('modal-score').classList.remove('open'); pendingScanStudent = null; }
+function showScanIdle() {
+  document.getElementById('scan-idle-msg').style.display = '';
+  document.getElementById('scan-student-form').style.display = 'none';
+}
+
+function renderScanLog() {
+  const log = document.getElementById('scan-log');
+  const header = '<div class="scan-log-header">บันทึกล่าสุด</div>';
+  if (!scanLog.length) { log.innerHTML = header; return; }
+  log.innerHTML = header + scanLog.map(e => {
+    const scoreClass = e.score !== '' ? 'scan-log-score' : 'scan-log-score empty';
+    const scoreText  = e.score !== '' ? e.score : '—';
+    return `<div class="scan-log-item">
+      <div class="scan-log-name">${e.num ? 'เลขที่ '+e.num+' · ' : ''}${e.name}</div>
+      <div class="${scoreClass}">${scoreText}</div>
+    </div>`;
+  }).join('');
+}
+
+// legacy stub — no-op (modal removed)
+function closeModal() { pendingScanStudent = null; }
 
 function showToast(msg, type='') {
   const t = document.getElementById('toast');

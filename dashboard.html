@@ -5,554 +5,1824 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>คุณคาบ — วันนี้</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
-    --border: #E5E7EB; --border2: #D1D5DB;
-    --primary: #059669; --primary-hover: #047857; --primary-light: #ECFDF5;
-    --text: #111827; --text-muted: #6B7280; --text-dim: #9CA3AF;
-    --success: #10B981; --warning: #F59E0B; --error: #EF4444;
-    --info: #3B82F6;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Noto Sans Thai', 'Work Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 72px; }
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════════ */
+:root {
+  --teal-50:  #f0fdfa;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-500: #14b8a6;
+  --teal-600: #0d9488;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+  --amber-50:  #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --red-500:   #ef4444;
+  --slate-50:  #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
 
-  /* Nav */
-  .topnav {
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 0 20px; display: flex; align-items: center; gap: 0;
-    height: 56px; position: sticky; top: 0; z-index: 100;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
-  .brand {
-    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.04em;
-    color: var(--primary); margin-right: 32px; display: flex; align-items: center; gap: 6px;
-  }
-  .brand i { width: 18px; height: 18px; color: var(--primary); }
-  .nav-links { display: flex; gap: 2px; flex: 1; }
-  .nav-link {
-    padding: 8px 14px; border-radius: 8px; text-decoration: none;
-    font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all 0.15s;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .nav-link i { width: 15px; height: 15px; }
-  .nav-link:hover { background: var(--surface2); color: var(--text); }
-  .nav-link.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
-  .nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .btn-setup {
-    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text-muted); cursor: pointer;
-    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px;
-    font-family: 'Noto Sans Thai', sans-serif; transition: all 0.15s; text-decoration: none;
-  }
-  .btn-setup i { width: 14px; height: 14px; }
-  .btn-setup:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-  .btn-logout { background: none; border: none; cursor: pointer; color: var(--text-dim); padding: 7px; border-radius: 8px; transition: color .15s; display: flex; }
-  .btn-logout:hover { color: var(--error); }
-  .btn-logout i { width: 18px; height: 18px; }
-  @media (max-width: 767px) { .nav-links, .nav-right .btn-setup { display: none; } }
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-teal: 0 4px 16px rgba(13,148,136,.2);
+  --font: 'Noto Sans Thai', system-ui, sans-serif;
+  --transition: 150ms ease;
+}
 
-  .container { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* Section headers */
-  .section-label {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim);
-    text-transform: uppercase; margin-bottom: 10px; padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
+body {
+  font-family: var(--font);
+  background: var(--slate-50);
+  color: var(--slate-800);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
 
-  /* Period cards */
-  .period-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-  .period-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
-    border-left: 4px solid var(--border2); transition: box-shadow 0.15s;
-  }
-  .period-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-  .period-card.current { border-left-color: var(--primary); background: var(--primary-light); }
-  .period-card.next { border-left-color: var(--info); }
-  .period-time { font-size: 12px; color: var(--text-dim); min-width: 80px; font-family: 'Work Sans', monospace; }
-  .period-info { flex: 1; min-width: 0; }
-  .period-info strong { font-size: 15px; color: var(--text); font-weight: 600; display: block; }
-  .period-info span { font-size: 12px; color: var(--text-muted); }
-  .period-badge {
-    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
-    background: var(--primary); color: white; white-space: nowrap;
-  }
-  .period-badge.done { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
-  .period-actions { display: flex; gap: 6px; }
-  .btn-sm {
-    padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer;
-    font-size: 12px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
-    display: flex; align-items: center; gap: 5px; transition: all 0.15s;
-  }
-  .btn-sm i { width: 13px; height: 13px; }
-  .btn-action { background: var(--primary); color: white; }
-  .btn-action:hover { background: var(--primary-hover); }
-  .btn-outline { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border2); }
-  .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-  .chip-now { background: var(--primary); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 
-  /* Summary grid */
-  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
-  .summary-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
-    cursor: pointer; transition: all 0.15s; text-decoration: none; color: inherit;
-  }
-  .summary-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-color: var(--border2); transform: translateY(-1px); }
-  .summary-icon {
-    width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .summary-icon i { width: 20px; height: 20px; }
-  .si-green { background: #ECFDF5; color: var(--success); }
-  .si-orange { background: #FFF7ED; color: #EA580C; }
-  .si-blue { background: #EFF6FF; color: var(--info); }
-  .si-yellow { background: #FFFBEB; color: var(--warning); }
-  .si-red { background: #FEF2F2; color: var(--error); }
-  .summary-info strong { font-size: 20px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.03em; color: var(--text); }
-  .summary-info span { display: block; font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════════════ */
+.page { max-width: 980px; margin: 0 auto; padding: 20px 16px 80px; }
 
-  /* Quick access */
-  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
-  .quick-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px 10px; text-align: center; cursor: pointer;
-    text-decoration: none; color: var(--text); transition: all 0.15s;
-  }
-  .quick-card:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(5,150,105,0.1); }
-  .quick-card i { width: 22px; height: 22px; margin-bottom: 6px; color: var(--primary); display: block; margin-left: auto; margin-right: auto; }
-  .quick-card span { font-size: 12px; font-weight: 500; color: var(--text-muted); display: block; }
-  .quick-card:hover span { color: var(--primary); }
+@media (min-width: 768px) { .page { padding: 28px 24px 80px; } }
+@media (min-width: 1024px) { .page { padding: 32px 32px 80px; } }
 
-  /* Bottom nav */
-  .bottom-nav {
-    display: none; position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--surface); border-top: 1px solid var(--border);
-    padding: 8px 0 env(safe-area-inset-bottom, 8px);
-    z-index: 100;
-  }
-  .bottom-nav nav { display: flex; justify-content: space-around; }
-  .bnav-item {
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 6px 10px; border-radius: 8px; text-decoration: none;
-    color: var(--text-dim); font-size: 10px; font-weight: 500; transition: color 0.15s; min-width: 60px;
-  }
-  .bnav-item i { width: 22px; height: 22px; }
-  .bnav-item.active { color: var(--primary); }
-  .bnav-item:hover { color: var(--primary); }
-  @media (max-width: 767px) { .bottom-nav { display: block; } }
+.section-gap { margin-top: 20px; }
+@media (min-width: 768px) { .section-gap { margin-top: 24px; } }
 
-  /* Toast */
-  .toast {
-    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-    background: var(--text); color: white; padding: 10px 18px; border-radius: 8px;
-    font-size: 13px; z-index: 999; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap;
-  }
-  .toast.show { opacity: 1; }
+/* ═══════════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════════ */
+.card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
 
-  .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
-  .empty-state { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
-  .empty-state i { width: 40px; height: 40px; color: var(--border2); margin: 0 auto 10px; display: block; }
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--slate-100);
+}
 
-  /* Holiday Banner */
-  .holiday-banner {
-    background: #FFF3CD; border: 1px solid #FFC107; border-radius: 12px;
-    padding: 14px 16px; margin-bottom: 16px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .holiday-banner i { width: 22px; height: 22px; color: #E65100; flex-shrink: 0; }
-  .holiday-banner-text { flex: 1; }
-  .holiday-banner-text strong { font-size: 15px; color: #E65100; font-weight: 700; display: block; }
-  .holiday-banner-text span { font-size: 12px; color: #795548; }
-  .btn-undo-holiday {
-    padding: 6px 12px; border-radius: 8px; border: 1px solid #FFC107;
-    background: white; color: #E65100; cursor: pointer; font-size: 12px;
-    font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
-    white-space: nowrap; transition: all 0.15s;
-  }
-  .btn-undo-holiday:hover { background: #FFF8E1; }
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate-500);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
 
-  /* Holiday float button */
-  .btn-holiday-float {
-    position: fixed; bottom: 90px; right: 16px; z-index: 90;
-    padding: 10px 16px; border-radius: 24px; border: none; cursor: pointer;
-    background: var(--surface); color: var(--text-muted);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12); border: 1px solid var(--border2);
-    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
-    display: flex; align-items: center; gap: 7px; transition: all 0.15s;
-  }
-  .btn-holiday-float i { width: 16px; height: 16px; color: #F59E0B; }
-  .btn-holiday-float:hover { background: #FFF8E1; border-color: #FFC107; color: #E65100; }
-  @media (min-width: 768px) { .btn-holiday-float { bottom: 24px; } }
+/* ═══════════════════════════════════════════════════════════
+   ZONE 1 — HERO
+═══════════════════════════════════════════════════════════ */
+.hero-banner {
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  background: linear-gradient(135deg, var(--teal-700) 0%, var(--teal-600) 100%);
+  color: #fff;
+  box-shadow: var(--shadow-teal);
+  position: relative;
+  overflow: hidden;
+}
 
-  /* Modal overlay */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-    z-index: 200; align-items: center; justify-content: center;
-  }
-  .modal-overlay.show { display: flex; }
-  .modal-box {
-    background: var(--surface); border-radius: 16px; padding: 24px;
-    max-width: 360px; width: calc(100% - 32px); box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-  }
-  .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-  .modal-box h3 i { width: 20px; height: 20px; color: #F59E0B; }
-  .modal-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
-  .modal-reason {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--border2);
-    border-radius: 8px; font-size: 13px; font-family: 'Noto Sans Thai', sans-serif;
-    color: var(--text); outline: none; margin-bottom: 16px; resize: none;
-    transition: border-color 0.15s;
-  }
-  .modal-reason:focus { border-color: var(--primary); }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-  .btn-modal-cancel {
-    padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border2);
-    background: var(--surface2); color: var(--text-muted); cursor: pointer;
-    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
-    transition: all 0.15s;
-  }
-  .btn-modal-confirm {
-    padding: 9px 18px; border-radius: 8px; border: none;
-    background: #F59E0B; color: white; cursor: pointer;
-    font-size: 13px; font-weight: 700; font-family: 'Noto Sans Thai', sans-serif;
-    display: flex; align-items: center; gap: 6px; transition: all 0.15s;
-  }
-  .btn-modal-confirm:hover { background: #D97706; }
-  .btn-modal-confirm i { width: 14px; height: 14px; }
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 80% 20%, rgba(255,255,255,.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.hero-day-label {
+  font-size: 13px;
+  opacity: .75;
+  font-weight: 500;
+}
+
+.hero-time {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  opacity: .95;
+}
+
+.hero-current {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.hero-current-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  opacity: .6;
+  margin-bottom: 4px;
+}
+
+.hero-current-subject {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hero-current-meta {
+  font-size: 13px;
+  opacity: .7;
+  margin-top: 4px;
+}
+
+.hero-current-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font);
+  transition: opacity var(--transition);
+}
+.hero-btn:hover { opacity: .85; }
+
+.hero-btn-primary {
+  background: #fff;
+  color: var(--teal-700);
+}
+
+.hero-btn-ghost {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+}
+
+.hero-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,.12);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+.hero-next-label {
+  font-size: 11px;
+  opacity: .55;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-next-subject {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: .9;
+}
+
+.hero-next-time {
+  font-size: 12px;
+  opacity: .55;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.hero-empty {
+  text-align: center;
+  padding: 12px 0 4px;
+  opacity: .7;
+  font-size: 15px;
+}
+
+.hero-holiday {
+  background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+}
+
+/* Holiday Banner */
+.holiday-banner {
+  display: none;
+  background: var(--amber-50);
+  border: 1px solid var(--amber-400);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  animation: fadeIn .2s ease;
+}
+.holiday-banner.visible { display: flex; }
+.holiday-banner-icon { font-size: 20px; flex-shrink: 0; }
+.holiday-banner-text { flex: 1; font-size: 13px; color: var(--amber-600); font-weight: 500; }
+.holiday-banner-reason { font-size: 12px; color: var(--amber-500); margin-top: 1px; }
+.btn-undo-holiday {
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--amber-100);
+  border: 1px solid var(--amber-400);
+  color: var(--amber-700);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: var(--font);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ZONE 2 — CALENDAR
+═══════════════════════════════════════════════════════════ */
+.cal-container {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--slate-500);
+  font-size: 16px;
+  transition: background var(--transition);
+  cursor: pointer;
+}
+.cal-nav-btn:hover { background: var(--slate-100); color: var(--slate-700); }
+
+.cal-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--slate-800);
+  text-align: center;
+}
+
+.cal-today-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal-600);
+  background: var(--teal-50);
+  border: 1px solid var(--teal-200);
+  cursor: pointer;
+  font-family: var(--font);
+}
+.cal-today-btn:hover { background: var(--teal-100); }
+
+.cal-view-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--slate-100);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.cal-view-tab {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: var(--font);
+  border: none;
+  background: none;
+}
+.cal-view-tab.active {
+  background: #fff;
+  color: var(--teal-700);
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+/* ── Day View ── */
+.day-view {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  min-height: 280px;
+  position: relative;
+}
+
+.day-time-col {
+  border-right: 1px solid var(--slate-100);
+  position: relative;
+}
+
+.day-time-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: right;
+  padding-right: 8px;
+  font-size: 11px;
+  color: var(--slate-400);
+  transform: translateY(-50%);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.day-slots-col {
+  position: relative;
+  padding: 0 10px;
+}
+
+.day-slot-row {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  border-top: 1px solid var(--slate-100);
+}
+
+.day-period-block {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  overflow: hidden;
+  transition: opacity var(--transition);
+  cursor: pointer;
+}
+
+.day-period-block:hover { opacity: .9; filter: brightness(1.03); }
+
+.day-period-code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  opacity: .7;
+  line-height: 1;
+}
+
+.day-period-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-period-time {
+  font-size: 11px;
+  opacity: .65;
+  margin-top: 2px;
+}
+
+/* current period */
+.day-period-block.current {
+  box-shadow: 0 2px 10px rgba(13,148,136,.25);
+}
+
+/* past period */
+.day-period-block.past {
+  opacity: .5;
+}
+
+/* now-line */
+.day-now-line {
+  position: absolute;
+  left: 46px;
+  right: 0;
+  height: 2px;
+  background: var(--red-500);
+  pointer-events: none;
+  z-index: 10;
+}
+.day-now-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red-500);
+}
+
+.day-no-periods {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--slate-400);
+  font-size: 14px;
+}
+
+/* ── Week View ── */
+.week-view {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: 50px repeat(5, 1fr);
+  min-width: 480px;
+}
+
+.week-col-header {
+  padding: 10px 6px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--slate-100);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.week-col-header.today-col {
+  background: var(--teal-50);
+  color: var(--teal-700);
+}
+
+.week-time-cell {
+  padding: 6px 8px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--slate-400);
+  border-right: 1px solid var(--slate-100);
+  border-bottom: 1px solid var(--slate-100);
+  vertical-align: middle;
+}
+
+.week-slot-cell {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--slate-100);
+  border-right: 1px solid var(--slate-100);
+  vertical-align: top;
+  min-height: 52px;
+}
+
+.week-slot-cell.today-col {
+  background: rgba(240,253,250,.5);
+}
+
+.week-slot-cell.holiday-col {
+  background: var(--amber-50);
+}
+
+.week-period-chip {
+  background: var(--teal-100);
+  color: var(--teal-800);
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.week-period-chip:hover { background: var(--teal-200); }
+
+/* ── Month View ── */
+.month-view { padding: 0; }
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid var(--slate-100);
+}
+
+.month-dow-header {
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate-400);
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.month-day-cell {
+  padding: 6px 4px;
+  min-height: 60px;
+  border-right: 1px solid var(--slate-100);
+  border-bottom: 1px solid var(--slate-100);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.month-day-cell:nth-child(7n) { border-right: none; }
+.month-day-cell:hover { background: var(--slate-50); }
+
+.month-day-cell.other-month { opacity: .3; }
+
+.month-day-cell.today-cell .month-day-num {
+  background: var(--teal-600);
+  color: #fff;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 4px;
+}
+
+.month-day-cell.holiday-cell { background: var(--amber-50); }
+
+.month-day-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-700);
+  text-align: center;
+  line-height: 24px;
+  margin-bottom: 4px;
+}
+
+.month-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+}
+
+.month-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal-500);
+}
+
+.month-dot-holiday {
+  background: var(--amber-400);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ZONE 3 — COURSE CARDS
+═══════════════════════════════════════════════════════════ */
+.courses-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 500px) {
+  .courses-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .courses-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.course-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.course-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--teal-200);
+  transform: translateY(-1px);
+}
+
+.course-card.has-period-today {
+  border-top: 3px solid var(--teal-500);
+}
+
+.course-card-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal-600);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.course-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--slate-800);
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+
+.course-card-section {
+  font-size: 12px;
+  color: var(--slate-500);
+  margin-bottom: 10px;
+}
+
+.course-card-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.course-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--slate-500);
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: 20px;
+  padding: 3px 8px;
+}
+
+.course-stat-icon { font-size: 12px; }
+
+.course-stat.checked {
+  background: var(--teal-50);
+  border-color: var(--teal-200);
+  color: var(--teal-700);
+}
+
+.course-stat.pending {
+  background: var(--amber-50);
+  border-color: var(--amber-200);
+  color: var(--amber-700);
+}
+
+.course-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.course-action-btn {
+  flex: 1;
+  padding: 7px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid var(--slate-200);
+  color: var(--slate-600);
+  background: var(--slate-50);
+  font-family: var(--font);
+  transition: all var(--transition);
+}
+.course-action-btn:hover {
+  background: var(--teal-50);
+  border-color: var(--teal-300);
+  color: var(--teal-700);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ZONE 4 — ACTION ITEMS
+═══════════════════════════════════════════════════════════ */
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .action-row { grid-template-columns: repeat(4, 1fr); }
+}
+
+.action-tile {
+  background: #fff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--slate-200);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.action-tile:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--teal-200);
+}
+
+.action-tile-icon { font-size: 20px; margin-bottom: 6px; }
+.action-tile-label { font-size: 12px; color: var(--slate-500); font-weight: 500; }
+.action-tile-value { font-size: 20px; font-weight: 700; color: var(--slate-800); line-height: 1.1; }
+.action-tile-value.zero { color: var(--slate-300); }
+.action-tile-value.has-items { color: var(--amber-500); }
+
+/* ═══════════════════════════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════════════════════════ */
+.section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-400);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  z-index: 999;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn .15s ease;
+}
+.modal-overlay.open { display: flex; }
+
+@media (min-width: 480px) {
+  .modal-overlay { align-items: center; }
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  padding: 24px 20px 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  animation: slideUp .2s ease;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--slate-800);
+  margin-bottom: 4px;
+}
+
+.modal-desc {
+  font-size: 13px;
+  color: var(--slate-500);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.modal-textarea {
+  width: 100%;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: var(--font);
+  resize: none;
+  outline: none;
+  color: var(--slate-700);
+  background: var(--slate-50);
+  margin-bottom: 16px;
+}
+.modal-textarea:focus { border-color: var(--teal-400); background: #fff; }
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-modal-cancel {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--slate-100);
+  color: var(--slate-600);
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+}
+
+.btn-modal-confirm {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--amber-500);
+  color: #fff;
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FLOATING HOLIDAY BTN
+═══════════════════════════════════════════════════════════ */
+.btn-holiday-float {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 16px;
+  z-index: 90;
+  padding: 10px 18px;
+  border-radius: 24px;
+  background: var(--amber-500);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(245,158,11,.4);
+  animation: fadeIn .2s ease;
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+}
+.btn-holiday-float.visible { display: flex; align-items: center; gap: 6px; }
+.btn-holiday-float:hover { background: var(--amber-600); }
+
+/* ═══════════════════════════════════════════════════════════
+   SKELETON
+═══════════════════════════════════════════════════════════ */
+.skeleton {
+  background: linear-gradient(90deg, var(--slate-100) 25%, var(--slate-200) 50%, var(--slate-100) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LOADING STATE
+═══════════════════════════════════════════════════════════ */
+.loading-state { padding: 20px 0; }
+.skel-hero { height: 160px; border-radius: var(--radius-xl); }
+.skel-cal  { height: 200px; border-radius: var(--radius-lg); margin-top: 20px; }
+.skel-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.skel-card { height: 120px; border-radius: var(--radius-lg); }
 </style>
 </head>
 <body>
 
-<div class="topnav">
-  <div class="brand"><i data-lucide="book-open"></i>คุณคาบ</div>
-  <nav class="nav-links">
-    <a href="dashboard.html" class="nav-link active"><i data-lucide="layout-dashboard"></i>วันนี้</a>
-    <a href="setup.html" class="nav-link"><i data-lucide="layers"></i>รายวิชา</a>
-    <a href="students.html" class="nav-link"><i data-lucide="users"></i>นักเรียน</a>
-    <a href="scorebook.html" class="nav-link"><i data-lucide="clipboard-list"></i>งาน & คะแนน</a>
-    <a href="setup.html" class="nav-link"><i data-lucide="calendar"></i>ตารางสอน</a>
-  </nav>
-  <div class="nav-right">
-    <a href="setup.html" class="btn-setup"><i data-lucide="settings"></i>ตั้งค่า</a>
-    <button class="btn-logout" onclick="logout()" title="ออกจากระบบ"><i data-lucide="log-out"></i></button>
+<div class="page" id="app">
+  <!-- Loading skeleton -->
+  <div class="loading-state" id="loading-state">
+    <div class="skeleton skel-hero"></div>
+    <div class="skeleton skel-cal"></div>
+    <div class="skel-row">
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+    </div>
   </div>
-</div>
 
-<div class="container">
-  <div id="main-content">
-    <div class="loading">กำลังโหลด...</div>
-  </div>
-</div>
+  <!-- Main content (hidden until loaded) -->
+  <div id="main-content" style="display:none">
 
-<div class="bottom-nav">
-  <nav>
-    <a href="dashboard.html" class="bnav-item active"><i data-lucide="layout-dashboard"></i>วันนี้</a>
-    <a href="setup.html" class="bnav-item"><i data-lucide="layers"></i>รายวิชา</a>
-    <a href="attendance.html" class="bnav-item"><i data-lucide="scan-line"></i>สแกน</a>
-    <a href="students.html" class="bnav-item"><i data-lucide="users"></i>นักเรียน</a>
-    <a href="setup.html" class="bnav-item"><i data-lucide="menu"></i>เพิ่มเติม</a>
-  </nav>
-</div>
+    <!-- Holiday banner -->
+    <div class="holiday-banner" id="holiday-banner">
+      <div class="holiday-banner-icon">🌞</div>
+      <div>
+        <div class="holiday-banner-text" id="holiday-banner-text">วันนี้วันหยุด</div>
+        <div class="holiday-banner-reason" id="holiday-banner-reason"></div>
+      </div>
+      <button class="btn-undo-holiday" onclick="undoHoliday()">ยกเลิก</button>
+    </div>
 
-<!-- Holiday float button (shown when no holiday) -->
-<button class="btn-holiday-float" id="btn-holiday-float" onclick="openHolidayModal()" title="บันทึกวันหยุด">
-  <i data-lucide="calendar-off"></i>วันนี้วันหยุด
+    <!-- ZONE 1: Hero -->
+    <div id="hero-zone"></div>
+
+    <!-- ZONE 2: Calendar -->
+    <div class="section-gap">
+      <div class="section-label">ตารางสอน</div>
+      <div class="cal-container">
+        <!-- cal header -->
+        <div class="cal-header">
+          <button class="cal-nav-btn" onclick="calNav(-1)">◀</button>
+          <div class="cal-title" id="cal-title">—</div>
+          <button class="cal-nav-btn" onclick="calNav(1)">▶</button>
+          <button class="cal-today-btn" onclick="calGoToday()">วันนี้</button>
+          <div class="cal-view-tabs">
+            <button class="cal-view-tab" id="tab-day"   onclick="setCalView('day')">วัน</button>
+            <button class="cal-view-tab" id="tab-week"  onclick="setCalView('week')">สัปดาห์</button>
+            <button class="cal-view-tab" id="tab-month" onclick="setCalView('month')">เดือน</button>
+          </div>
+        </div>
+        <!-- cal body -->
+        <div id="cal-body"></div>
+      </div>
+    </div>
+
+    <!-- ZONE 3: Course Cards -->
+    <div class="section-gap">
+      <div class="section-label">รายวิชาภาคนี้</div>
+      <div class="courses-grid" id="courses-grid"></div>
+    </div>
+
+    <!-- ZONE 4: Action Items -->
+    <div class="section-gap">
+      <div class="section-label">สรุป</div>
+      <div class="action-row" id="action-row"></div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /page -->
+
+<!-- Floating holiday button -->
+<button class="btn-holiday-float" id="btn-holiday-float" onclick="openHolidayModal()">
+  🌞 วันนี้วันหยุด
 </button>
 
 <!-- Holiday modal -->
 <div class="modal-overlay" id="holiday-modal">
   <div class="modal-box">
-    <h3><i data-lucide="sun"></i>บันทึกวันหยุด</h3>
-    <p>วันที่ <strong id="holiday-date-label"></strong> จะถูกบันทึกเป็นวันหยุด<br>
-       การเช็กชื่อในวันนี้จะไม่ถูกนับในการคำนวณเวลาเรียน</p>
-    <textarea class="modal-reason" id="holiday-reason" rows="2" placeholder="เหตุผล (ไม่จำเป็น) เช่น วันหยุดราชการ, โรงเรียนจัดงาน"></textarea>
+    <div class="modal-title">🌞 วันหยุด</div>
+    <div class="modal-desc" id="holiday-modal-date">บันทึกว่าวันนี้เป็นวันหยุด</div>
+    <textarea class="modal-textarea" id="holiday-reason-input"
+      rows="2" placeholder="เหตุผล (ไม่จำเป็น) เช่น วันสถาปนาโรงเรียน"></textarea>
     <div class="modal-actions">
       <button class="btn-modal-cancel" onclick="closeHolidayModal()">ยกเลิก</button>
-      <button class="btn-modal-confirm" id="holiday-confirm-btn" onclick="confirmHoliday()">
-        <i data-lucide="check"></i>บันทึกวันหยุด
-      </button>
+      <button class="btn-modal-confirm" onclick="confirmHoliday()">ยืนยัน</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-lucide.createIcons();
-const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
-const token = localStorage.getItem('kk_token');
-if (!token) location.href = 'index.html';
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+const API_URL = '__API_URL__';
 
-const DAY_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+let _data         = null;    // bootstrap response
+let _todayException = null;
+let _calView      = 'day';   // 'day' | 'week' | 'month'
+let _calDate      = new Date(); // cursor date
+let _today        = new Date();
+let _clockInterval = null;
 
-// ── Holiday state ──
-let _todayISO = new Date().toISOString().slice(0, 10);
-let _todayException = null; // จาก server (null = ไม่มีวันหยุด)
-
-function getTodayISO() {
-  return new Date().toISOString().slice(0, 10);
+// ════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════
+function dateToISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
 }
 
-function updateHolidayUI() {
-  const floatBtn = document.getElementById('btn-holiday-float');
-  if (!floatBtn) return;
-  if (_todayException) {
-    floatBtn.style.display = 'none';
+function todayISO() { return dateToISO(new Date()); }
+
+function isoToDisplayDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+const TH_DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_DAYS_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const TH_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function timeToMinutes(hhmm) {
+  if (!hhmm) return 0;
+  const [h,m] = hhmm.split(':').map(Number);
+  return h*60 + (m||0);
+}
+
+function nowHHMM() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+
+function htmlEscape(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// SECTION COLORS (round-robin from teal palette)
+const SECTION_COLORS = [
+  { bg:'#f0fdfa', border:'#99f6e4', text:'#0f766e', dark:'#0d9488' },
+  { bg:'#eff6ff', border:'#bfdbfe', text:'#1d4ed8', dark:'#3b82f6' },
+  { bg:'#fdf4ff', border:'#e9d5ff', text:'#7e22ce', dark:'#a855f7' },
+  { bg:'#fff7ed', border:'#fed7aa', text:'#c2410c', dark:'#f97316' },
+  { bg:'#f0fdf4', border:'#bbf7d0', text:'#15803d', dark:'#22c55e' },
+  { bg:'#fefce8', border:'#fef08a', text:'#854d0e', dark:'#eab308' },
+];
+const _sectionColorMap = {};
+function getSectionColor(sectionId, idx) {
+  if (!_sectionColorMap[sectionId]) {
+    _sectionColorMap[sectionId] = SECTION_COLORS[idx % SECTION_COLORS.length];
+  }
+  return _sectionColorMap[sectionId];
+}
+
+// ════════════════════════════════════════════════════════════
+// API
+// ════════════════════════════════════════════════════════════
+async function callAPI(action, body={}) {
+  const token = localStorage.getItem('kk_token');
+  if (!token) { window.location.href = 'index.html'; return null; }
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, token, ...body })
+    });
+    return await res.json();
+  } catch(e) {
+    console.error('API error:', e);
+    return null;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+async function init() {
+  // Try cached data first for instant render
+  const cached = localStorage.getItem('kk_bootstrap');
+  if (cached) {
+    try {
+      const d = JSON.parse(cached);
+      _data = d;
+      _todayException = d.todayException || null;
+      showContent();
+      renderAll(d);
+    } catch(e) {}
+  }
+
+  // Fetch fresh data
+  const r = await callAPI('getBootstrap');
+  if (r && r.ok) {
+    localStorage.setItem('kk_bootstrap', JSON.stringify(r));
+    _data = r;
+    _todayException = r.todayException || null;
+    showContent();
+    renderAll(r);
+  } else if (!cached) {
+    // No cache and fetch failed
+    document.getElementById('loading-state').innerHTML =
+      '<p style="text-align:center;color:#94a3b8;padding:40px 0">ไม่สามารถโหลดข้อมูลได้</p>';
+    return;
+  }
+
+  // Start clock
+  _clockInterval = setInterval(tickClock, 60000);
+}
+
+function showContent() {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+}
+
+function tickClock() {
+  if (!_data) return;
+  _today = new Date();
+  // Re-render hero (current/next period may have changed)
+  renderHero(_data);
+  // Re-draw now-line in day view
+  if (_calView === 'day' && dateToISO(_calDate) === todayISO()) {
+    updateNowLine();
+  }
+}
+
+function renderAll(d) {
+  renderHero(d);
+  updateHolidayUI();
+  renderCalendar();
+  renderCourseCards(d);
+  renderActionRow(d);
+}
+
+// ════════════════════════════════════════════════════════════
+// ZONE 1: HERO
+// ════════════════════════════════════════════════════════════
+function renderHero(d) {
+  const isHoliday = !!_todayException;
+  const entries = (d.todaySchedule && d.todaySchedule.entries) || [];
+  const now = nowHHMM();
+
+  // Sort entries
+  const sorted = [...entries].sort((a,b) => {
+    const oa = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
+    const ob = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
+    if (oa !== ob) return oa - ob;
+    return (a.startTime||'').localeCompare(b.startTime||'');
+  });
+
+  const current = sorted.find(e => e.startTime <= now && now < e.endTime);
+  const next = sorted.find(e => e.startTime > now);
+  const dayName = d.todaySchedule ? d.todaySchedule.dayName : TH_DAYS[new Date().getDay()];
+  const dateLabel = `${TH_DAYS[new Date().getDay()]}ที่ ${new Date().getDate()} ${TH_MONTHS[new Date().getMonth()]}`;
+
+  let html = `<div class="hero-banner${isHoliday?' hero-holiday':''}">`;
+  html += `<div class="hero-top">
+    <span class="hero-day-label">${htmlEscape(dateLabel)}</span>
+    <span class="hero-time" id="hero-clock">${now}</span>
+  </div>`;
+
+  if (isHoliday) {
+    html += `<div style="text-align:center;padding:14px 0 8px">
+      <div style="font-size:36px;margin-bottom:8px">🌞</div>
+      <div style="font-size:18px;font-weight:700">วันหยุด</div>
+      ${_todayException.reason ? `<div style="font-size:13px;opacity:.7;margin-top:4px">${htmlEscape(_todayException.reason)}</div>` : ''}
+    </div>`;
+  } else if (current) {
+    html += `<div class="hero-current">
+      <div class="hero-current-label">คาบนี้</div>
+      <div class="hero-current-subject">${htmlEscape(current.subjectName || current.sectionName)}</div>
+      <div class="hero-current-meta">${htmlEscape(current.sectionName)}${current.location ? ' · '+htmlEscape(current.location) : ''}</div>
+      <div class="hero-current-meta">${current.startTime} – ${current.endTime}</div>
+      <div class="hero-current-actions">
+        <button class="hero-btn hero-btn-primary"
+          onclick="navToAttendance('${current.courseSectionId}')">เช็กชื่อ</button>
+        <button class="hero-btn hero-btn-ghost"
+          onclick="navToScorebook('${current.courseSectionId}')">คะแนน</button>
+      </div>
+    </div>`;
+    if (next) {
+      html += `<div class="hero-next">
+        <span class="hero-next-label">ต่อไป</span>
+        <span class="hero-next-subject">${htmlEscape(next.subjectName || next.sectionName)}</span>
+        <span class="hero-next-time">${next.startTime}</span>
+      </div>`;
+    }
+  } else if (sorted.length > 0) {
+    const upcoming = sorted.find(e => e.startTime > now);
+    if (upcoming) {
+      html += `<div class="hero-current" style="background:rgba(255,255,255,.08)">
+        <div class="hero-current-label">คาบถัดไปวันนี้</div>
+        <div class="hero-current-subject">${htmlEscape(upcoming.subjectName || upcoming.sectionName)}</div>
+        <div class="hero-current-meta">${upcoming.startTime} – ${upcoming.endTime}</div>
+      </div>`;
+    } else {
+      html += `<div class="hero-empty">หมดคาบแล้วสำหรับวันนี้ 🎉</div>`;
+    }
   } else {
-    floatBtn.style.display = 'flex';
+    html += `<div class="hero-empty">ไม่มีคาบวันนี้</div>`;
+  }
+
+  html += '</div>';
+  document.getElementById('hero-zone').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════
+// ZONE 2: CALENDAR
+// ════════════════════════════════════════════════════════════
+function setCalView(view) {
+  _calView = view;
+  ['day','week','month'].forEach(v => {
+    document.getElementById('tab-'+v).classList.toggle('active', v===view);
+  });
+  renderCalendar();
+}
+
+function calNav(dir) {
+  const d = new Date(_calDate);
+  if (_calView === 'day') {
+    d.setDate(d.getDate() + dir);
+  } else if (_calView === 'week') {
+    d.setDate(d.getDate() + dir*7);
+  } else {
+    d.setMonth(d.getMonth() + dir);
+  }
+  _calDate = d;
+  renderCalendar();
+}
+
+function calGoToday() {
+  _calDate = new Date();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  if (!_data) return;
+
+  // Update active tab
+  ['day','week','month'].forEach(v => {
+    document.getElementById('tab-'+v).classList.toggle('active', v===_calView);
+  });
+
+  if (_calView === 'day')   renderDayView();
+  else if (_calView === 'week')  renderWeekView();
+  else renderMonthView();
+}
+
+// ── DAY VIEW ──────────────────────────────────────────────
+function renderDayView() {
+  if (!_data) return;
+  const dateISO = dateToISO(_calDate);
+  const isToday = dateISO === todayISO();
+  const dow = _calDate.getDay();
+
+  document.getElementById('cal-title').textContent =
+    `${TH_DAYS[dow]}ที่ ${_calDate.getDate()} ${TH_MONTHS[_calDate.getMonth()]} ${_calDate.getFullYear()+543}`;
+
+  // Get entries for this day
+  let entries = [];
+  if (isToday && _data.todaySchedule) {
+    entries = (_data.todaySchedule.entries || []).map(e => ({...e}));
+  } else if (_data.weekSchedule && _data.weekSchedule[dow]) {
+    entries = (_data.weekSchedule[dow] || []).map(e => ({...e}));
+  }
+
+  // Sort
+  entries.sort((a,b) => {
+    const oa = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
+    const ob = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
+    if (oa !== ob) return oa - ob;
+    return (a.startTime||'').localeCompare(b.startTime||'');
+  });
+
+  // Time range from timeSlots
+  const slots = _data.timeSlots || [];
+  let minMin = 480; // 08:00 fallback
+  let maxMin = 1020; // 17:00 fallback
+
+  if (slots.length > 0) {
+    const times = slots.flatMap(s => [timeToMinutes(s.startTime), timeToMinutes(s.endTime)]).filter(t => t > 0);
+    if (times.length > 0) {
+      minMin = Math.min(...times) - 10;
+      maxMin = Math.max(...times) + 10;
+    }
+  } else if (entries.length > 0) {
+    const times = entries.flatMap(e => [timeToMinutes(e.startTime), timeToMinutes(e.endTime)]).filter(t => t > 0);
+    if (times.length > 0) {
+      minMin = Math.min(...times) - 10;
+      maxMin = Math.max(...times) + 10;
+    }
+  }
+
+  minMin = Math.max(0, minMin);
+  maxMin = Math.min(1440, maxMin);
+  const totalMin = maxMin - minMin;
+  const pxPerMin = 2.5; // px per minute
+  const totalHeight = totalMin * pxPerMin;
+
+  // Build hour lines
+  const startHour = Math.floor(minMin/60);
+  const endHour   = Math.ceil(maxMin/60);
+
+  let timeLabels = '';
+  let slotLines  = '';
+  for (let h = startHour; h <= endHour; h++) {
+    const pct = ((h*60 - minMin) / totalMin) * 100;
+    if (pct < 0 || pct > 100) continue;
+    timeLabels += `<div class="day-time-label" style="top:${pct}%">${String(h).padStart(2,'0')}:00</div>`;
+    slotLines  += `<div class="day-slot-row" style="top:${pct}%;left:0;right:0"></div>`;
+  }
+
+  // Build period blocks
+  let blocks = '';
+  const sections = _data.mySections || [];
+  entries.forEach((e, idx) => {
+    const startM = timeToMinutes(e.startTime);
+    const endM   = timeToMinutes(e.endTime);
+    if (!startM && !endM) return;
+
+    const topPct  = ((startM - minMin) / totalMin) * 100;
+    const heightPct = ((endM - startM) / totalMin) * 100;
+    if (topPct < -5 || topPct > 105) return;
+
+    const secIdx = sections.findIndex(s => s.courseSectionId === e.courseSectionId);
+    const col = getSectionColor(e.courseSectionId, secIdx >= 0 ? secIdx : idx);
+
+    const now = nowHHMM();
+    const isCurrent = isToday && e.startTime <= now && now < e.endTime;
+    const isPast = isToday && e.endTime <= now;
+
+    blocks += `<div class="day-period-block${isCurrent?' current':isPast?' past':''}"
+      style="top:${topPct}%;height:${heightPct}%;background:${col.bg};border-left:3px solid ${col.dark};color:${col.text};${isCurrent?'box-shadow:0 2px 10px '+col.dark+'33':''}"
+      onclick="navToSection('${e.courseSectionId}')">
+      <div class="day-period-code">${htmlEscape(e.subjectCode)}</div>
+      <div class="day-period-name">${htmlEscape(e.subjectName || e.sectionName)}</div>
+      <div class="day-period-time">${e.startTime} – ${e.endTime}</div>
+    </div>`;
+  });
+
+  // Now-line
+  let nowLine = '';
+  if (isToday) {
+    const nowM = timeToMinutes(nowHHMM());
+    if (nowM >= minMin && nowM <= maxMin) {
+      const pct = ((nowM - minMin) / totalMin) * 100;
+      nowLine = `<div class="day-now-line" id="day-now-line" style="top:${pct}%">
+        <div class="day-now-dot"></div>
+      </div>`;
+    }
+  }
+
+  const isHolidayDay = isToday && !!_todayException;
+  const holidayOverlay = isHolidayDay
+    ? `<div style="position:absolute;inset:0;background:rgba(251,191,36,.08);border-radius:4px;pointer-events:none;z-index:1"></div>`
+    : '';
+
+  document.getElementById('cal-body').innerHTML = `
+    <div class="day-view" style="height:${totalHeight}px;min-height:200px">
+      <div class="day-time-col" style="height:${totalHeight}px">${timeLabels}</div>
+      <div class="day-slots-col" style="height:${totalHeight}px;position:relative">
+        ${holidayOverlay}
+        ${slotLines}
+        ${blocks}
+        ${entries.length === 0 ? `<div class="day-no-periods">ไม่มีคาบ${isToday?'วันนี้':''}</div>` : ''}
+        ${nowLine}
+      </div>
+    </div>`;
+}
+
+function updateNowLine() {
+  const line = document.getElementById('day-now-line');
+  if (!line || !_data) return;
+  const slots = _data.timeSlots || [];
+  const entries = (_data.todaySchedule && _data.todaySchedule.entries) || [];
+
+  let minMin = 480, maxMin = 1020;
+  if (slots.length > 0) {
+    const times = slots.flatMap(s => [timeToMinutes(s.startTime), timeToMinutes(s.endTime)]).filter(t=>t>0);
+    if (times.length > 0) { minMin = Math.min(...times)-10; maxMin = Math.max(...times)+10; }
+  } else if (entries.length > 0) {
+    const times = entries.flatMap(e => [timeToMinutes(e.startTime), timeToMinutes(e.endTime)]).filter(t=>t>0);
+    if (times.length > 0) { minMin = Math.min(...times)-10; maxMin = Math.max(...times)+10; }
+  }
+  const totalMin = maxMin - minMin;
+  const nowM = timeToMinutes(nowHHMM());
+  if (nowM >= minMin && nowM <= maxMin) {
+    const pct = ((nowM - minMin) / totalMin) * 100;
+    line.style.top = pct + '%';
+  }
+}
+
+// ── WEEK VIEW ─────────────────────────────────────────────
+function renderWeekView() {
+  if (!_data) return;
+
+  // Find Monday of the week containing _calDate
+  const d = new Date(_calDate);
+  const dow = d.getDay(); // 0=Sun
+  const mondayOffset = dow === 0 ? -6 : 1 - dow;
+  d.setDate(d.getDate() + mondayOffset);
+
+  const weekDates = [];
+  for (let i = 0; i < 5; i++) {
+    const wd = new Date(d);
+    wd.setDate(d.getDate() + i);
+    weekDates.push(wd);
+  }
+
+  const firstDate = weekDates[0];
+  const lastDate  = weekDates[4];
+  document.getElementById('cal-title').textContent =
+    `${firstDate.getDate()} ${TH_MONTHS[firstDate.getMonth()]} – ${lastDate.getDate()} ${TH_MONTHS[lastDate.getMonth()]} ${firstDate.getFullYear()+543}`;
+
+  const todayStr = todayISO();
+  const sections = _data.mySections || [];
+  const holidays = _data.monthExceptions || [];
+  const holidaySet = new Set(holidays.map(h=>h.date));
+
+  // Collect all slots for display (from timeSlots setting)
+  const slots = (_data.timeSlots || []).filter(s => s.active !== 'false');
+
+  // Header row
+  let html = `<div class="week-view"><table style="width:100%;border-collapse:collapse;">`;
+  html += `<thead><tr>`;
+  html += `<th class="week-time-cell" style="text-align:center;border-bottom:1px solid #e2e8f0;padding:8px 4px;"></th>`;
+  weekDates.forEach((wd,i) => {
+    const iso = dateToISO(wd);
+    const isT = iso === todayStr;
+    const isH = holidaySet.has(iso);
+    const cls = isT ? 'today-col' : (isH ? 'holiday-col' : '');
+    html += `<th class="week-col-header${cls?' '+cls:''}" style="border-bottom:1px solid #e2e8f0">`;
+    html += `${TH_DAYS_SHORT[wd.getDay()]} <span style="font-size:14px;font-weight:700;color:${isT?'#0d9488':'#334155'}">${wd.getDate()}</span>`;
+    if (isH) html += ` <span style="font-size:10px">🌞</span>`;
+    html += `</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  // If no slots defined, show just one row per day's entries
+  if (slots.length === 0) {
+    // Flat rows — one row per unique period block across all days
+    const allEntries = [];
+    for (let d2=1; d2<=5; d2++) {
+      ((_data.weekSchedule && _data.weekSchedule[d2]) || []).forEach(e => allEntries.push({...e, dow: d2}));
+    }
+    // unique slot orders
+    const orders = [...new Set(allEntries.map(e=>e.slotOrder))].sort((a,b)=>a-b);
+    orders.forEach(ord => {
+      html += `<tr>`;
+      html += `<td class="week-time-cell">${ord!==999?ord:''}</td>`;
+      weekDates.forEach((wd, i) => {
+        const iso = dateToISO(wd);
+        const isT = iso === todayStr;
+        const isH = holidaySet.has(iso);
+        const dowVal = wd.getDay();
+        const dayEntries = ((_data.weekSchedule && _data.weekSchedule[dowVal]) || []).filter(e=>e.slotOrder===ord);
+        const colClass = isT ? 'today-col' : (isH ? 'holiday-col' : '');
+        html += `<td class="week-slot-cell${colClass?' '+colClass:''}" style="border:1px solid #f1f5f9">`;
+        dayEntries.forEach(e => {
+          const secIdx = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
+          const col = getSectionColor(e.courseSectionId, secIdx>=0?secIdx:0);
+          html += `<div class="week-period-chip" style="background:${col.bg};color:${col.text};border:1px solid ${col.border}"
+            onclick="navToSection('${e.courseSectionId}')">
+            <div>${htmlEscape(e.subjectCode||e.sectionName)}</div>
+            <div style="font-weight:400;font-size:10px;opacity:.7">${e.startTime}–${e.endTime}</div>
+          </div>`;
+        });
+        html += `</td>`;
+      });
+      html += `</tr>`;
+    });
+
+    if (orders.length === 0) {
+      html += `<tr><td colspan="6" style="text-align:center;padding:32px;color:#94a3b8;font-size:14px">ไม่มีตารางสอนสัปดาห์นี้</td></tr>`;
+    }
+  } else {
+    // One row per time slot
+    slots.forEach(slot => {
+      html += `<tr>`;
+      html += `<td class="week-time-cell">${slot.startTime||slot.name}</td>`;
+      weekDates.forEach((wd,i) => {
+        const iso = dateToISO(wd);
+        const isT = iso === todayStr;
+        const isH = holidaySet.has(iso);
+        const dowVal = wd.getDay();
+        const colClass = isT ? 'today-col' : (isH ? 'holiday-col' : '');
+        html += `<td class="week-slot-cell${colClass?' '+colClass:''}" style="border:1px solid #f1f5f9">`;
+        const dayEntries = ((_data.weekSchedule && _data.weekSchedule[dowVal]) || [])
+          .filter(e => e.slotOrder === Number(slot.order||0) || e.startTime === slot.startTime);
+        dayEntries.forEach(e => {
+          const secIdx = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
+          const col = getSectionColor(e.courseSectionId, secIdx>=0?secIdx:0);
+          html += `<div class="week-period-chip" style="background:${col.bg};color:${col.text};border:1px solid ${col.border}"
+            onclick="navToSection('${e.courseSectionId}')">
+            <div>${htmlEscape(e.subjectCode||e.sectionName)}</div>
+          </div>`;
+        });
+        html += `</td>`;
+      });
+      html += `</tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  document.getElementById('cal-body').innerHTML = html;
+}
+
+// ── MONTH VIEW ────────────────────────────────────────────
+function renderMonthView() {
+  if (!_data) return;
+
+  const y = _calDate.getFullYear();
+  const m = _calDate.getMonth();
+  document.getElementById('cal-title').textContent =
+    `${TH_MONTHS[m]} ${y+543}`;
+
+  const todayStr = todayISO();
+  const holidays = _data.monthExceptions || [];
+
+  // Build holiday set for this month
+  const holidaySet = new Set();
+  holidays.forEach(h => {
+    if (h.date && h.date.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)) holidaySet.add(h.date);
+  });
+
+  // Build weekSchedule dot counts (entries per dow)
+  const weekDotMap = {};
+  for (let dow=0; dow<=6; dow++) {
+    const entries = (_data.weekSchedule && _data.weekSchedule[dow]) || [];
+    weekDotMap[dow] = entries.length;
+  }
+
+  // Calendar grid
+  const firstDay = new Date(y, m, 1);
+  const lastDay  = new Date(y, m+1, 0);
+  const startDow = firstDay.getDay(); // 0=Sun
+  // Adjust for Mon-start: shift so Mon=0
+  const startOffset = (startDow + 6) % 7;
+
+  let html = `<div class="month-view">`;
+  html += `<div class="month-grid">`;
+
+  // DOW headers (Mon–Sun)
+  const dowHeaders = ['จ','อ','พ','พฤ','ศ','ส','อา'];
+  dowHeaders.forEach(d => html += `<div class="month-dow-header">${d}</div>`);
+
+  // Leading empty cells
+  for (let i=0; i<startOffset; i++) {
+    // Find date from previous month
+    const pd = new Date(y, m, 1 - (startOffset - i));
+    html += `<div class="month-day-cell other-month">
+      <div class="month-day-num">${pd.getDate()}</div>
+    </div>`;
+  }
+
+  // Days of month
+  for (let day=1; day<=lastDay.getDate(); day++) {
+    const date = new Date(y, m, day);
+    const iso  = dateToISO(date);
+    const dow  = date.getDay(); // 0=Sun
+    const isT  = iso === todayStr;
+    const isH  = holidaySet.has(iso);
+    // Mon-based dow for weekSchedule (1-5)
+    const weekDow = dow === 0 ? 7 : dow; // keep 1=Mon...7=Sun
+    const dotCount = (weekDow >= 1 && weekDow <= 5) ? (weekDotMap[weekDow] || 0) : 0;
+
+    let cls = 'month-day-cell';
+    if (isT)  cls += ' today-cell';
+    if (isH)  cls += ' holiday-cell';
+
+    html += `<div class="${cls}" onclick="clickMonthDay('${iso}')">
+      <div class="month-day-num">${day}</div>
+      <div class="month-dots">`;
+
+    if (isH) {
+      html += `<div class="month-dot month-dot-holiday" title="วันหยุด"></div>`;
+    } else {
+      for (let d=0; d<Math.min(dotCount,5); d++) {
+        html += `<div class="month-dot"></div>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+
+  // Trailing empty cells
+  const totalCells = startOffset + lastDay.getDate();
+  const trailing = (7 - (totalCells % 7)) % 7;
+  for (let i=1; i<=trailing; i++) {
+    const nd = new Date(y, m+1, i);
+    html += `<div class="month-day-cell other-month">
+      <div class="month-day-num">${nd.getDate()}</div>
+    </div>`;
+  }
+
+  html += `</div></div>`;
+  document.getElementById('cal-body').innerHTML = html;
+}
+
+function clickMonthDay(iso) {
+  _calDate = new Date(iso);
+  setCalView('day');
+}
+
+// ════════════════════════════════════════════════════════════
+// ZONE 3: COURSE CARDS
+// ════════════════════════════════════════════════════════════
+function renderCourseCards(d) {
+  const sections = d.mySections || [];
+  const stats    = d.sectionStats || {};
+  const todayStr = todayISO();
+
+  if (sections.length === 0) {
+    document.getElementById('courses-grid').innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--slate-400)">
+        ยังไม่มีรายวิชา <a href="setup.html" style="color:var(--teal-600);font-weight:600">ตั้งค่า</a>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  sections.forEach((sec, idx) => {
+    const st = stats[sec.courseSectionId] || {};
+    const hasPeriod = st.hasPeriodToday || false;
+    const checked   = st.checkedToday   || false;
+    const pending   = st.pendingAssignments || 0;
+    const stuCount  = st.studentCount || 0;
+
+    html += `<div class="course-card${hasPeriod?' has-period-today':''}"
+      onclick="navToSection('${sec.courseSectionId}')">
+      <div class="course-card-code">${htmlEscape(sec.subjectCode)}</div>
+      <div class="course-card-name">${htmlEscape(sec.subjectName)}</div>
+      <div class="course-card-section">${htmlEscape(sec.sectionName)}</div>
+      <div class="course-card-stats">
+        <div class="course-stat">
+          <span class="course-stat-icon">👥</span>
+          <span>${stuCount} คน</span>
+        </div>`;
+
+    if (hasPeriod) {
+      if (checked) {
+        html += `<div class="course-stat checked">
+          <span class="course-stat-icon">✓</span>
+          <span>เช็กชื่อแล้ว</span>
+        </div>`;
+      } else {
+        html += `<div class="course-stat pending">
+          <span class="course-stat-icon">!</span>
+          <span>ยังไม่เช็กชื่อ</span>
+        </div>`;
+      }
+    }
+
+    if (pending > 0) {
+      html += `<div class="course-stat pending">
+        <span class="course-stat-icon">📋</span>
+        <span>${pending} งานรอตรวจ</span>
+      </div>`;
+    }
+
+    html += `</div>
+      <div class="course-card-actions">
+        <button class="course-action-btn" onclick="event.stopPropagation();navToAttendance('${sec.courseSectionId}')">เช็กชื่อ</button>
+        <button class="course-action-btn" onclick="event.stopPropagation();navToScorebook('${sec.courseSectionId}')">คะแนน</button>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('courses-grid').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════
+// ZONE 4: ACTION TILES
+// ════════════════════════════════════════════════════════════
+function renderActionRow(d) {
+  const stats    = d.sectionStats || {};
+  const sections = d.mySections || [];
+
+  let totalPending = 0;
+  let notChecked = 0;
+  let totalStudents = 0;
+
+  sections.forEach(sec => {
+    const st = stats[sec.courseSectionId] || {};
+    totalPending += st.pendingAssignments || 0;
+    totalStudents += st.studentCount || 0;
+    if (st.hasPeriodToday && !st.checkedToday) notChecked++;
+  });
+
+  const todayPeriods = (d.todaySchedule && d.todaySchedule.entries && d.todaySchedule.entries.length) || 0;
+
+  const tiles = [
+    { icon:'📅', label:'คาบวันนี้', value: todayPeriods, link: '#', cls: todayPeriods>0?'':'zero' },
+    { icon:'✓',  label:'รอเช็กชื่อ', value: notChecked, link: '#attendance', cls: notChecked>0?'has-items':'zero' },
+    { icon:'📋', label:'งานรอตรวจ', value: totalPending, link: '#scores', cls: totalPending>0?'has-items':'zero' },
+    { icon:'👥', label:'นักเรียนทั้งหมด', value: totalStudents, link: '#students', cls: totalStudents>0?'':'zero' },
+  ];
+
+  document.getElementById('action-row').innerHTML = tiles.map(t =>
+    `<div class="action-tile" onclick="handleActionTile('${t.link}')">
+      <div class="action-tile-icon">${t.icon}</div>
+      <div class="action-tile-label">${t.label}</div>
+      <div class="action-tile-value ${t.cls}">${t.value}</div>
+    </div>`
+  ).join('');
+}
+
+function handleActionTile(link) {
+  if (link.startsWith('#')) return; // placeholder
+  window.location.href = link;
+}
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════
+function navToSection(sectionId) {
+  window.location.href = `attendance.html?sectionId=${sectionId}`;
+}
+
+function navToAttendance(sectionId) {
+  window.location.href = `attendance.html?sectionId=${sectionId}`;
+}
+
+function navToScorebook(sectionId) {
+  window.location.href = `scorebook.html?sectionId=${sectionId}`;
+}
+
+// ════════════════════════════════════════════════════════════
+// HOLIDAY UI
+// ════════════════════════════════════════════════════════════
+function updateHolidayUI() {
+  const banner = document.getElementById('holiday-banner');
+  const floatBtn = document.getElementById('btn-holiday-float');
+
+  if (_todayException) {
+    // Show banner
+    banner.classList.add('visible');
+    document.getElementById('holiday-banner-text').textContent = 'วันนี้วันหยุด';
+    document.getElementById('holiday-banner-reason').textContent = _todayException.reason || '';
+    // Hide float button
+    floatBtn.classList.remove('visible');
+  } else {
+    banner.classList.remove('visible');
+    floatBtn.classList.add('visible');
   }
 }
 
 function openHolidayModal() {
-  const d = new Date();
-  const dateStr = d.toLocaleDateString('th-TH', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-  document.getElementById('holiday-date-label').textContent = dateStr;
-  document.getElementById('holiday-reason').value = '';
-  document.getElementById('holiday-modal').classList.add('show');
-  lucide.createIcons();
+  const now = new Date();
+  document.getElementById('holiday-modal-date').textContent =
+    `บันทึกว่า${TH_DAYS[now.getDay()]}ที่ ${now.getDate()} ${TH_MONTHS[now.getMonth()]} เป็นวันหยุด`;
+  document.getElementById('holiday-reason-input').value = '';
+  document.getElementById('holiday-modal').classList.add('open');
 }
 
 function closeHolidayModal() {
-  document.getElementById('holiday-modal').classList.remove('show');
+  document.getElementById('holiday-modal').classList.remove('open');
 }
 
 async function confirmHoliday() {
-  const btn = document.getElementById('holiday-confirm-btn');
-  const reason = document.getElementById('holiday-reason').value.trim();
-  btn.disabled = true;
-  btn.innerHTML = '<i data-lucide="loader-2"></i>กำลังบันทึก...';
-  lucide.createIcons();
+  const reason = document.getElementById('holiday-reason-input').value.trim();
+  closeHolidayModal();
 
-  try {
-    const r = await callAPI('saveException', {
-      date:   getTodayISO(),
-      type:   'school_holiday',
-      reason: reason,
-    });
-    if (r.ok) {
-      _todayException = { exceptionId: r.exceptionId, date: getTodayISO(), type: 'school_holiday', reason };
-      closeHolidayModal();
-      showToast('บันทึกวันหยุดแล้ว');
-      updateHolidayUI();
-      // re-render dashboard เพื่อแสดง banner
-      const cached = localStorage.getItem('kk_bootstrap');
-      if (cached) {
-        const d = JSON.parse(cached);
-        d.todayException = _todayException;
-        renderDashboard(d);
-      }
-    } else {
-      showToast('เกิดข้อผิดพลาด: ' + (r.error || 'ไม่ทราบสาเหตุ'));
+  const r = await callAPI('saveException', {
+    date: todayISO(),
+    type: 'school_holiday',
+    reason
+  });
+
+  if (r && r.ok) {
+    _todayException = { exceptionId: r.exceptionId, date: todayISO(), reason };
+    updateHolidayUI();
+    if (_data) renderHero(_data);
+    if (_calView === 'day' && dateToISO(_calDate) === todayISO()) renderCalendar();
+    // Update cache
+    if (_data) {
+      _data.todayException = _todayException;
+      localStorage.setItem('kk_bootstrap', JSON.stringify(_data));
     }
-  } catch (e) {
-    showToast('เกิดข้อผิดพลาด: ' + e.message);
   }
-
-  btn.disabled = false;
-  btn.innerHTML = '<i data-lucide="check"></i>บันทึกวันหยุด';
-  lucide.createIcons();
 }
 
 async function undoHoliday() {
-  if (!_todayException) return;
-  if (!confirm('ยกเลิกวันหยุดวันนี้?')) return;
-  try {
-    const r = await callAPI('deleteException', {
-      exceptionId: _todayException.exceptionId,
-      date:        getTodayISO(),
-    });
-    if (r.ok) {
-      _todayException = null;
-      showToast('ยกเลิกวันหยุดแล้ว');
-      updateHolidayUI();
-      // re-render dashboard เพื่อซ่อน banner
-      const cached = localStorage.getItem('kk_bootstrap');
-      if (cached) {
-        const d = JSON.parse(cached);
-        d.todayException = null;
-        renderDashboard(d);
-      }
-    } else {
-      showToast('เกิดข้อผิดพลาด');
-    }
-  } catch (e) {
-    showToast('เกิดข้อผิดพลาด: ' + e.message);
-  }
-}
-
-async function callAPI(action, extra = {}) {
-  const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
-  if (readActions.includes(action)) {
-    const params = new URLSearchParams({ action, token });
-    Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object' ? JSON.stringify(v) : v));
-    const r = await fetch(API_URL + '?' + params.toString());
-    return r.json();
-  } else {
-    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action, token, ...extra }) });
-    return r.json();
-  }
-}
-
-async function init() {
-  const cached = localStorage.getItem('kk_bootstrap');
-  let d = cached ? JSON.parse(cached) : null;
-  if (!d) {
-    const r = await callAPI('getBootstrap');
-    if (!r.ok) { document.getElementById('main-content').innerHTML = '<div class="loading">โหลดข้อมูลไม่ได้</div>'; return; }
-    d = r; localStorage.setItem('kk_bootstrap', JSON.stringify(r));
-  }
-  // sync holiday state from bootstrap
-  _todayException = d.todayException || null;
-  updateHolidayUI();
-  renderDashboard(d);
-
-  // refresh in background
-  callAPI('getBootstrap').then(r => {
-    if (r.ok) {
-      localStorage.setItem('kk_bootstrap', JSON.stringify(r));
-      _todayException = r.todayException || null;
-      updateHolidayUI();
-      renderDashboard(r);
-    }
+  const r = await callAPI('deleteException', {
+    date: todayISO(),
+    exceptionId: _todayException ? _todayException.exceptionId : null
   });
-}
 
-function renderDashboard(d) {
-  const now = new Date();
-  const todayDow = now.getDay();
-  const todayStr = now.toLocaleDateString('th-TH', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-
-  // getBootstrap คืน todaySchedule.entries (enriched) และ mySections
-  const todaySchedule = d.todaySchedule || {};
-  const mySections    = d.mySections    || [];
-  const attendance    = d.attendanceSummary || {};
-
-  // todaySchedule.entries มีข้อมูลครบแล้ว (subjectCode, subjectName, sectionName, startTime, endTime, isCurrent, isPast)
-  const todayEntries = (todaySchedule.entries || [])
-    .sort((a, b) => {
-      // Sort by slotOrder first (server-side field, handles empty startTime)
-      const orderA = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
-      const orderB = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
-      if (orderA !== orderB) return orderA - orderB;
-      return (a.startTime || '').localeCompare(b.startTime || '');
-    });
-
-  function minsOf(t) { if (!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; }
-
-  // isCurrent/isPast คำนวณจาก server แต่ server ใช้เวลา Bangkok ตอน deploy
-  // คำนวณใหม่ฝั่ง client เพื่อให้แม่นยำ
-  let currentEntry = null, nextEntry = null;
-  for (const e of todayEntries) {
-    if (!e.startTime || !e.endTime) continue;
-    const s = minsOf(e.startTime), en = minsOf(e.endTime);
-    if (s <= nowMins && nowMins < en) { currentEntry = e; }
-    else if (s > nowMins && !nextEntry) { nextEntry = e; }
-  }
-
-  // ตรวจสอบ exception วันนี้
-  const todayEx = d.todayException || _todayException || null;
-  _todayException = todayEx; // sync global state
-  updateHolidayUI();
-
-  let html = `<p style="font-size:13px;color:var(--text-dim);margin-bottom:16px">วัน${todayStr}</p>`;
-
-  // Holiday banner (ถ้าวันนี้วันหยุด)
-  if (todayEx) {
-    const reasonText = todayEx.reason ? ` — ${todayEx.reason}` : '';
-    html += `<div class="holiday-banner">
-      <i data-lucide="sun"></i>
-      <div class="holiday-banner-text">
-        <strong>วันหยุด${reasonText}</strong>
-        <span>วันนี้ถูกบันทึกเป็นวันหยุด ไม่นับในการคำนวณเวลาเรียน</span>
-      </div>
-      <button class="btn-undo-holiday" onclick="undoHoliday()">ยกเลิก</button>
-    </div>`;
-  }
-
-  // today schedule
-  html += `<div class="section-label">ตารางสอนวันนี้</div>`;
-  if (!todayEntries.length) {
-    html += `<div class="empty-state"><i data-lucide="calendar-off"></i>ไม่มีคาบสอนวันนี้</div>`;
-  } else {
-    html += `<div class="period-list">`;
-    for (const e of todayEntries) {
-      const isCurrent = e === currentEntry;
-      const isNext    = e === nextEntry;
-      const timeStr   = e.startTime && e.endTime ? `${e.startTime} – ${e.endTime}` : '';
-      const todayISO  = now.toISOString().slice(0, 10);
-      const hasAtt    = attendance[e.courseSectionId + '_' + todayISO];
-      // ถ้าวันหยุด — แสดงตารางแบบ dimmed แต่ซ่อนปุ่มเช็กชื่อ
-      const cardStyle = todayEx ? ' style="opacity:0.55"' : '';
-      html += `<div class="period-card${isCurrent&&!todayEx?' current':isNext&&!todayEx?' next':''}"${cardStyle}>
-        <div class="period-time">${timeStr}</div>
-        <div class="period-info">
-          <strong>${e.subjectCode || ''} ${e.sectionName || ''}${isCurrent&&!todayEx?'<span class="chip-now">กำลังสอน</span>':''}</strong>
-          <span>${e.subjectName || ''}${e.location ? ' · ' + e.location : ''}</span>
-        </div>
-        <div class="period-actions">
-          ${!todayEx ? `<a href="attendance.html?sectionId=${e.courseSectionId}" class="btn-sm btn-action">
-            <i data-lucide="user-check"></i>${hasAtt ? 'ดูเช็กชื่อ' : 'เช็กชื่อ'}
-          </a>` : `<span style="font-size:11px;color:var(--text-dim);padding:4px 8px">วันหยุด</span>`}
-        </div>
-      </div>`;
+  if (r && r.ok) {
+    _todayException = null;
+    updateHolidayUI();
+    if (_data) renderHero(_data);
+    if (_calView === 'day' && dateToISO(_calDate) === todayISO()) renderCalendar();
+    if (_data) {
+      _data.todayException = null;
+      localStorage.setItem('kk_bootstrap', JSON.stringify(_data));
     }
-    html += `</div>`;
   }
-
-  // summary
-  const todayISO2  = now.toISOString().slice(0, 10);
-  const pendingAtt = todayEntries.filter(e => !attendance[e.courseSectionId + '_' + todayISO2]).length;
-  const pending    = d.pendingWorkSummary || {};
-
-  html += `<div class="section-label">ภาพรวมวันนี้</div>`;
-  html += `<div class="summary-grid">
-    <a href="attendance.html" class="summary-card">
-      <div class="summary-icon si-green"><i data-lucide="user-check"></i></div>
-      <div class="summary-info"><strong>${pendingAtt}</strong><span>คาบที่ยังไม่เช็กชื่อ</span></div>
-    </a>
-    <a href="scorebook.html" class="summary-card">
-      <div class="summary-icon si-orange"><i data-lucide="clipboard-list"></i></div>
-      <div class="summary-info"><strong>${pending.pendingAssignments||0}</strong><span>งานรอตรวจ</span></div>
-    </a>
-    <a href="scorebook.html" class="summary-card">
-      <div class="summary-icon si-blue"><i data-lucide="file-x"></i></div>
-      <div class="summary-info"><strong>${pending.notSubmitted||0}</strong><span>ยังไม่ส่งงาน</span></div>
-    </a>
-    <a href="setup.html" class="summary-card">
-      <div class="summary-icon si-yellow"><i data-lucide="book-marked"></i></div>
-      <div class="summary-info"><strong>${pending.notesPending||0}</strong><span>คาบค้างบันทึก</span></div>
-    </a>
-  </div>`;
-
-  // quick access
-  html += `<div class="section-label">เมนูด่วน</div>`;
-  html += `<div class="quick-grid">
-    <a href="attendance.html" class="quick-card"><i data-lucide="user-check"></i><span>เช็กชื่อ</span></a>
-    <a href="students.html" class="quick-card"><i data-lucide="users"></i><span>นักเรียน</span></a>
-    <a href="scorebook.html" class="quick-card"><i data-lucide="star"></i><span>คะแนน</span></a>
-    <a href="setup.html" class="quick-card"><i data-lucide="settings"></i><span>ตั้งค่า</span></a>
-  </div>`;
-
-  document.getElementById('main-content').innerHTML = html;
-  lucide.createIcons();
 }
 
-function logout() {
-  if (!confirm('ออกจากระบบ?')) return;
-  localStorage.clear(); location.href = 'index.html';
-}
+// Close modal on overlay click
+document.getElementById('holiday-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeHolidayModal();
+});
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
+// ════════════════════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════════════════════
+// Default to Day view
+setCalView('day');
 init();
 </script>
 </body>

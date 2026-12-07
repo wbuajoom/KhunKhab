@@ -1007,7 +1007,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 // ════════════════════════════════════════════════════════════
 // STATE
 // ════════════════════════════════════════════════════════════
-const API_URL = '__API_URL__';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 
 let _data         = null;    // bootstrap response
 let _todayException = null;
@@ -1079,7 +1079,7 @@ async function callAPI(action, body={}) {
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action, token, ...body })
     });
     return await res.json();

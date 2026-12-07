@@ -221,6 +221,12 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
   flex: 1; font-size: 13px; font-weight: 700; color: var(--slate-800);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
+.dr-section {
+  font-size: 11px; font-weight: 700; color: var(--slate-500);
+  background: var(--slate-100); border-radius: 5px;
+  padding: 1px 6px; white-space: nowrap; flex-shrink: 0;
+}
+.day-row.current .dr-section { background: var(--teal-100); color: var(--teal-700); }
 .dr-code {
   font-size: 10px; font-weight: 700; color: var(--slate-400);
   letter-spacing: .04em; white-space: nowrap; flex-shrink: 0;
@@ -730,12 +736,15 @@ function renderDay() {
     const badge = isCur ? `<span class="dr-badge">คาบนี้</span>` : '';
     const loc   = e.location ? `<span class="dr-loc">📍${esc(e.location)}</span>` : '';
 
+    const section = e.sectionName ? `<span class="dr-section">${esc(e.sectionName)}</span>` : '';
+
     rows += `<button class="day-row${isCur?' current':isPast?' past':''}"
       onclick="navAtt('${e.courseSectionId}')">
       <span class="dr-time">${esc(timeLabel)}</span>
       <span class="dr-dot" style="background:${c.dk}"></span>
       <span class="dr-name">${esc(e.subjectName || e.sectionName)}</span>
-      <span class="dr-code">${esc(e.subjectCode || e.sectionName)}</span>
+      ${section}
+      <span class="dr-code">${esc(e.subjectCode)}</span>
       ${loc}${badge}
     </button>`;
   });

@@ -299,6 +299,19 @@
   .toast.ok  { background: var(--success); }
 
   .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
+
+  /* Skeleton */
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk {
+    background: linear-gradient(90deg,#E5E7EB 25%,#F3F4F6 50%,#E5E7EB 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px;
+  }
+  .sk-tabs    { display:flex; gap:6px; margin-bottom:12px; }
+  .sk-tab     { height:34px; width:100px; border-radius:8px; }
+  .sk-score-row { display:flex; align-items:center; gap:8px; padding:9px 10px; background:#fff; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:4px; }
+  .sk-score-num  { width:28px; height:14px; border-radius:4px; flex-shrink:0; }
+  .sk-score-name { flex:1; height:14px; border-radius:4px; }
+  .sk-score-cell { width:52px; height:28px; border-radius:6px; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -473,7 +486,11 @@ async function loadScorebook() {
   const sectionId = document.getElementById('section-select').value;
   if (!sectionId) { document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>'; document.getElementById('assign-tabs-area').style.display = 'none'; return; }
   localStorage.setItem('kk_current_section', sectionId);
-  document.getElementById('score-area').innerHTML = '<div class="loading">กำลังโหลด...</div>';
+  // Skeleton while loading
+  const skRow = () => `<div class="sk-score-row"><div class="sk sk-score-num"></div><div class="sk sk-score-name"></div><div class="sk sk-score-cell"></div></div>`;
+  document.getElementById('score-area').innerHTML =
+    `<div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div>` +
+    skRow().repeat(6);
   const r = await callAPI('getScorebook', { courseSectionId: sectionId });
   if (!r.ok) {
     document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;

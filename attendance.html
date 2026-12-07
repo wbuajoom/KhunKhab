@@ -144,6 +144,21 @@
 
   .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
   .empty-state { text-align: center; padding: 32px; color: var(--text-dim); }
+
+  /* Skeleton */
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk {
+    background: linear-gradient(90deg,#E5E7EB 25%,#F3F4F6 50%,#E5E7EB 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px;
+  }
+  .sk-select { height: 44px; border-radius: 8px; margin-bottom: 14px; }
+  .sk-stats  { display:flex; gap:8px; margin-bottom:14px; }
+  .sk-stat   { flex:1; height:62px; border-radius:10px; }
+  .sk-row    { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:11px 12px; margin-bottom:4px; }
+  .sk-num    { width:30px; height:16px; border-radius:4px; flex-shrink:0; }
+  .sk-name   { flex:1; height:14px; border-radius:4px; }
+  .sk-btns   { display:flex; gap:4px; }
+  .sk-btn    { width:36px; height:28px; border-radius:6px; }
 </style>
 </head>
 <body>
@@ -157,6 +172,20 @@
 </div>
 
 <div class="container">
+  <!-- Init skeleton: shown until getSetupData returns -->
+  <div id="init-skeleton">
+    <div class="sk sk-select"></div>
+    <div class="sk-stats">
+      <div class="sk sk-stat"></div><div class="sk sk-stat"></div>
+      <div class="sk sk-stat"></div><div class="sk sk-stat"></div>
+    </div>
+    <div class="sk-row"><div class="sk sk-num"></div><div class="sk sk-name"></div><div class="sk-btns"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></div>
+    <div class="sk-row"><div class="sk sk-num"></div><div class="sk sk-name"></div><div class="sk-btns"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></div>
+    <div class="sk-row"><div class="sk sk-num"></div><div class="sk sk-name"></div><div class="sk-btns"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></div>
+  </div>
+
+  <!-- Real content: hidden until ready -->
+  <div id="main-content" style="display:none">
   <div class="select-wrap">
     <div class="select-label">กลุ่มเรียน</div>
     <select class="section-select" id="section-select" onchange="loadRoster()">
@@ -185,6 +214,7 @@
   <div id="roster-area">
     <div class="empty-state" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อเริ่มเช็กชื่อ</div>
   </div>
+  </div><!-- /main-content -->
 </div>
 
 <!-- QR Scanner -->
@@ -221,9 +251,18 @@ async function callAPI(action, extra = {}) {
   }
 }
 
+function showMain() {
+  document.getElementById('init-skeleton').style.display = 'none';
+  document.getElementById('main-content').style.display  = 'block';
+}
+
 async function init() {
   const setup = await callAPI('getSetupData');
-  if (!setup.ok) return;
+  if (!setup.ok) {
+    document.getElementById('init-skeleton').innerHTML =
+      '<div class="loading" style="color:var(--error)">โหลดข้อมูลไม่ได้ กรุณาลองใหม่</div>';
+    return;
+  }
   const sections = setup.sections || [];
   const subjects = setup.subjects || [];
   const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
@@ -232,6 +271,7 @@ async function init() {
     const sub = subMap[s.subjectId] || {};
     return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
   }).join('');
+  showMain();
   // Priority: URL param → localStorage
   const urlParam = new URLSearchParams(location.search).get('sectionId');
   const saved = urlParam || localStorage.getItem('kk_current_section');
@@ -255,7 +295,9 @@ async function loadRoster() {
     return;
   }
   localStorage.setItem('kk_current_section', sectionId);
-  document.getElementById('roster-area').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ...</div>';
+  // Skeleton rows while loading roster
+  const skRow = () => `<div class="sk-row"><div class="sk sk-num"></div><div class="sk sk-name"></div><div class="sk-btns"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></div>`;
+  document.getElementById('roster-area').innerHTML = `<div class="student-list">${skRow()}${skRow()}${skRow()}${skRow()}${skRow()}</div>`;
   document.getElementById('stats-bar').style.display = 'none';
   document.getElementById('actions-bar').style.display = 'none';
 

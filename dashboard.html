@@ -357,10 +357,20 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 
 /* ── SKELETON ── */
 .sk { background: linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
-.sk-hero { height: 70px; border-radius: var(--radius-xl); margin-bottom: 16px; }
-.sk-row { display: flex; gap: 18px; }
-.sk-cal { flex: 0 0 58%; height: 240px; border-radius: var(--radius-lg); }
-.sk-side { flex: 1; height: 240px; border-radius: var(--radius-lg); }
+/* Hero: 2 lines (label + title) + 2 action buttons */
+.sk-hero       { border-radius: var(--radius-xl); margin-bottom: 16px; padding: 20px; background: var(--slate-100); display:flex; flex-direction:column; gap:10px; animation:none; }
+.sk-hero-lbl   { height:11px; width:80px; border-radius:4px; }
+.sk-hero-title { height:22px; width:200px; border-radius:6px; }
+.sk-hero-meta  { height:13px; width:140px; border-radius:4px; }
+.sk-hero-btns  { display:flex; gap:8px; margin-top:4px; }
+.sk-hero-btn   { height:36px; width:88px; border-radius:9px; }
+/* Calendar + side tiles */
+.sk-row  { display: flex; gap: 18px; margin-bottom: 16px; }
+.sk-cal  { flex: 0 0 58%; height: 260px; border-radius: var(--radius-lg); }
+.sk-side { flex: 1; display:flex; flex-direction:column; gap:10px; }
+.sk-tile { height:72px; border-radius: var(--radius-md); }
+/* Quick list rows */
+.sk-qrow { height:60px; border-radius: var(--radius-md); margin-bottom:8px; }
 
 @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
@@ -433,11 +443,28 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 
   <!-- Skeleton -->
   <div id="loading">
-    <div class="sk sk-hero"></div>
+    <!-- Hero skeleton -->
+    <div class="sk-hero">
+      <div class="sk sk-hero-lbl"></div>
+      <div class="sk sk-hero-title"></div>
+      <div class="sk sk-hero-meta"></div>
+      <div class="sk-hero-btns">
+        <div class="sk sk-hero-btn"></div>
+        <div class="sk sk-hero-btn"></div>
+      </div>
+    </div>
+    <!-- Calendar + tiles skeleton -->
     <div class="sk-row">
       <div class="sk sk-cal"></div>
-      <div class="sk sk-side"></div>
+      <div class="sk-side">
+        <div class="sk sk-tile"></div>
+        <div class="sk sk-tile"></div>
+        <div class="sk sk-tile"></div>
+      </div>
     </div>
+    <!-- Quick list skeleton -->
+    <div class="sk sk-qrow"></div>
+    <div class="sk sk-qrow"></div>
   </div>
 
   <!-- Main -->

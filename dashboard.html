@@ -8,9 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════════════════════════
-   DESIGN TOKENS
-═══════════════════════════════════════════════════════════ */
 :root {
   --teal-50:  #f0fdfa;
   --teal-100: #ccfbf1;
@@ -21,9 +18,11 @@
   --teal-800: #115e59;
   --amber-50:  #fffbeb;
   --amber-100: #fef3c7;
+  --amber-200: #fde68a;
   --amber-400: #fbbf24;
   --amber-500: #f59e0b;
   --amber-600: #d97706;
+  --amber-700: #b45309;
   --red-500:   #ef4444;
   --slate-50:  #f8fafc;
   --slate-100: #f1f5f9;
@@ -34,1725 +33,807 @@
   --slate-600: #475569;
   --slate-700: #334155;
   --slate-800: #1e293b;
-  --slate-900: #0f172a;
-
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
-  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
-  --shadow-teal: 0 4px 16px rgba(13,148,136,.2);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-teal: 0 4px 16px rgba(13,148,136,.18);
   --font: 'Noto Sans Thai', system-ui, sans-serif;
-  --transition: 150ms ease;
+  --tr: 150ms ease;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   RESET & BASE
-═══════════════════════════════════════════════════════════ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: var(--font);
-  background: var(--slate-50);
-  color: var(--slate-800);
-  min-height: 100vh;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-a { color: inherit; text-decoration: none; }
+body { font-family: var(--font); background: var(--slate-50); color: var(--slate-800); min-height: 100vh; font-size: 15px; }
 button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 
-/* ═══════════════════════════════════════════════════════════
-   LAYOUT
-═══════════════════════════════════════════════════════════ */
-.page { max-width: 980px; margin: 0 auto; padding: 20px 16px 80px; }
+/* ── PAGE SHELL ── */
+.page { max-width: 1100px; margin: 0 auto; padding: 16px 14px 72px; }
+@media (min-width: 768px) { .page { padding: 22px 24px 60px; } }
 
-@media (min-width: 768px) { .page { padding: 28px 24px 80px; } }
-@media (min-width: 1024px) { .page { padding: 32px 32px 80px; } }
-
-.section-gap { margin-top: 20px; }
-@media (min-width: 768px) { .section-gap { margin-top: 24px; } }
-
-/* ═══════════════════════════════════════════════════════════
-   CARDS
-═══════════════════════════════════════════════════════════ */
-.card {
-  background: #fff;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--slate-200);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px 12px;
-  border-bottom: 1px solid var(--slate-100);
-}
-
-.card-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--slate-500);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   ZONE 1 — HERO
-═══════════════════════════════════════════════════════════ */
-.hero-banner {
-  border-radius: var(--radius-xl);
-  padding: 20px;
-  background: linear-gradient(135deg, var(--teal-700) 0%, var(--teal-600) 100%);
-  color: #fff;
-  box-shadow: var(--shadow-teal);
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 80% 20%, rgba(255,255,255,.08) 0%, transparent 60%);
-  pointer-events: none;
-}
-
-.hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.hero-day-label {
-  font-size: 13px;
-  opacity: .75;
-  font-weight: 500;
-}
-
-.hero-time {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  opacity: .95;
-}
-
-.hero-current {
-  background: rgba(255,255,255,.12);
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  margin-bottom: 10px;
-}
-
-.hero-current-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  opacity: .6;
-  margin-bottom: 4px;
-}
-
-.hero-current-subject {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.hero-current-meta {
-  font-size: 13px;
-  opacity: .7;
-  margin-top: 4px;
-}
-
-.hero-current-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
-.hero-btn {
-  padding: 7px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  font-family: var(--font);
-  transition: opacity var(--transition);
-}
-.hero-btn:hover { opacity: .85; }
-
-.hero-btn-primary {
-  background: #fff;
-  color: var(--teal-700);
-}
-
-.hero-btn-ghost {
-  background: rgba(255,255,255,.18);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.25);
-}
-
-.hero-next {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: rgba(0,0,0,.12);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255,255,255,.1);
-}
-
-.hero-next-label {
-  font-size: 11px;
-  opacity: .55;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hero-next-subject {
-  font-size: 14px;
-  font-weight: 600;
-  opacity: .9;
-}
-
-.hero-next-time {
-  font-size: 12px;
-  opacity: .55;
-  margin-left: auto;
-  white-space: nowrap;
-}
-
-.hero-empty {
-  text-align: center;
-  padding: 12px 0 4px;
-  opacity: .7;
-  font-size: 15px;
-}
-
-.hero-holiday {
-  background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
-}
-
-/* Holiday Banner */
+/* ── HOLIDAY BANNER ── */
 .holiday-banner {
-  display: none;
-  background: var(--amber-50);
-  border: 1px solid var(--amber-400);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  animation: fadeIn .2s ease;
+  display: none; align-items: center; gap: 10px;
+  background: var(--amber-50); border: 1px solid var(--amber-400);
+  border-radius: var(--radius-md); padding: 10px 16px; margin-bottom: 14px;
 }
 .holiday-banner.visible { display: flex; }
-.holiday-banner-icon { font-size: 20px; flex-shrink: 0; }
-.holiday-banner-text { flex: 1; font-size: 13px; color: var(--amber-600); font-weight: 500; }
-.holiday-banner-reason { font-size: 12px; color: var(--amber-500); margin-top: 1px; }
-.btn-undo-holiday {
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--amber-100);
-  border: 1px solid var(--amber-400);
-  color: var(--amber-700);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-family: var(--font);
+.hb-icon { font-size: 18px; }
+.hb-text { flex: 1; font-size: 13px; font-weight: 600; color: var(--amber-700); }
+.hb-reason { font-size: 12px; color: var(--amber-600); }
+.btn-undo {
+  padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: var(--amber-100); border: 1px solid var(--amber-400); color: var(--amber-700); cursor: pointer;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   ZONE 2 — CALENDAR
-═══════════════════════════════════════════════════════════ */
-.cal-container {
-  background: #fff;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--slate-200);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+/* ── HERO ── */
+.hero {
+  border-radius: var(--radius-xl); padding: 16px 20px;
+  background: linear-gradient(135deg, var(--teal-700), var(--teal-600));
+  color: #fff; box-shadow: var(--shadow-teal);
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px; flex-wrap: wrap;
 }
+.hero.holiday { background: linear-gradient(135deg, #d97706, #f59e0b); }
 
-.cal-header {
+.hero-left { flex: 1; min-width: 0; }
+.hero-label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
+.hero-subject { font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-meta { font-size: 13px; opacity: .7; margin-top: 3px; }
+
+.hero-right { display: flex; align-items: center; gap: 24px; flex-shrink: 0; }
+.hero-clock { font-size: 26px; font-weight: 700; letter-spacing: .03em; opacity: .95; }
+.hero-actions { display: flex; gap: 8px; }
+.hero-btn {
+  padding: 7px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; font-family: var(--font); transition: opacity var(--tr);
+}
+.hero-btn:hover { opacity: .85; }
+.hero-btn-primary { background: #fff; color: var(--teal-700); }
+.hero-btn-ghost { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+.hero-empty { opacity: .7; font-size: 15px; }
+
+/* ── 2-COL LAYOUT ── */
+.main-cols {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 18px 12px;
-  border-bottom: 1px solid var(--slate-100);
+  flex-direction: column;
+  gap: 16px;
 }
-
-.cal-nav-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--slate-500);
-  font-size: 16px;
-  transition: background var(--transition);
-  cursor: pointer;
-}
-.cal-nav-btn:hover { background: var(--slate-100); color: var(--slate-700); }
-
-.cal-title {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--slate-800);
-  text-align: center;
-}
-
-.cal-today-btn {
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--teal-600);
-  background: var(--teal-50);
-  border: 1px solid var(--teal-200);
-  cursor: pointer;
-  font-family: var(--font);
-}
-.cal-today-btn:hover { background: var(--teal-100); }
-
-.cal-view-tabs {
-  display: flex;
-  gap: 2px;
-  background: var(--slate-100);
-  border-radius: 8px;
-  padding: 2px;
-}
-
-.cal-view-tab {
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--slate-500);
-  cursor: pointer;
-  transition: all var(--transition);
-  font-family: var(--font);
-  border: none;
-  background: none;
-}
-.cal-view-tab.active {
-  background: #fff;
-  color: var(--teal-700);
-  box-shadow: 0 1px 3px rgba(0,0,0,.08);
-}
-
-/* ── Day View ── */
-.day-view {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  min-height: 280px;
-  position: relative;
-}
-
-.day-time-col {
-  border-right: 1px solid var(--slate-100);
-  position: relative;
-}
-
-.day-time-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: right;
-  padding-right: 8px;
-  font-size: 11px;
-  color: var(--slate-400);
-  transform: translateY(-50%);
-  line-height: 1;
-  pointer-events: none;
-}
-
-.day-slots-col {
-  position: relative;
-  padding: 0 10px;
-}
-
-.day-slot-row {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  border-top: 1px solid var(--slate-100);
-}
-
-.day-period-block {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  overflow: hidden;
-  transition: opacity var(--transition);
-  cursor: pointer;
-}
-
-.day-period-block:hover { opacity: .9; filter: brightness(1.03); }
-
-.day-period-code {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  opacity: .7;
-  line-height: 1;
-}
-
-.day-period-name {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.day-period-time {
-  font-size: 11px;
-  opacity: .65;
-  margin-top: 2px;
-}
-
-/* current period */
-.day-period-block.current {
-  box-shadow: 0 2px 10px rgba(13,148,136,.25);
-}
-
-/* past period */
-.day-period-block.past {
-  opacity: .5;
-}
-
-/* now-line */
-.day-now-line {
-  position: absolute;
-  left: 46px;
-  right: 0;
-  height: 2px;
-  background: var(--red-500);
-  pointer-events: none;
-  z-index: 10;
-}
-.day-now-dot {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--red-500);
-}
-
-.day-no-periods {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--slate-400);
-  font-size: 14px;
-}
-
-/* ── Week View ── */
-.week-view {
-  padding: 0;
-  overflow-x: auto;
-}
-
-.week-grid {
-  display: grid;
-  grid-template-columns: 50px repeat(5, 1fr);
-  min-width: 480px;
-}
-
-.week-col-header {
-  padding: 10px 6px 8px;
-  text-align: center;
-  border-bottom: 1px solid var(--slate-100);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--slate-500);
-}
-
-.week-col-header.today-col {
-  background: var(--teal-50);
-  color: var(--teal-700);
-}
-
-.week-time-cell {
-  padding: 6px 8px;
-  text-align: right;
-  font-size: 11px;
-  color: var(--slate-400);
-  border-right: 1px solid var(--slate-100);
-  border-bottom: 1px solid var(--slate-100);
-  vertical-align: middle;
-}
-
-.week-slot-cell {
-  padding: 3px 4px;
-  border-bottom: 1px solid var(--slate-100);
-  border-right: 1px solid var(--slate-100);
-  vertical-align: top;
-  min-height: 52px;
-}
-
-.week-slot-cell.today-col {
-  background: rgba(240,253,250,.5);
-}
-
-.week-slot-cell.holiday-col {
-  background: var(--amber-50);
-}
-
-.week-period-chip {
-  background: var(--teal-100);
-  color: var(--teal-800);
-  border-radius: 5px;
-  padding: 4px 7px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  cursor: pointer;
-}
-.week-period-chip:hover { background: var(--teal-200); }
-
-/* ── Month View ── */
-.month-view { padding: 0; }
-
-.month-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  border-top: 1px solid var(--slate-100);
-}
-
-.month-dow-header {
-  padding: 8px 4px;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--slate-400);
-  border-bottom: 1px solid var(--slate-100);
-}
-
-.month-day-cell {
-  padding: 6px 4px;
-  min-height: 60px;
-  border-right: 1px solid var(--slate-100);
-  border-bottom: 1px solid var(--slate-100);
-  cursor: pointer;
-  transition: background var(--transition);
-}
-
-.month-day-cell:nth-child(7n) { border-right: none; }
-.month-day-cell:hover { background: var(--slate-50); }
-
-.month-day-cell.other-month { opacity: .3; }
-
-.month-day-cell.today-cell .month-day-num {
-  background: var(--teal-600);
-  color: #fff;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 4px;
-}
-
-.month-day-cell.holiday-cell { background: var(--amber-50); }
-
-.month-day-num {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--slate-700);
-  text-align: center;
-  line-height: 24px;
-  margin-bottom: 4px;
-}
-
-.month-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  justify-content: center;
-}
-
-.month-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--teal-500);
-}
-
-.month-dot-holiday {
-  background: var(--amber-400);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   ZONE 3 — COURSE CARDS
-═══════════════════════════════════════════════════════════ */
-.courses-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-@media (min-width: 500px) {
-  .courses-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 1024px) {
-  .courses-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-.course-card {
-  background: #fff;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--slate-200);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  cursor: pointer;
-  transition: all var(--transition);
-  position: relative;
-  overflow: hidden;
-}
-
-.course-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--teal-200);
-  transform: translateY(-1px);
-}
-
-.course-card.has-period-today {
-  border-top: 3px solid var(--teal-500);
-}
-
-.course-card-code {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--teal-600);
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.course-card-name {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--slate-800);
-  line-height: 1.3;
-  margin-bottom: 10px;
-}
-
-.course-card-section {
-  font-size: 12px;
-  color: var(--slate-500);
-  margin-bottom: 10px;
-}
-
-.course-card-stats {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.course-stat {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--slate-500);
-  background: var(--slate-50);
-  border: 1px solid var(--slate-200);
-  border-radius: 20px;
-  padding: 3px 8px;
-}
-
-.course-stat-icon { font-size: 12px; }
-
-.course-stat.checked {
-  background: var(--teal-50);
-  border-color: var(--teal-200);
-  color: var(--teal-700);
-}
-
-.course-stat.pending {
-  background: var(--amber-50);
-  border-color: var(--amber-200);
-  color: var(--amber-700);
-}
-
-.course-card-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.course-action-btn {
-  flex: 1;
-  padding: 7px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  border: 1px solid var(--slate-200);
-  color: var(--slate-600);
-  background: var(--slate-50);
-  font-family: var(--font);
-  transition: all var(--transition);
-}
-.course-action-btn:hover {
-  background: var(--teal-50);
-  border-color: var(--teal-300);
-  color: var(--teal-700);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   ZONE 4 — ACTION ITEMS
-═══════════════════════════════════════════════════════════ */
-.action-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
 @media (min-width: 768px) {
-  .action-row { grid-template-columns: repeat(4, 1fr); }
+  .main-cols {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .col-cal  { flex: 0 0 58%; min-width: 0; }
+  .col-side { flex: 1; min-width: 0; }
 }
 
-.action-tile {
-  background: #fff;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--slate-200);
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: all var(--transition);
+/* ── CARD SHELL ── */
+.card {
+  background: #fff; border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200); box-shadow: var(--shadow-sm); overflow: hidden;
 }
-.action-tile:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--teal-200);
+.card + .card { margin-top: 14px; }
+
+.card-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px 10px; border-bottom: 1px solid var(--slate-100);
 }
+.card-title { font-size: 12px; font-weight: 700; color: var(--slate-500); letter-spacing: .06em; text-transform: uppercase; }
 
-.action-tile-icon { font-size: 20px; margin-bottom: 6px; }
-.action-tile-label { font-size: 12px; color: var(--slate-500); font-weight: 500; }
-.action-tile-value { font-size: 20px; font-weight: 700; color: var(--slate-800); line-height: 1.1; }
-.action-tile-value.zero { color: var(--slate-300); }
-.action-tile-value.has-items { color: var(--amber-500); }
-
-/* ═══════════════════════════════════════════════════════════
-   SECTION HEADERS
-═══════════════════════════════════════════════════════════ */
-.section-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--slate-400);
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
+/* ── CALENDAR ── */
+.cal-nav { display: flex; align-items: center; gap: 6px; }
+.cal-nav-btn {
+  width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; color: var(--slate-500); font-size: 14px; transition: background var(--tr); cursor: pointer;
 }
-
-/* ═══════════════════════════════════════════════════════════
-   MODALS
-═══════════════════════════════════════════════════════════ */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.35);
-  z-index: 999;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 16px;
-  animation: fadeIn .15s ease;
+.cal-nav-btn:hover { background: var(--slate-100); }
+.cal-title-text { font-size: 13px; font-weight: 600; color: var(--slate-700); min-width: 160px; text-align: center; }
+.cal-today-btn {
+  padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  color: var(--teal-600); background: var(--teal-50); border: 1px solid var(--teal-200); cursor: pointer; font-family: var(--font);
 }
-.modal-overlay.open { display: flex; }
-
-@media (min-width: 480px) {
-  .modal-overlay { align-items: center; }
+.cal-tabs { display: flex; gap: 2px; background: var(--slate-100); border-radius: 7px; padding: 2px; }
+.cal-tab {
+  padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; color: var(--slate-500);
+  cursor: pointer; font-family: var(--font); border: none; background: none; transition: all var(--tr);
 }
+.cal-tab.active { background: #fff; color: var(--teal-700); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
-.modal-box {
-  background: #fff;
-  border-radius: var(--radius-xl);
-  padding: 24px 20px 20px;
-  width: 100%;
-  max-width: 400px;
-  box-shadow: 0 20px 50px rgba(0,0,0,.2);
-  animation: slideUp .2s ease;
+#cal-body { position: relative; }
+
+/* Day view */
+.day-view { display: grid; grid-template-columns: 42px 1fr; }
+.day-time-col { border-right: 1px solid var(--slate-100); position: relative; }
+.day-time-lbl {
+  position: absolute; left: 0; right: 0; padding-right: 7px;
+  text-align: right; font-size: 10px; color: var(--slate-400);
+  transform: translateY(-50%); pointer-events: none; line-height: 1;
 }
+.day-slots-col { position: relative; }
+.day-hr-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--slate-100); }
 
-.modal-title {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--slate-800);
-  margin-bottom: 4px;
+.day-block {
+  position: absolute; left: 8px; right: 8px; border-radius: 7px;
+  padding: 5px 9px; cursor: pointer; transition: filter var(--tr); overflow: hidden;
 }
+.day-block:hover { filter: brightness(1.04); }
+.day-block.past { opacity: .45; }
+.day-block.current { box-shadow: 0 2px 10px rgba(13,148,136,.2); }
+.db-code { font-size: 10px; font-weight: 700; letter-spacing: .04em; opacity: .65; line-height: 1; }
+.db-name { font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-time { font-size: 10px; opacity: .6; }
 
-.modal-desc {
-  font-size: 13px;
-  color: var(--slate-500);
-  margin-bottom: 16px;
-  line-height: 1.5;
-}
+.now-line { position: absolute; left: 42px; right: 0; height: 2px; background: var(--red-500); pointer-events: none; z-index: 10; }
+.now-dot { position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red-500); }
 
-.modal-textarea {
-  width: 100%;
-  border: 1px solid var(--slate-200);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-size: 14px;
-  font-family: var(--font);
-  resize: none;
-  outline: none;
-  color: var(--slate-700);
-  background: var(--slate-50);
-  margin-bottom: 16px;
-}
-.modal-textarea:focus { border-color: var(--teal-400); background: #fff; }
+.day-empty { display: flex; align-items: center; justify-content: center; color: var(--slate-400); font-size: 13px; }
 
-.modal-actions {
-  display: flex;
-  gap: 8px;
+/* Week view */
+.week-wrap { overflow-x: auto; }
+.week-tbl { width: 100%; border-collapse: collapse; min-width: 420px; }
+.week-th { padding: 8px 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--slate-500); border-bottom: 1px solid var(--slate-100); }
+.week-th.tc { background: var(--teal-50); color: var(--teal-700); }
+.week-time-td { padding: 4px 7px; font-size: 10px; color: var(--slate-400); text-align: right; border-right: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); white-space: nowrap; }
+.week-cell { padding: 3px 3px; border-bottom: 1px solid var(--slate-100); border-right: 1px solid var(--slate-100); min-height: 44px; vertical-align: top; }
+.week-cell.tc { background: rgba(240,253,250,.5); }
+.week-cell.hc { background: var(--amber-50); }
+.w-chip {
+  border-radius: 5px; padding: 3px 6px; font-size: 10px; font-weight: 700;
+  line-height: 1.3; cursor: pointer; margin-bottom: 2px; display: block;
 }
 
-.btn-modal-cancel {
-  flex: 1;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--slate-100);
-  color: var(--slate-600);
-  font-family: var(--font);
-  cursor: pointer;
-  border: none;
+/* Month view */
+.month-grid { display: grid; grid-template-columns: repeat(7,1fr); }
+.month-dow { padding: 7px 2px; text-align: center; font-size: 10px; font-weight: 700; color: var(--slate-400); border-bottom: 1px solid var(--slate-100); }
+.month-cell {
+  padding: 5px 3px; min-height: 52px; border-right: 1px solid var(--slate-100);
+  border-bottom: 1px solid var(--slate-100); cursor: pointer; transition: background var(--tr);
 }
+.month-cell:nth-child(7n) { border-right: none; }
+.month-cell:hover { background: var(--slate-50); }
+.month-cell.other { opacity: .3; }
+.month-cell.today .m-num { background: var(--teal-600); color: #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto 3px; }
+.month-cell.holiday { background: var(--amber-50); }
+.m-num { font-size: 11px; font-weight: 700; color: var(--slate-700); text-align: center; line-height: 22px; margin-bottom: 3px; }
+.m-dots { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.m-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal-400); }
+.m-dot.h { background: var(--amber-400); }
 
-.btn-modal-confirm {
-  flex: 1;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--amber-500);
-  color: #fff;
-  font-family: var(--font);
-  cursor: pointer;
-  border: none;
+/* ── RIGHT SIDE ── */
+
+/* Action tiles */
+.tiles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.tile {
+  background: var(--slate-50); border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md); padding: 12px 14px; cursor: pointer; transition: all var(--tr);
 }
+.tile:hover { background: var(--teal-50); border-color: var(--teal-200); }
+.tile-icon { font-size: 18px; margin-bottom: 4px; }
+.tile-label { font-size: 11px; color: var(--slate-500); font-weight: 500; }
+.tile-value { font-size: 22px; font-weight: 800; color: var(--slate-800); line-height: 1; }
+.tile-value.zero { color: var(--slate-300); }
+.tile-value.warn { color: var(--amber-500); }
 
-/* ═══════════════════════════════════════════════════════════
-   FLOATING HOLIDAY BTN
-═══════════════════════════════════════════════════════════ */
+/* Quick list — วิชาวันนี้ */
+.qlist { padding: 0; }
+.qlist-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-bottom: 1px solid var(--slate-100);
+  transition: background var(--tr); cursor: pointer;
+}
+.qlist-item:last-child { border-bottom: none; }
+.qlist-item:hover { background: var(--slate-50); }
+.qlist-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.qlist-info { flex: 1; min-width: 0; }
+.qlist-name { font-size: 13px; font-weight: 600; color: var(--slate-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qlist-time { font-size: 11px; color: var(--slate-400); margin-top: 1px; }
+.qlist-time.current { color: var(--teal-600); font-weight: 700; }
+.qlist-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  background: var(--teal-50); border: 1px solid var(--teal-200); color: var(--teal-700);
+  cursor: pointer; font-family: var(--font); flex-shrink: 0; transition: all var(--tr);
+}
+.qlist-btn:hover { background: var(--teal-100); }
+.qlist-empty { padding: 20px 16px; color: var(--slate-400); font-size: 13px; text-align: center; }
+
+/* ── FLOAT & MODAL ── */
 .btn-holiday-float {
-  display: none;
-  position: fixed;
-  bottom: 20px;
-  right: 16px;
-  z-index: 90;
-  padding: 10px 18px;
-  border-radius: 24px;
-  background: var(--amber-500);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 4px 16px rgba(245,158,11,.4);
-  animation: fadeIn .2s ease;
-  font-family: var(--font);
-  cursor: pointer;
-  border: none;
+  display: none; position: fixed; bottom: 20px; right: 16px; z-index: 90;
+  padding: 9px 16px; border-radius: 22px; background: var(--amber-500); color: #fff;
+  font-size: 12px; font-weight: 700; box-shadow: 0 4px 16px rgba(245,158,11,.35);
+  font-family: var(--font); cursor: pointer; border: none; align-items: center; gap: 5px;
 }
-.btn-holiday-float.visible { display: flex; align-items: center; gap: 6px; }
+.btn-holiday-float.visible { display: flex; }
 .btn-holiday-float:hover { background: var(--amber-600); }
 
-/* ═══════════════════════════════════════════════════════════
-   SKELETON
-═══════════════════════════════════════════════════════════ */
-.skeleton {
-  background: linear-gradient(90deg, var(--slate-100) 25%, var(--slate-200) 50%, var(--slate-100) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-  border-radius: var(--radius-sm);
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  z-index: 999; align-items: flex-end; justify-content: center; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+@media (min-width: 480px) { .modal-overlay { align-items: center; } }
+.modal-box {
+  background: #fff; border-radius: var(--radius-xl); padding: 22px 20px 18px;
+  width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,.18);
+  animation: slideUp .2s ease;
+}
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.modal-desc { font-size: 13px; color: var(--slate-500); margin-bottom: 14px; }
+.modal-textarea {
+  width: 100%; border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+  padding: 9px 11px; font-size: 14px; font-family: var(--font);
+  resize: none; outline: none; color: var(--slate-700); background: var(--slate-50);
+  margin-bottom: 14px;
+}
+.modal-textarea:focus { border-color: var(--teal-400); background: #fff; }
+.modal-actions { display: flex; gap: 8px; }
+.btn-cancel {
+  flex: 1; padding: 10px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700;
+  background: var(--slate-100); color: var(--slate-600); font-family: var(--font); cursor: pointer; border: none;
+}
+.btn-confirm {
+  flex: 1; padding: 10px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700;
+  background: var(--amber-500); color: #fff; font-family: var(--font); cursor: pointer; border: none;
 }
 
-@keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+/* ── SKELETON ── */
+.sk { background: linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
+.sk-hero { height: 70px; border-radius: var(--radius-xl); margin-bottom: 16px; }
+.sk-row { display: flex; gap: 18px; }
+.sk-cal { flex: 0 0 58%; height: 240px; border-radius: var(--radius-lg); }
+.sk-side { flex: 1; height: 240px; border-radius: var(--radius-lg); }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { transform: translateY(16px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   LOADING STATE
-═══════════════════════════════════════════════════════════ */
-.loading-state { padding: 20px 0; }
-.skel-hero { height: 160px; border-radius: var(--radius-xl); }
-.skel-cal  { height: 200px; border-radius: var(--radius-lg); margin-top: 20px; }
-.skel-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-.skel-card { height: 120px; border-radius: var(--radius-lg); }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+@keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+@keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
 </style>
 </head>
 <body>
 
 <div class="page" id="app">
-  <!-- Loading skeleton -->
-  <div class="loading-state" id="loading-state">
-    <div class="skeleton skel-hero"></div>
-    <div class="skeleton skel-cal"></div>
-    <div class="skel-row">
-      <div class="skeleton skel-card"></div>
-      <div class="skeleton skel-card"></div>
+
+  <!-- Skeleton -->
+  <div id="loading">
+    <div class="sk sk-hero"></div>
+    <div class="sk-row">
+      <div class="sk sk-cal"></div>
+      <div class="sk sk-side"></div>
     </div>
   </div>
 
-  <!-- Main content (hidden until loaded) -->
-  <div id="main-content" style="display:none">
+  <!-- Main -->
+  <div id="main" style="display:none">
 
     <!-- Holiday banner -->
-    <div class="holiday-banner" id="holiday-banner">
-      <div class="holiday-banner-icon">🌞</div>
+    <div class="holiday-banner" id="hol-banner">
+      <div class="hb-icon">🌞</div>
       <div>
-        <div class="holiday-banner-text" id="holiday-banner-text">วันนี้วันหยุด</div>
-        <div class="holiday-banner-reason" id="holiday-banner-reason"></div>
+        <div class="hb-text">วันนี้วันหยุด</div>
+        <div class="hb-reason" id="hol-reason"></div>
       </div>
-      <button class="btn-undo-holiday" onclick="undoHoliday()">ยกเลิก</button>
+      <button class="btn-undo" onclick="undoHoliday()">ยกเลิก</button>
     </div>
 
-    <!-- ZONE 1: Hero -->
-    <div id="hero-zone"></div>
+    <!-- Hero -->
+    <div id="hero"></div>
 
-    <!-- ZONE 2: Calendar -->
-    <div class="section-gap">
-      <div class="section-label">ตารางสอน</div>
-      <div class="cal-container">
-        <!-- cal header -->
-        <div class="cal-header">
-          <button class="cal-nav-btn" onclick="calNav(-1)">◀</button>
-          <div class="cal-title" id="cal-title">—</div>
-          <button class="cal-nav-btn" onclick="calNav(1)">▶</button>
-          <button class="cal-today-btn" onclick="calGoToday()">วันนี้</button>
-          <div class="cal-view-tabs">
-            <button class="cal-view-tab" id="tab-day"   onclick="setCalView('day')">วัน</button>
-            <button class="cal-view-tab" id="tab-week"  onclick="setCalView('week')">สัปดาห์</button>
-            <button class="cal-view-tab" id="tab-month" onclick="setCalView('month')">เดือน</button>
+    <!-- 2-col -->
+    <div class="main-cols">
+      <!-- LEFT: Calendar -->
+      <div class="col-cal">
+        <div class="card">
+          <div class="card-hd">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="calNav(-1)">◀</button>
+              <div class="cal-title-text" id="cal-title">—</div>
+              <button class="cal-nav-btn" onclick="calNav(1)">▶</button>
+              <button class="cal-today-btn" onclick="calGoToday()">วันนี้</button>
+            </div>
+            <div class="cal-tabs">
+              <button class="cal-tab" id="tab-day"   onclick="setView('day')">วัน</button>
+              <button class="cal-tab" id="tab-week"  onclick="setView('week')">สัปดาห์</button>
+              <button class="cal-tab" id="tab-month" onclick="setView('month')">เดือน</button>
+            </div>
           </div>
+          <div id="cal-body"></div>
         </div>
-        <!-- cal body -->
-        <div id="cal-body"></div>
+      </div>
+
+      <!-- RIGHT: tiles + quick list -->
+      <div class="col-side">
+        <!-- Action tiles -->
+        <div class="card">
+          <div class="card-hd"><span class="card-title">สรุปวันนี้</span></div>
+          <div class="tiles-grid" id="tiles"></div>
+        </div>
+
+        <!-- Today's periods quick list -->
+        <div class="card">
+          <div class="card-hd"><span class="card-title">คาบวันนี้</span></div>
+          <div class="qlist" id="qlist"></div>
+        </div>
       </div>
     </div>
 
-    <!-- ZONE 3: Course Cards -->
-    <div class="section-gap">
-      <div class="section-label">รายวิชาภาคนี้</div>
-      <div class="courses-grid" id="courses-grid"></div>
-    </div>
+  </div>
+</div>
 
-    <!-- ZONE 4: Action Items -->
-    <div class="section-gap">
-      <div class="section-label">สรุป</div>
-      <div class="action-row" id="action-row"></div>
-    </div>
-
-  </div><!-- /main-content -->
-</div><!-- /page -->
-
-<!-- Floating holiday button -->
-<button class="btn-holiday-float" id="btn-holiday-float" onclick="openHolidayModal()">
-  🌞 วันนี้วันหยุด
-</button>
+<!-- Float btn -->
+<button class="btn-holiday-float" id="hol-float" onclick="openModal()">🌞 วันนี้วันหยุด</button>
 
 <!-- Holiday modal -->
-<div class="modal-overlay" id="holiday-modal">
+<div class="modal-overlay" id="hol-modal">
   <div class="modal-box">
     <div class="modal-title">🌞 วันหยุด</div>
-    <div class="modal-desc" id="holiday-modal-date">บันทึกว่าวันนี้เป็นวันหยุด</div>
-    <textarea class="modal-textarea" id="holiday-reason-input"
-      rows="2" placeholder="เหตุผล (ไม่จำเป็น) เช่น วันสถาปนาโรงเรียน"></textarea>
+    <div class="modal-desc" id="modal-date-lbl">บันทึกว่าวันนี้เป็นวันหยุด</div>
+    <textarea class="modal-textarea" id="hol-reason-input" rows="2" placeholder="เหตุผล (ไม่จำเป็น)"></textarea>
     <div class="modal-actions">
-      <button class="btn-modal-cancel" onclick="closeHolidayModal()">ยกเลิก</button>
-      <button class="btn-modal-confirm" onclick="confirmHoliday()">ยืนยัน</button>
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmHoliday()">ยืนยัน</button>
     </div>
   </div>
 </div>
 
 <script>
-// ════════════════════════════════════════════════════════════
-// STATE
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════
 const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 
-let _data         = null;    // bootstrap response
-let _todayException = null;
-let _calView      = 'day';   // 'day' | 'week' | 'month'
-let _calDate      = new Date(); // cursor date
-let _today        = new Date();
-let _clockInterval = null;
+const TH_DAYS       = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_DAYS_S     = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const TH_MONTHS     = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const PX_PER_MIN    = 1.8;  // ลดจาก 2.5 → กระชับขึ้น
 
-// ════════════════════════════════════════════════════════════
-// HELPERS
-// ════════════════════════════════════════════════════════════
-function dateToISO(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,'0');
-  const dd = String(d.getDate()).padStart(2,'0');
-  return `${y}-${m}-${dd}`;
-}
-
-function todayISO() { return dateToISO(new Date()); }
-
-function isoToDisplayDate(iso) {
-  if (!iso) return '';
-  const [y,m,d] = iso.split('-');
-  return `${d}/${m}/${y}`;
-}
-
-const TH_DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-const TH_DAYS_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส'];
-const TH_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-
-function timeToMinutes(hhmm) {
-  if (!hhmm) return 0;
-  const [h,m] = hhmm.split(':').map(Number);
-  return h*60 + (m||0);
-}
-
-function nowHHMM() {
-  const n = new Date();
-  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
-}
-
-function htmlEscape(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// SECTION COLORS (round-robin from teal palette)
-const SECTION_COLORS = [
-  { bg:'#f0fdfa', border:'#99f6e4', text:'#0f766e', dark:'#0d9488' },
-  { bg:'#eff6ff', border:'#bfdbfe', text:'#1d4ed8', dark:'#3b82f6' },
-  { bg:'#fdf4ff', border:'#e9d5ff', text:'#7e22ce', dark:'#a855f7' },
-  { bg:'#fff7ed', border:'#fed7aa', text:'#c2410c', dark:'#f97316' },
-  { bg:'#f0fdf4', border:'#bbf7d0', text:'#15803d', dark:'#22c55e' },
-  { bg:'#fefce8', border:'#fef08a', text:'#854d0e', dark:'#eab308' },
+const COLORS = [
+  { bg:'#f0fdfa', bd:'#99f6e4', tx:'#0f766e', dk:'#0d9488' },
+  { bg:'#eff6ff', bd:'#bfdbfe', tx:'#1d4ed8', dk:'#3b82f6' },
+  { bg:'#fdf4ff', bd:'#e9d5ff', tx:'#7e22ce', dk:'#a855f7' },
+  { bg:'#fff7ed', bd:'#fed7aa', tx:'#c2410c', dk:'#f97316' },
+  { bg:'#f0fdf4', bd:'#bbf7d0', tx:'#15803d', dk:'#22c55e' },
+  { bg:'#fefce8', bd:'#fef08a', tx:'#854d0e', dk:'#eab308' },
 ];
-const _sectionColorMap = {};
-function getSectionColor(sectionId, idx) {
-  if (!_sectionColorMap[sectionId]) {
-    _sectionColorMap[sectionId] = SECTION_COLORS[idx % SECTION_COLORS.length];
-  }
-  return _sectionColorMap[sectionId];
+const colorMap = {};
+function col(secId, idx) {
+  if (!colorMap[secId]) colorMap[secId] = COLORS[idx % COLORS.length];
+  return colorMap[secId];
 }
 
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let _d   = null;
+let _exc = null;
+let _view = 'day';
+let _cur  = new Date();
+
+// ════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const toISO = d => { const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${dd}`; };
+const todayISO = () => toISO(new Date());
+const toMin = hhmm => { if(!hhmm) return 0; const [h,m]=(hhmm).split(':').map(Number); return h*60+(m||0); };
+const nowHHMM = () => { const n=new Date(); return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); };
+
+// ════════════════════════════════════════════════════════
 // API
-// ════════════════════════════════════════════════════════════
-async function callAPI(action, body={}) {
+// ════════════════════════════════════════════════════════
+async function api(action, body={}) {
   const token = localStorage.getItem('kk_token');
-  if (!token) { window.location.href = 'index.html'; return null; }
+  if (!token) { location.href='index.html'; return null; }
   try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ action, token, ...body })
+    const r = await fetch(API_URL, {
+      method: 'POST', headers: {'Content-Type':'text/plain'},
+      body: JSON.stringify({action, token, ...body})
     });
-    return await res.json();
-  } catch(e) {
-    console.error('API error:', e);
-    return null;
-  }
+    return await r.json();
+  } catch(e) { console.error('api err', e); return null; }
 }
 
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
 // INIT
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
 async function init() {
-  // Try cached data first for instant render
   const cached = localStorage.getItem('kk_bootstrap');
   if (cached) {
-    try {
-      const d = JSON.parse(cached);
-      _data = d;
-      _todayException = d.todayException || null;
-      showContent();
-      renderAll(d);
-    } catch(e) {}
+    try { const d=JSON.parse(cached); _d=d; _exc=d.todayException||null; show(); renderAll(); } catch(e){}
   }
-
-  // Fetch fresh data
-  const r = await callAPI('getBootstrap');
-  if (r && r.ok) {
+  const r = await api('getBootstrap');
+  if (r?.ok) {
     localStorage.setItem('kk_bootstrap', JSON.stringify(r));
-    _data = r;
-    _todayException = r.todayException || null;
-    showContent();
-    renderAll(r);
+    _d=r; _exc=r.todayException||null; show(); renderAll();
   } else if (!cached) {
-    // No cache and fetch failed
-    document.getElementById('loading-state').innerHTML =
-      '<p style="text-align:center;color:#94a3b8;padding:40px 0">ไม่สามารถโหลดข้อมูลได้</p>';
-    return;
+    document.getElementById('loading').innerHTML =
+      '<p style="text-align:center;color:#94a3b8;padding:48px 0">ไม่สามารถโหลดข้อมูลได้</p>';
   }
-
-  // Start clock
-  _clockInterval = setInterval(tickClock, 60000);
+  setInterval(tickClock, 60000);
 }
 
-function showContent() {
-  document.getElementById('loading-state').style.display = 'none';
-  document.getElementById('main-content').style.display = 'block';
+function show() {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('main').style.display    = 'block';
 }
 
 function tickClock() {
-  if (!_data) return;
-  _today = new Date();
-  // Re-render hero (current/next period may have changed)
-  renderHero(_data);
-  // Re-draw now-line in day view
-  if (_calView === 'day' && dateToISO(_calDate) === todayISO()) {
-    updateNowLine();
-  }
+  if (!_d) return;
+  renderHero();
+  if (_view === 'day' && toISO(_cur) === todayISO()) updateNowLine();
 }
 
-function renderAll(d) {
-  renderHero(d);
+function renderAll() {
+  renderHero();
   updateHolidayUI();
-  renderCalendar();
-  renderCourseCards(d);
-  renderActionRow(d);
+  renderCal();
+  renderTiles();
+  renderQList();
 }
 
-// ════════════════════════════════════════════════════════════
-// ZONE 1: HERO
-// ════════════════════════════════════════════════════════════
-function renderHero(d) {
-  const isHoliday = !!_todayException;
-  const entries = (d.todaySchedule && d.todaySchedule.entries) || [];
+// ════════════════════════════════════════════════════════
+// HERO (compact single-line bar)
+// ════════════════════════════════════════════════════════
+function renderHero() {
+  const isHol = !!_exc;
+  const entries = sortEntries((_d?.todaySchedule?.entries) || []);
   const now = nowHHMM();
+  const current = entries.find(e => e.startTime <= now && now < e.endTime);
+  const next    = entries.find(e => e.startTime > now);
+  const dateStr = `${TH_DAYS[new Date().getDay()]}ที่ ${new Date().getDate()} ${TH_MONTHS[new Date().getMonth()]}`;
 
-  // Sort entries
-  const sorted = [...entries].sort((a,b) => {
-    const oa = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
-    const ob = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
-    if (oa !== ob) return oa - ob;
-    return (a.startTime||'').localeCompare(b.startTime||'');
-  });
-
-  const current = sorted.find(e => e.startTime <= now && now < e.endTime);
-  const next = sorted.find(e => e.startTime > now);
-  const dayName = d.todaySchedule ? d.todaySchedule.dayName : TH_DAYS[new Date().getDay()];
-  const dateLabel = `${TH_DAYS[new Date().getDay()]}ที่ ${new Date().getDate()} ${TH_MONTHS[new Date().getMonth()]}`;
-
-  let html = `<div class="hero-banner${isHoliday?' hero-holiday':''}">`;
-  html += `<div class="hero-top">
-    <span class="hero-day-label">${htmlEscape(dateLabel)}</span>
-    <span class="hero-time" id="hero-clock">${now}</span>
-  </div>`;
-
-  if (isHoliday) {
-    html += `<div style="text-align:center;padding:14px 0 8px">
-      <div style="font-size:36px;margin-bottom:8px">🌞</div>
-      <div style="font-size:18px;font-weight:700">วันหยุด</div>
-      ${_todayException.reason ? `<div style="font-size:13px;opacity:.7;margin-top:4px">${htmlEscape(_todayException.reason)}</div>` : ''}
-    </div>`;
+  let left = '';
+  if (isHol) {
+    left = `<div class="hero-label">วันหยุด</div>
+            <div class="hero-subject">🌞 ${esc(_exc.reason || 'วันหยุด')}</div>`;
   } else if (current) {
-    html += `<div class="hero-current">
-      <div class="hero-current-label">คาบนี้</div>
-      <div class="hero-current-subject">${htmlEscape(current.subjectName || current.sectionName)}</div>
-      <div class="hero-current-meta">${htmlEscape(current.sectionName)}${current.location ? ' · '+htmlEscape(current.location) : ''}</div>
-      <div class="hero-current-meta">${current.startTime} – ${current.endTime}</div>
-      <div class="hero-current-actions">
-        <button class="hero-btn hero-btn-primary"
-          onclick="navToAttendance('${current.courseSectionId}')">เช็กชื่อ</button>
-        <button class="hero-btn hero-btn-ghost"
-          onclick="navToScorebook('${current.courseSectionId}')">คะแนน</button>
+    left = `<div class="hero-label">คาบนี้ · ${esc(current.startTime)}–${esc(current.endTime)}</div>
+            <div class="hero-subject">${esc(current.subjectName || current.sectionName)}</div>
+            <div class="hero-meta">${esc(current.sectionName)}${current.location?' · '+esc(current.location):''}</div>`;
+  } else if (next) {
+    left = `<div class="hero-label">คาบถัดไป · ${esc(next.startTime)}</div>
+            <div class="hero-subject">${esc(next.subjectName || next.sectionName)}</div>`;
+  } else {
+    left = `<div class="hero-subject hero-empty">${entries.length ? 'หมดคาบแล้ววันนี้ 🎉' : 'ไม่มีคาบวันนี้'}</div>`;
+  }
+
+  let actions = '';
+  if (!isHol && current) {
+    actions = `<div class="hero-actions">
+      <button class="hero-btn hero-btn-primary" onclick="navAtt('${current.courseSectionId}')">เช็กชื่อ</button>
+      <button class="hero-btn hero-btn-ghost"   onclick="navScore('${current.courseSectionId}')">คะแนน</button>
+    </div>`;
+  }
+
+  document.getElementById('hero').innerHTML = `
+    <div class="hero${isHol?' holiday':''}">
+      <div class="hero-left">${left}</div>
+      <div class="hero-right">
+        <div class="hero-clock" id="hclock">${now}</div>
+        ${actions}
       </div>
     </div>`;
-    if (next) {
-      html += `<div class="hero-next">
-        <span class="hero-next-label">ต่อไป</span>
-        <span class="hero-next-subject">${htmlEscape(next.subjectName || next.sectionName)}</span>
-        <span class="hero-next-time">${next.startTime}</span>
-      </div>`;
-    }
-  } else if (sorted.length > 0) {
-    const upcoming = sorted.find(e => e.startTime > now);
-    if (upcoming) {
-      html += `<div class="hero-current" style="background:rgba(255,255,255,.08)">
-        <div class="hero-current-label">คาบถัดไปวันนี้</div>
-        <div class="hero-current-subject">${htmlEscape(upcoming.subjectName || upcoming.sectionName)}</div>
-        <div class="hero-current-meta">${upcoming.startTime} – ${upcoming.endTime}</div>
-      </div>`;
-    } else {
-      html += `<div class="hero-empty">หมดคาบแล้วสำหรับวันนี้ 🎉</div>`;
-    }
-  } else {
-    html += `<div class="hero-empty">ไม่มีคาบวันนี้</div>`;
-  }
-
-  html += '</div>';
-  document.getElementById('hero-zone').innerHTML = html;
 }
 
-// ════════════════════════════════════════════════════════════
-// ZONE 2: CALENDAR
-// ════════════════════════════════════════════════════════════
-function setCalView(view) {
-  _calView = view;
-  ['day','week','month'].forEach(v => {
-    document.getElementById('tab-'+v).classList.toggle('active', v===view);
+// ════════════════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════════════════
+function setView(v) {
+  _view = v;
+  ['day','week','month'].forEach(x => document.getElementById('tab-'+x).classList.toggle('active', x===v));
+  renderCal();
+}
+
+function calNav(d) {
+  const nd = new Date(_cur);
+  if (_view==='day')   nd.setDate(nd.getDate()+d);
+  else if (_view==='week')  nd.setDate(nd.getDate()+d*7);
+  else nd.setMonth(nd.getMonth()+d);
+  _cur = nd; renderCal();
+}
+
+function calGoToday() { _cur = new Date(); renderCal(); }
+
+function renderCal() {
+  if (!_d) return;
+  ['day','week','month'].forEach(x => document.getElementById('tab-'+x).classList.toggle('active', x===_view));
+  if (_view==='day')        renderDay();
+  else if (_view==='week')  renderWeek();
+  else                      renderMonth();
+}
+
+/* ── Day ── */
+function sortEntries(arr) {
+  return [...arr].sort((a,b) => {
+    const oa = typeof a.slotOrder==='number' ? a.slotOrder : 999;
+    const ob = typeof b.slotOrder==='number' ? b.slotOrder : 999;
+    return oa!==ob ? oa-ob : (a.startTime||'').localeCompare(b.startTime||'');
   });
-  renderCalendar();
 }
 
-function calNav(dir) {
-  const d = new Date(_calDate);
-  if (_calView === 'day') {
-    d.setDate(d.getDate() + dir);
-  } else if (_calView === 'week') {
-    d.setDate(d.getDate() + dir*7);
-  } else {
-    d.setMonth(d.getMonth() + dir);
+function timeRange() {
+  const slots = (_d?.timeSlots||[]).filter(s=>s.active!=='false');
+  let lo=480, hi=1020;
+  if (slots.length) {
+    const mins = slots.flatMap(s=>[toMin(s.startTime),toMin(s.endTime)]).filter(t=>t>0);
+    if (mins.length) { lo=Math.min(...mins)-5; hi=Math.max(...mins)+5; }
   }
-  _calDate = d;
-  renderCalendar();
+  return { lo: Math.max(0,lo), hi: Math.min(1440,hi) };
 }
 
-function calGoToday() {
-  _calDate = new Date();
-  renderCalendar();
-}
-
-function renderCalendar() {
-  if (!_data) return;
-
-  // Update active tab
-  ['day','week','month'].forEach(v => {
-    document.getElementById('tab-'+v).classList.toggle('active', v===_calView);
-  });
-
-  if (_calView === 'day')   renderDayView();
-  else if (_calView === 'week')  renderWeekView();
-  else renderMonthView();
-}
-
-// ── DAY VIEW ──────────────────────────────────────────────
-function renderDayView() {
-  if (!_data) return;
-  const dateISO = dateToISO(_calDate);
-  const isToday = dateISO === todayISO();
-  const dow = _calDate.getDay();
+function renderDay() {
+  const iso   = toISO(_cur);
+  const isToday = iso === todayISO();
+  const dow   = _cur.getDay();
 
   document.getElementById('cal-title').textContent =
-    `${TH_DAYS[dow]}ที่ ${_calDate.getDate()} ${TH_MONTHS[_calDate.getMonth()]} ${_calDate.getFullYear()+543}`;
+    `${TH_DAYS[dow]}ที่ ${_cur.getDate()} ${TH_MONTHS[_cur.getMonth()]} ${_cur.getFullYear()+543}`;
 
-  // Get entries for this day
-  let entries = [];
-  if (isToday && _data.todaySchedule) {
-    entries = (_data.todaySchedule.entries || []).map(e => ({...e}));
-  } else if (_data.weekSchedule && _data.weekSchedule[dow]) {
-    entries = (_data.weekSchedule[dow] || []).map(e => ({...e}));
+  let entries = isToday
+    ? sortEntries((_d?.todaySchedule?.entries)||[])
+    : sortEntries((_d?.weekSchedule?.[dow])||[]);
+
+  const { lo, hi } = timeRange();
+  const total = hi - lo;
+  const H = total * PX_PER_MIN;
+
+  // Hour lines + labels
+  const startH = Math.floor(lo/60), endH = Math.ceil(hi/60);
+  let tLabels='', hLines='';
+  for (let h=startH; h<=endH; h++) {
+    const pct = ((h*60-lo)/total)*100;
+    if (pct<-1 || pct>101) continue;
+    tLabels += `<div class="day-time-lbl" style="top:${pct}%">${String(h).padStart(2,'0')}:00</div>`;
+    hLines  += `<div class="day-hr-line" style="top:${pct}%"></div>`;
   }
 
-  // Sort
-  entries.sort((a,b) => {
-    const oa = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
-    const ob = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
-    if (oa !== ob) return oa - ob;
-    return (a.startTime||'').localeCompare(b.startTime||'');
-  });
-
-  // Time range from timeSlots
-  const slots = _data.timeSlots || [];
-  let minMin = 480; // 08:00 fallback
-  let maxMin = 1020; // 17:00 fallback
-
-  if (slots.length > 0) {
-    const times = slots.flatMap(s => [timeToMinutes(s.startTime), timeToMinutes(s.endTime)]).filter(t => t > 0);
-    if (times.length > 0) {
-      minMin = Math.min(...times) - 10;
-      maxMin = Math.max(...times) + 10;
-    }
-  } else if (entries.length > 0) {
-    const times = entries.flatMap(e => [timeToMinutes(e.startTime), timeToMinutes(e.endTime)]).filter(t => t > 0);
-    if (times.length > 0) {
-      minMin = Math.min(...times) - 10;
-      maxMin = Math.max(...times) + 10;
-    }
-  }
-
-  minMin = Math.max(0, minMin);
-  maxMin = Math.min(1440, maxMin);
-  const totalMin = maxMin - minMin;
-  const pxPerMin = 2.5; // px per minute
-  const totalHeight = totalMin * pxPerMin;
-
-  // Build hour lines
-  const startHour = Math.floor(minMin/60);
-  const endHour   = Math.ceil(maxMin/60);
-
-  let timeLabels = '';
-  let slotLines  = '';
-  for (let h = startHour; h <= endHour; h++) {
-    const pct = ((h*60 - minMin) / totalMin) * 100;
-    if (pct < 0 || pct > 100) continue;
-    timeLabels += `<div class="day-time-label" style="top:${pct}%">${String(h).padStart(2,'0')}:00</div>`;
-    slotLines  += `<div class="day-slot-row" style="top:${pct}%;left:0;right:0"></div>`;
-  }
-
-  // Build period blocks
+  // Period blocks
+  const sections = _d?.mySections||[];
+  const now = nowHHMM();
   let blocks = '';
-  const sections = _data.mySections || [];
-  entries.forEach((e, idx) => {
-    const startM = timeToMinutes(e.startTime);
-    const endM   = timeToMinutes(e.endTime);
-    if (!startM && !endM) return;
-
-    const topPct  = ((startM - minMin) / totalMin) * 100;
-    const heightPct = ((endM - startM) / totalMin) * 100;
-    if (topPct < -5 || topPct > 105) return;
-
-    const secIdx = sections.findIndex(s => s.courseSectionId === e.courseSectionId);
-    const col = getSectionColor(e.courseSectionId, secIdx >= 0 ? secIdx : idx);
-
-    const now = nowHHMM();
-    const isCurrent = isToday && e.startTime <= now && now < e.endTime;
-    const isPast = isToday && e.endTime <= now;
-
-    blocks += `<div class="day-period-block${isCurrent?' current':isPast?' past':''}"
-      style="top:${topPct}%;height:${heightPct}%;background:${col.bg};border-left:3px solid ${col.dark};color:${col.text};${isCurrent?'box-shadow:0 2px 10px '+col.dark+'33':''}"
-      onclick="navToSection('${e.courseSectionId}')">
-      <div class="day-period-code">${htmlEscape(e.subjectCode)}</div>
-      <div class="day-period-name">${htmlEscape(e.subjectName || e.sectionName)}</div>
-      <div class="day-period-time">${e.startTime} – ${e.endTime}</div>
+  entries.forEach((e,i) => {
+    const sm=toMin(e.startTime), em=toMin(e.endTime);
+    if (!sm&&!em) return;
+    const topPct = ((sm-lo)/total)*100;
+    const hPct   = ((em-sm)/total)*100;
+    if (topPct > 103 || topPct+hPct < -3) return;
+    const si = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
+    const c  = col(e.courseSectionId, si>=0?si:i);
+    const isCur = isToday && e.startTime<=now && now<e.endTime;
+    const isPast= isToday && e.endTime<=now;
+    blocks += `<div class="day-block${isCur?' current':isPast?' past':''}"
+      style="top:${topPct}%;height:${hPct}%;background:${c.bg};border-left:3px solid ${c.dk};color:${c.tx}"
+      onclick="navAtt('${e.courseSectionId}')">
+      <div class="db-code">${esc(e.subjectCode)}</div>
+      <div class="db-name">${esc(e.subjectName||e.sectionName)}</div>
+      <div class="db-time">${e.startTime}–${e.endTime}</div>
     </div>`;
   });
 
   // Now-line
   let nowLine = '';
   if (isToday) {
-    const nowM = timeToMinutes(nowHHMM());
-    if (nowM >= minMin && nowM <= maxMin) {
-      const pct = ((nowM - minMin) / totalMin) * 100;
-      nowLine = `<div class="day-now-line" id="day-now-line" style="top:${pct}%">
-        <div class="day-now-dot"></div>
-      </div>`;
+    const nm = toMin(nowHHMM());
+    if (nm>=lo && nm<=hi) {
+      const pct = ((nm-lo)/total)*100;
+      nowLine = `<div class="now-line" id="now-line" style="top:${pct}%"><div class="now-dot"></div></div>`;
     }
   }
 
-  const isHolidayDay = isToday && !!_todayException;
-  const holidayOverlay = isHolidayDay
-    ? `<div style="position:absolute;inset:0;background:rgba(251,191,36,.08);border-radius:4px;pointer-events:none;z-index:1"></div>`
-    : '';
+  const holOverlay = (isToday && _exc)
+    ? `<div style="position:absolute;inset:0;background:rgba(251,191,36,.07);pointer-events:none;z-index:1"></div>` : '';
 
   document.getElementById('cal-body').innerHTML = `
-    <div class="day-view" style="height:${totalHeight}px;min-height:200px">
-      <div class="day-time-col" style="height:${totalHeight}px">${timeLabels}</div>
-      <div class="day-slots-col" style="height:${totalHeight}px;position:relative">
-        ${holidayOverlay}
-        ${slotLines}
-        ${blocks}
-        ${entries.length === 0 ? `<div class="day-no-periods">ไม่มีคาบ${isToday?'วันนี้':''}</div>` : ''}
+    <div class="day-view" style="height:${H}px;min-height:140px">
+      <div class="day-time-col" style="height:${H}px">${tLabels}</div>
+      <div class="day-slots-col" style="height:${H}px;position:relative">
+        ${holOverlay}${hLines}${blocks}
+        ${entries.length===0?`<div class="day-empty" style="height:${H}px">ไม่มีคาบ</div>`:''}
         ${nowLine}
       </div>
     </div>`;
 }
 
 function updateNowLine() {
-  const line = document.getElementById('day-now-line');
-  if (!line || !_data) return;
-  const slots = _data.timeSlots || [];
-  const entries = (_data.todaySchedule && _data.todaySchedule.entries) || [];
-
-  let minMin = 480, maxMin = 1020;
-  if (slots.length > 0) {
-    const times = slots.flatMap(s => [timeToMinutes(s.startTime), timeToMinutes(s.endTime)]).filter(t=>t>0);
-    if (times.length > 0) { minMin = Math.min(...times)-10; maxMin = Math.max(...times)+10; }
-  } else if (entries.length > 0) {
-    const times = entries.flatMap(e => [timeToMinutes(e.startTime), timeToMinutes(e.endTime)]).filter(t=>t>0);
-    if (times.length > 0) { minMin = Math.min(...times)-10; maxMin = Math.max(...times)+10; }
-  }
-  const totalMin = maxMin - minMin;
-  const nowM = timeToMinutes(nowHHMM());
-  if (nowM >= minMin && nowM <= maxMin) {
-    const pct = ((nowM - minMin) / totalMin) * 100;
-    line.style.top = pct + '%';
-  }
+  const line = document.getElementById('now-line');
+  if (!line) return;
+  const { lo, hi } = timeRange();
+  const total = hi-lo;
+  const nm = toMin(nowHHMM());
+  if (nm>=lo && nm<=hi) line.style.top = (((nm-lo)/total)*100)+'%';
 }
 
-// ── WEEK VIEW ─────────────────────────────────────────────
-function renderWeekView() {
-  if (!_data) return;
+/* ── Week ── */
+function renderWeek() {
+  const d  = new Date(_cur);
+  const dw = d.getDay();
+  d.setDate(d.getDate() + (dw===0?-6:1-dw)); // Monday
 
-  // Find Monday of the week containing _calDate
-  const d = new Date(_calDate);
-  const dow = d.getDay(); // 0=Sun
-  const mondayOffset = dow === 0 ? -6 : 1 - dow;
-  d.setDate(d.getDate() + mondayOffset);
-
-  const weekDates = [];
-  for (let i = 0; i < 5; i++) {
-    const wd = new Date(d);
-    wd.setDate(d.getDate() + i);
-    weekDates.push(wd);
-  }
-
-  const firstDate = weekDates[0];
-  const lastDate  = weekDates[4];
+  const dates = Array.from({length:5},(_,i)=>{ const nd=new Date(d); nd.setDate(d.getDate()+i); return nd; });
   document.getElementById('cal-title').textContent =
-    `${firstDate.getDate()} ${TH_MONTHS[firstDate.getMonth()]} – ${lastDate.getDate()} ${TH_MONTHS[lastDate.getMonth()]} ${firstDate.getFullYear()+543}`;
+    `${dates[0].getDate()} ${TH_MONTHS[dates[0].getMonth()]} – ${dates[4].getDate()} ${TH_MONTHS[dates[4].getMonth()]} ${dates[0].getFullYear()+543}`;
 
   const todayStr = todayISO();
-  const sections = _data.mySections || [];
-  const holidays = _data.monthExceptions || [];
-  const holidaySet = new Set(holidays.map(h=>h.date));
+  const holSet   = new Set((_d?.monthExceptions||[]).map(h=>h.date));
+  const slots    = (_d?.timeSlots||[]).filter(s=>s.active!=='false').sort((a,b)=>Number(a.order||0)-Number(b.order||0));
+  const sections = _d?.mySections||[];
 
-  // Collect all slots for display (from timeSlots setting)
-  const slots = (_data.timeSlots || []).filter(s => s.active !== 'false');
-
-  // Header row
-  let html = `<div class="week-view"><table style="width:100%;border-collapse:collapse;">`;
-  html += `<thead><tr>`;
-  html += `<th class="week-time-cell" style="text-align:center;border-bottom:1px solid #e2e8f0;padding:8px 4px;"></th>`;
-  weekDates.forEach((wd,i) => {
-    const iso = dateToISO(wd);
-    const isT = iso === todayStr;
-    const isH = holidaySet.has(iso);
-    const cls = isT ? 'today-col' : (isH ? 'holiday-col' : '');
-    html += `<th class="week-col-header${cls?' '+cls:''}" style="border-bottom:1px solid #e2e8f0">`;
-    html += `${TH_DAYS_SHORT[wd.getDay()]} <span style="font-size:14px;font-weight:700;color:${isT?'#0d9488':'#334155'}">${wd.getDate()}</span>`;
-    if (isH) html += ` <span style="font-size:10px">🌞</span>`;
-    html += `</th>`;
+  let html = `<div class="week-wrap"><table class="week-tbl"><thead><tr>`;
+  html += `<th class="week-time-td" style="border:none"></th>`;
+  dates.forEach(wd => {
+    const iso=toISO(wd), isT=iso===todayStr, isH=holSet.has(iso);
+    html += `<th class="week-th${isT?' tc':''}">${TH_DAYS_S[wd.getDay()]} <strong>${wd.getDate()}</strong>${isH?' 🌞':''}</th>`;
   });
   html += `</tr></thead><tbody>`;
 
-  // If no slots defined, show just one row per day's entries
-  if (slots.length === 0) {
-    // Flat rows — one row per unique period block across all days
-    const allEntries = [];
-    for (let d2=1; d2<=5; d2++) {
-      ((_data.weekSchedule && _data.weekSchedule[d2]) || []).forEach(e => allEntries.push({...e, dow: d2}));
-    }
-    // unique slot orders
-    const orders = [...new Set(allEntries.map(e=>e.slotOrder))].sort((a,b)=>a-b);
-    orders.forEach(ord => {
-      html += `<tr>`;
-      html += `<td class="week-time-cell">${ord!==999?ord:''}</td>`;
-      weekDates.forEach((wd, i) => {
-        const iso = dateToISO(wd);
-        const isT = iso === todayStr;
-        const isH = holidaySet.has(iso);
-        const dowVal = wd.getDay();
-        const dayEntries = ((_data.weekSchedule && _data.weekSchedule[dowVal]) || []).filter(e=>e.slotOrder===ord);
-        const colClass = isT ? 'today-col' : (isH ? 'holiday-col' : '');
-        html += `<td class="week-slot-cell${colClass?' '+colClass:''}" style="border:1px solid #f1f5f9">`;
-        dayEntries.forEach(e => {
-          const secIdx = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
-          const col = getSectionColor(e.courseSectionId, secIdx>=0?secIdx:0);
-          html += `<div class="week-period-chip" style="background:${col.bg};color:${col.text};border:1px solid ${col.border}"
-            onclick="navToSection('${e.courseSectionId}')">
-            <div>${htmlEscape(e.subjectCode||e.sectionName)}</div>
-            <div style="font-weight:400;font-size:10px;opacity:.7">${e.startTime}–${e.endTime}</div>
-          </div>`;
-        });
-        html += `</td>`;
-      });
-      html += `</tr>`;
-    });
+  // Rows: one per slot (or per unique slot order if no slots defined)
+  const rowSlots = slots.length ? slots : (() => {
+    const orders = new Set();
+    for (let dw2=1;dw2<=5;dw2++) ((_d?.weekSchedule?.[dw2])||[]).forEach(e=>orders.add(e.slotOrder));
+    return [...orders].sort((a,b)=>a-b).map(o=>({order:o, name:'คาบ '+o, startTime:'', timeSlotId:'ord_'+o}));
+  })();
 
-    if (orders.length === 0) {
-      html += `<tr><td colspan="6" style="text-align:center;padding:32px;color:#94a3b8;font-size:14px">ไม่มีตารางสอนสัปดาห์นี้</td></tr>`;
-    }
-  } else {
-    // One row per time slot
-    slots.forEach(slot => {
-      html += `<tr>`;
-      html += `<td class="week-time-cell">${slot.startTime||slot.name}</td>`;
-      weekDates.forEach((wd,i) => {
-        const iso = dateToISO(wd);
-        const isT = iso === todayStr;
-        const isH = holidaySet.has(iso);
-        const dowVal = wd.getDay();
-        const colClass = isT ? 'today-col' : (isH ? 'holiday-col' : '');
-        html += `<td class="week-slot-cell${colClass?' '+colClass:''}" style="border:1px solid #f1f5f9">`;
-        const dayEntries = ((_data.weekSchedule && _data.weekSchedule[dowVal]) || [])
-          .filter(e => e.slotOrder === Number(slot.order||0) || e.startTime === slot.startTime);
-        dayEntries.forEach(e => {
-          const secIdx = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
-          const col = getSectionColor(e.courseSectionId, secIdx>=0?secIdx:0);
-          html += `<div class="week-period-chip" style="background:${col.bg};color:${col.text};border:1px solid ${col.border}"
-            onclick="navToSection('${e.courseSectionId}')">
-            <div>${htmlEscape(e.subjectCode||e.sectionName)}</div>
-          </div>`;
-        });
-        html += `</td>`;
+  rowSlots.forEach(slot => {
+    html += `<tr><td class="week-time-td">${slot.startTime||slot.name}</td>`;
+    dates.forEach(wd => {
+      const iso=toISO(wd), isT=iso===todayStr, isH=holSet.has(iso);
+      const dow=wd.getDay();
+      const dayEnt = ((_d?.weekSchedule?.[dow])||[]).filter(e=>
+        slots.length
+          ? (e.slotOrder===Number(slot.order)||e.startTime===slot.startTime)
+          : e.slotOrder===Number(slot.order||0)
+      );
+      html += `<td class="week-cell${isT?' tc':''}${isH?' hc':''}">`;
+      dayEnt.forEach(e => {
+        const si=sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
+        const c=col(e.courseSectionId,si>=0?si:0);
+        html += `<span class="w-chip" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}"
+          onclick="navAtt('${e.courseSectionId}')">${esc(e.subjectCode||e.sectionName)}</span>`;
       });
-      html += `</tr>`;
+      html += `</td>`;
     });
+    html += `</tr>`;
+  });
+
+  if (!rowSlots.length) {
+    html += `<tr><td colspan="6" style="text-align:center;padding:28px;color:#94a3b8;font-size:13px">ไม่มีตารางสอนสัปดาห์นี้</td></tr>`;
   }
-
   html += `</tbody></table></div>`;
   document.getElementById('cal-body').innerHTML = html;
 }
 
-// ── MONTH VIEW ────────────────────────────────────────────
-function renderMonthView() {
-  if (!_data) return;
-
-  const y = _calDate.getFullYear();
-  const m = _calDate.getMonth();
-  document.getElementById('cal-title').textContent =
-    `${TH_MONTHS[m]} ${y+543}`;
+/* ── Month ── */
+function renderMonth() {
+  const y=_cur.getFullYear(), m=_cur.getMonth();
+  document.getElementById('cal-title').textContent = `${TH_MONTHS[m]} ${y+543}`;
 
   const todayStr = todayISO();
-  const holidays = _data.monthExceptions || [];
+  const holSet   = new Set((_d?.monthExceptions||[])
+    .filter(h=>h.date.startsWith(`${y}-${String(m+1).padStart(2,'0')}`))
+    .map(h=>h.date));
 
-  // Build holiday set for this month
-  const holidaySet = new Set();
-  holidays.forEach(h => {
-    if (h.date && h.date.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)) holidaySet.add(h.date);
-  });
+  const wdots = {};
+  for (let dw=0;dw<=6;dw++) wdots[dw]=((_d?.weekSchedule?.[dw])||[]).length;
 
-  // Build weekSchedule dot counts (entries per dow)
-  const weekDotMap = {};
-  for (let dow=0; dow<=6; dow++) {
-    const entries = (_data.weekSchedule && _data.weekSchedule[dow]) || [];
-    weekDotMap[dow] = entries.length;
+  const first=new Date(y,m,1), last=new Date(y,m+1,0);
+  const startOff=(first.getDay()+6)%7; // Mon=0
+
+  let html=`<div class="month-grid">`;
+  const dowHdrs=['จ','อ','พ','พฤ','ศ','ส','อา'];
+  dowHdrs.forEach(d=>html+=`<div class="month-dow">${d}</div>`);
+
+  for(let i=0;i<startOff;i++) {
+    const pd=new Date(y,m,1-(startOff-i));
+    html+=`<div class="month-cell other"><div class="m-num">${pd.getDate()}</div></div>`;
   }
 
-  // Calendar grid
-  const firstDay = new Date(y, m, 1);
-  const lastDay  = new Date(y, m+1, 0);
-  const startDow = firstDay.getDay(); // 0=Sun
-  // Adjust for Mon-start: shift so Mon=0
-  const startOffset = (startDow + 6) % 7;
-
-  let html = `<div class="month-view">`;
-  html += `<div class="month-grid">`;
-
-  // DOW headers (Mon–Sun)
-  const dowHeaders = ['จ','อ','พ','พฤ','ศ','ส','อา'];
-  dowHeaders.forEach(d => html += `<div class="month-dow-header">${d}</div>`);
-
-  // Leading empty cells
-  for (let i=0; i<startOffset; i++) {
-    // Find date from previous month
-    const pd = new Date(y, m, 1 - (startOffset - i));
-    html += `<div class="month-day-cell other-month">
-      <div class="month-day-num">${pd.getDate()}</div>
-    </div>`;
-  }
-
-  // Days of month
-  for (let day=1; day<=lastDay.getDate(); day++) {
-    const date = new Date(y, m, day);
-    const iso  = dateToISO(date);
-    const dow  = date.getDay(); // 0=Sun
-    const isT  = iso === todayStr;
-    const isH  = holidaySet.has(iso);
-    // Mon-based dow for weekSchedule (1-5)
-    const weekDow = dow === 0 ? 7 : dow; // keep 1=Mon...7=Sun
-    const dotCount = (weekDow >= 1 && weekDow <= 5) ? (weekDotMap[weekDow] || 0) : 0;
-
-    let cls = 'month-day-cell';
-    if (isT)  cls += ' today-cell';
-    if (isH)  cls += ' holiday-cell';
-
-    html += `<div class="${cls}" onclick="clickMonthDay('${iso}')">
-      <div class="month-day-num">${day}</div>
-      <div class="month-dots">`;
-
-    if (isH) {
-      html += `<div class="month-dot month-dot-holiday" title="วันหยุด"></div>`;
-    } else {
-      for (let d=0; d<Math.min(dotCount,5); d++) {
-        html += `<div class="month-dot"></div>`;
-      }
-    }
-    html += `</div></div>`;
-  }
-
-  // Trailing empty cells
-  const totalCells = startOffset + lastDay.getDate();
-  const trailing = (7 - (totalCells % 7)) % 7;
-  for (let i=1; i<=trailing; i++) {
-    const nd = new Date(y, m+1, i);
-    html += `<div class="month-day-cell other-month">
-      <div class="month-day-num">${nd.getDate()}</div>
-    </div>`;
-  }
-
-  html += `</div></div>`;
-  document.getElementById('cal-body').innerHTML = html;
-}
-
-function clickMonthDay(iso) {
-  _calDate = new Date(iso);
-  setCalView('day');
-}
-
-// ════════════════════════════════════════════════════════════
-// ZONE 3: COURSE CARDS
-// ════════════════════════════════════════════════════════════
-function renderCourseCards(d) {
-  const sections = d.mySections || [];
-  const stats    = d.sectionStats || {};
-  const todayStr = todayISO();
-
-  if (sections.length === 0) {
-    document.getElementById('courses-grid').innerHTML =
-      `<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--slate-400)">
-        ยังไม่มีรายวิชา <a href="setup.html" style="color:var(--teal-600);font-weight:600">ตั้งค่า</a>
-      </div>`;
-    return;
-  }
-
-  let html = '';
-  sections.forEach((sec, idx) => {
-    const st = stats[sec.courseSectionId] || {};
-    const hasPeriod = st.hasPeriodToday || false;
-    const checked   = st.checkedToday   || false;
-    const pending   = st.pendingAssignments || 0;
-    const stuCount  = st.studentCount || 0;
-
-    html += `<div class="course-card${hasPeriod?' has-period-today':''}"
-      onclick="navToSection('${sec.courseSectionId}')">
-      <div class="course-card-code">${htmlEscape(sec.subjectCode)}</div>
-      <div class="course-card-name">${htmlEscape(sec.subjectName)}</div>
-      <div class="course-card-section">${htmlEscape(sec.sectionName)}</div>
-      <div class="course-card-stats">
-        <div class="course-stat">
-          <span class="course-stat-icon">👥</span>
-          <span>${stuCount} คน</span>
-        </div>`;
-
-    if (hasPeriod) {
-      if (checked) {
-        html += `<div class="course-stat checked">
-          <span class="course-stat-icon">✓</span>
-          <span>เช็กชื่อแล้ว</span>
-        </div>`;
-      } else {
-        html += `<div class="course-stat pending">
-          <span class="course-stat-icon">!</span>
-          <span>ยังไม่เช็กชื่อ</span>
-        </div>`;
-      }
-    }
-
-    if (pending > 0) {
-      html += `<div class="course-stat pending">
-        <span class="course-stat-icon">📋</span>
-        <span>${pending} งานรอตรวจ</span>
-      </div>`;
-    }
-
-    html += `</div>
-      <div class="course-card-actions">
-        <button class="course-action-btn" onclick="event.stopPropagation();navToAttendance('${sec.courseSectionId}')">เช็กชื่อ</button>
-        <button class="course-action-btn" onclick="event.stopPropagation();navToScorebook('${sec.courseSectionId}')">คะแนน</button>
+  for(let day=1;day<=last.getDate();day++) {
+    const date=new Date(y,m,day), iso=toISO(date), dow=date.getDay();
+    const isT=iso===todayStr, isH=holSet.has(iso);
+    const dots=(dow>=1&&dow<=5)?wdots[dow]||0:0;
+    html+=`<div class="month-cell${isT?' today':''}${isH?' holiday':''}" onclick="clickDay('${iso}')">
+      <div class="m-num">${day}</div>
+      <div class="m-dots">
+        ${isH?`<div class="m-dot h"></div>`:Array.from({length:Math.min(dots,4)},()=>`<div class="m-dot"></div>`).join('')}
       </div>
     </div>`;
-  });
+  }
 
-  document.getElementById('courses-grid').innerHTML = html;
+  const totalCells = startOff + last.getDate();
+  const trailing=(7-(totalCells%7))%7;
+  for(let i=1;i<=trailing;i++) {
+    const nd=new Date(y,m+1,i);
+    html+=`<div class="month-cell other"><div class="m-num">${nd.getDate()}</div></div>`;
+  }
+  html+=`</div>`;
+  document.getElementById('cal-body').innerHTML=html;
 }
 
-// ════════════════════════════════════════════════════════════
-// ZONE 4: ACTION TILES
-// ════════════════════════════════════════════════════════════
-function renderActionRow(d) {
-  const stats    = d.sectionStats || {};
-  const sections = d.mySections || [];
+function clickDay(iso) { _cur=new Date(iso); setView('day'); }
 
-  let totalPending = 0;
-  let notChecked = 0;
-  let totalStudents = 0;
+// ════════════════════════════════════════════════════════
+// RIGHT SIDE
+// ════════════════════════════════════════════════════════
+function renderTiles() {
+  if (!_d) return;
+  const stats    = _d.sectionStats||{};
+  const sections = _d.mySections||[];
+  const entries  = (_d.todaySchedule?.entries)||[];
 
+  let totalPending=0, notChecked=0, totalStu=0;
   sections.forEach(sec => {
-    const st = stats[sec.courseSectionId] || {};
-    totalPending += st.pendingAssignments || 0;
-    totalStudents += st.studentCount || 0;
+    const st=stats[sec.courseSectionId]||{};
+    totalPending += st.pendingAssignments||0;
+    totalStu     += st.studentCount||0;
     if (st.hasPeriodToday && !st.checkedToday) notChecked++;
   });
 
-  const todayPeriods = (d.todaySchedule && d.todaySchedule.entries && d.todaySchedule.entries.length) || 0;
-
   const tiles = [
-    { icon:'📅', label:'คาบวันนี้', value: todayPeriods, link: '#', cls: todayPeriods>0?'':'zero' },
-    { icon:'✓',  label:'รอเช็กชื่อ', value: notChecked, link: '#attendance', cls: notChecked>0?'has-items':'zero' },
-    { icon:'📋', label:'งานรอตรวจ', value: totalPending, link: '#scores', cls: totalPending>0?'has-items':'zero' },
-    { icon:'👥', label:'นักเรียนทั้งหมด', value: totalStudents, link: '#students', cls: totalStudents>0?'':'zero' },
+    { icon:'📅', label:'คาบวันนี้',    value: entries.length,  warn: false },
+    { icon:'✓',  label:'รอเช็กชื่อ',   value: notChecked,      warn: notChecked>0 },
+    { icon:'📋', label:'งานรอตรวจ',    value: totalPending,    warn: totalPending>0 },
+    { icon:'👥', label:'นักเรียนรวม',   value: totalStu,        warn: false },
   ];
 
-  document.getElementById('action-row').innerHTML = tiles.map(t =>
-    `<div class="action-tile" onclick="handleActionTile('${t.link}')">
-      <div class="action-tile-icon">${t.icon}</div>
-      <div class="action-tile-label">${t.label}</div>
-      <div class="action-tile-value ${t.cls}">${t.value}</div>
+  document.getElementById('tiles').innerHTML = tiles.map(t=>
+    `<div class="tile">
+      <div class="tile-icon">${t.icon}</div>
+      <div class="tile-label">${t.label}</div>
+      <div class="tile-value ${t.value===0?'zero':t.warn?'warn':''}">${t.value}</div>
     </div>`
   ).join('');
 }
 
-function handleActionTile(link) {
-  if (link.startsWith('#')) return; // placeholder
-  window.location.href = link;
+function renderQList() {
+  if (!_d) return;
+  const entries = sortEntries((_d.todaySchedule?.entries)||[]);
+  const stats   = _d.sectionStats||{};
+  const now     = nowHHMM();
+  const isHol   = !!_exc;
+  const sections= _d.mySections||[];
+
+  if (entries.length === 0) {
+    document.getElementById('qlist').innerHTML =
+      `<div class="qlist-empty">${isHol?'วันหยุด 🌞':'ไม่มีคาบวันนี้'}</div>`;
+    return;
+  }
+
+  let html = '';
+  entries.forEach((e,i) => {
+    const isCur = !isHol && e.startTime<=now && now<e.endTime;
+    const isPast= e.endTime<=now;
+    const si    = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
+    const c     = col(e.courseSectionId, si>=0?si:i);
+    const st    = stats[e.courseSectionId]||{};
+    const checked = st.checkedToday;
+
+    html += `<div class="qlist-item${isPast?' ':''}" onclick="navAtt('${e.courseSectionId}')">
+      <div class="qlist-dot" style="background:${c.dk};${isPast?'opacity:.35':''}"></div>
+      <div class="qlist-info">
+        <div class="qlist-name" style="${isPast?'opacity:.5':''}">${esc(e.subjectName||e.sectionName)}</div>
+        <div class="qlist-time${isCur?' current':''}">${isCur?'🔴 กำลังสอน · ':''} ${e.startTime}–${e.endTime}</div>
+      </div>
+      ${isHol
+        ? `<span style="font-size:11px;color:var(--amber-500);font-weight:600">วันหยุด</span>`
+        : checked
+          ? `<span style="font-size:11px;color:var(--teal-600);font-weight:700">✓ เช็กแล้ว</span>`
+          : `<button class="qlist-btn" onclick="event.stopPropagation();navAtt('${e.courseSectionId}')">เช็กชื่อ</button>`
+      }
+    </div>`;
+  });
+  document.getElementById('qlist').innerHTML = html;
 }
 
-// ════════════════════════════════════════════════════════════
-// NAVIGATION
-// ════════════════════════════════════════════════════════════
-function navToSection(sectionId) {
-  window.location.href = `attendance.html?sectionId=${sectionId}`;
-}
-
-function navToAttendance(sectionId) {
-  window.location.href = `attendance.html?sectionId=${sectionId}`;
-}
-
-function navToScorebook(sectionId) {
-  window.location.href = `scorebook.html?sectionId=${sectionId}`;
-}
-
-// ════════════════════════════════════════════════════════════
-// HOLIDAY UI
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+// HOLIDAY
+// ════════════════════════════════════════════════════════
 function updateHolidayUI() {
-  const banner = document.getElementById('holiday-banner');
-  const floatBtn = document.getElementById('btn-holiday-float');
-
-  if (_todayException) {
-    // Show banner
+  const banner  = document.getElementById('hol-banner');
+  const floatBtn= document.getElementById('hol-float');
+  if (_exc) {
     banner.classList.add('visible');
-    document.getElementById('holiday-banner-text').textContent = 'วันนี้วันหยุด';
-    document.getElementById('holiday-banner-reason').textContent = _todayException.reason || '';
-    // Hide float button
+    document.getElementById('hol-reason').textContent = _exc.reason||'';
     floatBtn.classList.remove('visible');
   } else {
     banner.classList.remove('visible');
@@ -1760,69 +841,50 @@ function updateHolidayUI() {
   }
 }
 
-function openHolidayModal() {
-  const now = new Date();
-  document.getElementById('holiday-modal-date').textContent =
-    `บันทึกว่า${TH_DAYS[now.getDay()]}ที่ ${now.getDate()} ${TH_MONTHS[now.getMonth()]} เป็นวันหยุด`;
-  document.getElementById('holiday-reason-input').value = '';
-  document.getElementById('holiday-modal').classList.add('open');
+function openModal() {
+  const n=new Date();
+  document.getElementById('modal-date-lbl').textContent =
+    `บันทึกว่า${TH_DAYS[n.getDay()]}ที่ ${n.getDate()} ${TH_MONTHS[n.getMonth()]} เป็นวันหยุด`;
+  document.getElementById('hol-reason-input').value='';
+  document.getElementById('hol-modal').classList.add('open');
 }
 
-function closeHolidayModal() {
-  document.getElementById('holiday-modal').classList.remove('open');
-}
+function closeModal() { document.getElementById('hol-modal').classList.remove('open'); }
 
 async function confirmHoliday() {
-  const reason = document.getElementById('holiday-reason-input').value.trim();
-  closeHolidayModal();
-
-  const r = await callAPI('saveException', {
-    date: todayISO(),
-    type: 'school_holiday',
-    reason
-  });
-
-  if (r && r.ok) {
-    _todayException = { exceptionId: r.exceptionId, date: todayISO(), reason };
-    updateHolidayUI();
-    if (_data) renderHero(_data);
-    if (_calView === 'day' && dateToISO(_calDate) === todayISO()) renderCalendar();
-    // Update cache
-    if (_data) {
-      _data.todayException = _todayException;
-      localStorage.setItem('kk_bootstrap', JSON.stringify(_data));
-    }
+  const reason = document.getElementById('hol-reason-input').value.trim();
+  closeModal();
+  const r = await api('saveException', { date:todayISO(), type:'school_holiday', reason });
+  if (r?.ok) {
+    _exc = { exceptionId:r.exceptionId, date:todayISO(), reason };
+    if (_d) { _d.todayException=_exc; localStorage.setItem('kk_bootstrap',JSON.stringify(_d)); }
+    updateHolidayUI(); renderHero(); renderQList();
+    if (_view==='day' && toISO(_cur)===todayISO()) renderDay();
   }
 }
 
 async function undoHoliday() {
-  const r = await callAPI('deleteException', {
-    date: todayISO(),
-    exceptionId: _todayException ? _todayException.exceptionId : null
-  });
-
-  if (r && r.ok) {
-    _todayException = null;
-    updateHolidayUI();
-    if (_data) renderHero(_data);
-    if (_calView === 'day' && dateToISO(_calDate) === todayISO()) renderCalendar();
-    if (_data) {
-      _data.todayException = null;
-      localStorage.setItem('kk_bootstrap', JSON.stringify(_data));
-    }
+  const r = await api('deleteException', { date:todayISO(), exceptionId:_exc?.exceptionId });
+  if (r?.ok) {
+    _exc=null;
+    if (_d) { _d.todayException=null; localStorage.setItem('kk_bootstrap',JSON.stringify(_d)); }
+    updateHolidayUI(); renderHero(); renderQList();
+    if (_view==='day' && toISO(_cur)===todayISO()) renderDay();
   }
 }
 
-// Close modal on overlay click
-document.getElementById('holiday-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeHolidayModal();
-});
+document.getElementById('hol-modal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
 
-// ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════
+function navAtt(id)   { location.href=`attendance.html?sectionId=${id}`; }
+function navScore(id) { location.href=`scorebook.html?sectionId=${id}`; }
+
+// ════════════════════════════════════════════════════════
 // START
-// ════════════════════════════════════════════════════════════
-// Default to Day view
-setCalView('day');
+// ════════════════════════════════════════════════════════
+setView('day');
 init();
 </script>
 </body>

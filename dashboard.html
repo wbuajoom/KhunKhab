@@ -197,33 +197,41 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 
 #cal-body { position: relative; }
 
-/* Day view */
-.day-scroll { overflow-y: auto; max-height: 380px; }
-.day-view { display: grid; grid-template-columns: 42px 1fr; }
-.day-time-col { border-right: 1px solid var(--slate-100); position: relative; }
-.day-time-lbl {
-  position: absolute; left: 0; right: 0; padding-right: 7px;
-  text-align: right; font-size: 10px; color: var(--slate-400);
-  transform: translateY(-50%); pointer-events: none; line-height: 1;
+/* Day view — list layout (no scroll) */
+.day-list { padding: 6px 10px 10px; }
+.day-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 9px; cursor: pointer;
+  transition: background var(--tr); border: none; width: 100%; text-align: left;
+  font-family: var(--font); background: none; margin-bottom: 3px;
 }
-.day-slots-col { position: relative; }
-.day-hr-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--slate-100); }
-
-.day-block {
-  position: absolute; left: 8px; right: 8px; border-radius: 7px;
-  padding: 5px 9px; cursor: pointer; transition: filter var(--tr); overflow: hidden;
+.day-row:hover { background: var(--slate-50); }
+.day-row.current {
+  background: var(--teal-50); border: 1px solid var(--teal-200);
+  box-shadow: 0 1px 6px rgba(13,148,136,.12);
 }
-.day-block:hover { filter: brightness(1.04); }
-.day-block.past { opacity: .45; }
-.day-block.current { box-shadow: 0 2px 10px rgba(13,148,136,.2); }
-.db-code { font-size: 10px; font-weight: 700; letter-spacing: .04em; opacity: .65; line-height: 1; }
-.db-name { font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.db-time { font-size: 10px; opacity: .6; }
-
-.now-line { position: absolute; left: 42px; right: 0; height: 2px; background: var(--red-500); pointer-events: none; z-index: 10; }
-.now-dot { position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red-500); }
-
-.day-empty { display: flex; align-items: center; justify-content: center; color: var(--slate-400); font-size: 13px; }
+.day-row.past { opacity: .45; }
+.dr-time {
+  font-size: 11px; font-weight: 700; color: var(--slate-400);
+  white-space: nowrap; min-width: 80px; line-height: 1.2; flex-shrink: 0;
+}
+.day-row.current .dr-time { color: var(--teal-600); }
+.dr-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dr-name {
+  flex: 1; font-size: 13px; font-weight: 700; color: var(--slate-800);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.dr-code {
+  font-size: 10px; font-weight: 700; color: var(--slate-400);
+  letter-spacing: .04em; white-space: nowrap; flex-shrink: 0;
+}
+.dr-loc { font-size: 11px; color: var(--slate-400); flex-shrink: 0; }
+.dr-badge {
+  padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 800;
+  white-space: nowrap; flex-shrink: 0;
+}
+.day-row.current .dr-badge { background: var(--teal-600); color: #fff; }
+.day-empty { display: flex; align-items: center; justify-content: center; color: var(--slate-400); font-size: 13px; padding: 28px 0; }
 
 /* Week view */
 .week-wrap { overflow-x: auto; }
@@ -688,87 +696,56 @@ function timeRange() {
 }
 
 function renderDay() {
-  const iso   = toISO(_cur);
+  const iso     = toISO(_cur);
   const isToday = iso === todayISO();
-  const dow   = _cur.getDay();
+  const dow     = _cur.getDay();
 
   document.getElementById('cal-title').textContent =
     `${TH_DAYS[dow]}ที่ ${_cur.getDate()} ${TH_MONTHS[_cur.getMonth()]} ${_cur.getFullYear()+543}`;
 
-  let entries = isToday
+  const entries = isToday
     ? sortEntries((_d?.todaySchedule?.entries)||[])
     : sortEntries((_d?.weekSchedule?.[dow])||[]);
 
-  const { lo, hi } = timeRange();
-  const total = hi - lo;
-  const H = total * PX_PER_MIN;
-
-  // Hour lines + labels
-  const startH = Math.floor(lo/60), endH = Math.ceil(hi/60);
-  let tLabels='', hLines='';
-  for (let h=startH; h<=endH; h++) {
-    const pct = ((h*60-lo)/total)*100;
-    if (pct<-1 || pct>101) continue;
-    tLabels += `<div class="day-time-lbl" style="top:${pct}%">${String(h).padStart(2,'0')}:00</div>`;
-    hLines  += `<div class="day-hr-line" style="top:${pct}%"></div>`;
+  if (!entries.length) {
+    document.getElementById('cal-body').innerHTML =
+      `<div class="day-empty">${isToday?'ไม่มีคาบวันนี้':'ไม่มีคาบวันนี้'}</div>`;
+    return;
   }
 
-  // Period blocks
   const sections = _d?.mySections||[];
   const now = nowHHMM();
-  let blocks = '';
-  entries.forEach((e,i) => {
-    const sm=toMin(e.startTime), em=toMin(e.endTime);
-    if (!sm&&!em) return;
-    const topPct = ((sm-lo)/total)*100;
-    const hPct   = ((em-sm)/total)*100;
-    if (topPct > 103 || topPct+hPct < -3) return;
-    const si = sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
-    const c  = col(e.courseSectionId, si>=0?si:i);
-    const isCur = isToday && e.startTime<=now && now<e.endTime;
-    const isPast= isToday && e.endTime<=now;
-    blocks += `<div class="day-block${isCur?' current':isPast?' past':''}"
-      style="top:${topPct}%;height:${hPct}%;background:${c.bg};border-left:3px solid ${c.dk};color:${c.tx}"
+  let rows = '';
+
+  entries.forEach((e, i) => {
+    const isCur  = isToday && e.startTime <= now && now < e.endTime;
+    const isPast = isToday && e.endTime   <= now;
+    const si = sections.findIndex(s => s.courseSectionId === e.courseSectionId);
+    const c  = col(e.courseSectionId, si >= 0 ? si : i);
+
+    const timeLabel = e.startTime && e.endTime
+      ? `${e.startTime}–${e.endTime}`
+      : (e.startTime || '');
+
+    const badge = isCur ? `<span class="dr-badge">คาบนี้</span>` : '';
+    const loc   = e.location ? `<span class="dr-loc">📍${esc(e.location)}</span>` : '';
+
+    rows += `<button class="day-row${isCur?' current':isPast?' past':''}"
       onclick="navAtt('${e.courseSectionId}')">
-      <div class="db-code">${esc(e.subjectCode)}</div>
-      <div class="db-name">${esc(e.subjectName||e.sectionName)}</div>
-      <div class="db-time">${e.startTime}–${e.endTime}</div>
-    </div>`;
+      <span class="dr-time">${esc(timeLabel)}</span>
+      <span class="dr-dot" style="background:${c.dk}"></span>
+      <span class="dr-name">${esc(e.subjectName || e.sectionName)}</span>
+      <span class="dr-code">${esc(e.subjectCode || e.sectionName)}</span>
+      ${loc}${badge}
+    </button>`;
   });
 
-  // Now-line
-  let nowLine = '';
-  if (isToday) {
-    const nm = toMin(nowHHMM());
-    if (nm>=lo && nm<=hi) {
-      const pct = ((nm-lo)/total)*100;
-      nowLine = `<div class="now-line" id="now-line" style="top:${pct}%"><div class="now-dot"></div></div>`;
-    }
-  }
-
-  const holOverlay = (isToday && _exc)
-    ? `<div style="position:absolute;inset:0;background:rgba(251,191,36,.07);pointer-events:none;z-index:1"></div>` : '';
-
-  document.getElementById('cal-body').innerHTML = `
-    <div class="day-scroll">
-      <div class="day-view" style="height:${H}px;min-height:140px">
-        <div class="day-time-col" style="height:${H}px">${tLabels}</div>
-        <div class="day-slots-col" style="height:${H}px;position:relative">
-          ${holOverlay}${hLines}${blocks}
-          ${entries.length===0?`<div class="day-empty" style="height:${H}px">ไม่มีคาบ</div>`:''}
-          ${nowLine}
-        </div>
-      </div>
-    </div>`;
+  document.getElementById('cal-body').innerHTML = `<div class="day-list">${rows}</div>`;
 }
 
 function updateNowLine() {
-  const line = document.getElementById('now-line');
-  if (!line) return;
-  const { lo, hi } = timeRange();
-  const total = hi-lo;
-  const nm = toMin(nowHHMM());
-  if (nm>=lo && nm<=hi) line.style.top = (((nm-lo)/total)*100)+'%';
+  // list-based day view has no now-line element; re-render hero instead
+  renderHero();
 }
 
 /* ── Week ── */

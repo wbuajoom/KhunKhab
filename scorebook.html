@@ -28,7 +28,7 @@
   .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
   .btn-back:hover { background: var(--surface2); color: var(--text); }
   .btn-back i { width: 20px; height: 20px; }
-  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
+  .topbar-title { font-size: 16px; font-weight: 700; }
 
   .container { max-width: 900px; margin: 0 auto; padding: 16px; }
 
@@ -318,7 +318,10 @@
 
 <div class="topbar">
   <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>
-  <div class="topbar-title">สมุดคะแนน</div>
+  <div style="flex:1;min-width:0;">
+    <div class="topbar-title">สมุดคะแนน</div>
+    <div class="topbar-sub" id="topbar-sub" style="font-size:12px;color:var(--text-muted);"></div>
+  </div>
 </div>
 
 <div class="container">
@@ -461,6 +464,24 @@ async function callAPI(action, extra = {}) {
 }
 
 async function init() {
+  // Show section name immediately from bootstrap cache (before API responds)
+  const urlParam = new URLSearchParams(location.search).get('sectionId');
+  const targetId = urlParam || localStorage.getItem('kk_current_section');
+  if (targetId) {
+    try {
+      const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+      const sections = bs.sections || (bs.data && bs.data.sections) || [];
+      const subjects = bs.subjects || (bs.data && bs.data.subjects) || [];
+      const sec = sections.find(s => s.courseSectionId === targetId || s.sectionId === targetId);
+      if (sec) {
+        const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
+        const sub = subMap[sec.subjectId] || {};
+        const label = [sub.subjectCode, sub.subjectName, sec.sectionName].filter(Boolean).join(' · ');
+        document.getElementById('topbar-sub').textContent = label || sec.sectionName || '';
+      }
+    } catch(e) {}
+  }
+
   const setup = await callAPI('getSetupData');
   console.log('getSetupData:', setup);
   if (!setup.ok) {
@@ -478,14 +499,37 @@ async function init() {
   if (!sections.length) {
     document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">ยังไม่มีกลุ่มเรียน — ไปสร้างที่ <a href="setup.html">ตั้งค่า</a></div>';
   }
-  const saved = localStorage.getItem('kk_current_section');
-  if (saved) { sel.value = saved; if (sel.value === saved) loadScorebook(); }
+  // Priority: URL param → localStorage
+  const saved = targetId;
+  if (saved) {
+    sel.value = saved;
+    if (sel.value === saved) {
+      // Update topbar with full label from setup data (may be richer than bootstrap)
+      const sec = sections.find(s => s.courseSectionId === saved);
+      if (sec) {
+        const sub = subMap[sec.subjectId] || {};
+        const label = [sub.subjectCode, sub.subjectName, sec.sectionName].filter(Boolean).join(' · ');
+        document.getElementById('topbar-sub').textContent = label || sec.sectionName || '';
+      }
+      // Hide section picker if from URL param
+      if (urlParam) {
+        const wrap = document.querySelector('.select-row');
+        if (wrap) wrap.style.display = 'none';
+      }
+      loadScorebook();
+    }
+  }
 }
 
 async function loadScorebook() {
   const sectionId = document.getElementById('section-select').value;
-  if (!sectionId) { document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>'; document.getElementById('assign-tabs-area').style.display = 'none'; return; }
+  if (!sectionId) { document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>'; document.getElementById('assign-tabs-area').style.display = 'none'; document.getElementById('topbar-sub').textContent = ''; return; }
   localStorage.setItem('kk_current_section', sectionId);
+  // Update topbar subtitle when section changes manually (sel options already populated)
+  const selOpt = document.getElementById('section-select').selectedOptions[0];
+  if (selOpt && selOpt.textContent.trim()) {
+    document.getElementById('topbar-sub').textContent = selOpt.textContent.trim();
+  }
   // Skeleton while loading
   const skRow = () => `<div class="sk-score-row"><div class="sk sk-score-num"></div><div class="sk sk-score-name"></div><div class="sk sk-score-cell"></div></div>`;
   document.getElementById('score-area').innerHTML =

@@ -28,7 +28,7 @@
   .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
   .btn-back:hover { background: var(--surface2); color: var(--text); }
   .btn-back i { width: 20px; height: 20px; }
-  .topbar-title { font-size: 16px; font-weight: 700; flex: 1; color: var(--text); }
+  .topbar-title { font-size: 16px; font-weight: 700; color: var(--text); }
   .topbar-sub { font-size: 12px; color: var(--text-muted); }
 
   .container { max-width: 640px; margin: 0 auto; padding: 16px; }
@@ -165,9 +165,9 @@
 
 <div class="topbar">
   <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>
-  <div>
+  <div style="flex:1;min-width:0;">
     <div class="topbar-title">เช็กชื่อ</div>
-    <div class="topbar-sub" id="topbar-sub">เลือกกลุ่มเรียน</div>
+    <div class="topbar-sub" id="topbar-sub"></div>
   </div>
 </div>
 
@@ -257,6 +257,24 @@ function showMain() {
 }
 
 async function init() {
+  // Show section name immediately from bootstrap cache (before API responds)
+  const urlParam = new URLSearchParams(location.search).get('sectionId');
+  const targetId = urlParam || localStorage.getItem('kk_current_section');
+  if (targetId) {
+    try {
+      const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+      const sections = bs.sections || (bs.data && bs.data.sections) || [];
+      const subjects = bs.subjects || (bs.data && bs.data.subjects) || [];
+      const sec = sections.find(s => s.courseSectionId === targetId || s.sectionId === targetId);
+      if (sec) {
+        const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
+        const sub = subMap[sec.subjectId] || {};
+        const label = [sub.subjectCode, sub.subjectName, sec.sectionName].filter(Boolean).join(' · ');
+        document.getElementById('topbar-sub').textContent = label || sec.sectionName || '';
+      }
+    } catch(e) {}
+  }
+
   const setup = await callAPI('getSetupData');
   if (!setup.ok) {
     document.getElementById('init-skeleton').innerHTML =
@@ -273,8 +291,7 @@ async function init() {
   }).join('');
   showMain();
   // Priority: URL param → localStorage
-  const urlParam = new URLSearchParams(location.search).get('sectionId');
-  const saved = urlParam || localStorage.getItem('kk_current_section');
+  const saved = targetId;
   if (saved) {
     sel.value = saved;
     // Hide the section picker if we arrived from a direct link
@@ -295,6 +312,11 @@ async function loadRoster() {
     return;
   }
   localStorage.setItem('kk_current_section', sectionId);
+  // Update topbar subtitle when section changes manually
+  const selOpt = document.getElementById('section-select').selectedOptions[0];
+  if (selOpt && selOpt.textContent.trim() && selOpt.value) {
+    document.getElementById('topbar-sub').textContent = selOpt.textContent.trim();
+  }
   // Skeleton rows while loading roster
   const skRow = () => `<div class="sk-row"><div class="sk sk-num"></div><div class="sk sk-name"></div><div class="sk-btns"><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></div>`;
   document.getElementById('roster-area').innerHTML = `<div class="student-list">${skRow()}${skRow()}${skRow()}${skRow()}${skRow()}</div>`;

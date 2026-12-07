@@ -119,6 +119,21 @@
   .loading { text-align: center; padding: 24px; color: var(--text-dim); font-size: 14px; }
   .info-hint { font-size: 12px; color: var(--text-dim); margin-top: 8px; padding: 10px 12px; background: var(--surface2); border-radius: 8px; border-left: 3px solid var(--border2); }
   .warn-hint { font-size: 12px; color: #92400E; margin-top: 8px; padding: 10px 12px; background: #FFFBEB; border-radius: 8px; border-left: 3px solid var(--warning); }
+
+  /* Skeleton */
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk {
+    background: linear-gradient(90deg,#E5E7EB 25%,#F3F4F6 50%,#E5E7EB 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px;
+  }
+  #page-skeleton { padding: 0; }
+  .sk-nav   { height: 58px; border-radius: 12px; margin-bottom: 20px; }
+  .sk-card  { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .sk-card-title { height: 18px; width: 120px; border-radius: 5px; margin-bottom: 16px; }
+  .sk-fields { display:flex; gap:10px; margin-bottom:12px; }
+  .sk-field  { flex:1; height:36px; border-radius:8px; }
+  .sk-btn    { height:36px; width:140px; border-radius:8px; margin-bottom:16px; }
+  .sk-item   { height:48px; border-radius:8px; margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -129,6 +144,27 @@
 </div>
 
 <div class="container">
+  <!-- Loading skeleton -->
+  <div id="page-skeleton">
+    <div class="sk sk-nav"></div>
+    <div class="sk-card">
+      <div class="sk sk-card-title"></div>
+      <div class="sk-fields"><div class="sk sk-field"></div><div class="sk sk-field"></div></div>
+      <div class="sk sk-btn"></div>
+      <div class="sk sk-item"></div>
+      <div class="sk sk-item"></div>
+    </div>
+    <div class="sk-card">
+      <div class="sk sk-card-title"></div>
+      <div class="sk-fields"><div class="sk sk-field"></div><div class="sk sk-field"></div></div>
+      <div class="sk sk-btn"></div>
+      <div class="sk sk-item"></div>
+    </div>
+  </div>
+
+  <!-- Real content: hidden until data loads -->
+  <div id="page-content" style="display:none">
+
   <!-- Step navigator -->
   <div class="steps-nav" id="steps-nav">
     <div class="step-item active" id="step-btn-1" onclick="goStep(1)">
@@ -352,6 +388,7 @@
     <div style="flex:1"></div>
     <button class="btn btn-primary" id="btn-next" onclick="goStep(currentStep+1)">ถัดไป<i data-lucide="arrow-right"></i></button>
   </div>
+  </div><!-- /page-content -->
 </div>
 
 <div class="toast" id="toast"></div>
@@ -379,13 +416,24 @@ async function callAPI(action, extra = {}) {
   }
 }
 
-async function loadData() {
+async function loadData(silent) {
   const r = await callAPI('getSetupData');
-  if (!r.ok) { showToast('โหลดข้อมูลไม่ได้','err'); return; }
+  if (!r.ok) {
+    if (!silent) {
+      document.getElementById('page-skeleton').innerHTML =
+        '<div class="loading" style="color:var(--error)">โหลดข้อมูลไม่ได้ กรุณาลองใหม่</div>';
+    }
+    showToast('โหลดข้อมูลไม่ได้','err'); return;
+  }
   setupData = {
     years: r.years||[], semesters: r.semesters||[], subjects: r.subjects||[],
     sections: r.sections||[], timeSlots: r.timeSlots||[], schedules: r.schedules||[]
   };
+  // First load: swap skeleton → real content
+  if (!silent) {
+    document.getElementById('page-skeleton').style.display = 'none';
+    document.getElementById('page-content').style.display  = '';
+  }
   renderAll();
 }
 
@@ -463,7 +511,7 @@ async function addSemester() {
   if (!academicYearId) { showToast('เลือกปีการศึกษา','err'); return; }
   const r = await callAPI('addSemester', { academicYearId, semesterNumber, startDate, endDate });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
-  showToast('เพิ่มภาคเรียนแล้ว','ok'); await loadData();
+  showToast('เพิ่มภาคเรียนแล้ว','ok'); await loadData(true);
 }
 
 /* ── SUBJECTS ── */
@@ -491,7 +539,7 @@ async function addSubject() {
   const r = await callAPI('addSubject', { subjectCode, subjectName, defaultGradeLevel, credit: Number(credit), defaultHours: Number(defaultHours) });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
   document.getElementById('sub-code').value=''; document.getElementById('sub-name').value='';
-  showToast('เพิ่มรายวิชาแล้ว','ok'); await loadData();
+  showToast('เพิ่มรายวิชาแล้ว','ok'); await loadData(true);
 }
 
 /* ── SECTIONS ── */
@@ -523,7 +571,7 @@ async function addSection() {
   const r = await callAPI('addCourseSection', { subjectId, semesterId, sectionName });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
   document.getElementById('sec-name').value='';
-  showToast('เพิ่มกลุ่มเรียนแล้ว','ok'); await loadData();
+  showToast('เพิ่มกลุ่มเรียนแล้ว','ok'); await loadData(true);
 }
 
 /* ── TIME SLOTS ── */
@@ -550,7 +598,7 @@ async function addSlot() {
   const r = await callAPI('addTimeSlot', { name, startTime, endTime });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
   document.getElementById('slot-name').value=''; document.getElementById('slot-start').value=''; document.getElementById('slot-end').value='';
-  showToast('เพิ่มคาบแล้ว','ok'); await loadData();
+  showToast('เพิ่มคาบแล้ว','ok'); await loadData(true);
 }
 
 async function loadDefaultSlots() {
@@ -561,7 +609,7 @@ async function loadDefaultSlots() {
     {name:'คาบ 7',startTime:'15:00',endTime:'16:00'},{name:'คาบ 8',startTime:'16:00',endTime:'17:00'}
   ];
   for (const s of defaults) await callAPI('addTimeSlot', s);
-  showToast('เพิ่มคาบมาตรฐาน 8 คาบ ✓','ok'); await loadData();
+  showToast('เพิ่มคาบมาตรฐาน 8 คาบ ✓','ok'); await loadData(true);
 }
 
 /* ── SCHEDULE ── */
@@ -597,7 +645,7 @@ async function addSchedule() {
   const r = await callAPI('addScheduleEntry', { courseSectionId, dayOfWeek: Number(dayOfWeek), startSlotId, endSlotId, location });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
   document.getElementById('sch-loc').value='';
-  showToast('เพิ่มตารางสอนแล้ว','ok'); await loadData();
+  showToast('เพิ่มตารางสอนแล้ว','ok'); await loadData(true);
 }
 
 /* ── DELETE ── */
@@ -608,7 +656,7 @@ async function delItem(type, id) {
   const idKeys = { year:'yearId', semester:'semesterId', subject:'subjectId', section:'courseSectionId', slot:'slotId', schedule:'scheduleId' };
   const r = await callAPI(actions[type], { [idKeys[type]]: id });
   if (!r.ok) { showToast(r.error||'ลบไม่ได้','err'); return; }
-  showToast('ลบแล้ว','ok'); await loadData();
+  showToast('ลบแล้ว','ok'); await loadData(true);
 }
 
 /* ── SELECT POPULATION ── */

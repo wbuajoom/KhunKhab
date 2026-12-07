@@ -188,12 +188,13 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
   padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
   color: var(--teal-600); background: var(--teal-50); border: 1px solid var(--teal-200); cursor: pointer; font-family: var(--font);
 }
-.cal-tabs { display: flex; gap: 2px; background: var(--slate-100); border-radius: 7px; padding: 2px; }
-.cal-tab {
-  padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; color: var(--slate-500);
-  cursor: pointer; font-family: var(--font); border: none; background: none; transition: all var(--tr);
+.cal-view-select {
+  appearance: none; -webkit-appearance: none;
+  padding: 4px 26px 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
+  color: var(--teal-700); background: var(--teal-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230d9488' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;
+  border: 1px solid var(--teal-200); cursor: pointer; font-family: var(--font); outline: none;
 }
-.cal-tab.active { background: #fff; color: var(--teal-700); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.cal-view-select:focus { border-color: var(--teal-400); }
 
 #cal-body { position: relative; }
 
@@ -466,11 +467,11 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
               <button class="cal-nav-btn" onclick="calNav(1)">▶</button>
               <button class="cal-today-btn" onclick="calGoToday()">วันนี้</button>
             </div>
-            <div class="cal-tabs">
-              <button class="cal-tab" id="tab-day"   onclick="setView('day')">วัน</button>
-              <button class="cal-tab" id="tab-week"  onclick="setView('week')">สัปดาห์</button>
-              <button class="cal-tab" id="tab-month" onclick="setView('month')">เดือน</button>
-            </div>
+            <select class="cal-view-select" id="cal-view-select" onchange="setView(this.value)">
+              <option value="day">วัน</option>
+              <option value="week">สัปดาห์</option>
+              <option value="month">เดือน</option>
+            </select>
           </div>
           <div id="cal-body"></div>
         </div>
@@ -666,7 +667,8 @@ function renderHero() {
 // ════════════════════════════════════════════════════════
 function setView(v) {
   _view = v;
-  ['day','week','month'].forEach(x => document.getElementById('tab-'+x).classList.toggle('active', x===v));
+  const sel = document.getElementById('cal-view-select');
+  if (sel && sel.value !== v) sel.value = v;
   renderCal();
 }
 
@@ -682,7 +684,6 @@ function calGoToday() { _cur = new Date(); renderCal(); }
 
 function renderCal() {
   if (!_d) return;
-  ['day','week','month'].forEach(x => document.getElementById('tab-'+x).classList.toggle('active', x===_view));
   if (_view==='day')        renderDay();
   else if (_view==='week')  renderWeek();
   else                      renderMonth();

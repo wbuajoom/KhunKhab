@@ -156,6 +156,73 @@
   .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
   .empty-state { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
   .empty-state i { width: 40px; height: 40px; color: var(--border2); margin: 0 auto 10px; display: block; }
+
+  /* Holiday Banner */
+  .holiday-banner {
+    background: #FFF3CD; border: 1px solid #FFC107; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .holiday-banner i { width: 22px; height: 22px; color: #E65100; flex-shrink: 0; }
+  .holiday-banner-text { flex: 1; }
+  .holiday-banner-text strong { font-size: 15px; color: #E65100; font-weight: 700; display: block; }
+  .holiday-banner-text span { font-size: 12px; color: #795548; }
+  .btn-undo-holiday {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid #FFC107;
+    background: white; color: #E65100; cursor: pointer; font-size: 12px;
+    font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .btn-undo-holiday:hover { background: #FFF8E1; }
+
+  /* Holiday float button */
+  .btn-holiday-float {
+    position: fixed; bottom: 90px; right: 16px; z-index: 90;
+    padding: 10px 16px; border-radius: 24px; border: none; cursor: pointer;
+    background: var(--surface); color: var(--text-muted);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12); border: 1px solid var(--border2);
+    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
+    display: flex; align-items: center; gap: 7px; transition: all 0.15s;
+  }
+  .btn-holiday-float i { width: 16px; height: 16px; color: #F59E0B; }
+  .btn-holiday-float:hover { background: #FFF8E1; border-color: #FFC107; color: #E65100; }
+  @media (min-width: 768px) { .btn-holiday-float { bottom: 24px; } }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--surface); border-radius: 16px; padding: 24px;
+    max-width: 360px; width: calc(100% - 32px); box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .modal-box h3 i { width: 20px; height: 20px; color: #F59E0B; }
+  .modal-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+  .modal-reason {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border2);
+    border-radius: 8px; font-size: 13px; font-family: 'Noto Sans Thai', sans-serif;
+    color: var(--text); outline: none; margin-bottom: 16px; resize: none;
+    transition: border-color 0.15s;
+  }
+  .modal-reason:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-modal-cancel {
+    padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border2);
+    background: var(--surface2); color: var(--text-muted); cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-modal-confirm {
+    padding: 9px 18px; border-radius: 8px; border: none;
+    background: #F59E0B; color: white; cursor: pointer;
+    font-size: 13px; font-weight: 700; font-family: 'Noto Sans Thai', sans-serif;
+    display: flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn-modal-confirm:hover { background: #D97706; }
+  .btn-modal-confirm i { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -191,6 +258,27 @@
   </nav>
 </div>
 
+<!-- Holiday float button (shown when no holiday) -->
+<button class="btn-holiday-float" id="btn-holiday-float" onclick="openHolidayModal()" title="บันทึกวันหยุด">
+  <i data-lucide="calendar-off"></i>วันนี้วันหยุด
+</button>
+
+<!-- Holiday modal -->
+<div class="modal-overlay" id="holiday-modal">
+  <div class="modal-box">
+    <h3><i data-lucide="sun"></i>บันทึกวันหยุด</h3>
+    <p>วันที่ <strong id="holiday-date-label"></strong> จะถูกบันทึกเป็นวันหยุด<br>
+       การเช็กชื่อในวันนี้จะไม่ถูกนับในการคำนวณเวลาเรียน</p>
+    <textarea class="modal-reason" id="holiday-reason" rows="2" placeholder="เหตุผล (ไม่จำเป็น) เช่น วันหยุดราชการ, โรงเรียนจัดงาน"></textarea>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeHolidayModal()">ยกเลิก</button>
+      <button class="btn-modal-confirm" id="holiday-confirm-btn" onclick="confirmHoliday()">
+        <i data-lucide="check"></i>บันทึกวันหยุด
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -200,6 +288,101 @@ const token = localStorage.getItem('kk_token');
 if (!token) location.href = 'index.html';
 
 const DAY_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+// ── Holiday state ──
+let _todayISO = new Date().toISOString().slice(0, 10);
+let _todayException = null; // จาก server (null = ไม่มีวันหยุด)
+
+function getTodayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function updateHolidayUI() {
+  const floatBtn = document.getElementById('btn-holiday-float');
+  if (!floatBtn) return;
+  if (_todayException) {
+    floatBtn.style.display = 'none';
+  } else {
+    floatBtn.style.display = 'flex';
+  }
+}
+
+function openHolidayModal() {
+  const d = new Date();
+  const dateStr = d.toLocaleDateString('th-TH', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('holiday-date-label').textContent = dateStr;
+  document.getElementById('holiday-reason').value = '';
+  document.getElementById('holiday-modal').classList.add('show');
+  lucide.createIcons();
+}
+
+function closeHolidayModal() {
+  document.getElementById('holiday-modal').classList.remove('show');
+}
+
+async function confirmHoliday() {
+  const btn = document.getElementById('holiday-confirm-btn');
+  const reason = document.getElementById('holiday-reason').value.trim();
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader-2"></i>กำลังบันทึก...';
+  lucide.createIcons();
+
+  try {
+    const r = await callAPI('saveException', {
+      date:   getTodayISO(),
+      type:   'school_holiday',
+      reason: reason,
+    });
+    if (r.ok) {
+      _todayException = { exceptionId: r.exceptionId, date: getTodayISO(), type: 'school_holiday', reason };
+      closeHolidayModal();
+      showToast('บันทึกวันหยุดแล้ว');
+      updateHolidayUI();
+      // re-render dashboard เพื่อแสดง banner
+      const cached = localStorage.getItem('kk_bootstrap');
+      if (cached) {
+        const d = JSON.parse(cached);
+        d.todayException = _todayException;
+        renderDashboard(d);
+      }
+    } else {
+      showToast('เกิดข้อผิดพลาด: ' + (r.error || 'ไม่ทราบสาเหตุ'));
+    }
+  } catch (e) {
+    showToast('เกิดข้อผิดพลาด: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i data-lucide="check"></i>บันทึกวันหยุด';
+  lucide.createIcons();
+}
+
+async function undoHoliday() {
+  if (!_todayException) return;
+  if (!confirm('ยกเลิกวันหยุดวันนี้?')) return;
+  try {
+    const r = await callAPI('deleteException', {
+      exceptionId: _todayException.exceptionId,
+      date:        getTodayISO(),
+    });
+    if (r.ok) {
+      _todayException = null;
+      showToast('ยกเลิกวันหยุดแล้ว');
+      updateHolidayUI();
+      // re-render dashboard เพื่อซ่อน banner
+      const cached = localStorage.getItem('kk_bootstrap');
+      if (cached) {
+        const d = JSON.parse(cached);
+        d.todayException = null;
+        renderDashboard(d);
+      }
+    } else {
+      showToast('เกิดข้อผิดพลาด');
+    }
+  } catch (e) {
+    showToast('เกิดข้อผิดพลาด: ' + e.message);
+  }
+}
 
 async function callAPI(action, extra = {}) {
   const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
@@ -222,9 +405,20 @@ async function init() {
     if (!r.ok) { document.getElementById('main-content').innerHTML = '<div class="loading">โหลดข้อมูลไม่ได้</div>'; return; }
     d = r; localStorage.setItem('kk_bootstrap', JSON.stringify(r));
   }
+  // sync holiday state from bootstrap
+  _todayException = d.todayException || null;
+  updateHolidayUI();
   renderDashboard(d);
+
   // refresh in background
-  callAPI('getBootstrap').then(r => { if (r.ok) { localStorage.setItem('kk_bootstrap', JSON.stringify(r)); renderDashboard(r); } });
+  callAPI('getBootstrap').then(r => {
+    if (r.ok) {
+      localStorage.setItem('kk_bootstrap', JSON.stringify(r));
+      _todayException = r.todayException || null;
+      updateHolidayUI();
+      renderDashboard(r);
+    }
+  });
 }
 
 function renderDashboard(d) {
@@ -260,7 +454,25 @@ function renderDashboard(d) {
     else if (s > nowMins && !nextEntry) { nextEntry = e; }
   }
 
+  // ตรวจสอบ exception วันนี้
+  const todayEx = d.todayException || _todayException || null;
+  _todayException = todayEx; // sync global state
+  updateHolidayUI();
+
   let html = `<p style="font-size:13px;color:var(--text-dim);margin-bottom:16px">วัน${todayStr}</p>`;
+
+  // Holiday banner (ถ้าวันนี้วันหยุด)
+  if (todayEx) {
+    const reasonText = todayEx.reason ? ` — ${todayEx.reason}` : '';
+    html += `<div class="holiday-banner">
+      <i data-lucide="sun"></i>
+      <div class="holiday-banner-text">
+        <strong>วันหยุด${reasonText}</strong>
+        <span>วันนี้ถูกบันทึกเป็นวันหยุด ไม่นับในการคำนวณเวลาเรียน</span>
+      </div>
+      <button class="btn-undo-holiday" onclick="undoHoliday()">ยกเลิก</button>
+    </div>`;
+  }
 
   // today schedule
   html += `<div class="section-label">ตารางสอนวันนี้</div>`;
@@ -274,16 +486,18 @@ function renderDashboard(d) {
       const timeStr   = e.startTime && e.endTime ? `${e.startTime} – ${e.endTime}` : '';
       const todayISO  = now.toISOString().slice(0, 10);
       const hasAtt    = attendance[e.courseSectionId + '_' + todayISO];
-      html += `<div class="period-card${isCurrent?' current':isNext?' next':''}">
+      // ถ้าวันหยุด — แสดงตารางแบบ dimmed แต่ซ่อนปุ่มเช็กชื่อ
+      const cardStyle = todayEx ? ' style="opacity:0.55"' : '';
+      html += `<div class="period-card${isCurrent&&!todayEx?' current':isNext&&!todayEx?' next':''}"${cardStyle}>
         <div class="period-time">${timeStr}</div>
         <div class="period-info">
-          <strong>${e.subjectCode || ''} ${e.sectionName || ''}${isCurrent?'<span class="chip-now">กำลังสอน</span>':''}</strong>
+          <strong>${e.subjectCode || ''} ${e.sectionName || ''}${isCurrent&&!todayEx?'<span class="chip-now">กำลังสอน</span>':''}</strong>
           <span>${e.subjectName || ''}${e.location ? ' · ' + e.location : ''}</span>
         </div>
         <div class="period-actions">
-          <a href="attendance.html?sectionId=${e.courseSectionId}" class="btn-sm btn-action">
+          ${!todayEx ? `<a href="attendance.html?sectionId=${e.courseSectionId}" class="btn-sm btn-action">
             <i data-lucide="user-check"></i>${hasAtt ? 'ดูเช็กชื่อ' : 'เช็กชื่อ'}
-          </a>
+          </a>` : `<span style="font-size:11px;color:var(--text-dim);padding:4px 8px">วันหยุด</span>`}
         </div>
       </div>`;
     }

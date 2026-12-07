@@ -48,8 +48,61 @@
 body { font-family: var(--font); background: var(--slate-50); color: var(--slate-800); min-height: 100vh; font-size: 15px; }
 button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 
+/* ── TOPNAV ── */
+.topnav {
+  position: sticky; top: 0; z-index: 80;
+  background: #fff; border-bottom: 1px solid var(--slate-200);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; height: 52px;
+}
+.topnav-brand {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 15px; font-weight: 800; color: var(--teal-700);
+  letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
+}
+.topnav-brand svg { width: 18px; height: 18px; color: var(--teal-600); }
+.topnav-links {
+  display: flex; gap: 2px; flex: 1;
+}
+.topnav-link {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 10px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; color: var(--slate-500);
+  text-decoration: none; transition: all var(--tr); white-space: nowrap;
+}
+.topnav-link:hover { background: var(--slate-100); color: var(--slate-700); }
+.topnav-link.active { background: var(--teal-50); color: var(--teal-700); }
+.topnav-link svg { width: 14px; height: 14px; }
+.topnav-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.btn-nav-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 8px;
+  color: var(--slate-500); transition: all var(--tr); text-decoration: none;
+}
+.btn-nav-icon:hover { background: var(--slate-100); color: var(--slate-700); }
+.btn-nav-icon.logout:hover { background: #fee2e2; color: #ef4444; }
+.btn-nav-icon svg { width: 18px; height: 18px; }
+@media (max-width: 767px) { .topnav-links { display: none; } }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+  background: #fff; border-top: 1px solid var(--slate-200);
+}
+.bottom-nav nav { display: flex; justify-content: space-around; padding: 4px 0 6px; }
+.bnav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 12px; font-size: 10px; font-weight: 600; color: var(--slate-500);
+  text-decoration: none; transition: color var(--tr); border: none; background: none;
+  font-family: var(--font); cursor: pointer;
+}
+.bnav-item svg { width: 22px; height: 22px; }
+.bnav-item.active { color: var(--teal-600); }
+.bnav-item:hover { color: var(--teal-600); }
+@media (max-width: 767px) { .bottom-nav { display: block; } }
+
 /* ── PAGE SHELL ── */
-.page { max-width: 1100px; margin: 0 auto; padding: 16px 14px 72px; }
+.page { max-width: 1100px; margin: 0 auto; padding: 16px 14px 80px; }
 @media (min-width: 768px) { .page { padding: 22px 24px 60px; } }
 
 /* ── HOLIDAY BANNER ── */
@@ -145,6 +198,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 #cal-body { position: relative; }
 
 /* Day view */
+.day-scroll { overflow-y: auto; max-height: 380px; }
 .day-view { display: grid; grid-template-columns: 42px 1fr; }
 .day-time-col { border-right: 1px solid var(--slate-100); position: relative; }
 .day-time-lbl {
@@ -292,6 +346,66 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 </style>
 </head>
 <body>
+
+<!-- Top navigation -->
+<nav class="topnav">
+  <a href="dashboard.html" class="topnav-brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    คุณคาบ
+  </a>
+  <div class="topnav-links">
+    <a href="dashboard.html" class="topnav-link active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      วันนี้
+    </a>
+    <a href="setup.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      รายวิชา
+    </a>
+    <a href="students.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      นักเรียน
+    </a>
+    <a href="scorebook.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      งาน & คะแนน
+    </a>
+  </div>
+  <div class="topnav-right">
+    <a href="setup.html" class="btn-nav-icon" title="ตั้งค่า">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 19.07l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M2 12h2M20 12h2M12 2v2M12 20v2"/></svg>
+    </a>
+    <button class="btn-nav-icon logout" onclick="logout()" title="ออกจากระบบ">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Bottom nav (mobile) -->
+<div class="bottom-nav">
+  <nav>
+    <a href="dashboard.html" class="bnav-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      วันนี้
+    </a>
+    <a href="setup.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      รายวิชา
+    </a>
+    <a href="attendance.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      สแกน
+    </a>
+    <a href="students.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      นักเรียน
+    </a>
+    <a href="setup.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      เพิ่มเติม
+    </a>
+  </nav>
+</div>
 
 <div class="page" id="app">
 
@@ -472,6 +586,12 @@ function renderAll() {
   renderQList();
 }
 
+function logout() {
+  localStorage.removeItem('kk_token');
+  localStorage.removeItem('kk_bootstrap');
+  location.href = 'index.html';
+}
+
 // ════════════════════════════════════════════════════════
 // HERO (compact single-line bar)
 // ════════════════════════════════════════════════════════
@@ -498,11 +618,16 @@ function renderHero() {
     left = `<div class="hero-subject hero-empty">${entries.length ? 'หมดคาบแล้ววันนี้ 🎉' : 'ไม่มีคาบวันนี้'}</div>`;
   }
 
+  // ปุ่มด่วน — แสดงทุกกรณีที่ไม่ใช่วันหยุด
   let actions = '';
-  if (!isHol && current) {
+  if (!isHol) {
+    const target = current || next;
+    const secId  = target?.courseSectionId || '';
+    const attClick  = secId ? `navAtt('${secId}')` : `location.href='attendance.html'`;
+    const scoreClick= secId ? `navScore('${secId}')` : `location.href='scorebook.html'`;
     actions = `<div class="hero-actions">
-      <button class="hero-btn hero-btn-primary" onclick="navAtt('${current.courseSectionId}')">เช็กชื่อ</button>
-      <button class="hero-btn hero-btn-ghost"   onclick="navScore('${current.courseSectionId}')">คะแนน</button>
+      <button class="hero-btn hero-btn-primary" onclick="${attClick}">เช็กชื่อ</button>
+      <button class="hero-btn hero-btn-ghost"   onclick="${scoreClick}">คะแนน</button>
     </div>`;
   }
 
@@ -625,12 +750,14 @@ function renderDay() {
     ? `<div style="position:absolute;inset:0;background:rgba(251,191,36,.07);pointer-events:none;z-index:1"></div>` : '';
 
   document.getElementById('cal-body').innerHTML = `
-    <div class="day-view" style="height:${H}px;min-height:140px">
-      <div class="day-time-col" style="height:${H}px">${tLabels}</div>
-      <div class="day-slots-col" style="height:${H}px;position:relative">
-        ${holOverlay}${hLines}${blocks}
-        ${entries.length===0?`<div class="day-empty" style="height:${H}px">ไม่มีคาบ</div>`:''}
-        ${nowLine}
+    <div class="day-scroll">
+      <div class="day-view" style="height:${H}px;min-height:140px">
+        <div class="day-time-col" style="height:${H}px">${tLabels}</div>
+        <div class="day-slots-col" style="height:${H}px;position:relative">
+          ${holOverlay}${hLines}${blocks}
+          ${entries.length===0?`<div class="day-empty" style="height:${H}px">ไม่มีคาบ</div>`:''}
+          ${nowLine}
+        </div>
       </div>
     </div>`;
 }

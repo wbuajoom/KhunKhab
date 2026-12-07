@@ -19,6 +19,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Noto Sans Thai','Work Sans',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
 
+  /* ── Topbar ── */
   .topbar {
     background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 0 16px; display: flex; align-items: center; gap: 10px;
@@ -30,34 +31,40 @@
   .btn-back i { width: 20px; height: 20px; }
   .topbar-title { font-size: 16px; font-weight: 700; }
 
-  .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+  /* ── Page tabs ── */
+  .page-tabs {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; overflow-x: auto; padding: 0 16px; gap: 0;
+    position: sticky; top: 56px; z-index: 90;
+  }
+  .page-tabs::-webkit-scrollbar { display: none; }
+  .page-tab {
+    padding: 12px 16px; font-size: 13px; font-weight: 600; white-space: nowrap;
+    color: var(--text-muted); border-bottom: 2.5px solid transparent;
+    cursor: pointer; transition: all .15s; background: none; border-top: none;
+    border-left: none; border-right: none; font-family: 'Noto Sans Thai',sans-serif;
+  }
+  .page-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .page-tab:hover { color: var(--text); }
 
-  /* Section & assignment select */
-  .select-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .container { max-width: 940px; margin: 0 auto; padding: 16px; }
+
+  /* ── Section select ── */
+  .select-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   .field-group { flex: 1; min-width: 200px; }
   .field-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
-  .field-group select {
+  .field-group select, .field-group input {
     width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
     font-size: 14px; font-family: 'Noto Sans Thai',sans-serif; background: var(--surface);
-    color: var(--text); outline: none; transition: border .15s; cursor: pointer; appearance: none;
+    color: var(--text); outline: none; transition: border .15s;
+  }
+  .field-group select { cursor: pointer; appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
   }
-  .field-group select:focus { border-color: var(--primary); background: var(--surface); }
+  .field-group select:focus, .field-group input:focus { border-color: var(--primary); }
 
-  /* Assignment tabs */
-  .assign-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
-  .assign-tab {
-    padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border2);
-    background: var(--surface); color: var(--text-muted); cursor: pointer;
-    font-size: 12px; font-weight: 600; white-space: nowrap; transition: all .15s;
-    font-family: 'Noto Sans Thai',sans-serif;
-  }
-  .assign-tab:hover { border-color: var(--primary); color: var(--primary); }
-  .assign-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
-
-  /* Actions bar */
-  .actions-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  /* ── Buttons ── */
   .btn {
     padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
     font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif;
@@ -69,11 +76,18 @@
   .btn-primary:disabled { background: #A7F3D0; cursor: not-allowed; box-shadow: none; }
   .btn-secondary { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border2); }
   .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .btn-danger { background: #FEF2F2; color: var(--error); border: 1px solid #FECACA; }
+  .btn-danger:hover { background: #FEE2E2; }
   .btn-scan { background: var(--info); color: white; }
   .btn-scan:hover { background: #2563EB; }
+  .btn-export { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+  .btn-export:hover { background: #DBEAFE; }
   .dirty-count { font-size: 12px; color: var(--warning); font-weight: 600; }
 
-  /* Score table */
+  /* ── Actions bar ── */
+  .actions-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+
+  /* ── Score table ── */
   .score-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
   table { width: 100%; border-collapse: collapse; background: var(--surface); }
   th {
@@ -81,22 +95,87 @@
     padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border);
     white-space: nowrap; letter-spacing: 0.04em;
   }
+  th.th-center { text-align: center; }
   td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: var(--surface2); }
   .td-num { width: 36px; text-align: center; color: var(--text-dim); font-size: 13px; font-weight: 600; }
   .td-name { font-size: 14px; color: var(--text); font-weight: 500; }
   .td-nick { font-size: 12px; color: var(--text-dim); }
+  .td-center { text-align: center; }
   .score-input {
-    width: 72px; padding: 6px 8px; border: 1.5px solid var(--border2); border-radius: 6px;
+    width: 68px; padding: 6px 8px; border: 1.5px solid var(--border2); border-radius: 6px;
     font-size: 14px; text-align: center; background: var(--surface2); color: var(--text);
     font-family: 'Work Sans',monospace; outline: none; transition: all .15s;
   }
   .score-input:focus { border-color: var(--primary); background: var(--surface); }
   .score-input.dirty { border-color: var(--warning); background: #FFFBEB; color: #92400E; }
-  .max-score { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .td-total { font-weight: 700; font-size: 14px; text-align: center; }
+  .td-grade { text-align: center; }
+  .grade-chip {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface2); color: var(--text-muted);
+  }
+  .grade-A   { background: #ECFDF5; color: #065F46; }
+  .grade-Bp  { background: #EFF6FF; color: #1E40AF; }
+  .grade-B   { background: #EFF6FF; color: #1D4ED8; }
+  .grade-Cp  { background: #FEF9C3; color: #854D0E; }
+  .grade-C   { background: #FEF9C3; color: #92400E; }
+  .grade-Dp  { background: #FFF7ED; color: #9A3412; }
+  .grade-D   { background: #FFF7ED; color: #9A3412; }
+  .grade-F   { background: #FEF2F2; color: #991B1B; }
 
-  /* Modal */
+  /* ── Category & Scheme cards ── */
+  .cat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+  }
+  .cat-name { flex: 1; font-size: 15px; font-weight: 600; }
+  .cat-weight { font-size: 22px; font-family: 'Bebas Neue',sans-serif; color: var(--primary); min-width: 56px; text-align: right; }
+  .cat-weight-label { font-size: 11px; color: var(--text-dim); }
+  .weight-warning { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+  .weight-ok { background: var(--primary-light); border: 1px solid #A7F3D0; color: #065F46; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+  .add-card {
+    border: 2px dashed var(--border2); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; background: var(--surface2);
+  }
+  .add-card-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
+  .add-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .add-row .field-group { flex: 1; min-width: 120px; }
+  .scheme-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .scheme-row:last-child { border-bottom: none; }
+  .scheme-label { flex: 1; font-size: 14px; }
+  .scheme-grade { width: 60px; text-align: center; }
+  .scheme-gp { width: 70px; text-align: center; color: var(--primary); font-weight: 700; font-size: 15px; font-family: 'Bebas Neue',sans-serif; }
+  .scheme-input { width: 80px; padding: 6px 10px; border: 1.5px solid var(--border2); border-radius: 6px; font-size: 14px; text-align: center; font-family: 'Work Sans',sans-serif; background: var(--surface); outline: none; }
+  .scheme-input:focus { border-color: var(--primary); }
+  .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .section-card-title { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; }
+
+  /* ── Report ── */
+  .stat-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .stat-chip { flex: 1; min-width: 100px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; text-align: center; }
+  .stat-chip-num { font-size: 22px; font-weight: 700; color: var(--primary); font-family: 'Bebas Neue',sans-serif; }
+  .stat-chip-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .grade-dist { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .grade-dist-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 56px; text-align: center; }
+  .grade-dist-g { font-size: 15px; font-weight: 700; color: var(--text); }
+  .grade-dist-n { font-size: 20px; font-weight: 700; color: var(--primary); font-family: 'Bebas Neue',sans-serif; }
+  .grade-dist-p { font-size: 11px; color: var(--text-dim); }
+
+  /* ── Assignment tabs (within scorebook tab) ── */
+  .assign-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+  .assign-tab {
+    padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border2);
+    background: var(--surface); color: var(--text-muted); cursor: pointer;
+    font-size: 12px; font-weight: 600; white-space: nowrap; transition: all .15s;
+    font-family: 'Noto Sans Thai',sans-serif;
+  }
+  .assign-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .assign-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+  .assign-tab-all.active { background: #374151; border-color: #374151; }
+
+  /* ── Modal ── */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
     display: none; align-items: center; justify-content: center; padding: 16px;
@@ -104,214 +183,112 @@
   .modal-bg.open { display: flex; }
   .modal {
     background: var(--surface); border-radius: 16px; padding: 24px;
-    width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
   }
   .modal-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
   .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
   .modal-field { margin-bottom: 14px; }
   .modal-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
-  .modal-field input {
+  .modal-field input, .modal-field select {
     width: 100%; padding: 10px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
-    font-size: 20px; font-family: 'Bebas Neue',sans-serif; letter-spacing: 0.04em;
-    text-align: center; background: var(--surface2); color: var(--text); outline: none; transition: border .15s;
+    font-size: 14px; font-family: 'Noto Sans Thai',sans-serif;
+    background: var(--surface2); color: var(--text); outline: none; transition: border .15s;
   }
-  .modal-field input:focus { border-color: var(--primary); background: var(--surface); }
+  .modal-field input:focus, .modal-field select:focus { border-color: var(--primary); background: var(--surface); }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-  .modal-student { font-size: 15px; font-weight: 600; color: var(--text); padding: 12px; background: var(--surface2); border-radius: 8px; margin-bottom: 14px; text-align: center; }
 
-  /* ─── Split-screen Scanner Mode ─── */
-  .scan-mode-overlay {
-    display: none; position: fixed; inset: 0; z-index: 300;
-    background: #0f172a; flex-direction: column;
-  }
+  /* ── Split-screen Scanner ── */
+  .scan-mode-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: #0f172a; flex-direction: column; }
   .scan-mode-overlay.open { display: flex; }
-
-  /* top bar */
-  .scan-topbar {
-    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-    background: #1e293b; border-bottom: 1px solid #334155; flex-shrink: 0;
-  }
+  .scan-topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #1e293b; border-bottom: 1px solid #334155; flex-shrink: 0; }
   .scan-topbar-title { flex: 1; font-size: 14px; font-weight: 700; color: #f1f5f9; }
   .scan-topbar-assign { font-size: 12px; color: #94a3b8; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .btn-close-scanner {
-    padding: 7px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-    color: white; border-radius: 8px; cursor: pointer; font-size: 13px;
-    font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 6px;
-  }
+  .btn-close-scanner { padding: 7px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 6px; }
   .btn-close-scanner i { width: 14px; height: 14px; }
-
-  /* split body */
-  .scan-body {
-    display: grid; grid-template-columns: 1fr 320px;
-    flex: 1; overflow: hidden;
-  }
-  @media (max-width: 680px) {
-    .scan-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  }
-
-  /* camera pane */
-  .scan-camera-pane {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: #000; position: relative; overflow: hidden;
-  }
+  .scan-body { display: grid; grid-template-columns: 1fr 320px; flex: 1; overflow: hidden; }
+  @media (max-width: 680px) { .scan-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .scan-camera-pane { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; }
   #scanner-video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scan-reticle {
-    position: absolute; width: 200px; height: 200px;
-    border: 3px solid var(--primary); border-radius: 12px;
-    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.45);
-    pointer-events: none;
-  }
-  .scan-camera-label {
-    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-    color: rgba(255,255,255,0.8); font-size: 13px; white-space: nowrap;
-    background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px;
-  }
-
-  /* right pane */
-  .scan-right-pane {
-    background: #1e293b; display: flex; flex-direction: column;
-    border-left: 1px solid #334155; overflow: hidden;
-  }
-
-  /* current student card */
-  .scan-current {
-    padding: 16px; border-bottom: 1px solid #334155; flex-shrink: 0;
-  }
+  .scan-reticle { position: absolute; width: 200px; height: 200px; border: 3px solid var(--primary); border-radius: 12px; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.45); pointer-events: none; }
+  .scan-camera-label { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.8); font-size: 13px; white-space: nowrap; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; }
+  .scan-right-pane { background: #1e293b; display: flex; flex-direction: column; border-left: 1px solid #334155; overflow: hidden; }
+  .scan-current { padding: 16px; border-bottom: 1px solid #334155; flex-shrink: 0; }
   .scan-current-label { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
-  .scan-current-name {
-    font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px;
-    min-height: 28px;
-  }
+  .scan-current-name { font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; min-height: 28px; }
   .scan-current-num { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
-
-  /* quick score buttons */
   .scan-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .btn-quick-score {
-    flex: 1; min-width: 48px; padding: 10px 4px;
-    background: #0f172a; border: 2px solid #334155; border-radius: 10px;
-    color: #94a3b8; font-size: 15px; font-family: 'Bebas Neue',monospace;
-    cursor: pointer; text-align: center; transition: all .12s;
-    line-height: 1;
-  }
+  .btn-quick-score { flex: 1; min-width: 48px; padding: 10px 4px; background: #0f172a; border: 2px solid #334155; border-radius: 10px; color: #94a3b8; font-size: 15px; font-family: 'Bebas Neue',monospace; cursor: pointer; text-align: center; transition: all .12s; line-height: 1; }
   .btn-quick-score:hover { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
   .btn-quick-score.active { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
   .btn-quick-score .qs-label { font-size: 9px; font-family: 'Noto Sans Thai',sans-serif; color: #64748b; display: block; margin-top: 1px; }
-  .btn-quick-custom {
-    flex: 0 0 auto; width: 100%; padding: 8px 10px;
-    background: #0f172a; border: 1.5px dashed #334155; border-radius: 8px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .scan-score-input {
-    flex: 1; padding: 6px 8px; border: none; border-radius: 6px;
-    font-size: 20px; font-family: 'Bebas Neue',monospace; text-align: center;
-    background: transparent; color: #f1f5f9; outline: none; min-width: 0;
-  }
+  .btn-quick-custom { flex: 0 0 auto; width: 100%; padding: 8px 10px; background: #0f172a; border: 1.5px dashed #334155; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+  .scan-score-input { flex: 1; padding: 6px 8px; border: none; border-radius: 6px; font-size: 20px; font-family: 'Bebas Neue',monospace; text-align: center; background: transparent; color: #f1f5f9; outline: none; min-width: 0; }
   .scan-score-max { font-size: 13px; color: #64748b; white-space: nowrap; }
-
-  .scan-note-input {
-    width: 100%; padding: 8px 10px;
-    border: 1.5px solid #334155; border-radius: 8px;
-    background: #0f172a; color: #f1f5f9; font-size: 13px;
-    font-family: 'Noto Sans Thai',sans-serif; outline: none; margin-bottom: 10px;
-  }
+  .scan-note-input { width: 100%; padding: 8px 10px; border: 1.5px solid #334155; border-radius: 8px; background: #0f172a; color: #f1f5f9; font-size: 13px; font-family: 'Noto Sans Thai',sans-serif; outline: none; margin-bottom: 10px; }
   .scan-note-input:focus { border-color: #64748b; }
   .scan-note-input::placeholder { color: #475569; }
-
-  /* scan log */
   .scan-log { flex: 1; overflow-y: auto; padding: 10px 0; }
   .scan-log-header { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .06em; text-transform: uppercase; padding: 0 16px 6px; }
-  .scan-log-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 16px; border-bottom: 1px solid #1e293b;
-    cursor: pointer; transition: background .1s;
-  }
+  .scan-log-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #1e293b; cursor: pointer; transition: background .1s; }
   .scan-log-item:hover { background: #0f172a; }
   .scan-log-item.editing { background: #0c2a1a; border-left: 3px solid var(--primary); }
   .scan-log-name { flex: 1; font-size: 13px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .scan-log-score { font-size: 16px; font-family: 'Bebas Neue',monospace; color: #6ee7b7; }
   .scan-log-score.empty { color: #475569; font-size: 12px; font-family: 'Noto Sans Thai',sans-serif; }
   .scan-log-edit-hint { font-size: 10px; color: #475569; margin-left: 2px; }
-  .scan-count-bar {
-    padding: 10px 16px; background: #0f172a; border-top: 1px solid #334155;
-    display: flex; justify-content: space-between; align-items: center;
-    flex-shrink: 0;
-  }
+  .scan-count-bar { padding: 10px 16px; background: #0f172a; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
   .scan-count-text { font-size: 12px; color: #64748b; }
   .scan-count-num { font-size: 14px; font-weight: 700; color: #94a3b8; }
-  .btn-scan-save-all {
-    padding: 7px 14px; background: #ca8a04; border: none; color: white;
-    border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
-    font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 5px;
-  }
+  .btn-scan-save-all { padding: 7px 14px; background: #ca8a04; border: none; color: white; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 5px; }
   .btn-scan-save-all:hover { background: #a16207; }
   .btn-scan-save-all i { width: 13px; height: 13px; }
-
-  /* idle state */
-  .scan-idle {
-    text-align: center; padding: 24px 16px; color: #475569;
-  }
+  .scan-idle { text-align: center; padding: 24px 16px; color: #475569; }
   .scan-idle i { width: 36px; height: 36px; margin-bottom: 10px; display: block; margin-inline: auto; opacity: .4; }
   .scan-idle p { font-size: 13px; line-height: 1.6; }
-
-  /* mode toggle (camera / keyboard scanner) */
-  .scan-mode-toggle {
-    display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #334155; flex-shrink: 0;
-  }
-  .btn-mode {
-    flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid #334155;
-    background: transparent; color: #64748b; font-size: 12px; font-weight: 600;
-    font-family: 'Noto Sans Thai',sans-serif; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: all .15s;
-  }
+  .scan-mode-toggle { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #334155; flex-shrink: 0; }
+  .btn-mode { flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid #334155; background: transparent; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
   .btn-mode i { width: 14px; height: 14px; }
   .btn-mode.active { background: #0f172a; border-color: var(--primary); color: #6ee7b7; }
-
-  /* keyboard scanner pane */
-  .scan-kb-pane {
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    background: #000; position: relative; overflow: hidden; gap: 16px;
-  }
+  .scan-kb-pane { display: none; flex-direction: column; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; gap: 16px; }
   .scan-kb-pane.active { display: flex; }
   .scan-camera-pane.hidden { display: none; }
   .scan-kb-icon { opacity: .25; }
   .scan-kb-icon svg { width: 80px; height: 80px; }
-  .scan-kb-status {
-    text-align: center; color: rgba(255,255,255,.6); font-size: 13px; line-height: 1.8;
-  }
-  .scan-kb-indicator {
-    width: 12px; height: 12px; border-radius: 50%; background: #22c55e;
-    display: inline-block; margin-right: 6px;
-    animation: kb-pulse 1.5s ease-in-out infinite;
-  }
-  @keyframes kb-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .3; }
-  }
-  /* hidden input that captures keyboard scanner */
-  #kb-scanner-input {
-    position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; left: -9999px;
-  }
+  .scan-kb-status { text-align: center; color: rgba(255,255,255,.6); font-size: 13px; line-height: 1.8; }
+  .scan-kb-indicator { width: 12px; height: 12px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; animation: kb-pulse 1.5s ease-in-out infinite; }
+  @keyframes kb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  #kb-scanner-input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; left: -9999px; }
 
+  /* ── Toast ── */
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; background: var(--text); color: white; }
   .toast.show { opacity: 1; }
   .toast.err { background: var(--error); }
   .toast.ok  { background: var(--success); }
 
   .loading { text-align: center; padding: 32px; color: var(--text-dim); font-size: 14px; }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text-dim); font-size: 14px; }
 
-  /* Skeleton */
+  /* ── Skeleton ── */
   @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-  .sk {
-    background: linear-gradient(90deg,#E5E7EB 25%,#F3F4F6 50%,#E5E7EB 75%);
-    background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px;
-  }
+  .sk { background: linear-gradient(90deg,#E5E7EB 25%,#F3F4F6 50%,#E5E7EB 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px; }
   .sk-tabs    { display:flex; gap:6px; margin-bottom:12px; }
   .sk-tab     { height:34px; width:100px; border-radius:8px; }
   .sk-score-row { display:flex; align-items:center; gap:8px; padding:9px 10px; background:#fff; border:1px solid #E5E7EB; border-radius:8px; margin-bottom:4px; }
   .sk-score-num  { width:28px; height:14px; border-radius:4px; flex-shrink:0; }
   .sk-score-name { flex:1; height:14px; border-radius:4px; }
   .sk-score-cell { width:52px; height:28px; border-radius:6px; flex-shrink:0; }
+
+  /* ── Print ── */
+  @media print {
+    .topbar, .page-tabs, .actions-bar, .select-row, .assign-tabs, .assign-tabs-area,
+    .modal-bg, .scan-mode-overlay, .toast, .btn-back, .btn-export, .btn-print { display: none !important; }
+    body { background: white; padding: 0; }
+    .container { max-width: 100%; padding: 10px; }
+    table { font-size: 12px; }
+    .score-table-wrap { box-shadow: none; border: 1px solid #ccc; }
+    .print-title { display: block !important; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  }
+  .print-title { display: none; }
 </style>
 </head>
 <body>
@@ -324,60 +301,121 @@
   </div>
 </div>
 
+<!-- Page tabs -->
+<div class="page-tabs">
+  <button class="page-tab active" onclick="switchPageTab('scores')" id="tab-scores">สมุดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('categories')" id="tab-categories">หมวดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('scheme')" id="tab-scheme">เกณฑ์เกรด</button>
+  <button class="page-tab" onclick="switchPageTab('report')" id="tab-report">รายงาน</button>
+</div>
+
 <div class="container">
-  <div class="select-row">
+  <!-- Section select (shared) -->
+  <div class="select-row" id="section-select-row">
     <div class="field-group">
       <label>กลุ่มเรียน</label>
-      <select id="section-select" onchange="loadScorebook()">
+      <select id="section-select" onchange="onSectionChange()">
         <option value="">— เลือกกลุ่มเรียน —</option>
       </select>
     </div>
   </div>
 
-  <div id="assign-tabs-area" style="display:none">
-    <div class="assign-tabs" id="assign-tabs"></div>
-    <div class="actions-bar">
-      <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
-      <span class="dirty-count" id="dirty-count" style="display:none"></span>
-      <button class="btn btn-primary" id="btn-save" onclick="saveScores()" disabled>
-        <i data-lucide="save"></i>บันทึกคะแนน
-      </button>
+  <!-- ══ TAB: สมุดคะแนน ══ -->
+  <div id="pane-scores">
+    <div id="assign-tabs-area" style="display:none">
+      <div class="assign-tabs" id="assign-tabs"></div>
+      <div class="actions-bar">
+        <button class="btn btn-secondary" onclick="openAddAssignModal()"><i data-lucide="plus"></i>เพิ่มงาน</button>
+        <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
+        <button class="btn btn-secondary" onclick="switchTab('__all__')"><i data-lucide="layout-list"></i>ดูทั้งหมด</button>
+        <span class="dirty-count" id="dirty-count" style="display:none"></span>
+        <button class="btn btn-primary" id="btn-save" onclick="saveScores()" disabled>
+          <i data-lucide="save"></i>บันทึกคะแนน
+        </button>
+      </div>
+    </div>
+    <div id="score-area"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div></div>
+  </div>
+
+  <!-- ══ TAB: หมวดคะแนน ══ -->
+  <div id="pane-categories" style="display:none">
+    <div id="cat-weight-status"></div>
+    <div id="cat-list"></div>
+    <div class="add-card" id="cat-add-form">
+      <div class="add-card-title">+ เพิ่มหมวดคะแนน</div>
+      <div class="add-row">
+        <div class="field-group"><label>ชื่อหมวด</label><input type="text" id="cat-name-inp" placeholder="เช่น ใบงาน, กลางภาค"></div>
+        <div class="field-group" style="max-width:100px"><label>น้ำหนัก (%)</label><input type="number" id="cat-weight-inp" min="0" max="100" placeholder="20"></div>
+        <button class="btn btn-primary" onclick="saveCategory()" style="align-self:flex-end;padding:9px 16px"><i data-lucide="plus"></i>เพิ่ม</button>
+      </div>
     </div>
   </div>
 
-  <div id="score-area"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div></div>
+  <!-- ══ TAB: เกณฑ์เกรด ══ -->
+  <div id="pane-scheme" style="display:none">
+    <div class="section-card">
+      <div class="section-card-title">เกณฑ์การตัดเกรด</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">ตั้งค่าคะแนนขั้นต่ำ (%) สำหรับแต่ละระดับเกรด ใช้กับกลุ่มเรียนที่เลือก</div>
+      <div id="scheme-rows"></div>
+      <div class="actions-bar" style="margin-top:16px">
+        <button class="btn btn-secondary" onclick="resetScheme()"><i data-lucide="refresh-cw"></i>ค่ามาตรฐาน</button>
+        <button class="btn btn-primary" onclick="saveScheme()"><i data-lucide="save"></i>บันทึกเกณฑ์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: รายงาน ══ -->
+  <div id="pane-report" style="display:none">
+    <div id="report-area"><div class="empty-state">เลือกกลุ่มเรียนเพื่อดูรายงาน</div></div>
+  </div>
+</div>
+
+<!-- Modal: เพิ่มงาน -->
+<div class="modal-bg" id="modal-add-assign">
+  <div class="modal">
+    <div class="modal-title">เพิ่มงาน / ชิ้นงาน</div>
+    <div class="modal-sub">งานจะปรากฏในสมุดคะแนนทันที</div>
+    <div class="modal-field">
+      <label>ชื่องาน</label>
+      <input type="text" id="new-assign-title" placeholder="เช่น ใบงานที่ 1, ภาคปฏิบัติ">
+    </div>
+    <div class="modal-field">
+      <label>หมวดคะแนน</label>
+      <select id="new-assign-cat">
+        <option value="">— ไม่ระบุหมวด —</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>คะแนนเต็ม</label>
+      <input type="number" id="new-assign-max" value="10" min="1">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-assign')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="createAssignment()"><i data-lucide="plus"></i>เพิ่มงาน</button>
+    </div>
+  </div>
 </div>
 
 <!-- Split-screen QR Scanner -->
 <div class="scan-mode-overlay" id="scan-mode-overlay">
-  <!-- top bar -->
   <div class="scan-topbar">
     <div class="scan-topbar-title"><i data-lucide="scan-line" style="display:inline;width:16px;height:16px;vertical-align:middle;margin-right:6px;color:#34d399"></i>สแกน QR — ให้คะแนน</div>
     <div class="scan-topbar-assign" id="scan-assign-label">—</div>
     <button class="btn-close-scanner" onclick="closeScanner()"><i data-lucide="x"></i>ปิด</button>
   </div>
-  <!-- mode toggle -->
   <div class="scan-mode-toggle">
-    <button class="btn-mode active" id="btn-mode-camera" onclick="setScanMode('camera')">
-      <i data-lucide="camera"></i>กล้องมือถือ
-    </button>
-    <button class="btn-mode" id="btn-mode-kb" onclick="setScanMode('keyboard')">
-      <i data-lucide="usb"></i>เครื่องอ่าน QR
-    </button>
+    <button class="btn-mode active" id="btn-mode-camera" onclick="setScanMode('camera')"><i data-lucide="camera"></i>กล้องมือถือ</button>
+    <button class="btn-mode" id="btn-mode-kb" onclick="setScanMode('keyboard')"><i data-lucide="usb"></i>เครื่องอ่าน QR</button>
   </div>
-  <!-- body: camera/kb | panel -->
   <div class="scan-body">
-    <!-- left: camera -->
     <div class="scan-camera-pane" id="scan-camera-pane">
       <video id="scanner-video" autoplay playsinline muted></video>
       <canvas id="scanner-canvas" style="display:none"></canvas>
       <div class="scan-reticle"></div>
       <div class="scan-camera-label">ชี้กล้องไปที่ QR บัตรนักเรียน</div>
     </div>
-    <!-- left: keyboard scanner -->
     <div class="scan-kb-pane" id="scan-kb-pane">
-      <input id="kb-scanner-input" type="text" autocomplete="off" autocorrect="off"
-        autocapitalize="off" spellcheck="false">
+      <input id="kb-scanner-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <div class="scan-kb-icon">
         <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="8" y="20" width="64" height="40" rx="6" stroke="white" stroke-width="3"/>
@@ -389,47 +427,27 @@
           <line x1="60" y1="25" x2="60" y2="55" stroke="white" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </div>
-      <div class="scan-kb-status">
-        <span class="scan-kb-indicator"></span>พร้อมรับสัญญาณ<br>
-        <span style="font-size:11px;color:rgba(255,255,255,.35)">วางหัวอ่าน QR แล้วสแกนบัตรนักเรียน</span>
-      </div>
+      <div class="scan-kb-status"><span class="scan-kb-indicator"></span>พร้อมรับสัญญาณ<br><span style="font-size:11px;color:rgba(255,255,255,.35)">วางหัวอ่าน QR แล้วสแกนบัตรนักเรียน</span></div>
     </div>
-    <!-- right: score panel -->
     <div class="scan-right-pane">
-      <!-- current student -->
       <div class="scan-current" id="scan-current-area">
-        <div class="scan-idle" id="scan-idle-msg">
-          <i data-lucide="scan-line"></i>
-          <p>รอสแกน QR บัตรนักเรียน<br>กล้องพร้อมแล้ว</p>
-        </div>
+        <div class="scan-idle" id="scan-idle-msg"><i data-lucide="scan-line"></i><p>รอสแกน QR บัตรนักเรียน<br>กล้องพร้อมแล้ว</p></div>
         <div id="scan-student-form" style="display:none">
           <div class="scan-current-label" id="scan-current-label">กำลังบันทึกคะแนน</div>
           <div class="scan-current-name" id="scan-stu-name">—</div>
           <div class="scan-current-num" id="scan-stu-num">—</div>
-          <!-- quick score buttons (generated dynamically) -->
           <div class="scan-quick-btns" id="scan-quick-btns"></div>
-          <!-- custom score input -->
           <div class="btn-quick-custom">
-            <input type="number" class="scan-score-input" id="scan-score-val" min="0" placeholder="กรอกเอง"
-              oninput="onScanScoreInput(this)" onkeydown="onScanScoreKey(event)">
+            <input type="number" class="scan-score-input" id="scan-score-val" min="0" placeholder="กรอกเอง" oninput="onScanScoreInput(this)" onkeydown="onScanScoreKey(event)">
             <div class="scan-score-max" id="scan-score-max">/ —</div>
           </div>
           <input type="text" class="scan-note-input" id="scan-note-val" placeholder="หมายเหตุ (ไม่บังคับ)" style="margin-top:8px">
         </div>
       </div>
-      <!-- scan log -->
-      <div class="scan-log" id="scan-log">
-        <div class="scan-log-header">บันทึกล่าสุด</div>
-      </div>
-      <!-- count bar -->
+      <div class="scan-log" id="scan-log"><div class="scan-log-header">บันทึกล่าสุด</div></div>
       <div class="scan-count-bar">
-        <div>
-          <div class="scan-count-text">สแกนแล้ว</div>
-          <div class="scan-count-num"><span id="scan-done-count">0</span> คน</div>
-        </div>
-        <button class="btn-scan-save-all" onclick="saveAndClose()">
-          <i data-lucide="save"></i>บันทึกทั้งหมด & ปิด
-        </button>
+        <div><div class="scan-count-text">สแกนแล้ว</div><div class="scan-count-num"><span id="scan-done-count">0</span> คน</div></div>
+        <button class="btn-scan-save-all" onclick="saveAndClose()"><i data-lucide="save"></i>บันทึกทั้งหมด & ปิด</button>
       </div>
     </div>
   </div>
@@ -443,13 +461,30 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSw
 const token = localStorage.getItem('kk_token');
 if (!token) location.href = 'index.html';
 
-let scoreData = null, dirtyScores = {}, currentAssignId = null;
+// ── State ─────────────────────────────────────────────────────
+let scoreData     = null;   // { students, assignments, scores, categories, gradeScheme }
+let dirtyScores   = {};
+let currentAssignId = null;
+let currentPageTab  = 'scores';
 let scannerStream = null, scanInterval = null;
-let pendingScanStudent = null;   // student awaiting score confirmation in split panel
-let scanLog = [];                // { studentId, name, num, score, note }
+let pendingScanStudent = null;
+let scanLog = [];
 let lastScanned = '', lastScannedTime = 0;
-let scanMode = 'camera';        // 'camera' | 'keyboard'
+let scanMode = 'camera';
 
+// Default grade scheme (% → grade → gp)
+const DEFAULT_SCHEME = [
+  { minScore: 80, grade: 'A',  gp: 4   },
+  { minScore: 75, grade: 'B+', gp: 3.5 },
+  { minScore: 70, grade: 'B',  gp: 3   },
+  { minScore: 65, grade: 'C+', gp: 2.5 },
+  { minScore: 60, grade: 'C',  gp: 2   },
+  { minScore: 55, grade: 'D+', gp: 1.5 },
+  { minScore: 50, grade: 'D',  gp: 1   },
+  { minScore: 0,  grade: 'F',  gp: 0   },
+];
+
+// ── API ───────────────────────────────────────────────────────
 async function callAPI(action, extra = {}) {
   const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
   if (readActions.includes(action)) {
@@ -463,8 +498,8 @@ async function callAPI(action, extra = {}) {
   }
 }
 
+// ── Init ──────────────────────────────────────────────────────
 async function init() {
-  // Show section name immediately from bootstrap cache (before API responds)
   const urlParam = new URLSearchParams(location.search).get('sectionId');
   const targetId = urlParam || localStorage.getItem('kk_current_section');
   if (targetId) {
@@ -483,7 +518,6 @@ async function init() {
   }
 
   const setup = await callAPI('getSetupData');
-  console.log('getSetupData:', setup);
   if (!setup.ok) {
     document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดข้อมูลไม่ได้: ${setup.error||'unknown'}</div>`;
     return;
@@ -499,63 +533,85 @@ async function init() {
   if (!sections.length) {
     document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">ยังไม่มีกลุ่มเรียน — ไปสร้างที่ <a href="setup.html">ตั้งค่า</a></div>';
   }
-  // Priority: URL param → localStorage
   const saved = targetId;
   if (saved) {
     sel.value = saved;
     if (sel.value === saved) {
-      // Update topbar with full label from setup data (may be richer than bootstrap)
       const sec = sections.find(s => s.courseSectionId === saved);
       if (sec) {
         const sub = subMap[sec.subjectId] || {};
         const label = [sub.subjectCode, sub.subjectName, sec.sectionName].filter(Boolean).join(' · ');
         document.getElementById('topbar-sub').textContent = label || sec.sectionName || '';
       }
-      // Hide section picker if from URL param
-      if (urlParam) {
-        const wrap = document.querySelector('.select-row');
-        if (wrap) wrap.style.display = 'none';
-      }
+      if (urlParam) { const wr = document.querySelector('.select-row'); if (wr) wr.style.display = 'none'; }
       loadScorebook();
     }
   }
 }
 
+function onSectionChange() {
+  const sel = document.getElementById('section-select');
+  const selOpt = sel.selectedOptions[0];
+  if (selOpt && selOpt.value) {
+    document.getElementById('topbar-sub').textContent = selOpt.textContent.trim();
+    localStorage.setItem('kk_current_section', selOpt.value);
+  } else {
+    document.getElementById('topbar-sub').textContent = '';
+  }
+  scoreData = null; dirtyScores = {};
+  loadScorebook();
+  if (currentPageTab === 'categories') renderCategories();
+  if (currentPageTab === 'scheme') renderScheme();
+  if (currentPageTab === 'report') renderReport();
+}
+
+// ── Page tabs ─────────────────────────────────────────────────
+function switchPageTab(tab) {
+  currentPageTab = tab;
+  ['scores','categories','scheme','report'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('pane-'+t).style.display = t===tab ? '' : 'none';
+  });
+  if (tab === 'categories') renderCategories();
+  else if (tab === 'scheme') renderScheme();
+  else if (tab === 'report') renderReport();
+  else if (tab === 'scores' && !scoreData) loadScorebook();
+}
+
+// ── Scorebook tab ──────────────────────────────────────────────
 async function loadScorebook() {
   const sectionId = document.getElementById('section-select').value;
-  if (!sectionId) { document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>'; document.getElementById('assign-tabs-area').style.display = 'none'; document.getElementById('topbar-sub').textContent = ''; return; }
-  localStorage.setItem('kk_current_section', sectionId);
-  // Update topbar subtitle when section changes manually (sel options already populated)
-  const selOpt = document.getElementById('section-select').selectedOptions[0];
-  if (selOpt && selOpt.textContent.trim()) {
-    document.getElementById('topbar-sub').textContent = selOpt.textContent.trim();
+  if (!sectionId) {
+    document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>';
+    document.getElementById('assign-tabs-area').style.display = 'none';
+    return;
   }
-  // Skeleton while loading
   const skRow = () => `<div class="sk-score-row"><div class="sk sk-score-num"></div><div class="sk sk-score-name"></div><div class="sk sk-score-cell"></div></div>`;
   document.getElementById('score-area').innerHTML =
-    `<div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div>` +
-    skRow().repeat(6);
+    `<div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div>` + skRow().repeat(6);
   const r = await callAPI('getScorebook', { courseSectionId: sectionId });
   if (!r.ok) {
     document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;
-    console.error('getScorebook error:', r);
     return;
   }
-  console.log('getScorebook ok:', r);
   scoreData = r; dirtyScores = {}; updateDirtyUI();
   renderTabs(); renderScoreTable();
   document.getElementById('assign-tabs-area').style.display = '';
+  lucide.createIcons();
 }
 
 function renderTabs() {
   const assignments = scoreData.assignments || [];
   const area = document.getElementById('assign-tabs');
-  if (!assignments.length) { area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน</span>'; currentAssignId = null; return; }
+  if (!assignments.length) { area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน — กด "+ เพิ่มงาน"</span>'; currentAssignId = null; return; }
   if (!currentAssignId || !assignments.find(a => a.assignmentId === currentAssignId)) currentAssignId = assignments[0].assignmentId;
-  area.innerHTML = assignments.map(a => `
-    <button class="assign-tab ${a.assignmentId===currentAssignId?'active':''}" onclick="switchTab('${a.assignmentId}')">
-      ${a.title} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
-    </button>`).join('');
+  const isAll = currentAssignId === '__all__';
+  area.innerHTML =
+    `<button class="assign-tab assign-tab-all ${isAll?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button>` +
+    assignments.map(a => `
+      <button class="assign-tab ${a.assignmentId===currentAssignId&&!isAll?'active':''}" onclick="switchTab('${a.assignmentId}')">
+        ${a.title} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
+      </button>`).join('');
 }
 
 function switchTab(assignId) {
@@ -564,18 +620,28 @@ function switchTab(assignId) {
 }
 
 function renderScoreTable() {
+  if (!scoreData) return;
   const students = scoreData.students || [];
   const assignments = scoreData.assignments || [];
-  const assign = assignments.find(a => a.assignmentId === currentAssignId);
-  if (!assign) { document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">ยังไม่มีงานในกลุ่มนี้</div>'; return; }
   const scores = scoreData.scores || {};
+
+  if (currentAssignId === '__all__') {
+    renderAllScoresTable(students, assignments, scores);
+    return;
+  }
+
+  const assign = assignments.find(a => a.assignmentId === currentAssignId);
+  if (!assign) {
+    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีงานในกลุ่มนี้<br><small>กด "+ เพิ่มงาน" เพื่อเริ่ม</small></div>';
+    return;
+  }
   document.getElementById('score-area').innerHTML = `
     <div class="score-table-wrap">
       <table>
         <thead><tr>
           <th style="width:40px">#</th>
           <th>ชื่อ-สกุล</th>
-          <th>${assign.title} <span style="font-weight:400;color:var(--text-dim)">/${assign.maxScore}</span></th>
+          <th class="th-center">${assign.title} <span style="font-weight:400;color:var(--text-dim)">/${assign.maxScore}</span></th>
         </tr></thead>
         <tbody>` +
     students.map(s => {
@@ -585,14 +651,97 @@ function renderScoreTable() {
       return `<tr>
         <td class="td-num">${s.studentNumber||'—'}</td>
         <td class="td-name">${s.firstName} ${s.lastName}<span class="td-nick">${s.nickname?' ('+s.nickname+')':''}</span></td>
-        <td><input type="number" class="score-input${isDirty?' dirty':''}" value="${val}" min="0" max="${assign.maxScore}"
+        <td class="td-center"><input type="number" class="score-input${isDirty?' dirty':''}" value="${val}" min="0" max="${assign.maxScore}"
             data-sid="${s.studentId}" data-aid="${currentAssignId}"
             oninput="onScoreChange(this)" onchange="onScoreChange(this)">
-        </td>
+        </td></tr>`;
+    }).join('') +
+    `</tbody></table></div>`;
+  lucide.createIcons();
+}
+
+function renderAllScoresTable(students, assignments, scores) {
+  if (!assignments.length) {
+    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีงาน</div>';
+    return;
+  }
+  const scheme = getActiveScheme();
+  const categories = scoreData.categories || [];
+  const totalWeight = categories.reduce((s,c) => s + Number(c.weight||0), 0);
+  const hasScheme = totalWeight > 0;
+
+  document.getElementById('score-area').innerHTML = `
+    <div class="score-table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:40px">#</th>
+          <th>ชื่อ</th>
+          ${assignments.map(a => `<th class="th-center" title="${a.title}">${a.title.length>8?a.title.substring(0,7)+'…':a.title}<br><small style="font-weight:400;color:var(--text-dim)">/${a.maxScore}</small></th>`).join('')}
+          ${hasScheme ? `<th class="th-center" style="border-left:2px solid var(--border2)">รวม%</th><th class="th-center">เกรด</th>` : ''}
+        </tr></thead>
+        <tbody>` +
+    students.map(s => {
+      let totalPct = null;
+      let gradeInfo = null;
+      if (hasScheme) {
+        // คำนวณคะแนนรวมตาม weight ของแต่ละ category
+        let weightedSum = 0, weightedTotal = 0;
+        categories.forEach(cat => {
+          const catAssigns = assignments.filter(a => a.scoreCategoryId === cat.categoryId);
+          if (!catAssigns.length) return;
+          const rawSum = catAssigns.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
+          const rawMax = catAssigns.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
+          if (!rawMax) return;
+          const catPct = rawSum / rawMax * Number(cat.weight);
+          weightedSum += catPct; weightedTotal += Number(cat.weight);
+        });
+        if (weightedTotal > 0) {
+          totalPct = (weightedSum / weightedTotal * 100).toFixed(1);
+          gradeInfo = calcGrade(Number(totalPct), scheme);
+        }
+      }
+      return `<tr>
+        <td class="td-num">${s.studentNumber||'—'}</td>
+        <td class="td-name">${s.firstName} ${s.lastName}</td>
+        ${assignments.map(a => {
+          const key = a.assignmentId + '_' + s.studentId;
+          const val = dirtyScores[key] !== undefined ? dirtyScores[key] : (scores[key] ?? '');
+          const isDirty = dirtyScores[key] !== undefined;
+          return `<td class="td-center"><input type="number" class="score-input${isDirty?' dirty':''}" value="${val}" min="0" max="${a.maxScore}"
+            data-sid="${s.studentId}" data-aid="${a.assignmentId}"
+            oninput="onScoreChange(this)" onchange="onScoreChange(this)"></td>`;
+        }).join('')}
+        ${hasScheme ? `
+          <td class="td-total" style="border-left:2px solid var(--border2)">${totalPct !== null ? totalPct+'%' : '—'}</td>
+          <td class="td-grade"><span class="grade-chip grade-${gradeInfo?.cssClass||''}">${gradeInfo?.grade||'—'}</span></td>` : ''}
       </tr>`;
     }).join('') +
     `</tbody></table></div>`;
   lucide.createIcons();
+}
+
+function getScore(scores, assignmentId, studentId) {
+  const key = assignmentId + '_' + studentId;
+  const v = dirtyScores[key] !== undefined ? dirtyScores[key] : scores[key];
+  if (v === undefined || v === null || v === '') return null;
+  return Number(v);
+}
+
+function calcGrade(pct, scheme) {
+  const sorted = [...scheme].sort((a,b) => b.minScore - a.minScore);
+  for (const rule of sorted) {
+    if (pct >= rule.minScore) {
+      const g = rule.grade;
+      const css = g === 'A' ? 'A' : g === 'B+' ? 'Bp' : g === 'B' ? 'B' : g === 'C+' ? 'Cp' : g === 'C' ? 'C' : g === 'D+' ? 'Dp' : g === 'D' ? 'D' : 'F';
+      return { grade: g, gp: rule.gp, cssClass: css };
+    }
+  }
+  return { grade: 'F', gp: 0, cssClass: 'F' };
+}
+
+function getActiveScheme() {
+  if (scoreData?.gradeScheme?.length) return scoreData.gradeScheme;
+  return DEFAULT_SCHEME;
 }
 
 function onScoreChange(el) {
@@ -606,25 +755,29 @@ function updateDirtyUI() {
   const count = Object.keys(dirtyScores).length;
   const dc = document.getElementById('dirty-count');
   const btn = document.getElementById('btn-save');
-  if (count > 0) {
-    dc.style.display = ''; dc.textContent = `แก้ไข ${count} รายการ`;
-    btn.disabled = false;
-  } else {
-    dc.style.display = 'none'; btn.disabled = true;
-  }
+  if (count > 0) { dc.style.display = ''; dc.textContent = `แก้ไข ${count} รายการ`; btn.disabled = false; }
+  else { dc.style.display = 'none'; btn.disabled = true; }
 }
 
 async function saveScores() {
   if (!Object.keys(dirtyScores).length) return;
   const btn = document.getElementById('btn-save');
-  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader"></i>กำลังบันทึก...';
-  lucide.createIcons();
+  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader"></i>กำลังบันทึก...'; lucide.createIcons();
   const updates = Object.entries(dirtyScores).map(([key, score]) => {
-    const [assignmentId, studentId] = key.split('_');
+    const parts = key.split('_');
+    const studentId = parts.pop(); const assignmentId = parts.join('_');
     return { assignmentId, studentId, score: score === '' ? null : Number(score) };
   });
   const r = await callAPI('saveScoresBatch', { updates });
   if (!r.ok) { showToast(r.error||'บันทึกไม่ได้', 'err'); btn.disabled = false; btn.innerHTML = '<i data-lucide="save"></i>บันทึกคะแนน'; lucide.createIcons(); return; }
+  // Apply dirty into scoreData.scores
+  if (scoreData) {
+    updates.forEach(u => {
+      const key = u.assignmentId + '_' + u.studentId;
+      if (u.score === null) delete scoreData.scores[key];
+      else scoreData.scores[key] = u.score;
+    });
+  }
   dirtyScores = {};
   updateDirtyUI();
   btn.innerHTML = '<i data-lucide="save"></i>บันทึกคะแนน'; lucide.createIcons();
@@ -632,61 +785,296 @@ async function saveScores() {
   renderScoreTable();
 }
 
-// ─── Split-screen Scanner ───────────────────────────────────────────────────
+// ── Add Assignment Modal ───────────────────────────────────────
+function openAddAssignModal() {
+  const cats = scoreData?.categories || [];
+  const sel = document.getElementById('new-assign-cat');
+  sel.innerHTML = '<option value="">— ไม่ระบุหมวด —</option>' + cats.map(c => `<option value="${c.categoryId}">${c.name}</option>`).join('');
+  document.getElementById('new-assign-title').value = '';
+  document.getElementById('new-assign-max').value = '10';
+  document.getElementById('modal-add-assign').classList.add('open');
+}
 
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function createAssignment() {
+  const sectionId = document.getElementById('section-select').value;
+  const title = document.getElementById('new-assign-title').value.trim();
+  const maxScore = Number(document.getElementById('new-assign-max').value) || 10;
+  const scoreCategoryId = document.getElementById('new-assign-cat').value;
+  if (!title) { showToast('ต้องระบุชื่องาน', 'err'); return; }
+  const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId });
+  if (!r.ok) { showToast(r.error||'เพิ่มงานไม่ได้', 'err'); return; }
+  closeModal('modal-add-assign');
+  showToast(`เพิ่มงาน "${title}" แล้ว`, 'ok');
+  await loadScorebook();
+  currentAssignId = r.assignmentId;
+  renderTabs(); renderScoreTable();
+}
+
+// ── Categories tab ────────────────────────────────────────────
+function renderCategories() {
+  const sectionId = document.getElementById('section-select').value;
+  if (!sectionId) { document.getElementById('cat-list').innerHTML = '<div class="empty-state">เลือกกลุ่มเรียนก่อน</div>'; document.getElementById('cat-weight-status').innerHTML=''; return; }
+  if (!scoreData) { loadScorebook().then(renderCategories); return; }
+  const cats = scoreData.categories || [];
+  const totalW = cats.reduce((s,c) => s + Number(c.weight||0), 0);
+
+  if (totalW === 100) {
+    document.getElementById('cat-weight-status').innerHTML = `<div class="weight-ok">✓ น้ำหนักรวม ${totalW}% — ครบ 100%</div>`;
+  } else if (cats.length) {
+    document.getElementById('cat-weight-status').innerHTML = `<div class="weight-warning">⚠ น้ำหนักรวม ${totalW}% — ยังขาดอีก ${100-totalW}%</div>`;
+  } else {
+    document.getElementById('cat-weight-status').innerHTML = '';
+  }
+
+  if (!cats.length) {
+    document.getElementById('cat-list').innerHTML = '<div class="empty-state" style="padding:24px">ยังไม่มีหมวดคะแนน<br><small>เพิ่มหมวดด้านล่าง</small></div>';
+    return;
+  }
+  document.getElementById('cat-list').innerHTML = cats.map(c => `
+    <div class="cat-card">
+      <div>
+        <div class="cat-name">${c.name}</div>
+        <div class="cat-weight-label">น้ำหนัก</div>
+      </div>
+      <div class="cat-weight">${c.weight}<small style="font-size:14px">%</small></div>
+      <button class="btn btn-danger" style="padding:6px 10px" onclick="deleteCategory('${c.categoryId}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+async function saveCategory() {
+  const sectionId = document.getElementById('section-select').value;
+  const name = document.getElementById('cat-name-inp').value.trim();
+  const weight = Number(document.getElementById('cat-weight-inp').value);
+  if (!sectionId) { showToast('เลือกกลุ่มเรียนก่อน', 'err'); return; }
+  if (!name) { showToast('ต้องระบุชื่อหมวด', 'err'); return; }
+  if (!weight || weight <= 0) { showToast('ต้องระบุน้ำหนัก', 'err'); return; }
+  const r = await callAPI('saveScoreCategory', { courseSectionId: sectionId, name, weight });
+  if (!r.ok) { showToast(r.error||'บันทึกไม่ได้', 'err'); return; }
+  document.getElementById('cat-name-inp').value = '';
+  document.getElementById('cat-weight-inp').value = '';
+  showToast(`เพิ่มหมวด "${name}" แล้ว`, 'ok');
+  await loadScorebook();
+  renderCategories();
+}
+
+async function deleteCategory(categoryId) {
+  if (!confirm('ลบหมวดนี้?')) return;
+  const r = await callAPI('deleteScoreCategory', { categoryId });
+  if (!r.ok) { showToast(r.error||'ลบไม่ได้', 'err'); return; }
+  showToast('ลบหมวดแล้ว', 'ok');
+  await loadScorebook();
+  renderCategories();
+}
+
+// ── Grade Scheme tab ──────────────────────────────────────────
+function renderScheme() {
+  const sectionId = document.getElementById('section-select').value;
+  if (!sectionId) { document.getElementById('scheme-rows').innerHTML = '<div class="empty-state">เลือกกลุ่มเรียนก่อน</div>'; return; }
+  const scheme = getActiveScheme();
+  const sorted = [...scheme].sort((a,b) => b.minScore - a.minScore);
+  document.getElementById('scheme-rows').innerHTML = sorted.map(r => `
+    <div class="scheme-row">
+      <div class="scheme-gp">${r.gp}</div>
+      <div class="scheme-grade"><span class="grade-chip grade-${calcGrade(r.minScore+0.1, scheme).cssClass}">${r.grade}</span></div>
+      <div class="scheme-label" style="color:var(--text-muted);font-size:13px">ตั้งแต่</div>
+      <input class="scheme-input" type="number" value="${r.minScore}" min="0" max="100" step="1"
+        data-grade="${r.grade}" data-gp="${r.gp}" oninput="onSchemeInput()">
+      <div style="font-size:13px;color:var(--text-dim)">%</div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function onSchemeInput() { /* live; save on button */ }
+
+function resetScheme() {
+  if (scoreData) scoreData.gradeScheme = [...DEFAULT_SCHEME];
+  renderScheme();
+  showToast('รีเซ็ตเป็นค่ามาตรฐาน', 'ok');
+}
+
+async function saveScheme() {
+  const sectionId = document.getElementById('section-select').value;
+  const inputs = document.querySelectorAll('.scheme-input');
+  const scheme = Array.from(inputs).map(inp => ({
+    grade: inp.dataset.grade, gp: Number(inp.dataset.gp), minScore: Number(inp.value)
+  }));
+  const r = await callAPI('saveGradeScheme', { courseSectionId: sectionId, scheme });
+  if (!r.ok) { showToast(r.error||'บันทึกไม่ได้', 'err'); return; }
+  if (scoreData) scoreData.gradeScheme = scheme;
+  showToast('บันทึกเกณฑ์เกรดแล้ว', 'ok');
+}
+
+// ── Report tab ────────────────────────────────────────────────
+function renderReport() {
+  const sectionId = document.getElementById('section-select').value;
+  const area = document.getElementById('report-area');
+  if (!sectionId) { area.innerHTML = '<div class="empty-state">เลือกกลุ่มเรียนเพื่อดูรายงาน</div>'; return; }
+  if (!scoreData) { loadScorebook().then(renderReport); return; }
+
+  const students = scoreData.students || [];
+  const assignments = scoreData.assignments || [];
+  const scores = scoreData.scores || {};
+  const categories = scoreData.categories || [];
+  const scheme = getActiveScheme();
+  const totalWeight = categories.reduce((s,c) => s + Number(c.weight||0), 0);
+  const hasScheme = totalWeight > 0 && categories.length > 0;
+
+  // คำนวณคะแนนแต่ละคน
+  const stuResults = students.map(s => {
+    const catScores = {};
+    let totalPct = null, gradeInfo = null;
+    if (hasScheme) {
+      let weightedSum = 0, weightedTotal = 0;
+      categories.forEach(cat => {
+        const catAssigns = assignments.filter(a => a.scoreCategoryId === cat.categoryId);
+        if (!catAssigns.length) { catScores[cat.categoryId] = null; return; }
+        const rawSum = catAssigns.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
+        const rawMax = catAssigns.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
+        if (!rawMax) { catScores[cat.categoryId] = null; return; }
+        const pct = rawSum / rawMax * 100;
+        catScores[cat.categoryId] = pct.toFixed(1);
+        const catPct = rawSum / rawMax * Number(cat.weight);
+        weightedSum += catPct; weightedTotal += Number(cat.weight);
+      });
+      if (weightedTotal > 0) {
+        totalPct = (weightedSum / weightedTotal * 100).toFixed(1);
+        gradeInfo = calcGrade(Number(totalPct), scheme);
+      }
+    } else {
+      // ไม่มีหมวด: รวมคะแนนดิบทั้งหมด
+      const rawSum = assignments.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
+      const rawMax = assignments.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
+      if (rawMax) { totalPct = (rawSum/rawMax*100).toFixed(1); gradeInfo = calcGrade(Number(totalPct), scheme); }
+    }
+    return { ...s, catScores, totalPct, gradeInfo };
+  });
+
+  // สถิติ
+  const withGrade = stuResults.filter(s => s.totalPct !== null);
+  const avg = withGrade.length ? (withGrade.reduce((sm,s) => sm+Number(s.totalPct),0) / withGrade.length).toFixed(1) : '—';
+  const max = withGrade.length ? Math.max(...withGrade.map(s=>Number(s.totalPct))).toFixed(1) : '—';
+  const min = withGrade.length ? Math.min(...withGrade.map(s=>Number(s.totalPct))).toFixed(1) : '—';
+  const gradeDist = {};
+  withGrade.forEach(s => { const g = s.gradeInfo?.grade||'—'; gradeDist[g] = (gradeDist[g]||0) + 1; });
+  const gradeOrder = ['A','B+','B','C+','C','D+','D','F'];
+
+  const selLabel = document.getElementById('topbar-sub').textContent || document.getElementById('section-select').selectedOptions[0]?.textContent || '';
+
+  area.innerHTML = `
+    <div class="print-title">${selLabel} — รายงานคะแนน</div>
+    <div class="actions-bar">
+      <button class="btn btn-export" onclick="exportCSV()"><i data-lucide="download"></i>ส่งออก CSV</button>
+      <button class="btn btn-secondary btn-print" onclick="window.print()"><i data-lucide="printer"></i>พิมพ์</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-chip"><div class="stat-chip-num">${students.length}</div><div class="stat-chip-label">นักเรียน</div></div>
+      <div class="stat-chip"><div class="stat-chip-num">${avg}</div><div class="stat-chip-label">ค่าเฉลี่ย%</div></div>
+      <div class="stat-chip"><div class="stat-chip-num">${max}</div><div class="stat-chip-label">สูงสุด%</div></div>
+      <div class="stat-chip"><div class="stat-chip-num">${min}</div><div class="stat-chip-label">ต่ำสุด%</div></div>
+    </div>
+    ${withGrade.length ? `
+    <div class="grade-dist">
+      ${gradeOrder.filter(g => gradeDist[g]).map(g => {
+        const css = g==='A'?'A':g==='B+'?'Bp':g==='B'?'B':g==='C+'?'Cp':g==='C'?'C':g==='D+'?'Dp':g==='D'?'D':'F';
+        return `<div class="grade-dist-item">
+          <div class="grade-dist-g">${g}</div>
+          <div class="grade-dist-n">${gradeDist[g]}</div>
+          <div class="grade-dist-p">${((gradeDist[g]||0)/withGrade.length*100).toFixed(0)}%</div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+    <div class="score-table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th>
+          <th>ชื่อ-สกุล</th>
+          ${hasScheme ? categories.map(c => `<th class="th-center">${c.name}<br><small style="font-weight:400;color:var(--text-dim)">${c.weight}%</small></th>`).join('') : ''}
+          ${!hasScheme ? assignments.map(a=>`<th class="th-center">${a.title}<br><small>/${a.maxScore}</small></th>`).join('') : ''}
+          <th class="th-center" style="border-left:2px solid var(--border2)">รวม%</th>
+          <th class="th-center">เกรด</th>
+          <th class="th-center">เกรดพอยต์</th>
+        </tr></thead>
+        <tbody>` +
+    stuResults.map(s => `<tr>
+      <td class="td-num">${s.studentNumber||'—'}</td>
+      <td class="td-name">${s.firstName} ${s.lastName}</td>
+      ${hasScheme ? categories.map(c => `<td class="td-center">${s.catScores[c.categoryId]!==null&&s.catScores[c.categoryId]!==undefined?s.catScores[c.categoryId]+'%':'—'}</td>`).join('') : ''}
+      ${!hasScheme ? assignments.map(a=>{const v=getScore(scores,a.assignmentId,s.studentId);return `<td class="td-center">${v!==null?v:'—'}</td>`;}).join('') : ''}
+      <td class="td-total" style="border-left:2px solid var(--border2)">${s.totalPct!==null?s.totalPct+'%':'—'}</td>
+      <td class="td-grade"><span class="grade-chip grade-${s.gradeInfo?.cssClass||''}">${s.gradeInfo?.grade||'—'}</span></td>
+      <td class="td-center">${s.gradeInfo?.gp!==undefined?s.gradeInfo.gp:'—'}</td>
+    </tr>`).join('') +
+    `</tbody></table></div>`;
+  // store for CSV
+  window._reportData = { stuResults, students, assignments, categories, hasScheme, selLabel };
+  lucide.createIcons();
+}
+
+// ── CSV Export ────────────────────────────────────────────────
+function exportCSV() {
+  if (!window._reportData) return;
+  const { stuResults, assignments, categories, hasScheme, selLabel } = window._reportData;
+  const scores = scoreData.scores || {};
+
+  const BOM = '﻿';
+  const headers = ['เลขที่','ชื่อ','นามสกุล'];
+  if (hasScheme) categories.forEach(c => headers.push(`${c.name}(${c.weight}%)`));
+  else assignments.forEach(a => headers.push(`${a.title}/${a.maxScore}`));
+  headers.push('รวม(%)','เกรด','เกรดพอยต์');
+
+  const rows = stuResults.map(s => {
+    const row = [s.studentNumber||'', s.firstName, s.lastName];
+    if (hasScheme) categories.forEach(c => row.push(s.catScores[c.categoryId]!==null&&s.catScores[c.categoryId]!==undefined?s.catScores[c.categoryId]:''));
+    else assignments.forEach(a => { const v = getScore(scores, a.assignmentId, s.studentId); row.push(v!==null?v:''); });
+    row.push(s.totalPct!==null?s.totalPct:'', s.gradeInfo?.grade||'', s.gradeInfo?.gp!==undefined?s.gradeInfo.gp:'');
+    return row;
+  });
+
+  const csv = BOM + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `คะแนน_${selLabel||'export'}_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+// ── Split-screen Scanner ──────────────────────────────────────
 function openScanner() {
-  if (!currentAssignId) { showToast('เลือกงานก่อนสแกน', 'err'); return; }
+  if (!currentAssignId || currentAssignId === '__all__') { showToast('เลือกงานก่อนสแกน', 'err'); return; }
   const assign = (scoreData?.assignments||[]).find(a => a.assignmentId === currentAssignId);
   document.getElementById('scan-assign-label').textContent = assign ? assign.title + ' (/' + assign.maxScore + ')' : '—';
-  scanLog = [];
-  pendingScanStudent = null;
+  scanLog = []; pendingScanStudent = null;
   document.getElementById('scan-done-count').textContent = '0';
-  renderScanLog();
-  showScanIdle();
-
-  const overlay = document.getElementById('scan-mode-overlay');
-  overlay.classList.add('open');
+  renderScanLog(); showScanIdle();
+  document.getElementById('scan-mode-overlay').classList.add('open');
   lucide.createIcons();
-
-  // restore last-used mode
   setScanMode(scanMode, true);
 }
 
 function setScanMode(mode, force) {
   if (mode === scanMode && !force) return;
   scanMode = mode;
-
-  const camPane = document.getElementById('scan-camera-pane');
-  const kbPane  = document.getElementById('scan-kb-pane');
-  const btnCam  = document.getElementById('btn-mode-camera');
-  const btnKb   = document.getElementById('btn-mode-kb');
-
+  const camPane = document.getElementById('scan-camera-pane'), kbPane = document.getElementById('scan-kb-pane');
+  const btnCam  = document.getElementById('btn-mode-camera'), btnKb = document.getElementById('btn-mode-kb');
   if (mode === 'camera') {
     camPane.classList.remove('hidden'); kbPane.classList.remove('active');
     btnCam.classList.add('active'); btnKb.classList.remove('active');
-    stopKeyboardMode();
-    startCameraMode();
+    stopKeyboardMode(); startCameraMode();
   } else {
     camPane.classList.add('hidden'); kbPane.classList.add('active');
     btnCam.classList.remove('active'); btnKb.classList.add('active');
-    stopCameraMode();
-    startKeyboardMode();
+    stopCameraMode(); startKeyboardMode();
   }
 }
 
 function startCameraMode() {
-  if (scannerStream) return; // already running
+  if (scannerStream) return;
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-    .then(stream => {
-      scannerStream = stream;
-      const video = document.getElementById('scanner-video');
-      video.srcObject = stream; video.play();
-      scanInterval = setInterval(scanFrame, 200);
-    })
-    .catch(() => {
-      showToast('เข้าถึงกล้องไม่ได้ — ลองใช้เครื่องอ่าน QR แทน', 'err');
-      setScanMode('keyboard');
-    });
+    .then(stream => { scannerStream = stream; const v = document.getElementById('scanner-video'); v.srcObject = stream; v.play(); scanInterval = setInterval(scanFrame, 200); })
+    .catch(() => { showToast('เข้าถึงกล้องไม่ได้ — ลองใช้เครื่องอ่าน QR แทน', 'err'); setScanMode('keyboard'); });
 }
 
 function stopCameraMode() {
@@ -695,118 +1083,69 @@ function stopCameraMode() {
 }
 
 function startKeyboardMode() {
-  const inp = document.getElementById('kb-scanner-input');
-  inp.value = '';
-  inp.focus();
+  const inp = document.getElementById('kb-scanner-input'); inp.value = ''; inp.focus();
   inp.addEventListener('keydown', onKbScannerKey);
 }
 
-function stopKeyboardMode() {
-  const inp = document.getElementById('kb-scanner-input');
-  inp.removeEventListener('keydown', onKbScannerKey);
-}
+function stopKeyboardMode() { document.getElementById('kb-scanner-input').removeEventListener('keydown', onKbScannerKey); }
 
-// เครื่องอ่าน QR จำลองเป็น keyboard พิมพ์ payload แล้วกด Enter
 let kbBuffer = '', kbTimer = null;
 function onKbScannerKey(e) {
-  // เมื่อกด Enter = จบ payload
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    const payload = kbBuffer.trim();
-    kbBuffer = '';
-    clearTimeout(kbTimer);
-    if (payload) handleQR(payload);
-    return;
-  }
-  // สะสม character
-  if (e.key.length === 1) {
-    kbBuffer += e.key;
-    // reset buffer ถ้าหยุดพิมพ์นานเกิน 500ms (กด keyboard ปกติ ไม่ใช่เครื่องอ่าน)
-    clearTimeout(kbTimer);
-    kbTimer = setTimeout(() => { kbBuffer = ''; }, 500);
-  }
-  // คืน focus ให้ hidden input ตลอด
+  if (e.key === 'Enter') { e.preventDefault(); const p = kbBuffer.trim(); kbBuffer=''; clearTimeout(kbTimer); if (p) handleQR(p); return; }
+  if (e.key.length === 1) { kbBuffer += e.key; clearTimeout(kbTimer); kbTimer = setTimeout(() => { kbBuffer=''; }, 500); }
   setTimeout(() => document.getElementById('kb-scanner-input').focus(), 0);
 }
 
 function closeScanner() {
-  stopCameraMode();
-  stopKeyboardMode();
+  stopCameraMode(); stopKeyboardMode();
   document.getElementById('scan-mode-overlay').classList.remove('open');
   pendingScanStudent = null;
 }
 
 function saveAndClose() {
-  // flush any pending student without score (skip) then save
-  updateDirtyUI();
-  renderScoreTable();
-  closeScanner();
+  updateDirtyUI(); renderScoreTable(); closeScanner();
   showToast(`รวม ${Object.keys(dirtyScores).length} รายการ — กด "บันทึกคะแนน" เพื่อส่ง`, 'ok');
 }
 
 function scanFrame() {
-  const video = document.getElementById('scanner-video');
-  if (!video.videoWidth) return;
+  const video = document.getElementById('scanner-video'); if (!video.videoWidth) return;
   const canvas = document.getElementById('scanner-canvas');
   canvas.width = video.videoWidth; canvas.height = video.videoHeight;
   canvas.getContext('2d').drawImage(video, 0, 0);
   const img = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-  const code = jsQR(img.data, img.width, img.height);
-  if (!code) return;
+  const code = jsQR(img.data, img.width, img.height); if (!code) return;
   const qr = code.data;
   if (qr === lastScanned && Date.now() - lastScannedTime < 3000) return;
-  lastScanned = qr; lastScannedTime = Date.now();
-  handleQR(qr);
+  lastScanned = qr; lastScannedTime = Date.now(); handleQR(qr);
 }
 
 async function handleQR(qrText) {
   const sectionId = document.getElementById('section-select').value;
   const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
   const students = scoreData?.students || [];
-  const localStudent = students.find(s =>
-    s.qrToken === payload || s.studentId === payload || s.qrToken === qrText
-  );
+  const local = students.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
   let r;
-  if (localStudent) {
-    r = { ok: true, studentId: localStudent.studentId,
-      name: localStudent.firstName + ' ' + localStudent.lastName,
-      num: localStudent.studentNumber };
-  } else {
-    r = await callAPI('resolveStudentQR', { qrToken: payload, courseSectionId: sectionId });
-  }
+  if (local) r = { ok: true, studentId: local.studentId, name: local.firstName+' '+local.lastName, num: local.studentNumber };
+  else r = await callAPI('resolveStudentQR', { qrToken: payload, courseSectionId: sectionId });
   if (!r.ok) { showToast('QR ไม่รู้จัก', 'err'); return; }
-
-  // ถ้าสแกนคนที่บันทึกไปแล้ว → เปิดแก้ไขแทน
   const alreadyIdx = scanLog.findIndex(e => e.studentId === r.studentId);
-  if (alreadyIdx >= 0) {
-    showToast(`${r.name} — แตะรายการล่างเพื่อแก้คะแนน`, '');
-    editLogEntry(alreadyIdx);
-    return;
-  }
-
+  if (alreadyIdx >= 0) { showToast(`${r.name} — แตะรายการล่างเพื่อแก้คะแนน`, ''); editLogEntry(alreadyIdx); return; }
   showStudentPanel(r, false);
 }
 
 function showStudentPanel(student, isEditing, logIdx) {
   pendingScanStudent = { ...student, logIdx: isEditing ? logIdx : undefined };
-
   const assign = (scoreData?.assignments||[]).find(a => a.assignmentId === currentAssignId);
   const key = currentAssignId + '_' + student.studentId;
-  const existing = isEditing
-    ? (scanLog[logIdx]?.score ?? '')
-    : (dirtyScores[key] !== undefined ? dirtyScores[key] : (scoreData?.scores?.[key] ?? ''));
-
+  const existing = isEditing ? (scanLog[logIdx]?.score ?? '') : (dirtyScores[key] !== undefined ? dirtyScores[key] : (scoreData?.scores?.[key] ?? ''));
   document.getElementById('scan-idle-msg').style.display = 'none';
   document.getElementById('scan-student-form').style.display = '';
   document.getElementById('scan-current-label').textContent = isEditing ? 'แก้ไขคะแนน' : 'กำลังบันทึกคะแนน';
   document.getElementById('scan-stu-name').textContent = student.name;
   document.getElementById('scan-stu-num').textContent = 'เลขที่ ' + (student.num || '—');
   document.getElementById('scan-score-max').textContent = '/ ' + (assign?.maxScore ?? '—');
-
-  const inp = document.getElementById('scan-score-val');
-  inp.value = existing; inp.max = assign?.maxScore ?? '';
+  const inp = document.getElementById('scan-score-val'); inp.value = existing; inp.max = assign?.maxScore ?? '';
   document.getElementById('scan-note-val').value = isEditing ? (scanLog[logIdx]?.note ?? '') : '';
-
   renderQuickButtons(assign?.maxScore, existing);
   lucide.createIcons();
   if (navigator.vibrate) navigator.vibrate(50);
@@ -816,105 +1155,58 @@ function renderQuickButtons(maxScore, currentVal) {
   const max = Number(maxScore) || 0;
   const container = document.getElementById('scan-quick-btns');
   if (!max) { container.innerHTML = ''; return; }
-
-  // คำนวณ quick scores: เต็ม, 80%, 60%, 0 (deduplicate)
-  const pcts = [
-    { pct: 100, label: 'เต็ม' },
-    { pct: 80,  label: '80%'  },
-    { pct: 60,  label: '60%'  },
-    { pct: 0,   label: '0'    },
-  ];
-  const seen = new Set();
-  const btns = [];
-  pcts.forEach(p => {
-    const v = Math.round(max * p.pct / 100);
-    if (!seen.has(v)) { seen.add(v); btns.push({ v, label: p.label }); }
-  });
-
+  const pcts = [{pct:100,label:'เต็ม'},{pct:80,label:'80%'},{pct:60,label:'60%'},{pct:0,label:'0'}];
+  const seen = new Set(), btns = [];
+  pcts.forEach(p => { const v = Math.round(max * p.pct / 100); if (!seen.has(v)) { seen.add(v); btns.push({v, label:p.label}); } });
   container.innerHTML = btns.map(b => `
-    <button class="btn-quick-score${String(currentVal) === String(b.v) ? ' active' : ''}"
-      onclick="tapQuickScore(${b.v})">
+    <button class="btn-quick-score${String(currentVal)===String(b.v)?' active':''}" onclick="tapQuickScore(${b.v})">
       ${b.v}<span class="qs-label">${b.label}</span>
     </button>`).join('');
 }
 
 function tapQuickScore(val) {
   document.getElementById('scan-score-val').value = val;
-  // highlight active
   document.querySelectorAll('.btn-quick-score').forEach(b => b.classList.remove('active'));
   event.currentTarget.classList.add('active');
-  // บันทึกทันที
   confirmScanScore();
 }
 
-function onScanScoreInput(el) {
-  // deactivate quick buttons ถ้าพิมพ์เอง
-  document.querySelectorAll('.btn-quick-score').forEach(b => b.classList.remove('active'));
-}
-
-function onScanScoreKey(e) {
-  if (e.key === 'Enter') { e.preventDefault(); confirmScanScore(); }
-}
+function onScanScoreInput() { document.querySelectorAll('.btn-quick-score').forEach(b => b.classList.remove('active')); }
+function onScanScoreKey(e) { if (e.key === 'Enter') { e.preventDefault(); confirmScanScore(); } }
 
 function confirmScanScore() {
   if (!pendingScanStudent || !currentAssignId) return;
   const scoreVal = document.getElementById('scan-score-val').value;
   const noteVal  = document.getElementById('scan-note-val').value;
   const key = currentAssignId + '_' + pendingScanStudent.studentId;
-  dirtyScores[key] = scoreVal;
-  updateDirtyUI();
-  renderScoreTable();
-
+  dirtyScores[key] = scoreVal; updateDirtyUI(); renderScoreTable();
   const isEditing = pendingScanStudent.logIdx !== undefined;
-  if (isEditing) {
-    // อัพเดท log ที่มีอยู่
-    scanLog[pendingScanStudent.logIdx].score = scoreVal;
-    scanLog[pendingScanStudent.logIdx].note  = noteVal;
-  } else {
-    // เพิ่มใน log
-    scanLog.unshift({ studentId: pendingScanStudent.studentId, name: pendingScanStudent.name,
-      num: pendingScanStudent.num, score: scoreVal, note: noteVal });
-    document.getElementById('scan-done-count').textContent = scanLog.length;
-  }
+  if (isEditing) { scanLog[pendingScanStudent.logIdx].score = scoreVal; scanLog[pendingScanStudent.logIdx].note = noteVal; }
+  else { scanLog.unshift({ studentId: pendingScanStudent.studentId, name: pendingScanStudent.name, num: pendingScanStudent.num, score: scoreVal, note: noteVal }); document.getElementById('scan-done-count').textContent = scanLog.length; }
   renderScanLog();
-
   if (navigator.vibrate) navigator.vibrate(60);
-  pendingScanStudent = null;
-  showScanIdle();
+  pendingScanStudent = null; showScanIdle();
 }
 
 function editLogEntry(idx) {
-  const entry = scanLog[idx];
-  if (!entry) return;
-  showStudentPanel({ studentId: entry.studentId, name: entry.name, num: entry.num },
-    true, idx);
-  // scroll log item ให้มี highlight
+  const entry = scanLog[idx]; if (!entry) return;
+  showStudentPanel({ studentId: entry.studentId, name: entry.name, num: entry.num }, true, idx);
   renderScanLog(idx);
 }
 
-function showScanIdle() {
-  document.getElementById('scan-idle-msg').style.display = '';
-  document.getElementById('scan-student-form').style.display = 'none';
-}
+function showScanIdle() { document.getElementById('scan-idle-msg').style.display = ''; document.getElementById('scan-student-form').style.display = 'none'; }
 
 function renderScanLog(editingIdx) {
   const log = document.getElementById('scan-log');
   const header = '<div class="scan-log-header">บันทึกล่าสุด — แตะเพื่อแก้ไข</div>';
   if (!scanLog.length) { log.innerHTML = '<div class="scan-log-header">บันทึกล่าสุด</div>'; return; }
-  log.innerHTML = header + scanLog.map((e, i) => {
-    const scoreClass = e.score !== '' ? 'scan-log-score' : 'scan-log-score empty';
-    const scoreText  = e.score !== '' ? e.score : '—';
-    const isActive   = i === editingIdx;
-    return `<div class="scan-log-item${isActive?' editing':''}" onclick="editLogEntry(${i})">
-      <div class="scan-log-name">${e.num ? 'เลขที่ '+e.num+' · ' : ''}${e.name}</div>
-      <div class="${scoreClass}">${scoreText}</div>
+  log.innerHTML = header + scanLog.map((e,i) => `
+    <div class="scan-log-item${i===editingIdx?' editing':''}" onclick="editLogEntry(${i})">
+      <div class="scan-log-name">${e.num?'เลขที่ '+e.num+' · ':''}${e.name}</div>
+      <div class="${e.score!==''?'scan-log-score':'scan-log-score empty'}">${e.score!==''?e.score:'—'}</div>
       <span class="scan-log-edit-hint">✎</span>
-    </div>`;
-  }).join('');
+    </div>`).join('');
 }
-
-// legacy stub — no-op (modal removed)
-function closeModal() { pendingScanStudent = null; }
 
 function showToast(msg, type='') {
   const t = document.getElementById('toast');

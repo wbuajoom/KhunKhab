@@ -232,8 +232,18 @@ async function init() {
     const sub = subMap[s.subjectId] || {};
     return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
   }).join('');
-  const saved = localStorage.getItem('kk_current_section');
-  if (saved) { sel.value = saved; loadRoster(); }
+  // Priority: URL param → localStorage
+  const urlParam = new URLSearchParams(location.search).get('sectionId');
+  const saved = urlParam || localStorage.getItem('kk_current_section');
+  if (saved) {
+    sel.value = saved;
+    // Hide the section picker if we arrived from a direct link
+    if (urlParam) {
+      const wrap = document.querySelector('.select-wrap');
+      if (wrap) wrap.style.display = 'none';
+    }
+    loadRoster();
+  }
 }
 
 async function loadRoster() {

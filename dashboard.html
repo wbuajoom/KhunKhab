@@ -240,7 +240,13 @@ function renderDashboard(d) {
 
   // todaySchedule.entries มีข้อมูลครบแล้ว (subjectCode, subjectName, sectionName, startTime, endTime, isCurrent, isPast)
   const todayEntries = (todaySchedule.entries || [])
-    .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+    .sort((a, b) => {
+      // Sort by slotOrder first (server-side field, handles empty startTime)
+      const orderA = typeof a.slotOrder === 'number' ? a.slotOrder : 999;
+      const orderB = typeof b.slotOrder === 'number' ? b.slotOrder : 999;
+      if (orderA !== orderB) return orderA - orderB;
+      return (a.startTime || '').localeCompare(b.startTime || '');
+    });
 
   function minsOf(t) { if (!t) return 0; const [h,m] = t.split(':').map(Number); return h*60+m; }
 

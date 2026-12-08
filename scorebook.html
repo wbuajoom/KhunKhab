@@ -165,15 +165,31 @@
 
   /* ── Assignment tabs (within scorebook tab) ── */
   .assign-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+  .assign-tab-wrap { display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; }
   .assign-tab {
-    padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border2);
+    padding: 7px 14px; border-radius: 20px 0 0 20px; border: 1.5px solid var(--border2); border-right: none;
     background: var(--surface); color: var(--text-muted); cursor: pointer;
     font-size: 12px; font-weight: 600; white-space: nowrap; transition: all .15s;
     font-family: 'Noto Sans Thai',sans-serif;
   }
+  .assign-tab-wrap .assign-tab-all { border-radius: 20px; border-right: 1.5px solid var(--border2); }
   .assign-tab:hover { border-color: var(--primary); color: var(--primary); }
   .assign-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
   .assign-tab-all.active { background: #374151; border-color: #374151; }
+  .btn-del-assign {
+    padding: 7px 8px; border-radius: 0 20px 20px 0; border: 1.5px solid var(--border2); border-left: none;
+    background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all .15s;
+    font-size: 11px; display: flex; align-items: center;
+  }
+  .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+  .assign-tab.active + .btn-del-assign { border-color: var(--primary); background: #d1fae5; color: #065f46; }
+  .assign-tab.active + .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+  /* section checkboxes in modal */
+  .section-checks { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; padding: 4px 0; }
+  .section-check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .section-check-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+  .section-check-item label { cursor: pointer; flex: 1; }
+  .multi-sec-badge { display: inline-block; font-size: 10px; font-weight: 700; background: #d1fae5; color: #065f46; border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
 
   /* ── Modal ── */
   .modal-bg {
@@ -374,7 +390,7 @@
 <div class="modal-bg" id="modal-add-assign">
   <div class="modal">
     <div class="modal-title">เพิ่มงาน / ชิ้นงาน</div>
-    <div class="modal-sub">งานจะปรากฏในสมุดคะแนนทันที</div>
+    <div class="modal-sub">งานจะปรากฏในสมุดคะแนนของห้องที่เลือก</div>
     <div class="modal-field">
       <label>ชื่องาน</label>
       <input type="text" id="new-assign-title" placeholder="เช่น ใบงานที่ 1, ภาคปฏิบัติ">
@@ -388,6 +404,10 @@
     <div class="modal-field">
       <label>คะแนนเต็ม</label>
       <input type="number" id="new-assign-max" value="10" min="1">
+    </div>
+    <div class="modal-field" id="assign-sections-field" style="display:none">
+      <label>ให้งานกับห้องเรียน <span style="font-weight:400;color:var(--text-dim)">(เลือกได้หลายห้อง)</span></label>
+      <div class="section-checks" id="assign-section-checks"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-add-assign')">ยกเลิก</button>
@@ -606,12 +626,20 @@ function renderTabs() {
   if (!assignments.length) { area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน — กด "+ เพิ่มงาน"</span>'; currentAssignId = null; return; }
   if (!currentAssignId || !assignments.find(a => a.assignmentId === currentAssignId)) currentAssignId = assignments[0].assignmentId;
   const isAll = currentAssignId === '__all__';
+  // Build sibling badge helper
+  const currentSectionId = document.getElementById('section-select').value;
   area.innerHTML =
-    `<button class="assign-tab assign-tab-all ${isAll?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button>` +
-    assignments.map(a => `
-      <button class="assign-tab ${a.assignmentId===currentAssignId&&!isAll?'active':''}" onclick="switchTab('${a.assignmentId}')">
-        ${a.title} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
-      </button>`).join('');
+    `<div class="assign-tab-wrap"><button class="assign-tab assign-tab-all ${isAll?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button></div>` +
+    assignments.map(a => {
+      const isMulti = a.targetSections && a.targetSections.length > 1;
+      const badge = isMulti ? `<span class="multi-sec-badge">${a.targetSections.length} ห้อง</span>` : '';
+      return `<div class="assign-tab-wrap">
+        <button class="assign-tab ${a.assignmentId===currentAssignId&&!isAll?'active':''}" onclick="switchTab('${a.assignmentId}')">
+          ${a.title}${badge} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
+        </button><button class="btn-del-assign" title="ลบงานนี้" onclick="confirmDeleteAssignment('${a.assignmentId}','${a.title.replace(/'/g,'\\\'')}')" aria-label="ลบ">
+          <i data-lucide="trash-2" style="width:12px;height:12px"></i>
+        </button></div>`;
+    }).join('');
 }
 
 function switchTab(assignId) {
@@ -792,6 +820,41 @@ function openAddAssignModal() {
   sel.innerHTML = '<option value="">— ไม่ระบุหมวด —</option>' + cats.map(c => `<option value="${c.categoryId}">${c.name}</option>`).join('');
   document.getElementById('new-assign-title').value = '';
   document.getElementById('new-assign-max').value = '10';
+
+  // Build sibling section checkboxes (same subjectId)
+  const currentSectionId = document.getElementById('section-select').value;
+  const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+  const sections = bs.sections || (bs.data && bs.data.sections) || [];
+  const subjects = bs.subjects || (bs.data && bs.data.subjects) || [];
+  const currentSec = sections.find(s => s.courseSectionId === currentSectionId || s.sectionId === currentSectionId);
+  const subjectId = currentSec?.subjectId || '';
+  const siblings = subjectId ? sections.filter(s => s.subjectId === subjectId && s.courseSectionId !== currentSectionId && s.status !== 'inactive') : [];
+
+  const field = document.getElementById('assign-sections-field');
+  const checksContainer = document.getElementById('assign-section-checks');
+
+  if (siblings.length > 0) {
+    const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
+    checksContainer.innerHTML =
+      // Current section always checked and disabled
+      `<label class="section-check-item">
+        <input type="checkbox" checked disabled value="${currentSectionId}">
+        <label style="color:var(--text-muted)">${document.getElementById('topbar-sub').textContent || currentSectionId} <span style="font-size:11px;color:var(--primary)">(ห้องนี้)</span></label>
+      </label>` +
+      siblings.map(s => {
+        const sub = subMap[s.subjectId] || {};
+        const label = s.sectionName || s.courseSectionId;
+        return `<label class="section-check-item">
+          <input type="checkbox" value="${s.courseSectionId}" id="sec-chk-${s.courseSectionId}">
+          <label for="sec-chk-${s.courseSectionId}">${label}</label>
+        </label>`;
+      }).join('');
+    field.style.display = '';
+  } else {
+    field.style.display = 'none';
+    checksContainer.innerHTML = '';
+  }
+
   document.getElementById('modal-add-assign').classList.add('open');
 }
 
@@ -803,12 +866,31 @@ async function createAssignment() {
   const maxScore = Number(document.getElementById('new-assign-max').value) || 10;
   const scoreCategoryId = document.getElementById('new-assign-cat').value;
   if (!title) { showToast('ต้องระบุชื่องาน', 'err'); return; }
-  const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId });
+
+  // Collect targetSections: current section + any checked siblings
+  const targetSections = [sectionId];
+  document.querySelectorAll('#assign-section-checks input[type=checkbox]:not(:disabled):checked').forEach(cb => {
+    if (cb.value && !targetSections.includes(cb.value)) targetSections.push(cb.value);
+  });
+
+  const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId, targetSections });
   if (!r.ok) { showToast(r.error||'เพิ่มงานไม่ได้', 'err'); return; }
   closeModal('modal-add-assign');
-  showToast(`เพิ่มงาน "${title}" แล้ว`, 'ok');
+  const secLabel = targetSections.length > 1 ? ` (${targetSections.length} ห้อง)` : '';
+  showToast(`เพิ่มงาน "${title}"${secLabel} แล้ว`, 'ok');
   await loadScorebook();
   currentAssignId = r.assignmentId;
+  renderTabs(); renderScoreTable();
+}
+
+// ── Delete Assignment ─────────────────────────────────────────
+async function confirmDeleteAssignment(assignmentId, title) {
+  if (!confirm(`ลบงาน "${title}" ?\n\nคะแนนทั้งหมดของงานนี้จะหายไปด้วย`)) return;
+  const r = await callAPI('deleteAssignment', { assignmentId });
+  if (!r.ok) { showToast(r.error||'ลบไม่ได้', 'err'); return; }
+  showToast(`ลบงาน "${title}" แล้ว`, 'ok');
+  if (currentAssignId === assignmentId) currentAssignId = null;
+  await loadScorebook();
   renderTabs(); renderScoreTable();
 }
 

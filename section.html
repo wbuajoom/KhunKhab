@@ -387,6 +387,9 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
             <i data-lucide="save"></i> บันทึก
           </button>
           <button class="btn btn-secondary" id="score-cancel-btn" onclick="cancelScores()" style="display:none">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="openAddAssignModal()">
+            <i data-lucide="plus"></i> เพิ่มงาน
+          </button>
         </div>
       </div>
       <!-- Assignment selector -->
@@ -398,6 +401,16 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           <tbody id="score-tbody"></tbody>
         </table>
       </div>
+      <!-- Empty state for no assignments -->
+      <div id="score-empty" style="display:none">
+        <div class="empty-state" style="padding:40px 16px">
+          <i data-lucide="clipboard-list"></i>
+          <p style="margin-bottom:14px">ยังไม่มีงาน — กดเพิ่มงานเพื่อเริ่มบันทึกคะแนน</p>
+          <button class="btn btn-primary" onclick="openAddAssignModal()">
+            <i data-lucide="plus"></i> เพิ่มงานแรก
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Categories -->
@@ -407,8 +420,102 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           <i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--primary)"></i>
           <span class="card-title">น้ำหนักคะแนน</span>
         </div>
+        <button class="qa-btn" style="padding:5px 10px;font-size:12px" onclick="openAddCatModal()">
+          <i data-lucide="plus"></i> เพิ่มหมวด
+        </button>
       </div>
       <div class="card-body no-pad" id="cat-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: เพิ่มงาน ═══ -->
+<div id="modal-assign" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeAssignModal()">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:16px;font-weight:700">เพิ่มงาน</span>
+      <button onclick="closeAssignModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">ชื่องาน *</label>
+        <input id="new-assign-title" type="text" placeholder="เช่น ใบงานที่ 1, แบบทดสอบ..."
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
+          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">คะแนนเต็ม *</label>
+          <input id="new-assign-max" type="number" min="1" max="1000" placeholder="20"
+            style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
+            onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">ประเภท</label>
+          <select id="new-assign-type"
+            style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none;background:#fff">
+            <option value="worksheet">ใบงาน</option>
+            <option value="quiz">แบบทดสอบ</option>
+            <option value="exercise">แบบฝึกหัด</option>
+            <option value="practical">ภาคปฏิบัติ</option>
+            <option value="project">โครงงาน</option>
+            <option value="midterm">กลางภาค</option>
+            <option value="final">ปลายภาค</option>
+            <option value="other">อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">หมวดคะแนน</label>
+        <select id="new-assign-cat"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none;background:#fff">
+          <option value="">— ไม่ระบุ —</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">กำหนดส่ง</label>
+        <input id="new-assign-due" type="date"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
+          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
+      </div>
+      <div id="assign-modal-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeAssignModal()">ยกเลิก</button>
+      <button class="btn btn-primary" id="assign-modal-submit" onclick="submitAddAssign()">
+        <i data-lucide="plus"></i> เพิ่มงาน
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: เพิ่มหมวดคะแนน ═══ -->
+<div id="modal-cat" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeCatModal()">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:360px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:16px;font-weight:700">เพิ่มหมวดคะแนน</span>
+      <button onclick="closeCatModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">ชื่อหมวด *</label>
+        <input id="new-cat-name" type="text" placeholder="เช่น ใบงาน, ภาคปฏิบัติ..."
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
+          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">น้ำหนัก (%)</label>
+        <input id="new-cat-weight" type="number" min="1" max="100" placeholder="20"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
+          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
+      </div>
+      <div id="cat-modal-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeCatModal()">ยกเลิก</button>
+      <button class="btn btn-primary" id="cat-modal-submit" onclick="submitAddCat()">
+        <i data-lucide="plus"></i> เพิ่มหมวด
+      </button>
     </div>
   </div>
 </div>
@@ -997,16 +1104,23 @@ function renderScorePane() {
   if (!_scoreData) return;
   const assignments = _scoreData.assignments||[];
 
-  // Build assignment selector
-  const sel = document.getElementById('score-assign-select');
+  const emptyEl = document.getElementById('score-empty');
+  const tableEl = document.querySelector('.score-table-wrap');
+  const selEl   = document.getElementById('score-assign-select');
+
   if (!assignments.length) {
-    sel.innerHTML='<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน</span>';
+    selEl.innerHTML   = '';
+    tableEl.style.display = 'none';
+    emptyEl.style.display = 'block';
+    lucide.createIcons();
     document.getElementById('score-tbody').innerHTML=''; return;
   }
+  tableEl.style.display = '';
+  emptyEl.style.display = 'none';
   if (!_scoreAssign||(_scoreAssign!=='__all__'&&!assignments.find(a=>a.assignmentId===_scoreAssign)))
     _scoreAssign='__all__';
 
-  sel.innerHTML =
+  selEl.innerHTML =
     `<button class="assign-sel-btn ${_scoreAssign==='__all__'?'active':''}" onclick="setScoreAssign('__all__')">ทั้งหมด</button>`+
     assignments.map(a=>`<button class="assign-sel-btn ${_scoreAssign===a.assignmentId?'active':''}" onclick="setScoreAssign('${a.assignmentId}')">
       ${esc(a.title)} <span style="opacity:.6">/${a.maxScore}</span>
@@ -1323,6 +1437,110 @@ function renderChartStuScore() {
       scales:{ x:{ min:0, max:totalMax, ticks:{font:{size:10}}, grid:{color:'#f3f4f6'} },
                y:{ ticks:{font:{size:11}}, grid:{display:false} } } }
   });
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL: เพิ่มงาน
+// ════════════════════════════════════════════════════════
+function openAddAssignModal() {
+  // Fill category dropdown
+  const cats = _scoreData?.categories || [];
+  const catSel = document.getElementById('new-assign-cat');
+  catSel.innerHTML = '<option value="">— ไม่ระบุ —</option>' +
+    cats.map(c => `<option value="${c.categoryId}">${esc(c.name)} (${c.weight}%)</option>`).join('');
+
+  // Reset fields
+  document.getElementById('new-assign-title').value = '';
+  document.getElementById('new-assign-max').value   = '';
+  document.getElementById('new-assign-due').value   = '';
+  document.getElementById('new-assign-type').value  = 'worksheet';
+  document.getElementById('assign-modal-err').style.display = 'none';
+
+  const m = document.getElementById('modal-assign');
+  m.style.display = 'flex';
+  lucide.createIcons();
+  setTimeout(() => document.getElementById('new-assign-title').focus(), 100);
+}
+
+function closeAssignModal() {
+  document.getElementById('modal-assign').style.display = 'none';
+}
+
+async function submitAddAssign() {
+  const title  = document.getElementById('new-assign-title').value.trim();
+  const maxScore = Number(document.getElementById('new-assign-max').value);
+  const type   = document.getElementById('new-assign-type').value;
+  const catId  = document.getElementById('new-assign-cat').value;
+  const due    = document.getElementById('new-assign-due').value;
+  const errEl  = document.getElementById('assign-modal-err');
+
+  if (!title)       { errEl.textContent='กรุณาระบุชื่องาน';        errEl.style.display=''; return; }
+  if (!maxScore||maxScore<1) { errEl.textContent='กรุณาระบุคะแนนเต็ม'; errEl.style.display=''; return; }
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('assign-modal-submit');
+  btn.disabled = true; btn.textContent = 'กำลังเพิ่ม...';
+
+  const r = await callAPI('createAssignment', {
+    courseSectionId: _sectionId,
+    title, maxScore, type,
+    scoreCategoryId: catId || '',
+    dueDate: due || '',
+    targetSections: [_sectionId],
+  });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i data-lucide="plus"></i> เพิ่มงาน';
+  lucide.createIcons();
+
+  if (!r.ok) { errEl.textContent = r.error || 'เพิ่มไม่ได้'; errEl.style.display=''; return; }
+
+  showToast(`เพิ่มงาน "${title}" แล้ว`, 'ok');
+  closeAssignModal();
+  await loadScores(); // reload
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL: เพิ่มหมวดคะแนน
+// ════════════════════════════════════════════════════════
+function openAddCatModal() {
+  document.getElementById('new-cat-name').value   = '';
+  document.getElementById('new-cat-weight').value = '';
+  document.getElementById('cat-modal-err').style.display = 'none';
+
+  const m = document.getElementById('modal-cat');
+  m.style.display = 'flex';
+  lucide.createIcons();
+  setTimeout(() => document.getElementById('new-cat-name').focus(), 100);
+}
+
+function closeCatModal() {
+  document.getElementById('modal-cat').style.display = 'none';
+}
+
+async function submitAddCat() {
+  const name   = document.getElementById('new-cat-name').value.trim();
+  const weight = Number(document.getElementById('new-cat-weight').value);
+  const errEl  = document.getElementById('cat-modal-err');
+
+  if (!name)         { errEl.textContent='กรุณาระบุชื่อหมวด'; errEl.style.display=''; return; }
+  if (!weight||weight<1||weight>100) { errEl.textContent='น้ำหนัก 1–100%'; errEl.style.display=''; return; }
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('cat-modal-submit');
+  btn.disabled = true; btn.textContent = 'กำลังเพิ่ม...';
+
+  const r = await callAPI('saveScoreCategory', { courseSectionId: _sectionId, name, weight });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i data-lucide="plus"></i> เพิ่มหมวด';
+  lucide.createIcons();
+
+  if (!r.ok) { errEl.textContent = r.error || 'เพิ่มไม่ได้'; errEl.style.display=''; return; }
+
+  showToast(`เพิ่มหมวด "${name}" แล้ว`, 'ok');
+  closeCatModal();
+  await loadScores();
 }
 </script>
 </body>

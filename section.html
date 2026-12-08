@@ -328,7 +328,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       </div>
 
       <!-- Summary counts (shown when roster loaded) -->
-      <div id="att-count-bar" style="display:none;padding:10px 16px;background:var(--surface2);border-top:1px solid var(--border);font-size:12px;display:flex;gap:14px;flex-wrap:wrap">
+      <div id="att-count-bar" style="display:none;padding:10px 16px;background:var(--surface2);border-top:1px solid var(--border);font-size:12px;gap:14px;flex-wrap:wrap">
         <span>มา: <strong id="cnt-present" style="color:var(--primary)">0</strong></span>
         <span>ขาด: <strong id="cnt-absent" style="color:var(--error)">0</strong></span>
         <span>ลา: <strong id="cnt-leave" style="color:var(--info)">0</strong></span>
@@ -514,6 +514,7 @@ let _currentTab   = 'overview';
 let _scoreData    = null;   // { students, assignments, scoreMap, categories, gradeScheme }
 let _attData      = null;   // { sessions, records, students }
 let _attRoster    = null;   // current-day roster for checking
+let _attRosterDate= '';     // date currently loaded in roster
 let _attChanges   = {};     // studentId → status
 let _attDateISO   = '';
 let _attSessionId = null;
@@ -592,11 +593,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Set today's date on the date picker
   const today = todayISO();
   document.getElementById('att-date-pick').value = today;
+  _attDateISO = today;
 
   lucide.createIcons();
 
   // Load both in parallel
   await Promise.all([loadScores(), loadAttendance()]);
+
+  // Pre-load today's roster so attendance tab is ready immediately
+  onDateChange(today);
 });
 
 // ════════════════════════════════════════════════════════
@@ -609,6 +614,10 @@ function switchTab(tab) {
     document.getElementById('pane-'+t).classList.toggle('active', t===tab);
   });
   if (tab==='stats') renderAllCharts();
+  // Auto-load today's roster when switching to attendance tab
+  if (tab==='attendance' && _attDateISO && _attRosterDate !== _attDateISO) {
+    onDateChange(_attDateISO);
+  }
 }
 
 function goBack() {
@@ -621,7 +630,12 @@ function goBack() {
 // ════════════════════════════════════════════════════════
 async function loadScores() {
   const r = await callAPI('getScorebook', { courseSectionId: _sectionId });
-  if (!r.ok) { showToast('โหลดคะแนนไม่ได้','err'); return; }
+  if (!r || !r.ok) {
+    showToast('โหลดคะแนนไม่ได้: '+(r?.error||''),'err');
+    document.getElementById('score-assign-select').innerHTML =
+      `<span style="color:var(--error);font-size:13px">โหลดไม่ได้ — ${r?.error||'ตรวจสอบสิทธิ์'}</span>`;
+    return;
+  }
   _scoreData = r;
   _dirtyScores = {};
   buildStudentTotals();
@@ -807,10 +821,11 @@ function renderOverviewCards() {
 // ATTENDANCE CHECK (inline)
 // ════════════════════════════════════════════════════════
 async function onDateChange(iso) {
-  _attDateISO  = iso;
-  _attChanges  = {};
-  _attRoster   = null;
-  _attSessionId= null;
+  _attDateISO   = iso;
+  _attChanges   = {};
+  _attRoster    = null;
+  _attRosterDate= '';
+  _attSessionId = null;
 
   document.getElementById('att-toolbar').style.display='none';
   document.getElementById('att-count-bar').style.display='none';
@@ -821,8 +836,9 @@ async function onDateChange(iso) {
   const r = await callAPI('getAttendanceRoster', { courseSectionId:_sectionId, date:iso });
   if (!r.ok) { showToast('โหลดไม่ได้','err'); return; }
 
-  _attRoster    = r.students||r.roster||[];
-  _attSessionId = r.sessionId||null;
+  _attRoster     = r.students||r.roster||[];
+  _attRosterDate = iso;
+  _attSessionId  = r.sessionId||null;
 
   // Pre-fill changes from existing session
   _attRoster.forEach(s => { if(s.status) _attChanges[s.studentId]=s.status; });
@@ -837,22 +853,30 @@ async function onDateChange(iso) {
 
 function renderAttRoster() {
   if (!_attRoster) return;
+
+  if (_attRoster.length === 0) {
+    document.getElementById('att-roster-wrap').innerHTML =
+      `<div class="empty-state" style="padding:32px"><i data-lucide="users"></i><p>ไม่พบนักเรียนในห้องนี้<br><small style="color:var(--text-dim)">กรุณาเพิ่มนักเรียนในระบบก่อน</small></p></div>`;
+    lucide.createIcons();
+    return;
+  }
+
   const rows = _attRoster.map(s => {
-    const cur = _attChanges[s.studentId]||'';
-    const btn = (st,lbl) =>
+    const cur = _attChanges[s.studentId] || '';
+    const btn = (st, lbl) =>
       `<button class="status-btn ${st}${cur===st?' active':''}" onclick="setStatus('${s.studentId}','${st}',this)">${lbl}</button>`;
     return `<tr>
       <td class="stu-num">${esc(s.studentNumber)}</td>
       <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
       <td><div class="status-btns">
-        ${btn('present','มา')}${btn('absent','ขาด')}${btn('late','สาย')}${btn('leave','ลา')}
+        ${btn('present','✓ มา')}${btn('absent','✗ ขาด')}${btn('late','⏰ สาย')}${btn('leave','📋 ลา')}
       </div></td>
     </tr>`;
   }).join('');
 
   document.getElementById('att-roster-wrap').innerHTML =
     `<div style="overflow-x:auto"><table class="att-roster-table">
-      <thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>สถานะ</th></tr></thead>
+      <thead><tr><th style="width:52px">เลขที่</th><th>ชื่อ-สกุล</th><th>สถานะ</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
 }

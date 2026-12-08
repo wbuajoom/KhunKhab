@@ -497,35 +497,13 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       </div>
       <div style="position:relative">
         <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">กำหนดส่ง <span style="font-weight:400;opacity:.6">(ไม่บังคับ)</span></label>
-        <div id="due-picker-wrap" style="position:relative">
+        <div id="due-picker-wrap">
           <button type="button" id="due-picker-btn" onclick="toggleDuePicker()"
             style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none;background:#fff;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;color:var(--text-muted)">
             <i data-lucide="calendar" style="width:14px;height:14px;flex-shrink:0"></i>
             <span id="due-picker-display">— ไม่ระบุ —</span>
           </button>
           <input type="hidden" id="new-assign-due">
-          <!-- Custom calendar dropdown -->
-          <div id="due-cal" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid var(--border2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:2000;overflow:hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface2)">
-              <button type="button" onclick="calNav(-1)" style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text-muted);display:flex"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
-              <span id="cal-month-label" style="font-size:13px;font-weight:700"></span>
-              <button type="button" onclick="calNav(1)"  style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text-muted);display:flex"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);padding:4px 6px 2px">
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">อา</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">จ</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">อ</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">พ</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">พฤ</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">ศ</div>
-              <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">ส</div>
-            </div>
-            <div id="cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 6px 8px;gap:2px"></div>
-            <div style="padding:8px 10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-              <button type="button" onclick="clearDuePicker()" style="font-size:11px;color:var(--text-muted);background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">ล้างค่า</button>
-              <button type="button" onclick="setDueToday()" style="font-size:11px;color:var(--primary);font-weight:700;background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">วันนี้</button>
-            </div>
-          </div>
         </div>
       </div>
       <div id="assign-modal-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
@@ -654,6 +632,29 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 <!-- Toast -->
 <div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- Custom calendar — fixed to viewport, outside any overflow:hidden container -->
+<div id="due-cal" style="display:none;position:fixed;background:#fff;border:1.5px solid var(--border2);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:3000;overflow:hidden;width:280px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface2)">
+    <button type="button" onclick="calNav(-1)" style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text-muted);display:flex"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
+    <span id="cal-month-label" style="font-size:13px;font-weight:700"></span>
+    <button type="button" onclick="calNav(1)"  style="background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text-muted);display:flex"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);padding:6px 8px 2px;gap:1px">
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">อา</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">จ</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">อ</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">พ</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">พฤ</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">ศ</div>
+    <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-dim);padding:4px 0">ส</div>
+  </div>
+  <div id="cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px 8px;gap:2px"></div>
+  <div style="padding:8px 10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+    <button type="button" onclick="clearDuePicker()" style="font-size:11px;color:var(--text-muted);background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">ล้างค่า</button>
+    <button type="button" onclick="setDueToday()"    style="font-size:11px;color:var(--primary);font-weight:700;background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">วันนี้</button>
+  </div>
+</div>
 
 <script>
 // ════════════════════════════════════════════════════════
@@ -1503,8 +1504,9 @@ const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','ม�
 
 function toggleDuePicker() {
   const cal = document.getElementById('due-cal');
-  if (cal.style.display !== 'none') { cal.style.display = 'none'; return; }
-  // init to current selected or today
+  if (cal.style.display !== 'none') { closeDueCal(); return; }
+
+  // init month view
   const now = new Date();
   if (_calSelected) {
     const [y,m] = _calSelected.split('-').map(Number);
@@ -1513,20 +1515,44 @@ function toggleDuePicker() {
     _calYear = now.getFullYear(); _calMonth = now.getMonth();
   }
   renderCal();
+
+  // position fixed relative to trigger button
+  const btn  = document.getElementById('due-picker-btn');
+  const rect = btn.getBoundingClientRect();
+  const calW = 280;
+  const vw   = window.innerWidth;
+  const vh   = window.innerHeight;
+
+  // prefer below, flip above if not enough room
+  const spaceBelow = vh - rect.bottom;
+  const calH = 300; // approx height
+  let top, left;
+  if (spaceBelow >= calH || spaceBelow >= vh / 2) {
+    top = rect.bottom + 4;
+  } else {
+    top = rect.top - calH - 4;
+  }
+  left = Math.min(rect.left, vw - calW - 8);
+  left = Math.max(8, left);
+
+  cal.style.top  = top  + 'px';
+  cal.style.left = left + 'px';
   cal.style.display = 'block';
   lucide.createIcons();
-  // close on outside click
-  setTimeout(() => document.addEventListener('click', closeDueCalOutside, { once: true, capture: true }), 10);
+
+  setTimeout(() => document.addEventListener('click', closeDueCalOutside, { capture: true }), 10);
+}
+
+function closeDueCal() {
+  document.getElementById('due-cal').style.display = 'none';
+  document.removeEventListener('click', closeDueCalOutside, true);
 }
 
 function closeDueCalOutside(e) {
-  const wrap = document.getElementById('due-picker-wrap');
-  if (wrap && !wrap.contains(e.target)) {
-    document.getElementById('due-cal').style.display = 'none';
-  } else {
-    // re-attach if click was inside
-    setTimeout(() => document.addEventListener('click', closeDueCalOutside, { once: true, capture: true }), 10);
-  }
+  const cal  = document.getElementById('due-cal');
+  const btn  = document.getElementById('due-picker-btn');
+  if (cal.contains(e.target) || btn.contains(e.target)) return; // click inside — keep open
+  closeDueCal();
 }
 
 function calNav(dir) {
@@ -1568,8 +1594,7 @@ function pickDueDay(iso) {
     `${d} ${THAI_MONTHS[m-1]} ${y+543}`;
   document.getElementById('due-picker-display').style.color = 'var(--text)';
   document.getElementById('due-picker-btn').style.borderColor = 'var(--primary)';
-  document.getElementById('due-cal').style.display = 'none';
-  document.removeEventListener('click', closeDueCalOutside, true);
+  closeDueCal();
 }
 
 function clearDuePicker() {
@@ -1578,8 +1603,7 @@ function clearDuePicker() {
   document.getElementById('due-picker-display').textContent = '— ไม่ระบุ —';
   document.getElementById('due-picker-display').style.color = '';
   document.getElementById('due-picker-btn').style.borderColor = 'var(--border2)';
-  document.getElementById('due-cal').style.display = 'none';
-  document.removeEventListener('click', closeDueCalOutside, true);
+  closeDueCal();
 }
 
 function setDueToday() { pickDueDay(todayISO()); }

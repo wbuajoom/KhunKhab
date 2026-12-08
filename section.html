@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คุณคาบ — ห้องเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --bg:#F3F4F6; --surface:#fff; --surface2:#F9FAFB;
+  --border:#E5E7EB; --border2:#D1D5DB;
+  --primary:#059669; --primary-hover:#047857; --primary-light:#ECFDF5;
+  --text:#111827; --text-muted:#6B7280; --text-dim:#9CA3AF;
+  --success:#10B981; --warning:#F59E0B; --error:#EF4444; --info:#3B82F6;
+  --teal-50:#F0FDFA; --teal-100:#CCFBF1; --teal-600:#0D9488; --teal-700:#0F766E;
+  --amber-100:#FEF3C7; --amber-500:#F59E0B; --amber-700:#B45309;
+  --red-50:#FEF2F2; --red-100:#FEE2E2; --red-600:#DC2626;
+  --blue-50:#EFF6FF; --blue-100:#DBEAFE; --blue-600:#2563EB;
+  --slate-50:#F8FAFC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+
+/* ── Topbar ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;gap:10px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.btn-back{background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:6px;border-radius:8px;transition:all .15s}
+.btn-back:hover{background:var(--surface2);color:var(--text)}
+.topbar-info{flex:1;min-width:0}
+.topbar-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-sub{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ── Page tabs ── */
+.page-tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 12px;gap:0;position:sticky;top:56px;z-index:90}
+.page-tabs::-webkit-scrollbar{display:none}
+.page-tab{padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--text-muted);border-bottom:2.5px solid transparent;cursor:pointer;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Noto Sans Thai',sans-serif;display:flex;align-items:center;gap:5px}
+.page-tab i{width:14px;height:14px;flex-shrink:0}
+.page-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.page-tab:hover{color:var(--text)}
+.tab-badge{background:var(--error);color:#fff;border-radius:9999px;font-size:10px;font-weight:700;padding:1px 5px;min-width:16px;text-align:center}
+
+/* ── Container ── */
+.container{max-width:960px;margin:0 auto;padding:16px}
+
+/* ── Stat cards ── */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:600px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon i{width:18px;height:18px}
+.stat-icon.green{background:#D1FAE5;color:#065f46}
+.stat-icon.amber{background:var(--amber-100);color:var(--amber-700)}
+.stat-icon.blue{background:var(--blue-100);color:var(--blue-600)}
+.stat-icon.red{background:var(--red-100);color:var(--red-600)}
+.stat-num{font-size:22px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* ── Section info banner ── */
+.sec-banner{background:linear-gradient(135deg,var(--primary) 0%,var(--teal-600) 100%);border-radius:14px;padding:18px 20px;margin-bottom:16px;color:#fff;display:flex;align-items:center;gap:14px}
+.sec-banner-icon{width:48px;height:48px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-banner-icon i{width:24px;height:24px}
+.sec-banner-name{font-size:20px;font-weight:800;line-height:1.1}
+.sec-banner-sub{font-size:12px;opacity:.85;margin-top:3px}
+
+/* ── Quick action buttons ── */
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.qa-btn{padding:9px 14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;font-size:13px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;display:flex;align-items:center;gap:7px;transition:all .15s;color:var(--text)}
+.qa-btn i{width:15px;height:15px;flex-shrink:0}
+.qa-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.qa-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.qa-btn.primary:hover{background:var(--primary-hover)}
+
+/* ── Card ── */
+.card{background:var(--surface);border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:16px}
+.card-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-header-left{display:flex;align-items:center;gap:8px}
+.card-title{font-size:14px;font-weight:700}
+.card-body{padding:14px 16px}
+.card-body.no-pad{padding:0}
+
+/* ── Recent attendance ── */
+.att-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.att-row:last-child{border-bottom:none}
+.att-date{font-size:12px;color:var(--text-muted);min-width:72px}
+.att-bars{display:flex;gap:3px;flex:1}
+.att-bar{height:6px;border-radius:3px;background:var(--border)}
+.att-bar.present{background:var(--primary)}
+.att-bar.absent{background:var(--error)}
+.att-bar.late{background:var(--amber-500)}
+.att-bar.leave{background:var(--info)}
+.att-counts{font-size:11px;color:var(--text-muted);min-width:90px;text-align:right}
+
+/* ── Assignments table ── */
+.assign-list{}
+.assign-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.assign-item:last-child{border-bottom:none}
+.assign-title{flex:1;font-size:13px;font-weight:600}
+.assign-cat{font-size:11px;color:var(--text-muted)}
+.assign-max{font-size:12px;color:var(--text-dim);white-space:nowrap}
+.assign-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.assign-status.done{background:var(--teal-100);color:var(--teal-700)}
+.assign-status.pending{background:var(--amber-100);color:var(--amber-700)}
+.assign-status.none{background:var(--red-100);color:var(--red-600)}
+
+/* ── Student list ── */
+.stu-table{width:100%;border-collapse:collapse}
+.stu-table th{font-size:11px;font-weight:700;color:var(--text-muted);text-align:left;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--border);letter-spacing:.04em}
+.stu-table td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.stu-table tr:last-child td{border-bottom:none}
+.stu-table tr:hover td{background:var(--slate-50)}
+.stu-num{color:var(--text-muted);font-weight:700;font-size:12px}
+.stu-name{font-weight:600}
+.stu-nick{font-size:12px;color:var(--text-muted)}
+.score-pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:var(--primary-light);color:var(--teal-700)}
+.score-pill.low{background:var(--red-50);color:var(--red-600)}
+.score-pill.mid{background:var(--amber-100);color:var(--amber-700)}
+.score-pill.empty{background:var(--surface2);color:var(--text-dim)}
+
+/* ── Attendance full tab ── */
+.att-full-row{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.att-full-row:last-child{border-bottom:none}
+.att-full-row:hover{background:var(--slate-50)}
+.att-full-date{min-width:90px;font-size:13px;font-weight:600}
+.att-full-topic{flex:1;font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-pct{font-size:12px;font-weight:700}
+.att-pct.high{color:var(--primary)}
+.att-pct.mid{color:var(--amber-500)}
+.att-pct.low{color:var(--error)}
+.att-mini-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;min-width:60px;max-width:100px}
+.att-mini-fill{height:100%;border-radius:2px;background:var(--primary)}
+
+/* ── Score full tab ── */
+.score-assign-wrap{padding:0 16px 12px}
+.score-assign-select{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+.score-assign-btn{padding:6px 12px;border-radius:999px;border:1.5px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text-muted);transition:all .15s;white-space:nowrap}
+.score-assign-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:32px 16px;color:var(--text-muted)}
+.empty-state i{width:40px;height:40px;opacity:.35;margin-bottom:10px}
+.empty-state p{font-size:13px}
+
+/* ── Skeleton ── */
+.sk{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:400% 100%;animation:sk-shine 1.4s ease infinite;border-radius:6px}
+@keyframes sk-shine{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.sk-line{height:14px;margin-bottom:8px}
+.sk-line.sm{height:10px;width:60%}
+.sk-line.lg{height:20px;width:40%}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:#1F2937;color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;animation:toast-in .2s ease;pointer-events:none}
+.toast.ok{background:#059669}
+.toast.err{background:var(--error)}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .sec-banner{flex-direction:column;text-align:center;gap:10px}
+  .quick-actions{justify-content:center}
+}
+
+/* ── Pane visibility ── */
+.pane{display:none}
+.pane.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <button class="btn-back" onclick="goBack()" title="กลับ">
+    <i data-lucide="arrow-left"></i>
+  </button>
+  <div class="topbar-info">
+    <div class="topbar-title" id="topbar-title">...</div>
+    <div class="topbar-sub" id="topbar-sub"></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="qa-btn" onclick="goAtt()" title="เช็กชื่อ" style="padding:7px 10px">
+      <i data-lucide="user-check"></i>
+    </button>
+    <button class="qa-btn" onclick="goScore()" title="สมุดคะแนน" style="padding:7px 10px">
+      <i data-lucide="book-open"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Page tabs -->
+<div class="page-tabs">
+  <button class="page-tab active" id="tab-overview" onclick="switchTab('overview')">
+    <i data-lucide="layout-dashboard"></i> ภาพรวม
+  </button>
+  <button class="page-tab" id="tab-attendance" onclick="switchTab('attendance')">
+    <i data-lucide="user-check"></i> เช็กชื่อ
+  </button>
+  <button class="page-tab" id="tab-scores" onclick="switchTab('scores')">
+    <i data-lucide="book-open"></i> คะแนน
+  </button>
+  <button class="page-tab" id="tab-students" onclick="switchTab('students')">
+    <i data-lucide="users"></i> นักเรียน
+  </button>
+</div>
+
+<!-- Overview pane -->
+<div class="pane active" id="pane-overview">
+  <div class="container">
+    <!-- Section banner -->
+    <div class="sec-banner" id="sec-banner">
+      <div class="sec-banner-icon"><i data-lucide="book"></i></div>
+      <div>
+        <div class="sec-banner-name" id="banner-name">...</div>
+        <div class="sec-banner-sub" id="banner-sub"></div>
+      </div>
+    </div>
+
+    <!-- Stat tiles -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="stat-icon green"><i data-lucide="users"></i></div><div><div class="stat-num sk sk-line lg" style="width:40px"></div><div class="stat-label">นักเรียน</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber"><i data-lucide="user-check"></i></div><div><div class="stat-num sk sk-line lg" style="width:40px"></div><div class="stat-label">เช็กชื่อแล้ว</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue"><i data-lucide="clipboard-list"></i></div><div><div class="stat-num sk sk-line lg" style="width:40px"></div><div class="stat-label">งานทั้งหมด</div></div></div>
+      <div class="stat-card"><div class="stat-icon red"><i data-lucide="alert-circle"></i></div><div><div class="stat-num sk sk-line lg" style="width:40px"></div><div class="stat-label">งานรอตรวจ</div></div></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <button class="qa-btn primary" onclick="goAtt()">
+        <i data-lucide="user-check"></i> เช็กชื่อ
+      </button>
+      <button class="qa-btn" onclick="switchTab('attendance')">
+        <i data-lucide="calendar"></i> ประวัติการเข้าเรียน
+      </button>
+      <button class="qa-btn" onclick="switchTab('scores')">
+        <i data-lucide="bar-chart-2"></i> สมุดคะแนน
+      </button>
+      <button class="qa-btn" onclick="switchTab('students')">
+        <i data-lucide="users"></i> รายชื่อนักเรียน
+      </button>
+      <button class="qa-btn" onclick="goScore()">
+        <i data-lucide="external-link"></i> แก้คะแนน
+      </button>
+    </div>
+
+    <!-- Recent attendance -->
+    <div class="card" id="att-overview-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="calendar" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">การเข้าเรียนล่าสุด</span>
+        </div>
+        <button class="qa-btn" style="padding:5px 10px;font-size:12px" onclick="switchTab('attendance')">ดูทั้งหมด</button>
+      </div>
+      <div class="card-body no-pad" id="att-overview-body">
+        <div class="att-row"><div class="sk sk-line" style="width:200px"></div></div>
+        <div class="att-row"><div class="sk sk-line" style="width:180px"></div></div>
+        <div class="att-row"><div class="sk sk-line" style="width:160px"></div></div>
+      </div>
+    </div>
+
+    <!-- Assignments overview -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="clipboard-list" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">งานและคะแนน</span>
+        </div>
+        <button class="qa-btn" style="padding:5px 10px;font-size:12px" onclick="switchTab('scores')">ดูคะแนน</button>
+      </div>
+      <div class="card-body no-pad" id="assign-overview-body">
+        <div class="assign-item"><div class="sk sk-line" style="flex:1"></div></div>
+        <div class="assign-item"><div class="sk sk-line" style="flex:1"></div></div>
+      </div>
+    </div>
+
+    <!-- Top students -->
+    <div class="card" id="top-stu-card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="award" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">คะแนนรวมนักเรียน (Top 5)</span>
+        </div>
+        <button class="qa-btn" style="padding:5px 10px;font-size:12px" onclick="switchTab('students')">ดูทั้งหมด</button>
+      </div>
+      <div class="card-body no-pad" id="top-stu-body">
+        <div class="att-row"><div class="sk sk-line" style="width:200px"></div></div>
+        <div class="att-row"><div class="sk sk-line" style="width:180px"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attendance pane -->
+<div class="pane" id="pane-attendance">
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="calendar" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">ประวัติการเช็กชื่อ</span>
+        </div>
+        <button class="qa-btn primary" onclick="goAtt()" style="padding:7px 12px;font-size:12px">
+          <i data-lucide="plus"></i> เช็กชื่อวันนี้
+        </button>
+      </div>
+
+      <!-- Attendance summary stats -->
+      <div id="att-summary" style="padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:none">
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><span style="font-size:11px;color:var(--text-muted)">จำนวนครั้ง</span><div style="font-size:18px;font-weight:800" id="att-s-total">-</div></div>
+          <div><span style="font-size:11px;color:var(--text-muted)">เฉลี่ยมา</span><div style="font-size:18px;font-weight:800;color:var(--primary)" id="att-s-pct">-</div></div>
+          <div><span style="font-size:11px;color:var(--text-muted)">ขาดมาก (3+ ครั้ง)</span><div style="font-size:18px;font-weight:800;color:var(--error)" id="att-s-warn">-</div></div>
+        </div>
+      </div>
+
+      <div class="card-body no-pad" id="att-pane-body">
+        <div style="padding:16px;text-align:center;color:var(--text-dim)">กำลังโหลด...</div>
+      </div>
+    </div>
+
+    <!-- Per-student attendance table -->
+    <div class="card" id="att-stu-card" style="display:none">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="users" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">สรุปรายนักเรียน</span>
+        </div>
+      </div>
+      <div class="card-body no-pad">
+        <div style="overflow-x:auto">
+          <table class="stu-table" id="att-stu-table">
+            <thead><tr>
+              <th>เลขที่</th>
+              <th>ชื่อ-สกุล</th>
+              <th style="text-align:center">มา</th>
+              <th style="text-align:center">ขาด</th>
+              <th style="text-align:center">ลา</th>
+              <th style="text-align:center">สาย</th>
+              <th style="text-align:center">%มา</th>
+            </tr></thead>
+            <tbody id="att-stu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scores pane -->
+<div class="pane" id="pane-scores">
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="book-open" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">คะแนน</span>
+        </div>
+        <button class="qa-btn primary" onclick="goScore()" style="padding:7px 12px;font-size:12px">
+          <i data-lucide="edit-3"></i> แก้ไขคะแนน
+        </button>
+      </div>
+      <!-- Assignment selector -->
+      <div class="score-assign-select" id="score-assign-select">
+        <div class="sk sk-line" style="width:80px;height:28px"></div>
+        <div class="sk sk-line" style="width:100px;height:28px"></div>
+      </div>
+      <div class="card-body no-pad">
+        <div style="overflow-x:auto">
+          <table class="stu-table" id="score-table">
+            <thead id="score-thead"></thead>
+            <tbody id="score-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category weights -->
+    <div class="card" id="cat-card" style="display:none">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">น้ำหนักคะแนน</span>
+        </div>
+      </div>
+      <div class="card-body no-pad" id="cat-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Students pane -->
+<div class="pane" id="pane-students">
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <i data-lucide="users" style="width:16px;height:16px;color:var(--primary)"></i>
+          <span class="card-title">รายชื่อนักเรียน</span>
+          <span id="stu-count-badge" style="font-size:11px;background:var(--primary-light);color:var(--primary);border-radius:999px;padding:2px 8px;font-weight:700">-</span>
+        </div>
+      </div>
+      <!-- Search -->
+      <div style="padding:10px 16px;border-bottom:1px solid var(--border)">
+        <input type="text" id="stu-search" placeholder="ค้นหาชื่อ / เลขที่..." oninput="filterStudents(this.value)"
+          style="width:100%;padding:8px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none">
+      </div>
+      <div class="card-body no-pad">
+        <div style="overflow-x:auto">
+          <table class="stu-table">
+            <thead><tr>
+              <th>เลขที่</th>
+              <th>ชื่อ-สกุล</th>
+              <th>ชื่อเล่น</th>
+              <th style="text-align:right">คะแนนรวม</th>
+            </tr></thead>
+            <tbody id="stu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+
+// ── State ────────────────────────────────────────────────────
+let _sectionId = new URLSearchParams(location.search).get('sectionId') || '';
+let _from      = new URLSearchParams(location.search).get('from') || '';
+let _sectionData = null;    // { students, assignments, scoreMap, categories, gradeScheme }
+let _attData     = null;    // { sessions, records, students }
+let _currentTab  = 'overview';
+let _scoreAssignId = '__all__';
+let _allStudents = [];      // sorted roster
+
+// ── Auth ─────────────────────────────────────────────────────
+function getToken() { return localStorage.getItem('kk_token') || ''; }
+
+async function callAPI(action, extra = {}) {
+  const token = getToken();
+  if (!token) { showToast('กรุณาเข้าสู่ระบบ', 'err'); return { ok: false, error: 'no token' }; }
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action, token, ...extra })
+    });
+    return await r.json();
+  } catch(e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const w = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  w.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Escape ────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Tab switch ────────────────────────────────────────────────
+function switchTab(tab) {
+  _currentTab = tab;
+  ['overview','attendance','scores','students'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('pane-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab === 'attendance' && !_attData)   loadAttendance();
+  if (tab === 'scores'     && !_sectionData) loadScores();
+  if (tab === 'students'   && !_sectionData) loadScores();
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function goBack() {
+  if (_from) { location.href = _from; return; }
+  const ref = document.referrer;
+  if (ref && ref.includes('dashboard')) { history.back(); return; }
+  location.href = 'dashboard.html';
+}
+function goAtt()   { location.href = `attendance.html?sectionId=${_sectionId}`; }
+function goScore() { location.href = `scorebook.html?sectionId=${_sectionId}`; }
+
+// ── Helpers ───────────────────────────────────────────────────
+function getSectionInfo() {
+  const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+  const sections = bs.sections || (bs.data && bs.data.sections) || bs.mySections || [];
+  const subjects  = bs.subjects  || (bs.data && bs.data.subjects) || [];
+  const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
+  const sec = sections.find(s => s.courseSectionId === _sectionId || s.sectionId === _sectionId);
+  if (!sec) return null;
+  const sub = subMap[sec.subjectId] || {};
+  return {
+    sectionName: sec.sectionName || '',
+    subjectName: sub.subjectName || '',
+    subjectCode: sub.subjectCode || '',
+    fullLabel: [sub.subjectCode, sub.subjectName].filter(Boolean).join(' '),
+  };
+}
+
+function thDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''));
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return `${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function thDay(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso + 'T00:00:00');
+  const days = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+  return days[d.getDay()] + ' ' + thDate(iso);
+}
+
+function pctColor(pct) {
+  if (pct >= 80) return 'high';
+  if (pct >= 60) return 'mid';
+  return 'low';
+}
+
+function scorePillClass(score, max) {
+  if (score === '' || score === null || score === undefined) return 'empty';
+  const pct = max > 0 ? (Number(score) / max * 100) : 0;
+  if (pct >= 70) return '';
+  if (pct >= 50) return 'mid';
+  return 'low';
+}
+
+// ── Init ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!_sectionId) { showToast('ไม่พบห้องเรียน', 'err'); return; }
+
+  // Set title from bootstrap cache
+  const info = getSectionInfo();
+  if (info) {
+    document.getElementById('topbar-title').textContent = info.subjectName || info.sectionName;
+    document.getElementById('topbar-sub').textContent   = info.sectionName || '';
+    document.getElementById('banner-name').textContent  = info.subjectName || info.sectionName;
+    document.getElementById('banner-sub').textContent   = [info.subjectCode, info.sectionName].filter(Boolean).join(' · ');
+    document.title = `คุณคาบ — ${info.subjectName || info.sectionName}`;
+  }
+
+  lucide.createIcons();
+
+  // Load section stats from bootstrap
+  const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+  const stats = (bs.sectionStats || {})[_sectionId] || {};
+  renderStatTiles(stats);
+
+  // Always load scorebook data for overview
+  await loadScores();
+
+  // Also load attendance for overview
+  await loadAttendance();
+});
+
+// ── Load scores ───────────────────────────────────────────────
+async function loadScores() {
+  const r = await callAPI('getScorebook', { courseSectionId: _sectionId });
+  if (!r.ok) { showToast('โหลดคะแนนไม่ได้: ' + (r.error||''), 'err'); return; }
+  _sectionData = r;
+  _allStudents = r.students || [];
+
+  // Update stat tiles with real data
+  const stats = buildStatsFromData(r);
+  renderStatTiles(stats);
+
+  // Render overview cards
+  renderAssignOverview();
+  renderTopStudents();
+  renderStudentPane();
+  renderScorePane();
+  renderCatCard();
+
+  lucide.createIcons();
+}
+
+// ── Load attendance ───────────────────────────────────────────
+async function loadAttendance() {
+  const r = await callAPI('getAttendanceHistory', { courseSectionId: _sectionId });
+  if (!r.ok) { return; }
+  _attData = r;
+  renderAttOverview();
+  renderAttPane();
+  renderAttStudentTable();
+  lucide.createIcons();
+}
+
+// ── Build stats from loaded data ──────────────────────────────
+function buildStatsFromData(d) {
+  const students    = d.students || [];
+  const assignments = d.assignments || [];
+  const scoreMap    = d.scoreMap || {};
+  let pendingCount  = 0;
+  assignments.forEach(a => {
+    const missing = students.filter(s => {
+      const v = scoreMap[a.assignmentId + '_' + s.studentId];
+      return v === undefined || v === '' || v === null;
+    }).length;
+    if (missing > 0) pendingCount++;
+  });
+  return {
+    studentCount: students.length,
+    assignmentCount: assignments.length,
+    pendingAssignments: pendingCount,
+    sessionCount: 0, // will be updated after att load
+  };
+}
+
+// ── Render stat tiles ─────────────────────────────────────────
+function renderStatTiles(stats) {
+  const attSessions = _attData ? (_attData.sessions || []).length : (stats.sessionCount || '-');
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon green"><i data-lucide="users"></i></div>
+      <div>
+        <div class="stat-num">${stats.studentCount ?? '-'}</div>
+        <div class="stat-label">นักเรียน</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><i data-lucide="calendar"></i></div>
+      <div>
+        <div class="stat-num">${attSessions}</div>
+        <div class="stat-label">ครั้งเรียน</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i data-lucide="clipboard-list"></i></div>
+      <div>
+        <div class="stat-num">${stats.assignmentCount ?? '-'}</div>
+        <div class="stat-label">งานทั้งหมด</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red"><i data-lucide="alert-circle"></i></div>
+      <div>
+        <div class="stat-num">${stats.pendingAssignments ?? '-'}</div>
+        <div class="stat-label">งานรอตรวจ</div>
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+
+// ── Render attendance overview (last 5) ───────────────────────
+function renderAttOverview() {
+  if (!_attData) return;
+  const sessions = [...(_attData.sessions || [])].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const records  = _attData.records || [];
+  const students = _attData.students || [];
+  const total    = students.length || 1;
+
+  if (!sessions.length) {
+    document.getElementById('att-overview-body').innerHTML =
+      `<div class="empty-state"><p>ยังไม่มีการเช็กชื่อ</p></div>`;
+    return;
+  }
+
+  document.getElementById('att-overview-body').innerHTML = sessions.map(sess => {
+    const recs = records.filter(r => r.sessionId === sess.sessionId);
+    const present = recs.filter(r => r.status === 'present').length;
+    const absent  = recs.filter(r => r.status === 'absent').length;
+    const late    = recs.filter(r => r.status === 'late').length;
+    const leave   = recs.filter(r => r.status === 'leave').length;
+    const pct = Math.round(present / total * 100);
+    return `<div class="att-row">
+      <div class="att-date">${thDay(sess.date)}</div>
+      <div>
+        <div class="att-mini-bar"><div class="att-mini-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="att-counts">${present}/${total} <span class="att-pct ${pctColor(pct)}">${pct}%</span></div>
+    </div>`;
+  }).join('');
+
+  // Update session count in stats
+  if (_sectionData) {
+    const stats = buildStatsFromData(_sectionData);
+    stats.sessionCount = (_attData.sessions||[]).length;
+    renderStatTiles(stats);
+  }
+}
+
+// ── Render attendance full pane ───────────────────────────────
+function renderAttPane() {
+  if (!_attData) return;
+  const sessions = [...(_attData.sessions || [])].sort((a,b) => b.date.localeCompare(a.date));
+  const records  = _attData.records || [];
+  const students = _attData.students || [];
+  const total    = students.length || 1;
+
+  if (!sessions.length) {
+    document.getElementById('att-pane-body').innerHTML =
+      `<div class="empty-state"><i data-lucide="calendar"></i><p>ยังไม่มีการเช็กชื่อ<br><span style="font-size:12px">กด "เช็กชื่อวันนี้" เพื่อเริ่ม</span></p></div>`;
+    lucide.createIcons();
+    return;
+  }
+
+  // Summary stats
+  let totalPresent = 0, totalRec = 0;
+  const absMap = {}; // studentId → absent count
+  students.forEach(s => { absMap[s.studentId] = 0; });
+  records.forEach(r => {
+    if (r.status === 'present') totalPresent++;
+    if (r.status === 'absent') absMap[r.studentId] = (absMap[r.studentId]||0) + 1;
+    totalRec++;
+  });
+  const avgPct = sessions.length > 0 ? Math.round(totalPresent / (sessions.length * total) * 100) : 0;
+  const warnCount = Object.values(absMap).filter(v => v >= 3).length;
+
+  document.getElementById('att-summary').style.display = '';
+  document.getElementById('att-s-total').textContent = sessions.length + ' ครั้ง';
+  document.getElementById('att-s-pct').textContent   = avgPct + '%';
+  document.getElementById('att-s-warn').textContent  = warnCount + ' คน';
+
+  document.getElementById('att-pane-body').innerHTML = sessions.map(sess => {
+    const recs    = records.filter(r => r.sessionId === sess.sessionId);
+    const present = recs.filter(r => r.status === 'present').length;
+    const pct     = Math.round(present / total * 100);
+    return `<div class="att-full-row" onclick="goAttSession('${sess.sessionId}','${sess.date}')">
+      <div class="att-full-date">${thDay(sess.date)}</div>
+      <div class="att-full-topic">${esc(sess.topic||'')}</div>
+      <div>
+        <div class="att-mini-bar"><div class="att-mini-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="att-pct ${pctColor(pct)}" style="min-width:40px;text-align:right">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('att-stu-card').style.display = '';
+}
+
+function renderAttStudentTable() {
+  if (!_attData) return;
+  const sessions = _attData.sessions || [];
+  const records  = _attData.records  || [];
+  const students = [...(_attData.students || [])];
+
+  const countMap = {};
+  students.forEach(s => {
+    countMap[s.studentId] = { present:0, absent:0, late:0, leave:0 };
+  });
+  records.forEach(r => {
+    if (!countMap[r.studentId]) return;
+    const st = r.status;
+    if (countMap[r.studentId][st] !== undefined) countMap[r.studentId][st]++;
+  });
+
+  const n = sessions.length || 1;
+  document.getElementById('att-stu-tbody').innerHTML = students.map(s => {
+    const c   = countMap[s.studentId] || {};
+    const pct = Math.round((c.present||0) / n * 100);
+    return `<tr>
+      <td class="stu-num">${esc(s.studentNumber)}</td>
+      <td class="stu-name">${esc(s.firstName)} ${esc(s.lastName)}</td>
+      <td style="text-align:center;color:var(--primary);font-weight:700">${c.present||0}</td>
+      <td style="text-align:center;color:var(--error);font-weight:700">${c.absent||0}</td>
+      <td style="text-align:center;color:var(--info)">${c.leave||0}</td>
+      <td style="text-align:center;color:var(--amber-500)">${c.late||0}</td>
+      <td style="text-align:center"><span class="att-pct ${pctColor(pct)}">${pct}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function goAttSession(sessionId, date) {
+  location.href = `attendance.html?sectionId=${_sectionId}&date=${date}`;
+}
+
+// ── Render assignment overview ────────────────────────────────
+function renderAssignOverview() {
+  if (!_sectionData) return;
+  const assignments = _sectionData.assignments || [];
+  const scoreMap    = _sectionData.scoreMap || {};
+  const students    = _sectionData.students || [];
+  const catMap      = {};
+  (_sectionData.categories||[]).forEach(c => catMap[c.categoryId] = c);
+
+  if (!assignments.length) {
+    document.getElementById('assign-overview-body').innerHTML =
+      `<div class="empty-state"><p>ยังไม่มีงาน</p></div>`;
+    return;
+  }
+
+  document.getElementById('assign-overview-body').innerHTML = assignments.map(a => {
+    const scored  = students.filter(s => scoreMap[a.assignmentId + '_' + s.studentId] !== undefined && scoreMap[a.assignmentId + '_' + s.studentId] !== '').length;
+    const missing = students.length - scored;
+    const cat     = catMap[a.scoreCategoryId] || {};
+    let statusClass = 'done', statusLabel = `ตรวจแล้ว ${scored}/${students.length}`;
+    if (missing > 0 && scored === 0) { statusClass = 'none'; statusLabel = 'ยังไม่ตรวจ'; }
+    else if (missing > 0) { statusClass = 'pending'; statusLabel = `รอ ${missing} คน`; }
+
+    return `<div class="assign-item">
+      <div>
+        <div class="assign-title">${esc(a.title)}</div>
+        ${cat.name ? `<div class="assign-cat">${esc(cat.name)}</div>` : ''}
+      </div>
+      <div class="assign-max">/${a.maxScore}</div>
+      <span class="assign-status ${statusClass}">${statusLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Render top 5 students ─────────────────────────────────────
+function renderTopStudents() {
+  if (!_sectionData) return;
+  const students    = _sectionData.students || [];
+  const assignments = _sectionData.assignments || [];
+  const scoreMap    = _sectionData.scoreMap || {};
+  const totalMax    = assignments.reduce((s, a) => s + Number(a.maxScore||0), 0);
+
+  if (!assignments.length || !students.length) {
+    document.getElementById('top-stu-body').innerHTML =
+      `<div class="empty-state"><p>ยังไม่มีข้อมูลคะแนน</p></div>`;
+    return;
+  }
+
+  const stuScores = students.map(s => {
+    const total = assignments.reduce((sum, a) => {
+      const v = scoreMap[a.assignmentId + '_' + s.studentId];
+      return sum + (v !== undefined && v !== '' ? Number(v) : 0);
+    }, 0);
+    return { ...s, total };
+  }).sort((a,b) => b.total - a.total);
+
+  document.getElementById('top-stu-body').innerHTML = stuScores.slice(0,5).map((s,i) => {
+    const pct = totalMax > 0 ? Math.round(s.total / totalMax * 100) : 0;
+    return `<div class="att-row">
+      <div style="font-size:14px;font-weight:800;color:${i===0?'#F59E0B':i<3?'var(--text-muted)':'var(--border2)'};min-width:24px">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${esc(s.firstName)} ${esc(s.lastName)}</div>
+        <div style="font-size:11px;color:var(--text-muted)">เลขที่ ${esc(s.studentNumber)}</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--primary)">${s.total}</div>
+        <div style="font-size:11px;color:var(--text-muted);text-align:right">${pct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Score pane ────────────────────────────────────────────────
+function renderScorePane() {
+  if (!_sectionData) return;
+  const assignments = _sectionData.assignments || [];
+
+  // Build assignment selector
+  const sel = document.getElementById('score-assign-select');
+  if (!assignments.length) {
+    sel.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน</span>';
+    document.getElementById('score-tbody').innerHTML = '';
+    return;
+  }
+  if (!_scoreAssignId || (_scoreAssignId !== '__all__' && !assignments.find(a => a.assignmentId === _scoreAssignId))) {
+    _scoreAssignId = '__all__';
+  }
+
+  sel.innerHTML =
+    `<button class="score-assign-btn ${_scoreAssignId==='__all__'?'active':''}" onclick="setScoreAssign('__all__')">ทั้งหมด</button>` +
+    assignments.map(a =>
+      `<button class="score-assign-btn ${_scoreAssignId===a.assignmentId?'active':''}" onclick="setScoreAssign('${a.assignmentId}')">
+        ${esc(a.title)} <span style="opacity:.6">/${a.maxScore}</span>
+      </button>`
+    ).join('');
+
+  renderScoreTable();
+}
+
+function setScoreAssign(id) {
+  _scoreAssignId = id;
+  renderScorePane();
+}
+
+function renderScoreTable() {
+  if (!_sectionData) return;
+  const students    = _sectionData.students || [];
+  const assignments = _sectionData.assignments || [];
+  const scoreMap    = _sectionData.scoreMap || {};
+  const catMap      = {};
+  (_sectionData.categories||[]).forEach(c => catMap[c.categoryId] = c);
+
+  const showAssigns = _scoreAssignId === '__all__' ? assignments : assignments.filter(a => a.assignmentId === _scoreAssignId);
+  const totalMax    = showAssigns.reduce((s,a) => s + Number(a.maxScore||0), 0);
+
+  // Header
+  document.getElementById('score-thead').innerHTML = `<tr>
+    <th>เลขที่</th>
+    <th>ชื่อ-สกุล</th>
+    ${showAssigns.map(a => `<th style="text-align:center;white-space:nowrap">${esc(a.title)}<br><span style="font-weight:400;opacity:.6">/${a.maxScore}</span></th>`).join('')}
+    ${showAssigns.length > 1 ? `<th style="text-align:center">รวม<br><span style="font-weight:400;opacity:.6">/${totalMax}</span></th>` : ''}
+  </tr>`;
+
+  // Rows
+  document.getElementById('score-tbody').innerHTML = students.map(s => {
+    const scores = showAssigns.map(a => scoreMap[a.assignmentId + '_' + s.studentId]);
+    const total  = showAssigns.reduce((sum,a) => {
+      const v = scoreMap[a.assignmentId + '_' + s.studentId];
+      return sum + (v !== undefined && v !== '' ? Number(v) : 0);
+    }, 0);
+    const pctClass = totalMax > 0 ? scorePillClass(total, totalMax) : 'empty';
+    return `<tr>
+      <td class="stu-num">${esc(s.studentNumber)}</td>
+      <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
+      ${scores.map((v,i) => {
+        const a = showAssigns[i];
+        const cl = scorePillClass(v, Number(a.maxScore));
+        return `<td style="text-align:center">${v!==undefined&&v!==''
+          ? `<span class="score-pill ${cl}">${v}</span>`
+          : `<span style="color:var(--text-dim);font-size:12px">—</span>`
+        }</td>`;
+      }).join('')}
+      ${showAssigns.length > 1 ? `<td style="text-align:center"><span class="score-pill ${pctClass}">${total}</span></td>` : ''}
+    </tr>`;
+  }).join('');
+}
+
+// ── Category card ─────────────────────────────────────────────
+function renderCatCard() {
+  if (!_sectionData) return;
+  const cats = _sectionData.categories || [];
+  if (!cats.length) { document.getElementById('cat-card').style.display = 'none'; return; }
+  document.getElementById('cat-card').style.display = '';
+  const total = cats.reduce((s,c) => s + Number(c.weight||0), 0);
+  document.getElementById('cat-body').innerHTML = cats.map(c =>
+    `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <div style="flex:1;font-size:13px;font-weight:600">${esc(c.name)}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--primary)">${c.weight}%</div>
+      <div style="width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${total>0?Math.round(c.weight/total*100):0}%;background:var(--primary);border-radius:3px"></div>
+      </div>
+    </div>`
+  ).join('') + (Math.abs(total-100) > 0.1
+    ? `<div style="padding:8px 16px;font-size:12px;color:var(--amber-700);background:var(--amber-100)">⚠ รวมน้ำหนัก ${total}% (ควรเป็น 100%)</div>`
+    : '');
+}
+
+// ── Students pane ─────────────────────────────────────────────
+function renderStudentPane() {
+  if (!_sectionData) return;
+  const students    = _sectionData.students || [];
+  const assignments = _sectionData.assignments || [];
+  const scoreMap    = _sectionData.scoreMap || {};
+  const totalMax    = assignments.reduce((s,a) => s + Number(a.maxScore||0), 0);
+
+  document.getElementById('stu-count-badge').textContent = students.length + ' คน';
+
+  _allStudents = students.map(s => {
+    const total = assignments.reduce((sum,a) => {
+      const v = scoreMap[a.assignmentId + '_' + s.studentId];
+      return sum + (v !== undefined && v !== '' ? Number(v) : 0);
+    }, 0);
+    return { ...s, total };
+  });
+
+  renderStudentRows(_allStudents, totalMax);
+}
+
+function renderStudentRows(list, totalMax) {
+  document.getElementById('stu-tbody').innerHTML = list.map(s => {
+    const pctClass = totalMax > 0 && s.total > 0 ? scorePillClass(s.total, totalMax) : 'empty';
+    const totalDisplay = (totalMax > 0 || s.total > 0)
+      ? `<span class="score-pill ${pctClass}">${s.total}/${totalMax}</span>`
+      : '<span style="color:var(--text-dim);font-size:12px">—</span>';
+    return `<tr>
+      <td class="stu-num">${esc(s.studentNumber)}</td>
+      <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
+      <td class="stu-nick">${esc(s.nickname||'')}</td>
+      <td style="text-align:right">${totalDisplay}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterStudents(q) {
+  if (!_allStudents.length) return;
+  const assignments = (_sectionData?.assignments)||[];
+  const totalMax = assignments.reduce((s,a) => s + Number(a.maxScore||0), 0);
+  if (!q.trim()) { renderStudentRows(_allStudents, totalMax); return; }
+  const kw = q.trim().toLowerCase();
+  const filtered = _allStudents.filter(s =>
+    (s.firstName||'').toLowerCase().includes(kw) ||
+    (s.lastName||'').toLowerCase().includes(kw) ||
+    (s.nickname||'').toLowerCase().includes(kw) ||
+    String(s.studentNumber).includes(kw)
+  );
+  renderStudentRows(filtered, totalMax);
+}
+</script>
+</body>
+</html>

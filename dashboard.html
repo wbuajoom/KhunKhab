@@ -676,10 +676,10 @@ function renderHero() {
     const target = current || next;
     const secId  = target?.courseSectionId || '';
     const attClick  = secId ? `navAtt('${secId}')` : `location.href='attendance.html'`;
-    const scoreClick= secId ? `navScore('${secId}')` : `location.href='scorebook.html'`;
+    const secClick  = secId ? `navSec('${secId}')` : '';
     actions = `<div class="hero-actions">
       <button class="hero-btn hero-btn-primary" onclick="${attClick}">เช็กชื่อ</button>
-      <button class="hero-btn hero-btn-ghost"   onclick="${scoreClick}">คะแนน</button>
+      ${secId ? `<button class="hero-btn hero-btn-ghost" onclick="${secClick}">ห้องเรียน</button>` : ''}
     </div>`;
   }
 
@@ -794,7 +794,7 @@ function renderDay() {
 
     html += `<button class="day-row${isCur?' current':isPast?' past':''}"
       style="border-left:3px solid ${c.dk};background:${isCur?'var(--teal-50)':c.bg}"
-      onclick="navAtt('${e.courseSectionId}')">
+      onclick="navSec('${e.courseSectionId}')">
       <span class="dr-time">${esc(timeLabel)}</span>
       <span class="dr-dot" style="background:${c.dk}"></span>
       <span class="dr-name">${esc(e.subjectName||e.sectionName)}</span>
@@ -856,7 +856,7 @@ function renderWeek() {
         const si=sections.findIndex(s=>s.courseSectionId===e.courseSectionId);
         const c=col(e.courseSectionId,si>=0?si:0);
         html += `<span class="w-chip" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}"
-          onclick="navAtt('${e.courseSectionId}')">${esc(e.subjectCode||e.sectionName)}</span>`;
+          onclick="navSec('${e.courseSectionId}')">${esc(e.subjectCode||e.sectionName)}</span>`;
       });
       html += `</td>`;
     });
@@ -982,7 +982,7 @@ function renderQList() {
     const st    = stats[e.courseSectionId]||{};
     const checked = st.checkedToday;
 
-    html += `<div class="qlist-item${isPast?' ':''}" onclick="navAtt('${e.courseSectionId}')">
+    html += `<div class="qlist-item${isPast?' ':''}" onclick="navSec('${e.courseSectionId}')">
       <div class="qlist-dot" style="background:${c.dk};${isPast?'opacity:.35':''}"></div>
       <div class="qlist-info">
         <div class="qlist-name" style="${isPast?'opacity:.5':''}">${esc(e.subjectName||e.sectionName)}</div>
@@ -991,7 +991,7 @@ function renderQList() {
       ${isHol
         ? `<span style="font-size:11px;color:var(--amber-500);font-weight:600">วันหยุด</span>`
         : checked
-          ? `<span style="font-size:11px;color:var(--teal-600);font-weight:700">เช็กแล้ว</span>`
+          ? `<span style="font-size:11px;color:var(--teal-600);font-weight:700">เช็กแล้ว ✓</span>`
           : `<button class="qlist-btn" onclick="event.stopPropagation();navAtt('${e.courseSectionId}')">เช็กชื่อ</button>`
       }
     </div>`;
@@ -1054,6 +1054,7 @@ document.getElementById('hol-modal').addEventListener('click',e=>{ if(e.target==
 // ════════════════════════════════════════════════════════
 function navAtt(id)   { location.href=`attendance.html?sectionId=${id}`; }
 function navScore(id) { location.href=`scorebook.html?sectionId=${id}`; }
+function navSec(id)   { location.href=`section.html?sectionId=${id}&from=dashboard.html`; }
 
 // ════════════════════════════════════════════════════════
 // START

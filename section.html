@@ -93,10 +93,10 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 .status-btns{display:flex;gap:4px;flex-wrap:wrap}
 .status-btn{padding:4px 10px;border-radius:6px;border:1.5px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:11px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;transition:all .12s;white-space:nowrap;color:var(--text-muted)}
 .status-btn:hover{opacity:.8}
-.status-btn.present.active{background:#D1FAE5;border-color:var(--primary);color:#065f46}
-.status-btn.absent.active{background:var(--red-100);border-color:var(--red-600);color:var(--red-600)}
-.status-btn.late.active{background:var(--amber-100);border-color:var(--amber-500);color:var(--amber-700)}
-.status-btn.leave.active{background:var(--blue-100);border-color:var(--blue-600);color:var(--blue-600)}
+.status-btn.present.active{background:#D1FAE5;border-color:var(--primary);color:#065f46;font-weight:800}
+.status-btn.absent.active{background:var(--red-100);border-color:var(--red-600);color:var(--red-600);font-weight:800}
+.status-btn.late.active{background:var(--amber-100);border-color:var(--amber-500);color:var(--amber-700);font-weight:800}
+.status-btn.leave.active{background:var(--blue-100);border-color:var(--blue-600);color:var(--blue-600);font-weight:800}
 .att-save-bar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:50}
 .att-save-bar.hidden{display:none}
 .att-save-info{font-size:13px;color:var(--text-muted)}
@@ -869,7 +869,7 @@ function renderAttRoster() {
       <td class="stu-num">${esc(s.studentNumber)}</td>
       <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
       <td><div class="status-btns">
-        ${btn('present','✓ มา')}${btn('absent','✗ ขาด')}${btn('late','⏰ สาย')}${btn('leave','📋 ลา')}
+        ${btn('present','มา')}${btn('absent','ขาด')}${btn('late','สาย')}${btn('leave','ลา')}
       </div></td>
     </tr>`;
   }).join('');

@@ -6,7 +6,9 @@
 //       if (action === 'importStudents') return respond(importStudents(body, user));
 //     เป็น
 //       if (action === 'importStudents') return respond(importStudentsV2(body, user));
-//  3. Deploy > Manage deployments > แก้ไข > New version
+//  3. เพิ่มอีกบรรทัดใน doPost (ใต้บรรทัดข้างบน) เพื่อเปิดฟีเจอร์ "เพิ่มทั้งห้อง / สร้างกลุ่มจากห้อง":
+//       if (action === 'getClassrooms' || action === 'addClassroomsToSection' || action === 'createSectionsFromClassrooms') return respond(classroomApi(action, body, user));
+//  4. Deploy > Manage deployments > แก้ไข > Version: New version > Deploy
 //
 // ใช้ฟังก์ชันจาก Code.gs: sheetToObjects, getOrCreateSheet, userHasAccessToSection, SPREADSHEET_ID
 

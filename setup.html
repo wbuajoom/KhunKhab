@@ -74,6 +74,25 @@
   .form-field input:focus, .form-field select:focus { border-color: var(--primary); background: var(--surface); }
   .form-field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer; }
 
+  /* Rooms picker */
+  .room-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; max-height: 300px; overflow-y: auto; }
+  .room-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+  .room-row:last-child { border-bottom: none; }
+  .room-row:hover { background: var(--surface2); }
+  .room-row input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+  .room-row .r-name { font-weight: 600; flex: 1; }
+  .room-row .r-meta { font-size: 12px; color: var(--text-dim); text-align: right; font-variant-numeric: tabular-nums; }
+  .room-row.empty { opacity: .55; cursor: default; }
+  .room-sk { height: 40px; border-bottom: 1px solid var(--border); background: linear-gradient(90deg, var(--surface2) 25%, #eef0f2 50%, var(--surface2) 75%); background-size: 200% 100%; animation: room-shine 1.1s linear infinite; }
+  @keyframes room-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .room-sk { animation: none; } }
+  .room-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: var(--text-muted); }
+  .room-tools button { background: none; border: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+  .room-sum { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--primary-light); color: #065f46; font-size: 13px; line-height: 1.6; }
+  .room-sum.warn { background: #FFFBEB; color: #92400E; }
+  .room-sum.bad { background: #FEF2F2; color: #B91C1C; }
+  .info-hint.tight { margin: -6px 0 12px; }
+
   /* Buttons */
   .btn {
     padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
@@ -289,11 +308,11 @@
       <div class="form-row">
         <div class="form-field">
           <label>วิชา</label>
-          <select id="sec-subject"></select>
+          <select id="sec-subject" onchange="rmPlan()"></select>
         </div>
         <div class="form-field">
           <label>ภาคเรียน</label>
-          <select id="sec-sem"></select>
+          <select id="sec-sem" onchange="rmLoad()"></select>
         </div>
       </div>
       <div class="form-row">
@@ -304,6 +323,15 @@
       </div>
       <button class="btn btn-primary btn-add" onclick="addSection()"><i data-lucide="plus"></i>เพิ่มกลุ่มเรียน</button>
       <div class="item-list" id="sec-list"></div>
+    </div>
+
+    <div class="section-card">
+      <h3><i data-lucide="layout-grid"></i>สร้างกลุ่มเรียนจากห้องเรียน</h3>
+      <p class="info-hint tight">ใช้วิชาและภาคเรียนที่เลือกด้านบน แล้วเลือกห้อง ระบบสร้างกลุ่มเรียนให้ทีละห้องพร้อมใส่รายชื่อนักเรียนและเลขที่ ถ้าวิชานี้มีกลุ่มของห้องนั้นอยู่แล้ว ระบบจะเติมรายชื่อให้กลุ่มเดิมและไม่สร้างซ้ำ</p>
+      <div class="room-tools"><span id="rm-count"></span><button type="button" onclick="rmToggleAll()">เลือกทั้งหมด</button></div>
+      <div class="room-list" id="rm-list"></div>
+      <div class="room-sum" id="rm-sum" role="status" aria-live="polite" style="display:none"></div>
+      <button class="btn btn-primary btn-add" id="rm-confirm" onclick="rmCreate()" disabled><i data-lucide="users"></i>สร้างกลุ่มและใส่รายชื่อ</button>
     </div>
   </div>
 
@@ -456,6 +484,7 @@ function goStep(n) {
       sep.classList.toggle('done', i<n);
     }
   }
+  if (n===3) rmLoad();
   document.getElementById('btn-prev').style.display = n>1 ? '' : 'none';
   document.getElementById('btn-next').style.display = n<TOTAL_STEPS ? '' : 'none';
   lucide.createIcons();
@@ -574,6 +603,121 @@ async function addSection() {
   showToast('เพิ่มกลุ่มเรียนแล้ว','ok'); await loadData(true);
 }
 
+/* ── ROOMS → SECTIONS ── */
+const rm = { cache: {}, year: '', seq: 0, plan: null, busy: false };
+
+async function rawPost(action, extra) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, token, ...extra }) });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch (e) { throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (HTTP ' + res.status + ')'); }
+}
+function rmEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rmSum(kind, html) {
+  const el = document.getElementById('rm-sum');
+  el.className = 'room-sum' + (kind ? ' ' + kind : ''); el.innerHTML = html; el.style.display = html ? '' : 'none';
+}
+function rmYearId() {
+  const sem = setupData.semesters.find(x => x.semesterId === document.getElementById('sec-sem').value);
+  return sem ? (sem.academicYearId || '') : '';
+}
+
+// โหลดห้องของปีการศึกษาที่ภาคเรียนนั้นสังกัด (จำไว้ต่อปี)
+async function rmLoad() {
+  const list = document.getElementById('rm-list'), yearId = rmYearId(), seq = ++rm.seq;
+  rm.plan = null; document.getElementById('rm-confirm').disabled = true;
+  if (!document.getElementById('sec-sem').value) { list.innerHTML = ''; rmSum('warn', 'เพิ่มภาคเรียนก่อน แล้วจึงสร้างกลุ่มจากห้องได้'); return; }
+  rmSum('', '');
+  if (!rm.cache[yearId]) {
+    list.innerHTML = '<div class="room-sk"></div><div class="room-sk"></div><div class="room-sk"></div>';
+    try {
+      const r = await rawPost('getClassrooms', yearId ? { academicYearId: yearId } : {});
+      if (seq !== rm.seq) return;
+      if (!r.ok) throw new Error(r.error || 'โหลดรายชื่อห้องไม่ได้');
+      rm.cache[yearId] = r.classrooms || [];
+    } catch (e) {
+      if (seq !== rm.seq) return;
+      list.innerHTML = ''; document.getElementById('rm-count').textContent = '';
+      rmSum('bad', rmEsc(/unknown|ไม่รู้จัก|not defined/i.test(e.message) ? 'เซิร์ฟเวอร์ยังไม่รองรับคำสั่งนี้ — ต้องอัปเดต Apps Script ก่อน (ดูคู่มือติดตั้ง ImportStudents.gs)' : e.message));
+      return;
+    }
+  }
+  const rooms = rm.cache[yearId];
+  rm.year = yearId;
+  document.getElementById('rm-count').textContent = rooms.length ? rooms.length + ' ห้อง' : '';
+  if (!rooms.length) { list.innerHTML = ''; rmSum('warn', 'ยังไม่มีห้องเรียนในปีการศึกษานี้ — นำเข้ารายชื่อที่มีคอลัมน์ classroom ที่หน้านักเรียนก่อน'); return; }
+  const keep = new Set([...list.querySelectorAll('input:checked')].map(i => i.value));
+  list.innerHTML = rooms.map(c => `
+    <label class="room-row${c.count ? '' : ' empty'}">
+      <input type="checkbox" value="${rmEsc(c.classroomId)}" ${c.count ? '' : 'disabled'} ${keep.has(c.classroomId) ? 'checked' : ''} onchange="rmPlan()">
+      <span class="r-name">${rmEsc(c.displayName)}</span>
+      <span class="r-meta" data-room="${rmEsc(c.classroomId)}">${c.count ? c.count + ' คน' : 'ไม่มีนักเรียน'}</span>
+    </label>`).join('');
+  rmPlan();
+}
+
+function rmIds() { return [...document.querySelectorAll('#rm-list input:checked')].map(i => i.value); }
+function rmToggleAll() {
+  const boxes = [...document.querySelectorAll('#rm-list input:not(:disabled)')];
+  const all = boxes.length && boxes.every(b => b.checked);
+  boxes.forEach(b => { b.checked = !all; });
+  rmPlan();
+}
+
+function rmBody(extra) {
+  return Object.assign({ subjectId: document.getElementById('sec-subject').value, semesterId: document.getElementById('sec-sem').value,
+    academicYearId: rm.year || undefined, classroomIds: rmIds() }, extra);
+}
+
+async function rmPlan() {
+  const ids = rmIds(), seq = ++rm.seq, btn = document.getElementById('rm-confirm');
+  rm.plan = null; btn.disabled = true;
+  const rooms = rm.cache[rm.year] || [];
+  document.querySelectorAll('#rm-list .r-meta').forEach(m => { const c = rooms.find(x => x.classroomId === m.dataset.room); if (c) m.textContent = c.count ? c.count + ' คน' : 'ไม่มีนักเรียน'; });
+  if (!ids.length) { rmSum('', ''); return; }
+  if (!document.getElementById('sec-subject').value) { rmSum('warn', 'เลือกวิชาด้านบนก่อน'); return; }
+  rmSum('', 'กำลังตรวจสอบ...');
+  try {
+    const r = await rawPost('createSectionsFromClassrooms', rmBody({ dryRun: true }));
+    if (seq !== rm.seq) return;
+    if (!r.ok) throw new Error(r.error || 'ตรวจสอบไม่ได้');
+    rm.plan = r;
+    r.rooms.forEach(x => {
+      const m = document.querySelector(`#rm-list .r-meta[data-room="${x.classroomId}"]`); if (!m) return;
+      m.textContent = x.action === 'create' ? `สร้างใหม่ · ${x.toAdd} คน` : x.action === 'existing' ? `มีกลุ่มแล้ว · เพิ่ม ${x.toAdd} คน` : 'ข้าม (ไม่มีสิทธิ์)';
+    });
+    const bits = [];
+    if (r.created) bits.push(`สร้างกลุ่มใหม่ <b>${r.created}</b> กลุ่ม`);
+    if (r.existing) bits.push(`ใช้กลุ่มเดิม ${r.existing} กลุ่ม`);
+    bits.push(`เพิ่มนักเรียน <b>${r.toAdd}</b> คน`);
+    const warn = (r.errors || []).map(rmEsc).join('<br>');
+    const nothing = !r.created && !r.toAdd;
+    rmSum(nothing || warn ? 'warn' : '', nothing ? 'ทุกห้องที่เลือกมีกลุ่มและรายชื่อครบอยู่แล้ว ไม่มีอะไรต้องเพิ่ม' + (warn ? '<br>' + warn : '') : bits.join(' · ') + (warn ? '<br>' + warn : ''));
+    btn.disabled = nothing;
+  } catch (e) {
+    if (seq !== rm.seq) return;
+    rmSum('bad', rmEsc(e.message));
+  }
+}
+
+async function rmCreate() {
+  if (!rm.plan || rm.busy) return;
+  const btn = document.getElementById('rm-confirm');
+  rm.busy = true; btn.disabled = true; btn.textContent = 'กำลังสร้าง...';
+  try {
+    const r = await rawPost('createSectionsFromClassrooms', rmBody({}));
+    if (!r.ok) throw new Error(r.error || 'สร้างไม่ได้');
+    showToast(`สร้าง ${r.created} กลุ่ม เพิ่มนักเรียน ${r.added} คน`, 'ok');
+    document.querySelectorAll('#rm-list input:checked').forEach(i => { i.checked = false; });
+    await loadData(true);
+  } catch (e) {
+    rmSum('bad', rmEsc(e.message) + ' — กดอีกครั้งเพื่อลองใหม่ (ไม่สร้างข้อมูลซ้ำ)');
+  } finally {
+    rm.busy = false; btn.innerHTML = '<i data-lucide="users"></i>สร้างกลุ่มและใส่รายชื่อ'; lucide.createIcons();
+    if (rmIds().length) rmPlan(); else { rmSum('', ''); }
+  }
+}
+
 /* ── TIME SLOTS ── */
 function renderSlots() {
   const list = document.getElementById('slot-list');
@@ -661,6 +805,7 @@ async function delItem(type, id) {
 
 /* ── SELECT POPULATION ── */
 function updateSelects() {
+  const keepSub = document.getElementById('sec-subject').value, keepSem = document.getElementById('sec-sem').value;   // คงค่าที่เลือกไว้หลังโหลดข้อมูลใหม่
   // semester year select
   const semYear = document.getElementById('sem-year');
   semYear.innerHTML = setupData.years.length
@@ -673,6 +818,9 @@ function updateSelects() {
     ? setupData.subjects.map(s=>`<option value="${s.subjectId}">${s.subjectCode} ${s.subjectName}</option>`).join('')
     : '<option value="">— เพิ่มรายวิชาก่อน —</option>';
   updateSecSem();
+  if (keepSub && [...secSub.options].some(o => o.value === keepSub)) secSub.value = keepSub;
+  const secSem = document.getElementById('sec-sem');
+  if (keepSem && [...secSem.options].some(o => o.value === keepSem)) secSem.value = keepSem;
 
   // schedule section select
   const schSec = document.getElementById('sch-section');

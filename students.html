@@ -267,6 +267,7 @@
         </select>
         <button class="btn btn-secondary" onclick="downloadTemplate()"><i data-lucide="download"></i>ไฟล์ตัวอย่าง</button>
       </div>
+      <div id="import-status" style="font-size:12px;color:var(--text-dim);margin-bottom:6px">กำลังตรวจสอบเซิร์ฟเวอร์...</div>
       <div id="import-year" style="font-size:13px;color:var(--text-muted);margin-bottom:12px"></div>
       <div id="import-error" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:8px;background:#FEF2F2;color:var(--error);font-size:13px"></div>
       <div class="import-preview" id="import-preview">
@@ -745,6 +746,35 @@ function clearImport() {
   parsedRows = []; document.getElementById('import-preview').style.display = 'none'; showImportError('');
 }
 
+const IMPORT_BUILD = '2026-12-09.3';
+const IMPORT_CHUNK = 40;
+
+// POST ตรงๆ และอ่านเป็นข้อความก่อน เพื่อให้เห็นสาเหตุจริงเมื่อเซิร์ฟเวอร์ตอบเป็นหน้า error ไม่ใช่ JSON
+async function rawPost(action, extra) {
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action, token, ...extra }) });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch (e) {
+    const snippet = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (HTTP ' + res.status + '): ' + snippet);
+  }
+}
+
+// ส่งรายชื่อว่างเพื่อตรวจว่าเซิร์ฟเวอร์รุ่นไหน — ไม่มีการเขียนข้อมูล
+async function probeImportBackend() {
+  const el = document.getElementById('import-status');
+  const show = (msg, level) => { el.textContent = 'หน้านำเข้า v' + IMPORT_BUILD + '  |  เซิร์ฟเวอร์: ' + msg; el.style.color = level === 'bad' ? 'var(--error)' : level === 'warn' ? '#B45309' : 'var(--text-dim)'; };
+  if (!token) { show('ยังไม่ได้เข้าสู่ระบบ — กลับไปหน้าแรกแล้วเข้าสู่ระบบใหม่', 'bad'); return; }
+  try {
+    const r = await rawPost('importStudents', { students: [] });
+    if (r.ok && r.v === 2) show('พร้อม (รองรับห้องเรียนและเลขที่)');
+    else if (r.ok) show('เวอร์ชันเก่า — นำเข้ารายชื่อได้ แต่ห้องและเลขที่จะยังไม่ถูกบันทึก', 'warn');
+    else if (/unauthorized/i.test(r.error || '')) show('เซสชันหมดอายุ — ออกจากระบบแล้วเข้าสู่ระบบใหม่', 'bad');
+    else if (/unknown action/i.test(r.error || '')) show('ไม่พบฟังก์ชันนำเข้าบนเซิร์ฟเวอร์', 'bad');
+    else show('ตอบกลับว่า ' + (r.error || 'ไม่ทราบสาเหตุ'), 'bad');
+  } catch (e) { show('ติดต่อไม่ได้ — ' + e.message, 'bad'); }
+}
+
 async function confirmImport() {
   const ok = parsedRows.filter(r => !r._errors.length);
   if (!ok.length) { showToast('ไม่มีแถวที่นำเข้าได้', 'err'); return; }
@@ -756,28 +786,56 @@ async function confirmImport() {
     lastName: r.lastname, nickname: r.nickname || '', classroom: r.classroom || '', studentNumber: r.number || ''
   }));
   const btn = document.getElementById('import-confirm-btn');
-  btn.disabled = true; btn.innerHTML = 'กำลังนำเข้า...';
-  let r;
-  try { r = await callAPI('importStudents', { students, courseSectionId: sectionId }); }
-  catch (e) { console.error('importStudents failed', e); r = { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + e.message + ') ลองใหม่อีกครั้ง' }; }
-  btn.disabled = false; btn.innerHTML = '<i data-lucide="save"></i>นำเข้า'; lucide.createIcons();
-  if (!r.ok) { showImportError(r.error || 'นำเข้าไม่ได้'); showToast(r.error || 'นำเข้าไม่ได้', 'err'); return; }
-  const bits = [`เพิ่มใหม่ ${r.added || 0} คน`];
-  if (r.updated) bits.push(`มีอยู่แล้ว ${r.updated}`);
-  const oldBackend = r.enrolled === undefined && students.some(x => x.classroom);
-  if (r.enrolled !== undefined) {
-    if (r.enrolled || r.enrollmentUpdated) bits.push(`จัดเข้าห้อง ${(r.enrolled||0) + (r.enrollmentUpdated||0)} คน`);
-    if (r.classroomsCreated) bits.push(`สร้างห้องใหม่ ${r.classroomsCreated} ห้อง`);
-  } else if (oldBackend) {
-    showImportError('เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า: บันทึกรายชื่อแล้ว แต่ห้องและเลขที่ยังไม่ถูกบันทึก (ต้องอัปเดต Apps Script แล้ว Deploy ใหม่)');
+  btn.disabled = true; showImportError('');
+
+  // ส่งทีละชุดเล็กๆ: เห็นความคืบหน้า และถ้าล้มกลางทางก็รู้ว่าสำเร็จไปแล้วกี่คน (กดซ้ำได้ ไม่สร้างข้อมูลซ้ำ)
+  const total = { added: 0, existing: 0, enrolled: 0, enrollmentUpdated: 0, classroomsCreated: 0, skipped: 0, errors: [], v2: false };
+  let done = 0, failure = '';
+  for (let i = 0; i < students.length; i += IMPORT_CHUNK) {
+    btn.textContent = `กำลังนำเข้า ${done}/${students.length}`;
+    let r;
+    try { r = await rawPost('importStudents', { students: students.slice(i, i + IMPORT_CHUNK), courseSectionId: sectionId }); }
+    catch (e) { console.error('importStudents failed', e); failure = e.message; break; }
+    if (!r.ok) { failure = r.error || 'นำเข้าไม่ได้'; break; }
+    total.added += r.added || 0;
+    total.existing += (r.existing !== undefined ? r.existing : r.updated) || 0;
+    total.enrolled += r.enrolled || 0; total.enrollmentUpdated += r.enrollmentUpdated || 0;
+    total.classroomsCreated += r.classroomsCreated || 0; total.skipped += r.skipped || 0;
+    if (r.v === 2 || r.enrolled !== undefined) total.v2 = true;
+    (r.errors || []).forEach(x => total.errors.push(x.replace(/^แถว (\d+)/, (m, n) => 'รายการที่ ' + (i + Number(n)))));
+    done = Math.min(i + IMPORT_CHUNK, students.length);
   }
-  if (r.skipped) bits.push(`ข้าม ${r.skipped}`);
+  btn.disabled = false; btn.innerHTML = '<i data-lucide="save"></i>นำเข้า'; lucide.createIcons();
+
+  const refresh = async () => {
+    try {
+      const studentsRes = await callAPI('getStudents');
+      if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
+      if (sectionId && document.getElementById('section-select').value === sectionId) loadSectionStudents();
+    } catch (e) { /* รีเฟรชรายชื่อไม่ได้ ไม่กระทบผลนำเข้า */ }
+  };
+
+  if (failure) {
+    showImportError(`นำเข้าสำเร็จ ${done} จาก ${students.length} คน แล้วหยุดที่: ${failure} — กดนำเข้าอีกครั้งเพื่อทำต่อ (ไม่สร้างข้อมูลซ้ำ)`);
+    showToast('นำเข้าไม่สำเร็จทั้งหมด', 'err');
+    if (done) await refresh();
+    probeImportBackend();
+    return;
+  }
+
+  const bits = [`เพิ่มใหม่ ${total.added} คน`];
+  if (total.existing) bits.push(`มีอยู่แล้ว ${total.existing}`);
+  const oldBackend = !total.v2 && students.some(x => x.classroom);
+  if (total.v2) {
+    if (total.enrolled || total.enrollmentUpdated) bits.push(`จัดเข้าห้อง ${total.enrolled + total.enrollmentUpdated} คน`);
+    if (total.classroomsCreated) bits.push(`สร้างห้องใหม่ ${total.classroomsCreated} ห้อง`);
+  }
+  if (total.skipped) bits.push(`ข้าม ${total.skipped}`);
   showToast('นำเข้าแล้ว: ' + bits.join(', '), 'ok');
-  if (r.errors && r.errors.length) showImportError(r.errors.join(' | '));
-  else if (!oldBackend) clearImport();
-  const studentsRes = await callAPI('getStudents');
-  if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
-  if (sectionId && document.getElementById('section-select').value === sectionId) loadSectionStudents();
+  if (oldBackend) showImportError('บันทึกรายชื่อแล้ว แต่เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า จึงยังไม่ได้บันทึกห้องและเลขที่ (ดูสถานะเซิร์ฟเวอร์ด้านบน)');
+  else if (total.errors.length) showImportError(total.errors.join(' | '));
+  else clearImport();
+  await refresh();
 }
 
 function downloadTemplate() {
@@ -893,6 +951,7 @@ function showToast(msg, type='') {
 }
 
 init();
+probeImportBackend();
 </script>
 </body>
 </html>

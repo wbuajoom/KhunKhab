@@ -50,7 +50,8 @@ function impAppendObjects_(sheet, objs) {
 }
 
 function importStudentsV2(body, user) {
-  if (!body || !Array.isArray(body.students) || !body.students.length) throw new Error('ข้อมูลไม่ถูกต้อง');
+  if (!body || !Array.isArray(body.students)) throw new Error('ข้อมูลไม่ถูกต้อง');
+  if (!body.students.length) return { ok: true, v: 2, probe: true };   // ใช้ตรวจว่าเซิร์ฟเวอร์เป็นรุ่นนี้ ไม่เขียนข้อมูล
   if (body.students.length > 1500) throw new Error('นำเข้าครั้งละไม่เกิน 1,500 แถว');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -185,7 +186,7 @@ function impRun_(body, user) {
   }
   if (csSheet) impAppendObjects_(csSheet, newCS);
 
-  return Object.assign({ ok: true, academicYearId: yearId, updated: results.existing,
+  return Object.assign({ ok: true, v: 2, academicYearId: yearId, updated: results.existing,
     addedToSection: newCS.length,
     classrooms: Object.keys(roomCount).sort().map(n => ({ displayName: n, count: roomCount[n] })) }, results);
 }

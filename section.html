@@ -760,8 +760,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load both in parallel
   await Promise.all([loadScores(), loadAttendance()]);
 
-  // Pre-load today's roster so attendance tab is ready immediately
-  onDateChange(today);
+  // รองรับลิงก์จากหน้าแรก: ?tab=attendance&date=YYYY-MM-DD
+  const qDate = /^\d{4}-\d{2}-\d{2}$/.test(PARAMS.get('date') || '') ? PARAMS.get('date') : today;
+  const qTab  = PARAMS.get('tab');
+  if (qDate !== today) document.getElementById('att-date-pick').value = qDate;
+  _attDateISO = qDate;
+  if (['overview','attendance','scores','students','stats'].includes(qTab)) switchTab(qTab);
+  // Pre-load roster so attendance tab is ready immediately
+  if (!_attRoster || _attRosterDate !== qDate) { if (_currentTab !== 'attendance') onDateChange(qDate); }
 });
 
 // ════════════════════════════════════════════════════════

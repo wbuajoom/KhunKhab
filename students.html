@@ -737,7 +737,7 @@ function parseCSV(text) {
         <td>${esc(r.nickname)}</td><td>${esc(r.classroom)}</td><td>${esc(r.number)}</td>
         <td class="row-err-msg" style="${r._errors.length ? '' : 'color:var(--text-dim)'}">${esc(r._errors.concat(r._notes).join(', '))}</td>
       </tr>`).join('')}</tbody>`;
-  document.getElementById('import-preview').style.display = '';
+  document.getElementById('import-preview').style.display = 'block';   // ต้องเป็น block: ค่าว่างจะตกไปใช้ .import-preview{display:none} ใน CSS ทำให้ตารางไม่โผล่
   document.getElementById('import-confirm-btn').disabled = (parsedRows.length - errCount) === 0;
   lucide.createIcons();
 }
@@ -746,7 +746,7 @@ function clearImport() {
   parsedRows = []; document.getElementById('import-preview').style.display = 'none'; showImportError('');
 }
 
-const IMPORT_BUILD = '2026-12-09.4';
+const IMPORT_BUILD = '2026-12-09.5';
 const IMPORT_CHUNK = 40;
 
 // POST ตรงๆ และอ่านเป็นข้อความก่อน เพื่อให้เห็นสาเหตุจริงเมื่อเซิร์ฟเวอร์ตอบเป็นหน้า error ไม่ใช่ JSON

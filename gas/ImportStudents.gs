@@ -205,3 +205,204 @@ function impRun_(body, user) {
     addedToSection: newCS.length,
     classrooms: Object.keys(roomCount).sort().map(n => ({ displayName: n, count: roomCount[n] })) }, results);
 }
+
+
+// ═══════════════════════════════════════════════════════════════
+//  จัดนักเรียนเข้ากลุ่มเรียนทั้งห้อง
+//  ใน Code.gs (doPost) เพิ่มบรรทัดเดียว:
+//    if (action === 'getClassrooms' || action === 'addClassroomsToSection' || action === 'createSectionsFromClassrooms') return respond(classroomApi(action, body, user));
+// ═══════════════════════════════════════════════════════════════
+
+function classroomApi(action, body, user) {
+  body = body || {};
+  if (action === 'getClassrooms') return impGetClassrooms_(body);
+  const dry = !!body.dryRun;
+  const run = () => {
+    try {
+      if (action === 'addClassroomsToSection') return impAddRooms_(body, user, dry);
+      if (action === 'createSectionsFromClassrooms') return impCreateSections_(body, user, dry);
+      throw new Error('ไม่รู้จักคำสั่ง ' + action);
+    } catch (e) { throw new Error((e && e.impStep ? '[' + e.impStep + '] ' : '') + (e && e.message ? e.message : e)); }
+  };
+  if (dry) return run();                              // ดูตัวอย่างอย่างเดียว ไม่ต้องล็อก
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return run(); } finally { lock.releaseLock(); }
+}
+
+function impIsActive_(v) { return String(v).toLowerCase() !== 'false'; }
+
+// ห้องของปีการศึกษา + รายชื่อนักเรียนที่ลงทะเบียนในแต่ละห้อง (อ่านชีตละครั้ง)
+function impLoadRosters_(ss, yearId) {
+  const clsRows = sheetToObjects(getOrCreateSheet(ss, 'Classrooms', IMP_CLASSROOM_HEADERS))
+    .filter(c => c.academicYearId === yearId && impIsActive_(c.active));
+  const stuById = {};
+  sheetToObjects(getOrCreateSheet(ss, 'Students', IMP_STUDENT_HEADERS)).forEach(s => { if (impIsActive_(s.active)) stuById[s.studentId] = s; });
+  const byClass = {};
+  sheetToObjects(getOrCreateSheet(ss, 'Enrollments', IMP_ENROLLMENT_HEADERS)).forEach(e => {
+    if (e.academicYearId !== yearId) return;
+    const st = String(e.status || 'active').toLowerCase();
+    if (st !== 'active') return;
+    const stu = stuById[e.studentId];
+    if (!stu) return;
+    (byClass[e.classroomId] = byClass[e.classroomId] || []).push({
+      studentId: e.studentId, enrollmentId: e.enrollmentId, num: String(e.studentNumber || '').trim(),
+      schoolStudentId: String(stu.schoolStudentId || '')
+    });
+  });
+  const key = m => (Number(m.num) > 0 ? Number(m.num) : 99999);
+  Object.keys(byClass).forEach(k => byClass[k].sort((a, b) => key(a) - key(b) || a.schoolStudentId.localeCompare(b.schoolStudentId)));
+  const classrooms = clsRows.map(c => {
+    const g = Number(String(c.gradeLevel || '').replace(/^ม\.?/, '')) || 0;
+    const r = Number(c.room) || 0;
+    return { classroomId: c.classroomId, gradeLevel: c.gradeLevel, room: String(c.room || ''),
+      displayName: c.displayName || ('ม.' + g + '/' + r), count: (byClass[c.classroomId] || []).length, _g: g, _r: r };
+  }).sort((a, b) => a._g - b._g || a._r - b._r);
+  classrooms.forEach(c => { delete c._g; delete c._r; });
+  return { classrooms: classrooms, byClass: byClass };
+}
+
+function impGetClassrooms_(body) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const yearId = body.academicYearId || impActiveYearId_(ss);
+  if (!yearId) return { ok: true, academicYearId: '', classrooms: [] };
+  return { ok: true, academicYearId: yearId, classrooms: impLoadRosters_(ss, yearId).classrooms };
+}
+
+function impCanUseSection_(ss, sectionId, user) {
+  const ct = sheetToObjects(getOrCreateSheet(ss, 'CourseTeachers', ['courseTeacherId','courseSectionId','memberId','role']));
+  return userHasAccessToSection(ct, sectionId, user);
+}
+
+// คำนวณว่าจะเพิ่มใคร เลขที่อะไร  keep=ใช้เลขที่ของห้อง, ไม่ใช่=ต่อจากเลขที่สูงสุดในกลุ่ม
+function impPlanAdd_(members, currentActive, keep) {
+  const have = {}; let max = 0;
+  currentActive.forEach(r => { have[r.studentId] = true; const n = Number(r.studentNumber); if (n > max) max = n; });
+  const add = []; let already = 0, next = max;
+  members.forEach(m => {
+    if (have[m.studentId]) { already++; return; }
+    add.push({ m: m, num: keep ? m.num : String(++next) });
+    have[m.studentId] = true;
+  });
+  return { add: add, already: already };
+}
+
+function impCSRows_(sectionId, plan) {
+  return plan.add.map(a => ({ courseStudentId: impShortId_('cs_', 10), courseSectionId: sectionId, studentId: a.m.studentId,
+    enrollmentId: a.m.enrollmentId, studentNumber: a.num, active: 'true' }));
+}
+
+function impAddRooms_(body, user, dry) {
+  const sectionId = body.courseSectionId;
+  const ids = Array.isArray(body.classroomIds) ? body.classroomIds.filter(Boolean) : [];
+  if (!sectionId) throw new Error('ต้องระบุกลุ่มเรียน');
+  if (!ids.length) throw new Error('ยังไม่ได้เลือกห้อง');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  if (!impCanUseSection_(ss, sectionId, user)) throw new Error('ไม่มีสิทธิ์เข้าถึงวิชา/กลุ่มเรียนที่เลือก');
+
+  const sec = sheetToObjects(getOrCreateSheet(ss, 'CourseSections',
+    ['courseSectionId','subjectId','semesterId','academicYearId','classroomId','sectionName','status','createdAt']))
+    .find(s => s.courseSectionId === sectionId);
+  if (!sec) throw new Error('ไม่พบกลุ่มเรียนนี้');
+  const yearId = body.academicYearId || sec.academicYearId || impActiveYearId_(ss);
+  if (!yearId) throw new Error('ยังไม่มีปีการศึกษาที่ใช้งานอยู่');
+
+  const data = impStep_('อ่านรายชื่อห้อง', () => impLoadRosters_(ss, yearId));
+  const names = {}; data.classrooms.forEach(c => { names[c.classroomId] = c.displayName; });
+  ids.forEach(id => { if (!names[id]) throw new Error('ไม่พบห้องที่เลือกในปีการศึกษานี้'); });
+
+  const csSheet = getOrCreateSheet(ss, 'CourseStudents', ['courseStudentId','courseSectionId','studentId','enrollmentId','studentNumber','active']);
+  const current = sheetToObjects(csSheet).filter(r => r.courseSectionId === sectionId && impIsActive_(r.active));
+  const keep = current.length === 0 && ids.length === 1;
+
+  // รวมสมาชิกตามลำดับห้องที่เลือก แล้วคิดเลขที่ครั้งเดียว
+  const rooms = [], members = [];
+  ids.forEach(id => {
+    const list = data.byClass[id] || [];
+    const have = {}; current.forEach(r => { have[r.studentId] = true; });
+    rooms.push({ classroomId: id, displayName: names[id], count: list.length, already: list.filter(m => have[m.studentId]).length });
+    list.forEach(m => members.push(m));
+  });
+  const plan = impPlanAdd_(members, current, keep);
+  rooms.forEach(r => { r.toAdd = r.count - r.already; });
+  const out = { ok: true, dryRun: dry, academicYearId: yearId, rooms: rooms, total: members.length, already: plan.already,
+    toAdd: plan.add.length, numbering: keep ? 'keep' : 'continue', emptyRooms: rooms.filter(r => !r.count).map(r => r.displayName) };
+  if (dry) return out;
+  if (plan.add.length > 1500) throw new Error('เพิ่มครั้งละไม่เกิน 1,500 คน');
+  impStep_('เขียน CourseStudents', () => impAppendObjects_(csSheet, impCSRows_(sectionId, plan)));
+  out.added = plan.add.length;
+  return out;
+}
+
+function impCreateSections_(body, user, dry) {
+  const subjectId = body.subjectId;
+  const ids = Array.isArray(body.classroomIds) ? body.classroomIds.filter(Boolean) : [];
+  if (!subjectId) throw new Error('ต้องเลือกวิชา');
+  if (!ids.length) throw new Error('ยังไม่ได้เลือกห้อง');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  const subj = sheetToObjects(getOrCreateSheet(ss, 'Subjects',
+    ['subjectId','subjectCode','subjectName','subjectType','defaultGradeLevel','credit','defaultHoursPerWeek','active']))
+    .find(s => s.subjectId === subjectId);
+  if (!subj) throw new Error('ไม่พบวิชานี้');
+
+  const yearId = body.academicYearId || impActiveYearId_(ss);
+  if (!yearId) throw new Error('ยังไม่มีปีการศึกษาที่ใช้งานอยู่');
+  let semesterId = body.semesterId || '';
+  if (!semesterId) {
+    const sem = sheetToObjects(getOrCreateSheet(ss, 'Semesters', ['semesterId','academicYearId','semester','startDate','endDate','status']))
+      .find(s => s.academicYearId === yearId && s.status === 'active');
+    if (!sem) throw new Error('ยังไม่มีภาคเรียนที่ใช้งานอยู่ เลือกภาคเรียนก่อน');
+    semesterId = sem.semesterId;
+  }
+
+  const data = impStep_('อ่านรายชื่อห้อง', () => impLoadRosters_(ss, yearId));
+  const byId = {}; data.classrooms.forEach(c => { byId[c.classroomId] = c; });
+  ids.forEach(id => { if (!byId[id]) throw new Error('ไม่พบห้องที่เลือกในปีการศึกษานี้'); });
+
+  const secSheet = getOrCreateSheet(ss, 'CourseSections',
+    ['courseSectionId','subjectId','semesterId','academicYearId','classroomId','sectionName','status','createdAt']);
+  const tchSheet = getOrCreateSheet(ss, 'CourseTeachers', ['courseTeacherId','courseSectionId','memberId','role']);
+  const csSheet = getOrCreateSheet(ss, 'CourseStudents', ['courseStudentId','courseSectionId','studentId','enrollmentId','studentNumber','active']);
+  const sections = sheetToObjects(secSheet);
+  const teachers = sheetToObjects(tchSheet);
+  const csAll = sheetToObjects(csSheet).filter(r => impIsActive_(r.active));
+  const now = new Date().toISOString();
+
+  const newSec = [], newTch = [], newCS = [], rooms = [], errors = [];
+  ids.forEach(id => {
+    const cls = byId[id];
+    const members = data.byClass[id] || [];
+    // กลุ่มเดิมของวิชา+ภาคเรียนนี้ที่เป็นห้องเดียวกัน (จับจาก classroomId หรือชื่อกลุ่ม) → ใช้ต่อ ไม่สร้างซ้ำ
+    let sec = sections.find(s => s.subjectId === subjectId && s.semesterId === semesterId &&
+      String(s.status) !== 'archived' && (s.classroomId === id || s.sectionName === cls.displayName));
+    const row = { classroomId: id, displayName: cls.displayName, count: members.length };
+    if (sec) {
+      if (!userHasAccessToSection(teachers, sec.courseSectionId, user)) {
+        errors.push(cls.displayName + ': มีกลุ่มเรียนนี้อยู่แล้วแต่คุณไม่มีสิทธิ์ ข้ามไป'); row.action = 'skipped'; row.toAdd = 0; row.already = 0; rooms.push(row); return;
+      }
+      row.action = 'existing';
+    } else {
+      sec = { courseSectionId: impShortId_('sec_', 10) };
+      newSec.push({ courseSectionId: sec.courseSectionId, subjectId: subjectId, semesterId: semesterId, academicYearId: yearId,
+        classroomId: id, sectionName: cls.displayName, status: 'active', createdAt: now });
+      newTch.push({ courseTeacherId: impShortId_('ct_', 10), courseSectionId: sec.courseSectionId, memberId: user.memberId, role: 'owner' });
+      row.action = 'create';
+    }
+    row.courseSectionId = sec.courseSectionId;
+    const current = csAll.filter(r => r.courseSectionId === sec.courseSectionId);
+    const plan = impPlanAdd_(members, current, current.length === 0);
+    row.toAdd = plan.add.length; row.already = plan.already;
+    impCSRows_(sec.courseSectionId, plan).forEach(r => newCS.push(r));
+    rooms.push(row);
+  });
+
+  const out = { ok: true, dryRun: dry, academicYearId: yearId, semesterId: semesterId, rooms: rooms, errors: errors,
+    created: newSec.length, toAdd: newCS.length, existing: rooms.filter(r => r.action === 'existing').length };
+  if (dry) return out;
+  impStep_('เขียน CourseSections', () => impAppendObjects_(secSheet, newSec));
+  impStep_('เขียน CourseTeachers', () => impAppendObjects_(tchSheet, newTch));
+  impStep_('เขียน CourseStudents', () => impAppendObjects_(csSheet, newCS));
+  out.added = newCS.length;
+  return out;
+}

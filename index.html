@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>คุณคาบ — เข้าสู่ระบบ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,19 +27,9 @@
 
   .login-wrap { width: 100%; max-width: 380px; }
 
-  .brand { text-align: center; margin-bottom: 32px; }
-  .logo-mark {
-    width: 60px; height: 60px; background: var(--primary);
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 16px; margin-bottom: 14px;
-    box-shadow: 0 4px 12px rgba(5,150,105,0.25);
-  }
-  .logo-mark i { width: 28px; height: 28px; color: white; }
-  .brand-name {
-    font-family: 'Bebas Neue', sans-serif; font-size: 48px;
-    letter-spacing: 0.04em; color: var(--text); line-height: 1; display: block;
-  }
-  .brand-tag { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .brand { text-align: center; margin-bottom: 28px; }
+  .brand-logo { display: block; width: 200px; max-width: 62%; height: auto; margin: 0 auto 10px; }
+  .brand-tag { font-size: 13px; color: var(--text-muted); }
 
   .login-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -75,8 +67,7 @@
 <body>
 <div class="login-wrap">
   <div class="brand">
-    <div class="logo-mark"><i data-lucide="book-open"></i></div>
-    <span class="brand-name">คุณคาบ</span>
+    <img class="brand-logo" src="assets/logo.png" alt="คุณคาบ" width="200" height="224">
     <div class="brand-tag">ครบทุกเรื่องในคาบเดียว</div>
   </div>
 

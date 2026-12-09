@@ -257,9 +257,17 @@
       <div class="drop-area" id="drop-area" onclick="document.getElementById('csv-file').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
         <div style="display:flex;justify-content:center"><i data-lucide="upload"></i></div>
         <p><strong>คลิกเพื่อเลือกไฟล์ CSV</strong></p>
-        <p class="drop-hint">หรือลากไฟล์มาวาง<br>คอลัมน์: studentId, prefix, firstName, lastName, nickname (optional)</p>
-        <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="readFile(this)">
+        <p class="drop-hint">หรือลากไฟล์มาวาง<br>คอลัมน์: studentId, prefix, firstName, lastName, nickname, number (ไม่บังคับ: prefix, nickname, number)<br>รองรับหัวคอลัมน์ภาษาไทย เช่น รหัสนักเรียน, คำนำหน้า, ชื่อ, นามสกุล, ชื่อเล่น, เลขที่</p>
+        <input type="file" id="csv-file" accept=".csv,.txt,text/csv" style="display:none" onchange="readFile(this)">
       </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+        <label for="import-section" style="font-size:13px;color:var(--text-muted)">เพิ่มเข้ากลุ่มเรียน</label>
+        <select id="import-section" style="flex:1;min-width:180px;max-width:320px">
+          <option value="">— ไม่เพิ่มเข้ากลุ่ม (เก็บในทะเบียนนักเรียนอย่างเดียว) —</option>
+        </select>
+        <button class="btn btn-secondary" onclick="downloadTemplate()"><i data-lucide="download"></i>ไฟล์ตัวอย่าง</button>
+      </div>
+      <div id="import-error" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:8px;background:#FEF2F2;color:var(--error);font-size:13px"></div>
       <div class="import-preview" id="import-preview">
         <div class="preview-table-wrap">
           <table id="preview-table"></table>
@@ -267,7 +275,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <span id="preview-summary" style="font-size:13px;color:var(--text-muted);flex:1"></span>
           <button class="btn btn-secondary" onclick="clearImport()"><i data-lucide="x"></i>ล้าง</button>
-          <button class="btn btn-primary" onclick="confirmImport()"><i data-lucide="save"></i>นำเข้า</button>
+          <button class="btn btn-primary" id="import-confirm-btn" onclick="confirmImport()"><i data-lucide="save"></i>นำเข้า</button>
         </div>
       </div>
     </div>
@@ -380,8 +388,11 @@ async function init() {
       const sub = subMap[s.subjectId] || {};
       return `<option value="${s.courseSectionId}">${sub.subjectCode||''} ${s.sectionName}</option>`;
     }).join('');
+    document.getElementById('import-section').innerHTML =
+      '<option value="">— ไม่เพิ่มเข้ากลุ่ม (เก็บในทะเบียนนักเรียนอย่างเดียว) —</option>' +
+      sel.innerHTML.replace('<option value="">— เลือกกลุ่มเรียน —</option>', '');
     const saved = localStorage.getItem('kk_current_section');
-    if (saved) { sel.value = saved; loadSectionStudents(); }
+    if (saved) { sel.value = saved; document.getElementById('import-section').value = saved; loadSectionStudents(); }
   }
 }
 
@@ -572,71 +583,159 @@ async function addToSection() {
 }
 
 // CSV Import
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const HEADER_ALIASES = {
+  studentid: ['studentid','student_id','id','รหัส','รหัสนักเรียน','เลขประจำตัว','เลขประจำตัวนักเรียน'],
+  prefix:    ['prefix','คำนำหน้า','คำนำหน้าชื่อ'],
+  firstname: ['firstname','first_name','ชื่อ','ชื่อจริง'],
+  lastname:  ['lastname','last_name','นามสกุล','สกุล'],
+  nickname:  ['nickname','ชื่อเล่น'],
+  number:    ['number','studentnumber','no','เลขที่']
+};
+let parsedRows = [];
+
+function decodeCSVBuffer(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch (e) { return new TextDecoder('windows-874').decode(buf); }   // Excel ภาษาไทย (ANSI)
+}
+
 function readFile(input) {
   const file = input.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => { parseCSV(e.target.result); input.value=''; };
-  reader.readAsText(file,'UTF-8');
+  loadImportFile(file); input.value = '';
 }
-
 function onDragOver(e) { e.preventDefault(); document.getElementById('drop-area').classList.add('drag'); }
-function onDragLeave(e) { document.getElementById('drop-area').classList.remove('drag'); }
+function onDragLeave() { document.getElementById('drop-area').classList.remove('drag'); }
 function onDrop(e) {
-  e.preventDefault(); document.getElementById('drop-area').classList.remove('drag');
-  const file = e.dataTransfer.files[0]; if (!file) return;
+  e.preventDefault(); onDragLeave();
+  const file = e.dataTransfer.files[0]; if (file) loadImportFile(file);
+}
+function loadImportFile(file) {
+  showImportError('');
+  if (/\.xlsx?$/i.test(file.name)) { showImportError('ยังไม่รองรับไฟล์ Excel โดยตรง — เปิดไฟล์แล้วเลือก บันทึกเป็น > CSV UTF-8 แล้วลองใหม่'); return; }
   const reader = new FileReader();
-  reader.onload = ev => parseCSV(ev.target.result);
-  reader.readAsText(file,'UTF-8');
+  reader.onload = e => parseCSV(decodeCSVBuffer(e.target.result));
+  reader.onerror = () => showImportError('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ใหม่');
+  reader.readAsArrayBuffer(file);
+}
+function showImportError(msg) {
+  const el = document.getElementById('import-error');
+  el.textContent = msg; el.style.display = msg ? '' : 'none';
 }
 
-let parsedRows = [];
+// RFC4180: รองรับ "ข้อความ, มีคอมมา", เครื่องหมายคำพูดซ้อน และขึ้นบรรทัดใหม่ในช่อง
+function splitCSV(text, delim) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter(r => r.some(v => v.trim() !== ''));
+}
+
+function canonHeader(h) {
+  const k = h.replace(/^﻿/, '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  for (const key in HEADER_ALIASES) {
+    if (HEADER_ALIASES[key].some(a => a.replace(/[\s_-]+/g, '') === k)) return key;
+  }
+  return k;
+}
+
 function parseCSV(text) {
-  const lines = text.trim().split('\n');
-  const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,'').toLowerCase());
-  parsedRows = lines.slice(1).map((line,i) => {
-    const vals = line.split(',').map(v=>v.trim().replace(/^"|"$/g,''));
-    const obj = { _line: i+2 };
-    headers.forEach((h,idx) => obj[h]=vals[idx]||'');
-    obj._errors = [];
-    if (!obj.studentid||obj.studentid.length!==5) obj._errors.push('รหัสต้อง 5 หลัก');
+  text = text.replace(/^﻿/, '');
+  const firstLine = text.split('\n')[0] || '';
+  const delim = [',', ';', '\t'].map(d => [d, firstLine.split(d).length]).sort((a,b) => b[1]-a[1])[0][0];
+  const table = splitCSV(text, delim);
+  if (table.length < 2) { showImportError('ไม่พบข้อมูล — ไฟล์ต้องมีแถวหัวคอลัมน์และอย่างน้อย 1 แถวข้อมูล'); return; }
+
+  const headers = table[0].map(canonHeader);
+  const missing = ['studentid','firstname','lastname'].filter(h => !headers.includes(h));
+  if (missing.length) {
+    const th = { studentid:'รหัสนักเรียน (studentId)', firstname:'ชื่อ (firstName)', lastname:'นามสกุล (lastName)' };
+    showImportError('ไม่พบคอลัมน์: ' + missing.map(m => th[m]).join(', ') + ' — หัวคอลัมน์ที่อ่านได้: ' + table[0].map(h => h.trim()).join(', '));
+    return;
+  }
+  showImportError('');
+
+  const existingIds = new Set(allStudents.map(s => String(s.studentId)));
+  const seen = new Set();
+  parsedRows = table.slice(1).map((vals, i) => {
+    const obj = { _line: i + 2, _errors: [], _notes: [], _exists: false };
+    headers.forEach((h, idx) => obj[h] = (vals[idx] || '').trim());
+    // Excel ตัดเลข 0 นำหน้า (02341 -> 2341) — เติมกลับให้ครบ 5 หลัก
+    if (/^\d{1,4}$/.test(obj.studentid)) { obj.studentid = obj.studentid.padStart(5, '0'); obj._notes.push('เติม 0 ให้ครบ 5 หลัก'); }
+    if (!/^\d{5}$/.test(obj.studentid)) obj._errors.push('รหัสต้องเป็นตัวเลข 5 หลัก');
     if (!obj.firstname) obj._errors.push('ไม่มีชื่อ');
     if (!obj.lastname) obj._errors.push('ไม่มีนามสกุล');
+    if (obj.studentid && seen.has(obj.studentid)) obj._errors.push('รหัสซ้ำในไฟล์');
+    seen.add(obj.studentid);
+    if (!obj._errors.length && existingIds.has(obj.studentid)) { obj._exists = true; obj._notes.push('มีในระบบแล้ว (ไม่สร้างซ้ำ)'); }
     return obj;
   });
-  const preview = document.getElementById('import-preview');
-  const pt = document.getElementById('preview-table');
-  const errCount = parsedRows.filter(r=>r._errors.length).length;
-  document.getElementById('preview-summary').textContent = `ทั้งหมด ${parsedRows.length} แถว  |  ข้อผิดพลาด ${errCount} แถว  |  พร้อมนำเข้า ${parsedRows.length-errCount} แถว`;
-  pt.innerHTML = `<thead><tr><th>บรรทัด</th><th>รหัส</th><th>คำนำหน้า</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>หมายเหตุ</th></tr></thead>
-  <tbody>${parsedRows.map(r=>`
-    <tr class="${r._errors.length?'row-err':'row-ok'}">
-      <td>${r._line}</td>
-      <td>${r.studentid||'—'}</td>
-      <td>${r.prefix||''}</td>
-      <td>${r.firstname||'—'}</td>
-      <td>${r.lastname||'—'}</td>
-      <td>${r.nickname||''}</td>
-      <td class="row-err-msg">${r._errors.join(', ')}</td>
-    </tr>`).join('')}
-  </tbody>`;
-  preview.style.display=''; lucide.createIcons();
+
+  const errCount = parsedRows.filter(r => r._errors.length).length;
+  const existCount = parsedRows.filter(r => r._exists).length;
+  const newCount = parsedRows.length - errCount - existCount;
+  document.getElementById('preview-summary').textContent =
+    `ทั้งหมด ${parsedRows.length} แถว  |  ใหม่ ${newCount}  |  มีแล้ว ${existCount}  |  ข้อผิดพลาด ${errCount}`;
+  document.getElementById('preview-table').innerHTML =
+    `<thead><tr><th>บรรทัด</th><th>รหัส</th><th>คำนำหน้า</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>เลขที่</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>${parsedRows.map(r => `
+      <tr class="${r._errors.length ? 'row-err' : 'row-ok'}">
+        <td>${r._line}</td><td>${esc(r.studentid) || '—'}</td><td>${esc(r.prefix)}</td>
+        <td>${esc(r.firstname) || '—'}</td><td>${esc(r.lastname) || '—'}</td>
+        <td>${esc(r.nickname)}</td><td>${esc(r.number)}</td>
+        <td class="row-err-msg" style="${r._errors.length ? '' : 'color:var(--text-dim)'}">${esc(r._errors.concat(r._notes).join(', '))}</td>
+      </tr>`).join('')}</tbody>`;
+  document.getElementById('import-preview').style.display = '';
+  document.getElementById('import-confirm-btn').disabled = (parsedRows.length - errCount) === 0;
+  lucide.createIcons();
 }
 
 function clearImport() {
-  parsedRows=[]; document.getElementById('import-preview').style.display='none';
+  parsedRows = []; document.getElementById('import-preview').style.display = 'none'; showImportError('');
 }
 
 async function confirmImport() {
-  const valid = parsedRows.filter(r=>!r._errors.length).map(r=>({
-    studentId: r.studentid, prefix: r.prefix||'', firstName: r.firstname, lastName: r.lastname, nickname: r.nickname||''
+  const ok = parsedRows.filter(r => !r._errors.length);
+  if (!ok.length) { showToast('ไม่มีแถวที่นำเข้าได้', 'err'); return; }
+  const sectionId = document.getElementById('import-section').value;
+  // ทะเบียนเดิมเก็บคำนำหน้ารวมอยู่ในช่องชื่อ (เช่น "เด็กชายสมชาย") — ทำให้เหมือนกัน
+  const students = ok.map(r => ({
+    studentId: r.studentid,
+    firstName: (r.prefix && !r.firstname.startsWith(r.prefix) ? r.prefix : '') + r.firstname,
+    lastName: r.lastname, nickname: r.nickname || '', studentNumber: r.number || ''
   }));
-  if (!valid.length) { showToast('ไม่มีแถวที่นำเข้าได้','err'); return; }
-  const r = await callAPI('importStudents', { students: valid });
-  if (!r.ok) { showToast(r.error||'นำเข้าไม่ได้','err'); return; }
-  showToast(`นำเข้า ${valid.length} คน ✓`,'ok');
-  clearImport();
+  const btn = document.getElementById('import-confirm-btn');
+  btn.disabled = true; btn.innerHTML = 'กำลังนำเข้า...';
+  let r;
+  try { r = await callAPI('importStudents', { students, courseSectionId: sectionId }); }
+  catch (e) { r = { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง' }; }
+  btn.disabled = false; btn.innerHTML = '<i data-lucide="save"></i>นำเข้า'; lucide.createIcons();
+  if (!r.ok) { showImportError(r.error || 'นำเข้าไม่ได้'); showToast(r.error || 'นำเข้าไม่ได้', 'err'); return; }
+  const bits = [`เพิ่มใหม่ ${r.added || 0} คน`];
+  if (r.updated) bits.push(`มีอยู่แล้ว ${r.updated}`);
+  if (r.skipped) bits.push(`ข้าม ${r.skipped}`);
+  showToast('นำเข้าแล้ว: ' + bits.join(', '), 'ok');
+  if (r.errors && r.errors.length) showImportError(r.errors.join(' | '));
+  else clearImport();
   const studentsRes = await callAPI('getStudents');
-  if (studentsRes.ok) { allStudents = studentsRes.students||[]; renderAllStudents(allStudents); }
+  if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
+  if (sectionId && document.getElementById('section-select').value === sectionId) loadSectionStudents();
+}
+
+function downloadTemplate() {
+  const csv = '﻿studentId,prefix,firstName,lastName,nickname,number\r\n43203,เด็กชาย,สมชาย,ใจดี,ชาย,1\r\n43204,เด็กหญิง,สมหญิง,รักเรียน,หญิง,2\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'khunkhab-students-template.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // พิมพ์ QR หลายคนพร้อมกัน

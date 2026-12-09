@@ -176,7 +176,8 @@ function getDashboardOverview(body, user) {
     });
     const asgN = (asgBySec[id] || []).length;
     groups.push({ courseSectionId: id, sectionName: sec.sectionName, subjectName: sec.subjectName, subjectCode: sec.subjectCode,
-      studentCount: total, attendanceRate: all ? Math.round(att * 100 / all) : null, sessionsInWindow: inWin.length,
+      studentCount: total, attPresent: att, attTotal: all, scoreCells: scoreCells, scoreMax: asgN * total,
+      attendanceRate: all ? Math.round(att * 100 / all) : null, sessionsInWindow: inWin.length,
       scoreFill: asgN && total ? Math.round(scoreCells * 100 / (asgN * total)) : null, assignmentCount: asgN, pendingAssignments: pending,
       absentToday: absentToday, checkedToday: !!hasSession[id + '|' + todayIso] });
   });

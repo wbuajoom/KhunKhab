@@ -329,9 +329,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .empty-note svg { width: 18px; height: 18px; color: var(--teal-600); flex-shrink: 0; }
 
 /* ── กลุ่มเรียนของฉัน ── */
-.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.grp { display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-sm); transition: border-color var(--tr), box-shadow var(--tr); }
-.grp:hover { border-color: var(--teal-200); box-shadow: var(--shadow-md); }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.grp { display: block; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-sm); transition: border-color var(--tr), box-shadow var(--tr); }
 .grp-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .grp-room { min-width: 44px; height: 44px; padding: 0 6px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
 .grp-name { font-size: 14px; font-weight: 700; color: var(--slate-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -347,6 +346,14 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .grp-foot { font-size: 11px; color: var(--slate-500); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--slate-100); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .grp-foot .warn { color: #b91c1c; font-weight: 700; }
 .grp-foot .amb { color: var(--amber-700); font-weight: 700; }
+
+.grp-room small { font-size: 9px; font-weight: 700; margin-left: 2px; }
+.rm-list { margin: 10px -6px -6px; border-top: 1px solid var(--slate-100); padding-top: 6px; }
+.rm-row { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 9px; text-decoration: none; color: inherit; transition: background var(--tr); }
+.rm-row:hover { background: var(--slate-50); }
+.rm-badge { padding: 2px 8px; border-radius: 7px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.rm-meta { flex: 1; min-width: 0; font-size: 11px; color: var(--slate-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-flag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #fee2e2; color: #b91c1c; flex-shrink: 0; }
 
 /* ── นักเรียนที่ควรดูแล / สัปดาห์นี้ ── */
 .risk-list, .wk-list { padding: 4px 8px 8px; }
@@ -1123,33 +1130,65 @@ function renderGroups() {
   const stats = _d.sectionStats || {};
   note.textContent = _ov ? 'มาเรียนคิดย้อนหลัง 30 วัน' : '';
 
-  el.innerHTML = secs.map((s, i) => {
-    const c = col(s.courseSectionId, i);
-    const g = byId[s.courseSectionId], st = stats[s.courseSectionId] || {};
-    const n = g ? g.studentCount : st.studentCount;
+  // รวมตามรหัสวิชา (ไม่มีรหัส → ใช้ชื่อวิชา → ใช้กลุ่มนั้นเดี่ยว ๆ)
+  const subj = new Map();
+  secs.forEach((s, i) => {
+    const key = s.subjectCode || s.subjectName || s.courseSectionId;
+    if (!subj.has(key)) subj.set(key, { code: s.subjectCode||'', name: s.subjectName||s.sectionName, rooms: [] });
+    subj.get(key).rooms.push({ s, i, g: byId[s.courseSectionId], st: stats[s.courseSectionId] || {} });
+  });
+
+  const pct = (a, b) => b > 0 ? Math.round(a * 100 / b) : null;
+  const bar = (cls, label, p) => `<div class="bar-row"><div class="bar-lbl"><span>${label}</span><b>${p==null?'ยังไม่มีข้อมูล':p+'%'}</b></div><div class="bar ${cls}"><i style="width:${p||0}%"></i></div></div>`;
+
+  el.innerHTML = [...subj.values()].map(sj => {
+    const rooms = sj.rooms;
+    const total = rooms.reduce((n, r) => n + ((r.g ? r.g.studentCount : r.st.studentCount) || 0), 0);
+    const haveOv = rooms.every(r => r.g);
     let bars = '', foot = '';
-    if (g) {
-      const bar = (cls, label, pct) => `<div class="bar-row"><div class="bar-lbl"><span>${label}</span><b>${pct==null?'ยังไม่มีข้อมูล':pct+'%'}</b></div><div class="bar ${cls}"><i style="width:${pct||0}%"></i></div></div>`;
-      bars = bar('att','มาเรียน', g.attendanceRate) + bar('scr','กรอกคะแนนแล้ว', g.scoreFill);
+    if (haveOv) {
+      const att = pct(rooms.reduce((n,r)=>n+(r.g.attPresent||0),0), rooms.reduce((n,r)=>n+(r.g.attTotal||0),0));
+      const scr = pct(rooms.reduce((n,r)=>n+(r.g.scoreCells||0),0), rooms.reduce((n,r)=>n+(r.g.scoreMax||0),0));
+      bars = bar('att','มาเรียน', att) + bar('scr','กรอกคะแนนแล้ว', scr);
+      const absent = rooms.reduce((n,r)=>n+(r.g.absentToday||0),0);
+      const pend   = rooms.reduce((n,r)=>n+(r.g.pendingAssignments||0),0);
       const f = [];
-      if (g.absentToday) f.push(`<span class="warn">ขาดวันนี้ ${g.absentToday} คน</span>`);
-      if (g.pendingAssignments) f.push(`<span class="amb">กรอกคะแนนไม่ครบ ${g.pendingAssignments} งาน</span>`);
-      if (!f.length) f.push(g.assignmentCount ? 'ไม่มีงานค้าง' : 'ยังไม่มีงาน');
+      if (absent) f.push(`<span class="warn">ขาดวันนี้ ${absent} คน</span>`);
+      if (pend)   f.push(`<span class="amb">กรอกคะแนนไม่ครบ ${pend} งาน</span>`);
+      if (!f.length) f.push(rooms.some(r=>r.g.assignmentCount) ? 'ไม่มีงานค้าง' : 'ยังไม่มีงาน');
       foot = f.join('');
     } else if (_ovState === 'loading') {
       bars = '<div class="sk" style="height:7px;margin-bottom:16px"></div><div class="sk" style="height:7px;margin-bottom:6px"></div>';
       foot = '&nbsp;';
     } else {
-      foot = st.pendingAssignments ? `<span class="amb">กรอกคะแนนไม่ครบ ${st.pendingAssignments} งาน</span>` : 'ไม่มีงานค้าง';
+      const pend = rooms.reduce((n,r)=>n+(r.st.pendingAssignments||0),0);
+      foot = pend ? `<span class="amb">กรอกคะแนนไม่ครบ ${pend} งาน</span>` : 'ไม่มีงานค้าง';
     }
-    return `<a class="grp" href="${esc(secUrl(s.courseSectionId))}">
+
+    const rows = rooms.map(r => {
+      const c = col(r.s.courseSectionId, r.i);
+      const n = r.g ? r.g.studentCount : r.st.studentCount;
+      const bits = [];
+      if (r.g) {
+        bits.push(`มาเรียน ${r.g.attendanceRate==null?'–':r.g.attendanceRate+'%'}`);
+        bits.push(`คะแนน ${r.g.scoreFill==null?'–':r.g.scoreFill+'%'}`);
+      }
+      const flag = r.g && r.g.absentToday ? `<span class="rm-flag">ขาด ${r.g.absentToday}</span>` : '';
+      return `<a class="rm-row" href="${esc(secUrl(r.s.courseSectionId))}">
+        <span class="rm-badge" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}">${esc(r.s.sectionName)}</span>
+        <span class="rm-meta">${n!=null?n+' คน':''}${bits.length?' · '+bits.join(' · '):''}</span>${flag}
+      </a>`;
+    }).join('');
+
+    return `<div class="grp">
       <div class="grp-top">
-        <div class="grp-room" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}">${esc(s.sectionName)}</div>
-        <div><div class="grp-name">${esc(s.subjectName||s.sectionName)}</div><div class="grp-meta">${esc(s.subjectCode||'')}${s.subjectCode&&n!=null?' · ':''}${n!=null?n+' คน':''}</div></div>
+        <div class="grp-room" style="background:var(--teal-50);color:var(--teal-700);border:1px solid var(--teal-200)">${rooms.length}<small>ห้อง</small></div>
+        <div><div class="grp-name">${esc(sj.name)}</div><div class="grp-meta">${esc(sj.code)}${sj.code?' · ':''}${total} คน</div></div>
       </div>
       ${bars}
       <div class="grp-foot">${foot}</div>
-    </a>`;
+      <div class="rm-list">${rows}</div>
+    </div>`;
   }).join('');
 }
 

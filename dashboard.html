@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>คุณคาบ — วันนี้</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,8 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
   display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
   background: #fff; border-top: 1px solid var(--slate-200);
 }
-.bottom-nav nav { display: flex; justify-content: space-around; padding: 4px 0 6px; }
+.bottom-nav { --bnav-h: 62px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bottom-nav nav { display: flex; justify-content: space-around; align-items: center; min-height: var(--bnav-h); padding: 4px 0 6px; box-sizing: border-box; }
 .bnav-item {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 6px 12px; font-size: 10px; font-weight: 600; color: var(--slate-500);
@@ -100,6 +101,10 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .bnav-item.active { color: var(--teal-600); }
 .bnav-item:hover { color: var(--teal-600); }
 @media (max-width: 767px) { .bottom-nav { display: block; } }
+/* มือถือ: ปุ่มลอยต้องอยู่เหนือแถบเมนูล่าง (รวมพื้นที่ safe area ของ iPhone) */
+@media (max-width: 767px) {
+  .page { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 76px); }
+}
 
 /* ── PAGE SHELL ── */
 .page { max-width: 1100px; margin: 0 auto; padding: 16px 14px 80px; }
@@ -324,6 +329,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 }
 .btn-holiday-float.visible { display: flex; }
 .btn-holiday-float:hover { background: var(--amber-600); }
+@media (max-width: 767px) { .btn-holiday-float { bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 12px); } }
 
 .modal-overlay {
   display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35);

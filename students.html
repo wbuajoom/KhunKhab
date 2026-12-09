@@ -257,7 +257,7 @@
       <div class="drop-area" id="drop-area" onclick="document.getElementById('csv-file').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
         <div style="display:flex;justify-content:center"><i data-lucide="upload"></i></div>
         <p><strong>คลิกเพื่อเลือกไฟล์ CSV</strong></p>
-        <p class="drop-hint">หรือลากไฟล์มาวาง<br>คอลัมน์: studentId, prefix, firstName, lastName, nickname, number (ไม่บังคับ: prefix, nickname, number)<br>รองรับหัวคอลัมน์ภาษาไทย เช่น รหัสนักเรียน, คำนำหน้า, ชื่อ, นามสกุล, ชื่อเล่น, เลขที่</p>
+        <p class="drop-hint">หรือลากไฟล์มาวาง<br>คอลัมน์: studentId, prefix, firstName, lastName, nickname, classroom, number<br>classroom คือห้อง เช่น ม.1/1 และ number คือเลขที่ในห้อง (ไม่บังคับ: prefix, nickname, classroom, number)<br>รองรับหัวคอลัมน์ภาษาไทย เช่น รหัสนักเรียน, คำนำหน้า, ชื่อ, นามสกุล, ชื่อเล่น, ห้อง, เลขที่</p>
         <input type="file" id="csv-file" accept=".csv,.txt,text/csv" style="display:none" onchange="readFile(this)">
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
@@ -267,8 +267,10 @@
         </select>
         <button class="btn btn-secondary" onclick="downloadTemplate()"><i data-lucide="download"></i>ไฟล์ตัวอย่าง</button>
       </div>
+      <div id="import-year" style="font-size:13px;color:var(--text-muted);margin-bottom:12px"></div>
       <div id="import-error" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:8px;background:#FEF2F2;color:var(--error);font-size:13px"></div>
       <div class="import-preview" id="import-preview">
+        <div id="import-rooms" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
         <div class="preview-table-wrap">
           <table id="preview-table"></table>
         </div>
@@ -381,6 +383,10 @@ async function init() {
   const studentsRes = await callAPI('getStudents');
   if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
   if (setup.ok) {
+    activeYear = (setup.years || []).find(y => y.status === 'active') || null;
+    document.getElementById('import-year').textContent = activeYear
+      ? `ห้องเรียนและเลขที่จะถูกบันทึกในปีการศึกษา ${activeYear.yearName || activeYear.year} (ปีที่ใช้งานอยู่)`
+      : 'ยังไม่มีปีการศึกษาที่ใช้งานอยู่ — นำเข้าได้เฉพาะรายชื่อ ส่วนห้องต้องตั้งค่าปีการศึกษาก่อน';
     const sections = setup.sections || [], subjects = setup.subjects || [];
     const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
     const sel = document.getElementById('section-select');
@@ -590,9 +596,19 @@ const HEADER_ALIASES = {
   firstname: ['firstname','first_name','ชื่อ','ชื่อจริง'],
   lastname:  ['lastname','last_name','นามสกุล','สกุล'],
   nickname:  ['nickname','ชื่อเล่น'],
+  classroom: ['classroom','room','class','ห้อง','ห้องเรียน','ชั้นเรียน','ชั้น/ห้อง'],
   number:    ['number','studentnumber','no','เลขที่']
 };
 let parsedRows = [];
+let activeYear = null;
+
+// รับ ม.1/1, 1/1, ม1/1, M.1-1  ->  ม.1/1 ; ว่าง -> '' ; ผิดรูปแบบ -> null
+function normalizeRoom(v) {
+  const t = String(v || '').trim().replace(/\s+/g, '');
+  if (!t) return '';
+  const m = t.match(/^(?:ม|m)?\.?([1-6])[\/\-](\d{1,2})$/i);
+  return m ? `ม.${Number(m[1])}/${Number(m[2])}` : null;
+}
 
 function decodeCSVBuffer(buf) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
@@ -664,7 +680,7 @@ function parseCSV(text) {
   showImportError('');
 
   const existingIds = new Set(allStudents.map(s => String(s.studentId)));
-  const seen = new Set();
+  const seen = new Set(), seenNo = new Set();
   parsedRows = table.slice(1).map((vals, i) => {
     const obj = { _line: i + 2, _errors: [], _notes: [], _exists: false };
     headers.forEach((h, idx) => obj[h] = (vals[idx] || '').trim());
@@ -675,7 +691,19 @@ function parseCSV(text) {
     if (!obj.lastname) obj._errors.push('ไม่มีนามสกุล');
     if (obj.studentid && seen.has(obj.studentid)) obj._errors.push('รหัสซ้ำในไฟล์');
     seen.add(obj.studentid);
-    if (!obj._errors.length && existingIds.has(obj.studentid)) { obj._exists = true; obj._notes.push('มีในระบบแล้ว (ไม่สร้างซ้ำ)'); }
+    const room = normalizeRoom(obj.classroom);
+    if (room === null) obj._errors.push('ห้องไม่ถูกรูปแบบ (ตัวอย่าง ม.1/1)');
+    else if (room) {
+      if (room !== obj.classroom) obj._notes.push('ห้อง = ' + room);
+      obj.classroom = room;
+      if (!activeYear) obj._errors.push('ยังไม่มีปีการศึกษาที่ใช้งาน');
+      if (obj.number) {
+        const k = room + '#' + obj.number;
+        if (seenNo.has(k)) obj._errors.push('เลขที่ ' + obj.number + ' ซ้ำในห้อง ' + room);
+        seenNo.add(k);
+      }
+    } else if (obj.number) obj._notes.push('มีเลขที่แต่ไม่มีห้อง (เลขที่จะไม่ถูกบันทึก)');
+    if (!obj._errors.length && existingIds.has(obj.studentid)) { obj._exists = true; obj._notes.push(obj.classroom ? 'มีในระบบแล้ว (อัปเดตห้อง/เลขที่)' : 'มีในระบบแล้ว (ไม่สร้างซ้ำ)'); }
     return obj;
   });
 
@@ -684,13 +712,20 @@ function parseCSV(text) {
   const newCount = parsedRows.length - errCount - existCount;
   document.getElementById('preview-summary').textContent =
     `ทั้งหมด ${parsedRows.length} แถว  |  ใหม่ ${newCount}  |  มีแล้ว ${existCount}  |  ข้อผิดพลาด ${errCount}`;
+  const roomCounts = {};
+  parsedRows.filter(r => !r._errors.length && r.classroom).forEach(r => roomCounts[r.classroom] = (roomCounts[r.classroom] || 0) + 1);
+  const noRoom = parsedRows.filter(r => !r._errors.length && !r.classroom).length;
+  document.getElementById('import-rooms').innerHTML =
+    Object.keys(roomCounts).sort((a,b) => a.localeCompare(b, 'th', { numeric: true })).map(n =>
+      `<span class="badge-inactive" style="background:var(--primary-light);color:var(--primary);border-color:transparent">${esc(n)} : ${roomCounts[n]} คน</span>`).join('') +
+    (noRoom ? `<span class="badge-inactive">ไม่ระบุห้อง : ${noRoom} คน</span>` : '');
   document.getElementById('preview-table').innerHTML =
-    `<thead><tr><th>บรรทัด</th><th>รหัส</th><th>คำนำหน้า</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>เลขที่</th><th>หมายเหตุ</th></tr></thead>
+    `<thead><tr><th>บรรทัด</th><th>รหัส</th><th>คำนำหน้า</th><th>ชื่อ</th><th>นามสกุล</th><th>ชื่อเล่น</th><th>ห้อง</th><th>เลขที่</th><th>หมายเหตุ</th></tr></thead>
     <tbody>${parsedRows.map(r => `
       <tr class="${r._errors.length ? 'row-err' : 'row-ok'}">
         <td>${r._line}</td><td>${esc(r.studentid) || '—'}</td><td>${esc(r.prefix)}</td>
         <td>${esc(r.firstname) || '—'}</td><td>${esc(r.lastname) || '—'}</td>
-        <td>${esc(r.nickname)}</td><td>${esc(r.number)}</td>
+        <td>${esc(r.nickname)}</td><td>${esc(r.classroom)}</td><td>${esc(r.number)}</td>
         <td class="row-err-msg" style="${r._errors.length ? '' : 'color:var(--text-dim)'}">${esc(r._errors.concat(r._notes).join(', '))}</td>
       </tr>`).join('')}</tbody>`;
   document.getElementById('import-preview').style.display = '';
@@ -710,7 +745,7 @@ async function confirmImport() {
   const students = ok.map(r => ({
     studentId: r.studentid,
     firstName: (r.prefix && !r.firstname.startsWith(r.prefix) ? r.prefix : '') + r.firstname,
-    lastName: r.lastname, nickname: r.nickname || '', studentNumber: r.number || ''
+    lastName: r.lastname, nickname: r.nickname || '', classroom: r.classroom || '', studentNumber: r.number || ''
   }));
   const btn = document.getElementById('import-confirm-btn');
   btn.disabled = true; btn.innerHTML = 'กำลังนำเข้า...';
@@ -721,17 +756,24 @@ async function confirmImport() {
   if (!r.ok) { showImportError(r.error || 'นำเข้าไม่ได้'); showToast(r.error || 'นำเข้าไม่ได้', 'err'); return; }
   const bits = [`เพิ่มใหม่ ${r.added || 0} คน`];
   if (r.updated) bits.push(`มีอยู่แล้ว ${r.updated}`);
+  const oldBackend = r.enrolled === undefined && students.some(x => x.classroom);
+  if (r.enrolled !== undefined) {
+    if (r.enrolled || r.enrollmentUpdated) bits.push(`จัดเข้าห้อง ${(r.enrolled||0) + (r.enrollmentUpdated||0)} คน`);
+    if (r.classroomsCreated) bits.push(`สร้างห้องใหม่ ${r.classroomsCreated} ห้อง`);
+  } else if (oldBackend) {
+    showImportError('เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า: บันทึกรายชื่อแล้ว แต่ห้องและเลขที่ยังไม่ถูกบันทึก (ต้องอัปเดต Apps Script แล้ว Deploy ใหม่)');
+  }
   if (r.skipped) bits.push(`ข้าม ${r.skipped}`);
   showToast('นำเข้าแล้ว: ' + bits.join(', '), 'ok');
   if (r.errors && r.errors.length) showImportError(r.errors.join(' | '));
-  else clearImport();
+  else if (!oldBackend) clearImport();
   const studentsRes = await callAPI('getStudents');
   if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
   if (sectionId && document.getElementById('section-select').value === sectionId) loadSectionStudents();
 }
 
 function downloadTemplate() {
-  const csv = '﻿studentId,prefix,firstName,lastName,nickname,number\r\n43203,เด็กชาย,สมชาย,ใจดี,ชาย,1\r\n43204,เด็กหญิง,สมหญิง,รักเรียน,หญิง,2\r\n';
+  const csv = '\uFEFFstudentId,prefix,firstName,lastName,nickname,classroom,number\r\n43203,เด็กชาย,สมชาย,ใจดี,ชาย,ม.1/1,1\r\n43204,เด็กหญิง,สมหญิง,รักเรียน,หญิง,ม.1/1,2\r\n43301,เด็กชาย,สมศักดิ์,ตั้งใจ,ศักดิ์,ม.1/2,1\r\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'khunkhab-students-template.csv'; a.click();

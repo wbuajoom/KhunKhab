@@ -11,8 +11,8 @@
 // ใช้ฟังก์ชันจาก Code.gs: sheetToObjects, getOrCreateSheet, userHasAccessToSection, SPREADSHEET_ID
 
 const IMP_STUDENT_HEADERS = ['studentId','schoolStudentId','firstName','lastName','nickname','gender','birthDate','phone','parentPhone','qrToken','active','createdAt'];
-const IMP_CLASSROOM_HEADERS = ['classroomId','academicYearId','gradeLevel','roomName','displayName','active'];
-const IMP_ENROLLMENT_HEADERS = ['enrollmentId','studentId','academicYearId','classroomId','studentNumber','status','createdAt'];
+const IMP_CLASSROOM_HEADERS = ['classroomId','gradeLevel','room','displayName','advisorId','academicYearId','active'];
+const IMP_ENROLLMENT_HEADERS = ['enrollmentId','studentId','classroomId','academicYearId','studentNumber','status','createdAt'];
 
 function impShortId_(prefix, len) {
   return prefix + Utilities.getUuid().replace(/-/g, '').substring(0, len);
@@ -31,7 +31,7 @@ function impParseClassroom_(v) {
   const m = s.match(/^(?:ม|m)?\.?([1-6])[\/\-](\d{1,2})$/i);
   if (!m) return { error: true };
   const g = Number(m[1]), r = String(Number(m[2]));
-  return { gradeLevel: g, roomName: r, displayName: 'ม.' + g + '/' + r };
+  return { gradeLevel: 'ม.' + g, room: r, displayName: 'ม.' + g + '/' + r };
 }
 
 function impActiveYearId_(ss) {
@@ -39,6 +39,14 @@ function impActiveYearId_(ss) {
     ['academicYearId','year','startDate','endDate','status']));
   const y = years.find(r => r.status === 'active');
   return y ? y.academicYearId : '';
+}
+
+// เขียนแถวตามชื่อหัวคอลัมน์จริงของชีต (ไม่สนลำดับคอลัมน์) — คอลัมน์ที่ไม่รู้จักเว้นว่าง
+function impAppendObjects_(sheet, objs) {
+  if (!objs.length) return;
+  const headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].map(h => String(h).trim());
+  const rows = objs.map(o => headers.map(h => (o[h] !== undefined ? o[h] : '')));
+  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, headers.length).setValues(rows);
 }
 
 function importStudentsV2(body, user) {
@@ -80,8 +88,10 @@ function impRun_(body, user) {
     if (k) stuBySchoolId[k] = s;
   });
   const clsByName = {};
-  sheetToObjects(clsSheet).filter(c => c.academicYearId === yearId)
-    .forEach(c => { clsByName[c.displayName] = c; });
+  sheetToObjects(clsSheet).filter(c => c.academicYearId === yearId).forEach(c => {
+    const g = String(c.gradeLevel || '').replace(/^ม\.?/, '');
+    clsByName[c.displayName || ('ม.' + g + '/' + c.room)] = c;
+  });
 
   const enrData = enrSheet.getDataRange().getValues();
   const eh = enrData[0].map(h => String(h).trim());
@@ -91,6 +101,7 @@ function impRun_(body, user) {
   for (let i = 1; i < enrData.length; i++) {
     if (String(enrData[i][eYear]) === yearId) enrRowByStudent[String(enrData[i][eStu])] = i;
   }
+  if (eStu < 0 || eYear < 0 || eCls < 0 || eNum < 0) throw new Error('ชีต Enrollments ขาดหัวคอลัมน์ studentId/academicYearId/classroomId/studentNumber');
   let enrChanged = false;
 
   const results = { added: 0, existing: 0, enrolled: 0, enrollmentUpdated: 0, skipped: 0, classroomsCreated: 0, errors: [] };
@@ -118,7 +129,7 @@ function impRun_(body, user) {
     } else {
       const internalId = impShortId_('stu_', 10);
       const qrToken = impShortId_('qr_', 16);
-      newStu.push([internalId, sid, first, last, String(s.nickname || '').trim(), String(s.gender || '').trim(), '', '', '', qrToken, 'true', now]);
+      newStu.push({ studentId: internalId, schoolStudentId: sid, firstName: first, lastName: last, nickname: String(s.nickname || '').trim(), gender: String(s.gender || '').trim(), qrToken: qrToken, active: 'true', createdAt: now });
       stu = { studentId: internalId, schoolStudentId: sid };
       stuBySchoolId[sid] = stu;
       results.added++;
@@ -130,7 +141,7 @@ function impRun_(body, user) {
       if (!cls) {
         cls = { classroomId: impShortId_('cls_', 8) };
         clsByName[room.displayName] = cls;
-        newCls.push([cls.classroomId, yearId, room.gradeLevel, room.roomName, room.displayName, 'true']);
+        newCls.push({ classroomId: cls.classroomId, gradeLevel: room.gradeLevel, room: room.room, displayName: room.displayName, advisorId: '', academicYearId: yearId, active: 'true' });
         results.classroomsCreated++;
       }
       const row = enrRowByStudent[stu.studentId];
@@ -143,7 +154,7 @@ function impRun_(body, user) {
         }
       } else {
         const enrollmentId = impShortId_('enr_', 10);
-        newEnr.push([enrollmentId, stu.studentId, yearId, cls.classroomId, num, 'active', now]);
+        newEnr.push({ enrollmentId: enrollmentId, studentId: stu.studentId, classroomId: cls.classroomId, academicYearId: yearId, studentNumber: num, status: 'active', createdAt: now });
         enrolledNow[stu.studentId] = enrollmentId;
         results.enrolled++;
       }
@@ -153,24 +164,26 @@ function impRun_(body, user) {
     if (csSheet) {
       const already = existingCS.find(r => r.courseSectionId === courseSectionId && r.studentId === stu.studentId && r.active !== 'false');
       if (!already) {
-        newCS.push([impShortId_('cs_', 10), courseSectionId, stu.studentId, enrolledNow[stu.studentId] || '', num, 'true']);
+        newCS.push({ courseStudentId: impShortId_('cs_', 10), courseSectionId: courseSectionId, studentId: stu.studentId, enrollmentId: enrolledNow[stu.studentId] || '', studentNumber: num, active: 'true' });
       }
     }
   });
 
   // ── เขียนแบบ batch ──
   if (newStu.length) {
-    stuSheet.getRange(2, 2, Math.max(stuSheet.getMaxRows() - 1, 1), 1).setNumberFormat('@'); // รหัส 5 หลักเป็นข้อความ
-    stuSheet.getRange(stuSheet.getLastRow() + 1, 1, newStu.length, IMP_STUDENT_HEADERS.length).setValues(newStu);
+    const sh = stuSheet.getRange(1, 1, 1, stuSheet.getLastColumn()).getValues()[0].map(h => String(h).trim());
+    const idCol = sh.indexOf('schoolStudentId') + 1;
+    if (idCol > 0) stuSheet.getRange(2, idCol, Math.max(stuSheet.getMaxRows() - 1, 1), 1).setNumberFormat('@'); // รหัส 5 หลักเป็นข้อความ
+    impAppendObjects_(stuSheet, newStu);
   }
-  if (newCls.length) clsSheet.getRange(clsSheet.getLastRow() + 1, 1, newCls.length, IMP_CLASSROOM_HEADERS.length).setValues(newCls);
-  if (newEnr.length) enrSheet.getRange(enrSheet.getLastRow() + 1, 1, newEnr.length, IMP_ENROLLMENT_HEADERS.length).setValues(newEnr);
+  impAppendObjects_(clsSheet, newCls);
+  impAppendObjects_(enrSheet, newEnr);
   if (enrChanged) {
     const n = enrData.length - 1;
     enrSheet.getRange(2, eCls + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eCls]]));
     enrSheet.getRange(2, eNum + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eNum]]));
   }
-  if (newCS.length) csSheet.getRange(csSheet.getLastRow() + 1, 1, newCS.length, 6).setValues(newCS);
+  if (csSheet) impAppendObjects_(csSheet, newCS);
 
   return Object.assign({ ok: true, academicYearId: yearId, updated: results.existing,
     addedToSection: newCS.length,

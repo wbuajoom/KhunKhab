@@ -382,6 +382,7 @@ async function init() {
   const setup = await callAPI('getSetupData');
   const studentsRes = await callAPI('getStudents');
   if (studentsRes.ok) { allStudents = studentsRes.students || []; renderAllStudents(allStudents); }
+  if (!setup.ok) document.getElementById('import-year').textContent = 'โหลดข้อมูลปีการศึกษาไม่สำเร็จ' + (setup.error ? ': ' + setup.error : '') + ' — ลองรีเฟรชหน้า';
   if (setup.ok) {
     activeYear = (setup.years || []).find(y => y.status === 'active') || null;
     document.getElementById('import-year').textContent = activeYear
@@ -610,6 +611,13 @@ function normalizeRoom(v) {
   return m ? `ม.${Number(m[1])}/${Number(m[2])}` : null;
 }
 
+// ชื่อที่เก็บในทะเบียน = คำนำหน้า + ชื่อ (ตามข้อมูลเดิม) ; ตัด เด็กชาย/เด็กหญิง เดิมออกเมื่อมีคำนำหน้าใหม่
+const CHILD_PREFIX = /^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.)\s*/;
+function buildFirstName(prefix, first) {
+  if (!prefix || first.startsWith(prefix)) return first;
+  return prefix + first.replace(CHILD_PREFIX, '');
+}
+
 function decodeCSVBuffer(buf) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
   catch (e) { return new TextDecoder('windows-874').decode(buf); }   // Excel ภาษาไทย (ANSI)
@@ -617,7 +625,7 @@ function decodeCSVBuffer(buf) {
 
 function readFile(input) {
   const file = input.files[0]; if (!file) return;
-  loadImportFile(file); input.value = '';
+  loadImportFile(file, () => { input.value = ''; });
 }
 function onDragOver(e) { e.preventDefault(); document.getElementById('drop-area').classList.add('drag'); }
 function onDragLeave() { document.getElementById('drop-area').classList.remove('drag'); }
@@ -625,12 +633,12 @@ function onDrop(e) {
   e.preventDefault(); onDragLeave();
   const file = e.dataTransfer.files[0]; if (file) loadImportFile(file);
 }
-function loadImportFile(file) {
+function loadImportFile(file, done) {
   showImportError('');
   if (/\.xlsx?$/i.test(file.name)) { showImportError('ยังไม่รองรับไฟล์ Excel โดยตรง — เปิดไฟล์แล้วเลือก บันทึกเป็น > CSV UTF-8 แล้วลองใหม่'); return; }
   const reader = new FileReader();
-  reader.onload = e => parseCSV(decodeCSVBuffer(e.target.result));
-  reader.onerror = () => showImportError('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ใหม่');
+  reader.onload = e => { try { parseCSV(decodeCSVBuffer(e.target.result)); } catch (err) { showImportError('อ่านไฟล์ไม่สำเร็จ: ' + err.message); } if (done) done(); };
+  reader.onerror = () => { showImportError('อ่านไฟล์ไม่ได้ ลองเลือกไฟล์ใหม่'); if (done) done(); };
   reader.readAsArrayBuffer(file);
 }
 function showImportError(msg) {
@@ -691,12 +699,12 @@ function parseCSV(text) {
     if (!obj.lastname) obj._errors.push('ไม่มีนามสกุล');
     if (obj.studentid && seen.has(obj.studentid)) obj._errors.push('รหัสซ้ำในไฟล์');
     seen.add(obj.studentid);
+    if (obj.prefix && CHILD_PREFIX.test(obj.firstname) && !CHILD_PREFIX.test(obj.prefix)) obj._notes.push('ตัดคำนำหน้าเดิมในช่องชื่อออก');
     const room = normalizeRoom(obj.classroom);
     if (room === null) obj._errors.push('ห้องไม่ถูกรูปแบบ (ตัวอย่าง ม.1/1)');
     else if (room) {
       if (room !== obj.classroom) obj._notes.push('ห้อง = ' + room);
       obj.classroom = room;
-      if (!activeYear) obj._errors.push('ยังไม่มีปีการศึกษาที่ใช้งาน');
       if (obj.number) {
         const k = room + '#' + obj.number;
         if (seenNo.has(k)) obj._errors.push('เลขที่ ' + obj.number + ' ซ้ำในห้อง ' + room);
@@ -744,14 +752,14 @@ async function confirmImport() {
   // ทะเบียนเดิมเก็บคำนำหน้ารวมอยู่ในช่องชื่อ (เช่น "เด็กชายสมชาย") — ทำให้เหมือนกัน
   const students = ok.map(r => ({
     studentId: r.studentid,
-    firstName: (r.prefix && !r.firstname.startsWith(r.prefix) ? r.prefix : '') + r.firstname,
+    firstName: buildFirstName(r.prefix, r.firstname),
     lastName: r.lastname, nickname: r.nickname || '', classroom: r.classroom || '', studentNumber: r.number || ''
   }));
   const btn = document.getElementById('import-confirm-btn');
   btn.disabled = true; btn.innerHTML = 'กำลังนำเข้า...';
   let r;
   try { r = await callAPI('importStudents', { students, courseSectionId: sectionId }); }
-  catch (e) { r = { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง' }; }
+  catch (e) { console.error('importStudents failed', e); r = { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (' + e.message + ') ลองใหม่อีกครั้ง' }; }
   btn.disabled = false; btn.innerHTML = '<i data-lucide="save"></i>นำเข้า'; lucide.createIcons();
   if (!r.ok) { showImportError(r.error || 'นำเข้าไม่ได้'); showToast(r.error || 'นำเข้าไม่ได้', 'err'); return; }
   const bits = [`เพิ่มใหม่ ${r.added || 0} คน`];

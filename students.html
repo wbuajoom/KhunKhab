@@ -400,7 +400,7 @@ async function init() {
       '<option value="">— ไม่เพิ่มเข้ากลุ่ม (เก็บในทะเบียนนักเรียนอย่างเดียว) —</option>' +
       sel.innerHTML.replace('<option value="">— เลือกกลุ่มเรียน —</option>', '');
     const saved = localStorage.getItem('kk_current_section');
-    if (saved) { sel.value = saved; document.getElementById('import-section').value = saved; loadSectionStudents(); }
+    if (saved) { sel.value = saved; loadSectionStudents(); }
   }
 }
 
@@ -746,7 +746,7 @@ function clearImport() {
   parsedRows = []; document.getElementById('import-preview').style.display = 'none'; showImportError('');
 }
 
-const IMPORT_BUILD = '2026-12-09.3';
+const IMPORT_BUILD = '2026-12-09.4';
 const IMPORT_CHUNK = 40;
 
 // POST ตรงๆ และอ่านเป็นข้อความก่อน เพื่อให้เห็นสาเหตุจริงเมื่อเซิร์ฟเวอร์ตอบเป็นหน้า error ไม่ใช่ JSON

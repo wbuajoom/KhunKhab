@@ -42,8 +42,14 @@ function impActiveYearId_(ss) {
 }
 
 // เขียนแถวตามชื่อหัวคอลัมน์จริงของชีต (ไม่สนลำดับคอลัมน์) — คอลัมน์ที่ไม่รู้จักเว้นว่าง
+function impEnsureRows_(sheet, extra) {
+  const need = sheet.getLastRow() + extra;
+  if (need > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), need - sheet.getMaxRows());
+}
+
 function impAppendObjects_(sheet, objs) {
   if (!objs.length) return;
+  impEnsureRows_(sheet, objs.length);
   const headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].map(h => String(h).trim());
   const rows = objs.map(o => headers.map(h => (o[h] !== undefined ? o[h] : '')));
   sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, headers.length).setValues(rows);
@@ -55,7 +61,13 @@ function importStudentsV2(body, user) {
   if (body.students.length > 1500) throw new Error('นำเข้าครั้งละไม่เกิน 1,500 แถว');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try { return impRun_(body, user); } finally { lock.releaseLock(); }
+  try { return impRun_(body, user); }
+  catch (e) { throw new Error((e && e.impStep ? '[' + e.impStep + '] ' : '') + (e && e.message ? e.message : e)); }
+  finally { lock.releaseLock(); }
+}
+
+function impStep_(name, fn) {
+  try { return fn(); } catch (e) { if (e && !e.impStep) e.impStep = name; throw e; }
 }
 
 function impRun_(body, user) {
@@ -76,7 +88,7 @@ function impRun_(body, user) {
   if (courseSectionId) {
     const ct = sheetToObjects(getOrCreateSheet(ss, 'CourseTeachers',
       ['courseTeacherId','courseSectionId','memberId','role']));
-    if (!userHasAccessToSection(ct, courseSectionId, user)) throw new Error('ไม่มีสิทธิ์เข้าถึงวิชานี้');
+    if (!userHasAccessToSection(ct, courseSectionId, user)) { const e = new Error('ไม่มีสิทธิ์เข้าถึงวิชา/กลุ่มเรียนที่เลือก'); e.impStep = 'ตรวจสิทธิ์'; throw e; }
     csSheet = getOrCreateSheet(ss, 'CourseStudents',
       ['courseStudentId','courseSectionId','studentId','enrollmentId','studentNumber','active']);
     existingCS = sheetToObjects(csSheet);
@@ -171,20 +183,23 @@ function impRun_(body, user) {
   });
 
   // ── เขียนแบบ batch ──
-  if (newStu.length) {
+  if (newStu.length) impStep_('เขียน Students', () => {
+    impEnsureRows_(stuSheet, newStu.length);
     const sh = stuSheet.getRange(1, 1, 1, stuSheet.getLastColumn()).getValues()[0].map(h => String(h).trim());
     const idCol = sh.indexOf('schoolStudentId') + 1;
     if (idCol > 0) stuSheet.getRange(2, idCol, Math.max(stuSheet.getMaxRows() - 1, 1), 1).setNumberFormat('@'); // รหัส 5 หลักเป็นข้อความ
     impAppendObjects_(stuSheet, newStu);
-  }
-  impAppendObjects_(clsSheet, newCls);
-  impAppendObjects_(enrSheet, newEnr);
-  if (enrChanged) {
-    const n = enrData.length - 1;
-    enrSheet.getRange(2, eCls + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eCls]]));
-    enrSheet.getRange(2, eNum + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eNum]]));
-  }
-  if (csSheet) impAppendObjects_(csSheet, newCS);
+  });
+  impStep_('เขียน Classrooms', () => impAppendObjects_(clsSheet, newCls));
+  impStep_('เขียน Enrollments', () => {
+    impAppendObjects_(enrSheet, newEnr);
+    if (enrChanged) {
+      const n = enrData.length - 1;
+      enrSheet.getRange(2, eCls + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eCls]]));
+      enrSheet.getRange(2, eNum + 1, n, 1).setValues(enrData.slice(1).map(r => [r[eNum]]));
+    }
+  });
+  if (csSheet) impStep_('เขียน CourseStudents', () => impAppendObjects_(csSheet, newCS));
 
   return Object.assign({ ok: true, v: 2, academicYearId: yearId, updated: results.existing,
     addedToSection: newCS.length,

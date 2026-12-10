@@ -2,19 +2,19 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>คุณคาบ — สมุดคะแนน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
   :root {
     --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
     --border: #E5E7EB; --border2: #D1D5DB;
-    --primary: #059669; --primary-hover: #047857; --primary-light: #ECFDF5;
+    --primary: #0D9488; --primary-hover: #0F766E; --primary-light: #F0FDFA;
     --text: #111827; --text-muted: #6B7280; --text-dim: #9CA3AF;
     --success: #10B981; --warning: #F59E0B; --error: #EF4444; --info: #3B82F6;
   }
@@ -25,7 +25,7 @@
   .topbar {
     background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 0 16px; display: flex; align-items: center; gap: 10px;
-    height: 56px; position: sticky; top: 0; z-index: 100;
+    height: 56px; position: sticky; top: var(--kk-nav-h, 52px); z-index: 90;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
   .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
@@ -37,7 +37,7 @@
   .page-tabs {
     background: var(--surface); border-bottom: 1px solid var(--border);
     display: flex; overflow-x: auto; padding: 0 16px; gap: 0;
-    position: sticky; top: 56px; z-index: 90;
+    position: sticky; top: calc(var(--kk-nav-h, 52px) + 56px); z-index: 89;
   }
   .page-tabs::-webkit-scrollbar { display: none; }
   .page-tab {
@@ -74,7 +74,7 @@
   }
   .btn i { width: 14px; height: 14px; }
   .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(13,148,136,0.3); }
   .btn-primary:disabled { background: #A7F3D0; cursor: not-allowed; box-shadow: none; }
   .btn-secondary { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border2); }
   .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
@@ -133,7 +133,7 @@
     padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
   }
   .cat-name { flex: 1; font-size: 15px; font-weight: 600; }
-  .cat-weight { font-size: 22px; font-family: 'Bebas Neue',sans-serif; color: var(--primary); min-width: 56px; text-align: right; }
+  .cat-weight { font-size: 22px; font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; color: var(--primary); min-width: 56px; text-align: right; }
   .cat-weight-label { font-size: 11px; color: var(--text-dim); }
   .weight-warning { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
   .weight-ok { background: var(--primary-light); border: 1px solid #A7F3D0; color: #065F46; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
@@ -148,7 +148,7 @@
   .scheme-row:last-child { border-bottom: none; }
   .scheme-label { flex: 1; font-size: 14px; }
   .scheme-grade { width: 60px; text-align: center; }
-  .scheme-gp { width: 70px; text-align: center; color: var(--primary); font-weight: 700; font-size: 15px; font-family: 'Bebas Neue',sans-serif; }
+  .scheme-gp { width: 70px; text-align: center; color: var(--primary); font-weight: 700; font-size: 15px; font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; }
   .scheme-input { width: 80px; padding: 6px 10px; border: 1.5px solid var(--border2); border-radius: 6px; font-size: 14px; text-align: center; font-family: 'Work Sans',sans-serif; background: var(--surface); outline: none; }
   .scheme-input:focus { border-color: var(--primary); }
   .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
@@ -157,12 +157,12 @@
   /* ── Report ── */
   .stat-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   .stat-chip { flex: 1; min-width: 100px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; text-align: center; }
-  .stat-chip-num { font-size: 22px; font-weight: 700; color: var(--primary); font-family: 'Bebas Neue',sans-serif; }
+  .stat-chip-num { font-size: 22px; font-weight: 700; color: var(--primary); font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; }
   .stat-chip-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
   .grade-dist { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
   .grade-dist-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 56px; text-align: center; }
   .grade-dist-g { font-size: 15px; font-weight: 700; color: var(--text); }
-  .grade-dist-n { font-size: 20px; font-weight: 700; color: var(--primary); font-family: 'Bebas Neue',sans-serif; }
+  .grade-dist-n { font-size: 20px; font-weight: 700; color: var(--primary); font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; }
   .grade-dist-p { font-size: 11px; color: var(--text-dim); }
 
   /* ── Assignment tabs (within scorebook tab) ── */
@@ -235,12 +235,12 @@
   .scan-current-name { font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; min-height: 28px; }
   .scan-current-num { font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
   .scan-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .btn-quick-score { flex: 1; min-width: 48px; padding: 10px 4px; background: #0f172a; border: 2px solid #334155; border-radius: 10px; color: #94a3b8; font-size: 15px; font-family: 'Bebas Neue',monospace; cursor: pointer; text-align: center; transition: all .12s; line-height: 1; }
+  .btn-quick-score { flex: 1; min-width: 48px; padding: 10px 4px; background: #0f172a; border: 2px solid #334155; border-radius: 10px; color: #94a3b8; font-size: 15px; font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; cursor: pointer; text-align: center; transition: all .12s; line-height: 1; }
   .btn-quick-score:hover { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
   .btn-quick-score.active { border-color: var(--primary); color: #6ee7b7; background: #052e16; }
   .btn-quick-score .qs-label { font-size: 9px; font-family: 'Noto Sans Thai',sans-serif; color: #64748b; display: block; margin-top: 1px; }
   .btn-quick-custom { flex: 0 0 auto; width: 100%; padding: 8px 10px; background: #0f172a; border: 1.5px dashed #334155; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
-  .scan-score-input { flex: 1; padding: 6px 8px; border: none; border-radius: 6px; font-size: 20px; font-family: 'Bebas Neue',monospace; text-align: center; background: transparent; color: #f1f5f9; outline: none; min-width: 0; }
+  .scan-score-input { flex: 1; padding: 6px 8px; border: none; border-radius: 6px; font-size: 20px; font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; text-align: center; background: transparent; color: #f1f5f9; outline: none; min-width: 0; }
   .scan-score-max { font-size: 13px; color: #64748b; white-space: nowrap; }
   .scan-note-input { width: 100%; padding: 8px 10px; border: 1.5px solid #334155; border-radius: 8px; background: #0f172a; color: #f1f5f9; font-size: 13px; font-family: 'Noto Sans Thai',sans-serif; outline: none; margin-bottom: 10px; }
   .scan-note-input:focus { border-color: #64748b; }
@@ -251,7 +251,7 @@
   .scan-log-item:hover { background: #0f172a; }
   .scan-log-item.editing { background: #0c2a1a; border-left: 3px solid var(--primary); }
   .scan-log-name { flex: 1; font-size: 13px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .scan-log-score { font-size: 16px; font-family: 'Bebas Neue',monospace; color: #6ee7b7; }
+  .scan-log-score { font-size: 16px; font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; color: #6ee7b7; }
   .scan-log-score.empty { color: #475569; font-size: 12px; font-family: 'Noto Sans Thai',sans-serif; }
   .scan-log-edit-hint { font-size: 10px; color: #475569; margin-left: 2px; }
   .scan-count-bar { padding: 10px 16px; background: #0f172a; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
@@ -307,9 +307,19 @@
     .print-title { display: block !important; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
   }
   .print-title { display: none; }
+
+  /* ── แถบเมนูหลัก (kk-nav.js) ── */
+  @media (max-width: 767px) {
+    .kk-topnav { position: static; }
+    .topbar { top: 0; }
+    .page-tabs { top: 56px; }
+    body { padding-bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+    .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
+  }
 </style>
 </head>
 <body>
+<script src="kk-nav.js"></script>
 
 <div class="topbar">
   <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>

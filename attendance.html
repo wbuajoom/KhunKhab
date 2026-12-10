@@ -2,19 +2,19 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>คุณคาบ — เช็กชื่อ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
   :root {
     --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
     --border: #E5E7EB; --border2: #D1D5DB;
-    --primary: #059669; --primary-hover: #047857; --primary-light: #ECFDF5;
+    --primary: #0D9488; --primary-hover: #0F766E; --primary-light: #F0FDFA;
     --text: #111827; --text-muted: #6B7280; --text-dim: #9CA3AF;
     --success: #10B981; --warning: #F59E0B; --error: #EF4444; --info: #3B82F6;
   }
@@ -24,7 +24,7 @@
   .topbar {
     background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 0 16px; display: flex; align-items: center; gap: 10px;
-    height: 56px; position: sticky; top: 0; z-index: 100;
+    height: 56px; position: sticky; top: var(--kk-nav-h, 52px); z-index: 90;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
   .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
@@ -61,7 +61,7 @@
     border-radius: 10px; padding: 10px 8px; text-align: center;
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   }
-  .stat-num { font-family: 'Bebas Neue',sans-serif; font-size: 26px; letter-spacing: 0.02em; line-height: 1; }
+  .stat-num { font-family: 'Noto Sans Thai',sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.02em; line-height: 1; }
   .stat-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
   .stat.present .stat-num { color: var(--success); }
   .stat.absent  .stat-num { color: var(--error); }
@@ -79,7 +79,7 @@
   }
   .btn i { width: 14px; height: 14px; }
   .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(13,148,136,0.3); }
   .btn-primary:disabled { background: #A7F3D0; cursor: not-allowed; box-shadow: none; }
   .btn-secondary { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border2); }
   .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
@@ -120,7 +120,7 @@
   .scanner-box {
     width: 260px; height: 260px; border-radius: 16px; overflow: hidden;
     border: 3px solid var(--primary); position: relative;
-    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5), 0 0 20px rgba(5,150,105,0.5);
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,0.5), 0 0 20px rgba(13,148,136,0.5);
   }
   #scanner-video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .scanner-label { color: white; margin-top: 20px; font-size: 14px; font-weight: 500; }
@@ -161,9 +161,18 @@
   .sk-name   { flex:1; height:14px; border-radius:4px; }
   .sk-btns   { display:flex; gap:4px; }
   .sk-btn    { width:36px; height:28px; border-radius:6px; }
+
+  /* ── แถบเมนูหลัก (kk-nav.js) ── */
+  @media (max-width: 767px) {
+    .kk-topnav { position: static; }
+    .topbar { top: 0; }
+    body { padding-bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+    .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
+  }
 </style>
 </head>
 <body>
+<script src="kk-nav.js"></script>
 
 <div class="topbar">
   <button class="btn-back" onclick="window.location.href='dashboard.html'"><i data-lucide="arrow-left"></i></button>

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>ประวัติการเช็กชื่อ — คุณคาบ</title>
@@ -35,7 +35,7 @@
   .topnav {
     background: var(--surface); border-bottom: 1px solid var(--border);
     padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 12px;
-    position: sticky; top: 0; z-index: 100;
+    position: sticky; top: var(--kk-nav-h, 52px); z-index: 90;
   }
   .topnav a { text-decoration: none; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .topnav a:hover { color: var(--primary); }
@@ -168,9 +168,18 @@
     .container { padding: 12px; }
     .filter-bar { flex-direction: column; }
   }
+
+  /* ── แถบเมนูหลัก (kk-nav.js) ── */
+  @media (max-width: 767px) {
+    .kk-topnav { position: static; }
+    .topnav { top: 0; }
+    body { padding-bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+    .toast-wrap { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
+  }
 </style>
 </head>
 <body>
+<script src="kk-nav.js"></script>
 
 <!-- Nav -->
 <nav class="topnav">

@@ -129,6 +129,7 @@
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   function logout() {
+    if (window.kkAuth) return window.kkAuth.logout();   // ยกเลิก session ที่หลังบ้านด้วย
     ['kk_token', 'kk_bootstrap', 'kk_overview'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     location.href = 'index.html';
   }

@@ -63,6 +63,7 @@
   }
   .footer-note { text-align: center; margin-top: 20px; font-size: 12px; color: var(--text-dim); }
 </style>
+<script src="kk-auth.js"></script>
 </head>
 <body>
 <div class="login-wrap">
@@ -96,7 +97,24 @@ lucide.createIcons();
 const CLIENT_ID = '275550795528-l1ea3np27p8qfm0ls7mdc1tba2mct0dt.apps.googleusercontent.com';
 const API_URL   = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 
-if (localStorage.getItem('kk_token')) location.href = 'dashboard.html';
+// โทเค็น Google (JWT) เช็กวันหมดอายุในเครื่องได้เลย ส่วน session token ให้หลังบ้านตัดสิน
+// (ถ้าหมดอายุ หน้าอื่นจะพากลับมาที่ ?expired=1 ซึ่งไม่เด้งซ้ำ)
+function tokenUsable(t) {
+  if (!t) return false;
+  const p = t.split('.');
+  if (p.length !== 3) return true;
+  try {
+    const exp = JSON.parse(atob(p[1].replace(/-/g, '+').replace(/_/g, '/'))).exp;
+    return !exp || exp * 1000 > Date.now();
+  } catch (_) { return false; }
+}
+const _expired = new URLSearchParams(location.search).get('expired') === '1';
+if (_expired) localStorage.removeItem('kk_token');
+else if (tokenUsable(localStorage.getItem('kk_token'))) location.href = 'dashboard.html';
+else localStorage.removeItem('kk_token');
+document.addEventListener('DOMContentLoaded', () => {
+  if (_expired) showError('หมดอายุการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง');
+});
 
 function loginGoogle() {
   if (!window.google) {
@@ -111,14 +129,9 @@ function loginGoogle() {
   google.accounts.id.prompt();
 }
 
-function handleCredential(response) {
-  const token = response.credential;
-  localStorage.setItem('kk_token', token);
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    localStorage.setItem('kk_name',  payload.name  || payload.email);
-    localStorage.setItem('kk_email', payload.email);
-  } catch(_) {}
+async function handleCredential(response) {
+  const r = await kkAuth.login(response.credential);
+  if (!r.ok) { showError(r.error || 'เข้าสู่ระบบไม่สำเร็จ'); return; }
   location.href = 'dashboard.html';
 }
 

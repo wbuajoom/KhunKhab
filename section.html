@@ -223,6 +223,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   .toast-wrap{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 14px)}
 }
 </style>
+<script src="kk-auth.js"></script>
 </head>
 <body>
 <script src="kk-nav.js"></script>
@@ -692,6 +693,7 @@ let _attChanges   = {};     // studentId → status
 let _attDateISO   = '';
 let _attSessionId = null;
 let _dirtyScores  = {};     // 'assignId_stuId' → value
+window.kkHasUnsaved = () => Object.keys(_dirtyScores).length > 0 || Object.keys(_attChanges).length > 0;
 let _scoreAssign  = '__all__';
 let _charts       = {};     // chart instances
 let _allStudents  = [];     // enriched list with totals

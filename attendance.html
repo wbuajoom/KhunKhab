@@ -170,6 +170,7 @@
     .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
   }
 </style>
+<script src="kk-auth.js"></script>
 </head>
 <body>
 <script src="kk-nav.js"></script>
@@ -244,20 +245,20 @@
 <script>
 lucide.createIcons();
 const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
-const token = localStorage.getItem('kk_token');
-if (!token) location.href = 'index.html';
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+const kkTok = () => localStorage.getItem('kk_token') || '';  // อ่านสดทุกครั้ง เผื่อล็อกอินซ้ำกลางหน้า
 
 let roster = [], localStatus = {}, scanCount = 0, scannerStream = null, scanInterval = null;
 
 async function callAPI(action, extra = {}) {
   const readActions = ['getBootstrap','getSetupData','getAttendanceRoster','getScorebook','getStudents'];
   if (readActions.includes(action)) {
-    const params = new URLSearchParams({ action, token });
+    const params = new URLSearchParams({ action, token: kkTok() });
     Object.entries(extra).forEach(([k,v]) => params.set(k, typeof v==='object' ? JSON.stringify(v) : v));
     const r = await fetch(API_URL + '?' + params.toString());
     return r.json();
   } else {
-    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action, token, ...extra }) });
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ action, token: kkTok(), ...extra }) });
     return r.json();
   }
 }

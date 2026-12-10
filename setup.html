@@ -297,6 +297,13 @@
           <label>ชั่วโมง/สัปดาห์</label>
           <input type="number" id="sub-hours" value="2" min="1" max="20">
         </div>
+        <div class="form-field">
+          <label>รูปแบบผลการเรียน</label>
+          <select id="sub-grading">
+            <option value="graded">เกรด 0–4</option>
+            <option value="passfail">ผ / มผ (กิจกรรมพัฒนาผู้เรียน)</option>
+          </select>
+        </div>
       </div>
       <button class="btn btn-primary btn-add" onclick="addSubject()"><i data-lucide="plus"></i>เพิ่มรายวิชา</button>
       <div class="item-list" id="sub-list"></div>
@@ -554,6 +561,13 @@ function renderSubjects() {
       <div class="item-main">
         <div class="item-name">${s.subjectCode} — ${s.subjectName}</div>
         <div class="item-sub">${s.defaultGradeLevel||''} · ${s.credit||0} หน่วยกิต · ${s.defaultHours||0} ชม./สัปดาห์</div>
+        <div class="item-sub" style="margin-top:6px;display:flex;align-items:center;gap:6px">ผลการเรียน
+          <select class="grading-sel" onchange="setSubjectGrading('${s.subjectId}', this)" title="รูปแบบผลการเรียน"
+            style="font-family:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--border2);border-radius:6px;background:#fff">
+            <option value="graded"${s.gradingType==='passfail'?'':' selected'}>เกรด 0–4</option>
+            <option value="passfail"${s.gradingType==='passfail'?' selected':''}>ผ / มผ</option>
+          </select>
+        </div>
       </div>
       <button class="btn-del" onclick="delItem('subject','${s.subjectId}')"><i data-lucide="x"></i></button>
     </div>`).join('');
@@ -567,10 +581,24 @@ async function addSubject() {
   const credit = document.getElementById('sub-credit').value;
   const defaultHours = document.getElementById('sub-hours').value;
   if (!subjectCode||!subjectName) { showToast('กรอกรหัสและชื่อวิชา','err'); return; }
+  const grading = document.getElementById('sub-grading').value;
   const r = await callAPI('addSubject', { subjectCode, subjectName, defaultGradeLevel, credit: Number(credit), defaultHours: Number(defaultHours) });
   if (!r.ok) { showToast(r.error||'ไม่สำเร็จ','err'); return; }
   document.getElementById('sub-code').value=''; document.getElementById('sub-name').value='';
   showToast('เพิ่มรายวิชาแล้ว','ok'); await loadData(true);
+  if (grading === 'passfail') {                       // วิชาใหม่ถูกบันทึกเป็นเกรดก่อน แล้วค่อยปรับเป็น ผ/มผ
+    const created = setupData.subjects.find(s => s.subjectId === r.subjectId) || setupData.subjects.find(s => s.subjectCode === subjectCode && s.subjectName === subjectName);
+    if (created) { const g = await callAPI('saveSubjectGrading', { subjectId: created.subjectId, gradingType: 'passfail' });
+      if (g.ok) { showToast('ตั้งเป็น ผ/มผ แล้ว','ok'); await loadData(true); } else showToast(g.error||'ตั้งรูปแบบผลการเรียนไม่สำเร็จ','err'); }
+  }
+}
+
+async function setSubjectGrading(subjectId, el) {
+  const prev = el.value === 'graded' ? 'passfail' : 'graded';
+  const r = await callAPI('saveSubjectGrading', { subjectId, gradingType: el.value });
+  if (!r.ok) { el.value = prev; showToast(r.error||'ไม่สำเร็จ (ต้องอัปเดตสคริปต์ Grades ก่อน)','err'); return; }
+  const s = setupData.subjects.find(x => x.subjectId === subjectId); if (s) s.gradingType = el.value;
+  showToast('บันทึกรูปแบบผลการเรียนแล้ว','ok');
 }
 
 /* ── SECTIONS ── */

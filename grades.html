@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>คุณคาบ — ผลการเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal-50:  #f0fdfa;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-500: #14b8a6;
+  --teal-600: #0d9488;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+  --amber-50:  #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --amber-700: #b45309;
+  --red-500:   #ef4444;
+  --slate-50:  #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-teal: 0 4px 16px rgba(13,148,136,.18);
+  --font: 'Noto Sans Thai', system-ui, sans-serif;
+  --tr: 150ms ease;
+}
+
+
+/* ── TOPNAV ── */
+.topnav {
+  position: sticky; top: 0; z-index: 80;
+  background: #fff; border-bottom: 1px solid var(--slate-200);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; height: 52px;
+}
+.topnav-brand {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 15px; font-weight: 800; color: var(--teal-700);
+  letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
+}
+.topnav-brand img { width: 28px; height: auto; display: block; }
+.topnav-links {
+  display: flex; gap: 2px; flex: 1;
+}
+.topnav-link {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 10px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; color: var(--slate-500);
+  text-decoration: none; transition: all var(--tr); white-space: nowrap;
+}
+.topnav-link:hover { background: var(--slate-100); color: var(--slate-700); }
+.topnav-link.active { background: var(--teal-50); color: var(--teal-700); }
+.topnav-link svg { width: 14px; height: 14px; }
+.topnav-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.btn-nav-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 8px;
+  color: var(--slate-500); transition: all var(--tr); text-decoration: none;
+}
+.btn-nav-icon:hover { background: var(--slate-100); color: var(--slate-700); }
+.btn-nav-icon.logout:hover { background: #fee2e2; color: #ef4444; }
+.btn-nav-icon svg { width: 18px; height: 18px; }
+@media (max-width: 767px) { .topnav-links { display: none; } }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+  background: #fff; border-top: 1px solid var(--slate-200);
+}
+.bottom-nav { --bnav-h: 62px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bottom-nav nav { display: flex; justify-content: space-around; align-items: center; min-height: var(--bnav-h); padding: 4px 0 6px; box-sizing: border-box; }
+.bnav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 12px; font-size: 10px; font-weight: 600; color: var(--slate-500);
+  text-decoration: none; transition: color var(--tr); border: none; background: none;
+  font-family: var(--font); cursor: pointer;
+}
+.bnav-item svg { width: 22px; height: 22px; }
+.bnav-item.active { color: var(--teal-600); }
+.bnav-item:hover { color: var(--teal-600); }
+@media (max-width: 767px) { .bottom-nav { display: block; } }
+/* มือถือ: ปุ่มลอยต้องอยู่เหนือแถบเมนูล่าง (รวมพื้นที่ safe area ของ iPhone) */
+@media (max-width: 767px) {
+  .page { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 76px); }
+}
+
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--slate-50); color: var(--slate-800); min-height: 100vh; font-size: 15px; }
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+select, input { font-family: var(--font); }
+.page { max-width: 1100px; margin: 0 auto; padding: 16px 14px calc(62px + env(safe-area-inset-bottom, 0px) + 24px); }
+@media (min-width: 768px) { .page { padding: 22px 24px 60px; } }
+
+.pg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.pg-head h1 { font-size: 20px; font-weight: 800; flex: 1 1 auto; }
+.seg { display: inline-flex; background: var(--slate-100); border-radius: 9px; padding: 2px; }
+.seg button { padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--slate-600); transition: all var(--tr); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--teal-700); box-shadow: var(--shadow-sm); }
+.mode-hint { font-size: 12px; color: var(--slate-500); margin: -6px 0 14px; }
+.back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-size: 13px; font-weight: 700; color: var(--teal-700); margin-bottom: 10px; }
+.back svg { width: 16px; height: 16px; }
+
+.card { background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--slate-100); flex-wrap: wrap; }
+.card-title { font-size: 14px; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; background: var(--teal-50); border: 1px solid var(--teal-200); color: var(--teal-700); transition: background var(--tr); }
+.btn:hover { background: var(--teal-100); }
+.btn svg { width: 14px; height: 14px; }
+.btn.primary { background: var(--teal-600); border-color: var(--teal-600); color: #fff; }
+.btn.primary:hover { background: var(--teal-700); }
+
+/* ── subject cards ── */
+.subj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+@media (max-width: 400px) { .subj-grid { grid-template-columns: 1fr; } }
+.subj { padding: 14px 16px; }
+.subj-top { display: flex; gap: 12px; align-items: flex-start; }
+.subj-main { flex: 1; min-width: 0; }
+.subj-name { font-size: 15px; font-weight: 700; }
+.subj-meta { font-size: 12px; color: var(--slate-500); margin-top: 2px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; margin-left: 6px; vertical-align: 1px; background: #e0e7ff; color: #3730a3; }
+.big { text-align: right; flex-shrink: 0; }
+.big b { display: block; font-size: 28px; line-height: 1; font-weight: 800; color: var(--teal-700); }
+.big span { font-size: 11px; color: var(--slate-500); }
+.hist { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin: 14px 0 4px; }
+.hist > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.hist i { display: block; width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; background: var(--teal-500); }
+.hist small { font-size: 10px; color: var(--slate-500); margin-top: 3px; }
+.hist .n { font-size: 10px; font-weight: 700; color: var(--slate-700); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.pill { padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--slate-100); color: var(--slate-600); }
+.pill.ro { background: var(--amber-100); color: #92400e; }
+.pill.ms { background: #fee2e2; color: #b91c1c; }
+.pill.ok { background: var(--teal-100); color: var(--teal-800); }
+.rooms { margin: 12px -8px -6px; border-top: 1px solid var(--slate-100); padding-top: 6px; }
+.room-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 8px; border-radius: 9px; transition: background var(--tr); }
+.room-row:hover { background: var(--slate-50); }
+.room-name { font-weight: 800; font-size: 13px; min-width: 52px; color: var(--teal-700); }
+.room-meta { flex: 1; font-size: 12px; color: var(--slate-600); }
+.room-row svg { width: 16px; height: 16px; color: var(--slate-400); }
+.warn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); flex-shrink: 0; }
+
+/* ── chips ── */
+.chip { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 7px; font-size: 13px; font-weight: 800; }
+.c-hi { background: var(--teal-100); color: var(--teal-800); }
+.c-mid { background: #e0e7ff; color: #3730a3; }
+.c-low { background: var(--amber-100); color: #92400e; }
+.c-zero { background: #fee2e2; color: #b91c1c; }
+.c-ro { background: var(--amber-100); color: #92400e; box-shadow: inset 0 0 0 1.5px var(--amber-400); }
+.c-ms { background: #fee2e2; color: #b91c1c; box-shadow: inset 0 0 0 1.5px #fca5a5; }
+.c-none { background: var(--slate-100); color: var(--slate-400); }
+.ov { box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* ── room detail ── */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 10px 12px; }
+.stat b { display: block; font-size: 20px; font-weight: 800; }
+.stat span { font-size: 11px; color: var(--slate-500); }
+.warns { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.warn { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; background: var(--amber-50); border: 1px solid var(--amber-200); color: #92400e; }
+.warn.block { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.warn.good { background: var(--teal-50); border-color: var(--teal-200); color: var(--teal-800); }
+.warn svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { padding: 9px 10px; text-align: center; font-size: 11px; font-weight: 700; color: var(--slate-500); background: var(--slate-50); border-bottom: 1px solid var(--slate-200); white-space: nowrap; }
+td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--slate-100); white-space: nowrap; }
+th.l, td.l { text-align: left; }
+tr:hover td { background: var(--slate-50); }
+td.name { font-weight: 600; }
+td small { display: block; font-size: 11px; color: var(--slate-500); font-weight: 400; }
+.sticky { position: sticky; left: 0; background: #fff; z-index: 1; }
+th.sticky { background: var(--slate-50); }
+tr:hover td.sticky { background: var(--slate-50); }
+.flag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-left: 4px; }
+.flag.a { background: var(--amber-100); color: #92400e; }
+.flag.r { background: #fee2e2; color: #b91c1c; }
+.sel { font-size: 12px; padding: 4px 6px; border: 1px solid var(--slate-200); border-radius: 7px; background: #fff; color: var(--slate-700); }
+.sel:disabled { opacity: .5; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--slate-100); }
+.tools input[type=search], .tools select { padding: 7px 10px; border: 1px solid var(--slate-200); border-radius: 9px; font-size: 13px; background: #fff; }
+.tools input[type=search] { flex: 1 1 160px; min-width: 120px; }
+.note { font-size: 12px; color: var(--slate-500); padding: 10px 16px; }
+.gpa { font-weight: 800; color: var(--teal-700); }
+
+/* ── states ── */
+.empty { padding: 36px 16px; text-align: center; color: var(--slate-500); font-size: 13px; }
+.notice { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--radius-md); background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-700); font-size: 12.5px; margin-bottom: 14px; }
+.notice button { margin-left: auto; }
+.sk { background: linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.sk-card { height: 230px; border-radius: var(--radius-lg); }
+.sk-row { height: 40px; margin: 8px 12px; }
+
+/* ── modal / sheet ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 999; align-items: flex-end; justify-content: center; padding: 0; }
+.overlay.open { display: flex; }
+@media (min-width: 560px) { .overlay { align-items: center; padding: 16px; } }
+.sheet { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); animation: slideUp .2s ease; }
+@media (min-width: 560px) { .sheet { border-radius: 20px; } }
+@keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
+.sheet h3 { font-size: 16px; font-weight: 800; }
+.sheet .sub { font-size: 12px; color: var(--slate-500); margin: 2px 0 12px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; }
+.field input[type=number], .field select { width: 100%; padding: 9px 11px; border: 1px solid var(--slate-200); border-radius: 9px; font-size: 14px; background: #fff; }
+.field .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.field .chk input { margin-top: 3px; }
+.field .hint { font-size: 11px; color: var(--slate-500); margin-top: 3px; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+.sheet-actions .btn { flex: 1; justify-content: center; padding: 10px; font-size: 14px; }
+.card-sum { display: flex; gap: 14px; align-items: center; background: var(--teal-50); border: 1px solid var(--teal-200); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.card-sum .gpa-big { font-size: 30px; font-weight: 800; color: var(--teal-700); line-height: 1; }
+.card-sum small { display: block; font-size: 11px; color: var(--slate-600); }
+.sj { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--slate-100); }
+.sj:last-child { border-bottom: none; }
+.sj-main { flex: 1; min-width: 0; }
+.sj-name { font-size: 13px; font-weight: 700; }
+.sj-sub { font-size: 11px; color: var(--slate-500); }
+.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #1f2937; color: #fff; padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 2000; animation: fadeIn .2s; }
+.toast.err { background: #b91c1c; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@media print { .topnav, .bottom-nav, .pg-head .seg, .tools, .btn, .back, .sel { display: none !important; } .page { padding: 0; } }
+
+</style>
+</head>
+<body>
+
+<!-- Top navigation -->
+<nav class="topnav">
+  <a href="dashboard.html" class="topnav-brand">
+    <img src="assets/logo-icon.png" alt="" width="28" height="27">
+    คุณคาบ
+  </a>
+  <div class="topnav-links">
+    <a href="dashboard.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+      วันนี้
+    </a>
+    <a href="setup.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>
+      รายวิชา
+    </a>
+    <a href="students.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>
+      นักเรียน
+    </a>
+    <a href="scorebook.html" class="topnav-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v1"/><path d="m15.2 11.3 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4Z"/></svg>
+      งาน & คะแนน
+    </a>
+    <a href="grades.html" class="topnav-link active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      ผลการเรียน
+    </a>
+  </div>
+  <div class="topnav-right">
+    <a href="setup.html" class="btn-nav-icon" title="ตั้งค่า">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 19.07l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M2 12h2M20 12h2M12 2v2M12 20v2"/></svg>
+    </a>
+    <button class="btn-nav-icon logout" onclick="logout()" title="ออกจากระบบ">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Bottom nav (mobile) -->
+<div class="bottom-nav">
+  <nav>
+    <a href="dashboard.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+      วันนี้
+    </a>
+    <a href="setup.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>
+      รายวิชา
+    </a>
+    <a href="attendance.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+      สแกน
+    </a>
+    <a href="students.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>
+      นักเรียน
+    </a>
+    <a href="setup.html" class="bnav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
+      เพิ่มเติม
+    </a>
+  </nav>
+</div>
+
+<div class="page" id="app">
+  <div class="pg-head">
+    <h1>ผลการเรียน</h1>
+    <div class="seg" id="tab-seg">
+      <button data-t="subjects" aria-pressed="true" onclick="setTab('subjects')">รายวิชา</button>
+      <button data-t="students" aria-pressed="false" onclick="setTab('students')">รายบุคคล</button>
+    </div>
+    <div class="seg" id="mode-seg" title="โหมดคำนวณ">
+      <button data-m="progress" aria-pressed="true" onclick="setMode(false)">ระหว่างเทอม</button>
+      <button data-m="final" aria-pressed="false" onclick="setMode(true)">ตัดเกรด</button>
+    </div>
+  </div>
+  <div class="mode-hint" id="mode-hint"></div>
+  <div class="notice" id="notice" style="display:none"><span id="notice-text"></span><button class="btn" onclick="reload()">ลองใหม่</button></div>
+  <div id="view"></div>
+</div>
+
+<div class="overlay" id="ov-settings"><div class="sheet" id="settings-sheet"></div></div>
+<div class="overlay" id="ov-card"><div class="sheet" id="card-sheet"></div></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const PARAMS = new URLSearchParams(location.search);
+let _tab = PARAMS.get('tab') === 'students' ? 'students' : 'subjects';
+let _final = false;
+let _subj = null, _book = null, _room = null, _roomId = PARAMS.get('sectionId') || '';
+let _fCls = '', _fQ = '';
+
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $ = id => document.getElementById(id);
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+};
+
+async function api(action, body={}) {
+  const token = localStorage.getItem('kk_token');
+  if (!token) { location.href = 'index.html'; return null; }
+  try {
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({action, token, ...body}) });
+    return await r.json();
+  } catch(e) { console.error('api err', e); return null; }
+}
+function logout() { localStorage.removeItem('kk_token'); localStorage.removeItem('kk_bootstrap'); localStorage.removeItem('kk_overview'); location.href = 'index.html'; }
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+function setNotice(t) { $('notice').style.display = t ? 'flex' : 'none'; $('notice-text').textContent = t || ''; }
+
+/* ── chips ── */
+function chip(r, big) {
+  if (!r) return '<span class="chip c-none">–</span>';
+  let cls = 'c-none';
+  if (r.kind === 'grade') cls = r.gp >= 3 ? 'c-hi' : r.gp >= 2 ? 'c-mid' : r.gp >= 1 ? 'c-low' : 'c-zero';
+  else if (r.kind === 'passfail') cls = r.pass ? 'c-hi' : 'c-zero';
+  else if (r.kind === 'status') cls = r.display === 'ร' ? 'c-ro' : r.display === 'มส' ? 'c-ms' : r.display === 'ผ' ? 'c-hi' : 'c-zero';
+  return `<span class="chip ${cls}${r.source==='override'?' ov':''}" title="${r.source==='override'?'ครูกำหนดเอง':''}">${esc(r.display)}</span>`;
+}
+const fmt2 = n => n == null ? '–' : Number(n).toFixed(2);
+const DIST = ['4','3.5','3','2.5','2','1.5','1','0'];
+
+/* ── mode / tab ── */
+function setTab(t) {
+  _tab = t; _roomId = '';
+  document.querySelectorAll('#tab-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  render(); ensureData();
+}
+function setMode(f) {
+  if (_final === f) return;
+  _final = f; _subj = null; _book = null; _room = null;
+  document.querySelectorAll('#mode-seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'final') === f)));
+  $('mode-hint').textContent = f
+    ? 'โหมดตัดเกรด: นับทุกงาน งานที่ยังไม่กรอกเป็น 0 และตรวจความพร้อมก่อนตัดเกรด'
+    : 'โหมดระหว่างเทอม: คิดเฉพาะงานที่ตรวจแล้ว เพื่อดูแนวโน้ม';
+  render(); ensureData();
+}
+function reload() { _subj = null; _book = null; _room = null; render(); ensureData(); }
+
+async function ensureData() {
+  setNotice('');
+  let r;
+  if (_roomId) {
+    if (_room && _room.section.courseSectionId === _roomId) return;
+    r = await api('getGradeReport', { courseSectionId: _roomId, final: _final });
+    if (r?.ok) _room = r; else return fail(r);
+  } else if (_tab === 'subjects') {
+    if (_subj) return;
+    r = await api('getSubjectGradeStats', { final: _final });
+    if (r?.ok) _subj = r; else return fail(r);
+  } else {
+    if (_book) return;
+    r = await api('getStudentGradeBook', { final: _final });
+    if (r?.ok) _book = r; else return fail(r);
+  }
+  render();
+}
+function fail(r) {
+  const msg = r && r.error ? r.error : 'เชื่อมต่อไม่ได้';
+  setNotice(`โหลดผลการเรียนไม่ได้ (${msg}) — ถ้าเพิ่งอัปเดตระบบ ให้ตรวจว่าเพิ่มสคริปต์ Grades, เพิ่มบรรทัดใน Code.gs, รัน migrateGradingSchema และ deploy เวอร์ชันใหม่แล้ว`);
+  $('view').innerHTML = '';
+}
+
+/* ── render ── */
+function skeleton() {
+  return `<div class="subj-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div></div>`;
+}
+function render() {
+  const v = $('view');
+  if (_roomId) return _room && _room.section.courseSectionId === _roomId ? renderRoom() : (v.innerHTML = `<a class="back" href="javascript:void 0" onclick="closeRoom()">${ICON.back}กลับ</a><div class="card">${'<div class="sk sk-row"></div>'.repeat(6)}</div>`);
+  if (_tab === 'subjects') return _subj ? renderSubjects() : (v.innerHTML = skeleton());
+  return _book ? renderStudents() : (v.innerHTML = `<div class="card">${'<div class="sk sk-row"></div>'.repeat(8)}</div>`);
+}
+
+function warnTitle(w) {
+  const names = (w.names || []).join(', ');
+  switch (w.type) {
+    case 'noAssignments': return 'ยังไม่มีงานในกลุ่มเรียนนี้';
+    case 'weightSum': return `น้ำหนักหมวดรวมกันได้ ${w.count}% (ต้องเป็น 100%)`;
+    case 'emptyCategory': return `หมวดที่ยังไม่มีงาน: ${names}`;
+    case 'uncategorized': return `งานที่ยังไม่ได้ใส่หมวด: ${names}`;
+    case 'unscored': return `${w.count} คนยังขาดคะแนนบางงาน`;
+    case 'suggestMs': return `${w.count} คนมีเวลาเรียนต่ำกว่าเกณฑ์ — พิจารณา มส`;
+  }
+  return w.type;
+}
+
+/* ── รายวิชา ── */
+function renderSubjects() {
+  const list = _subj.subjects || [];
+  if (!list.length) { $('view').innerHTML = '<div class="card"><div class="empty">ยังไม่มีกลุ่มเรียนในภาคเรียนนี้</div></div>'; return; }
+  $('view').innerHTML = '<div class="subj-grid">' + list.map(s => {
+    const st = s.stats, pf = s.gradingType === 'passfail';
+    const max = Math.max(1, ...DIST.map(k => st.dist[k] || 0));
+    const big = pf ? (st.passRate == null ? '–' : st.passRate + '%') : fmt2(st.avgGp);
+    const bigLbl = pf ? 'ผ่าน (ผ)' : 'เกรดเฉลี่ยวิชา';
+    const hist = pf ? '' : `<div class="hist">${DIST.map(k => `<div title="เกรด ${k}: ${st.dist[k]||0} คน"><span class="n">${st.dist[k]||0}</span><i style="height:${Math.round((st.dist[k]||0)*34/max)}px;background:${Number(k)>=3?'var(--teal-500)':Number(k)>=2?'#6366f1':Number(k)>=1?'var(--amber-400)':'#ef4444'}"></i><small>${k}</small></div>`).join('')}</div>`;
+    const pills = [];
+    if (pf) { pills.push(`<span class="pill ok">ผ ${st.pass}</span>`); pills.push(`<span class="pill${st.fail?' ms':''}">มผ ${st.fail}</span>`); }
+    else pills.push(`<span class="pill ok">ผ่านเกณฑ์ ${st.passRate==null?'–':st.passRate+'%'}</span>`);
+    if (st.ro) pills.push(`<span class="pill ro">ร ${st.ro}</span>`);
+    if (st.ms) pills.push(`<span class="pill ms">มส ${st.ms}</span>`);
+    if (st.suggestMs) pills.push(`<span class="pill ro">ควรพิจารณา มส ${st.suggestMs}</span>`);
+    if (st.none) pills.push(`<span class="pill">ยังไม่มีผล ${st.none}</span>`);
+    if (st.avgPct != null) pills.push(`<span class="pill">คะแนนเฉลี่ย ${st.avgPct}</span>`);
+    return `<div class="card subj"><div class="subj-top">
+      <div class="subj-main"><div class="subj-name">${esc(s.subjectName)}${pf?'<span class="badge">ผ/มผ</span>':''}</div>
+        <div class="subj-meta">${esc(s.subjectCode)} · ${s.credit} หน่วยกิต · ${st.students} คน</div></div>
+      <div class="big"><b>${big}</b><span>${bigLbl}</span></div></div>
+      ${hist}<div class="counts">${pills.join('')}</div>
+      <div class="rooms">${s.rooms.map(r => `<button class="room-row" onclick="openRoom('${esc(r.courseSectionId)}')">
+        <span class="room-name">${esc(r.sectionName)}</span>
+        <span class="room-meta">${r.stats.students} คน · ${pf ? 'ผ ' + r.stats.pass + ' / มผ ' + r.stats.fail : 'เฉลี่ย ' + fmt2(r.stats.avgGp)}</span>
+        ${r.warnings.some(w=>w.blocking) && _final ? '<span class="warn-dot" title="ยังตัดเกรดไม่ได้"></span>' : ''}${ICON.next}</button>`).join('')}</div></div>`;
+  }).join('') + '</div>';
+}
+
+function openRoom(id) { _roomId = id; _room = null; history.replaceState(null, '', '?sectionId=' + encodeURIComponent(id)); render(); ensureData(); }
+function closeRoom() { _roomId = ''; _room = null; history.replaceState(null, '', _tab === 'students' ? '?tab=students' : 'grades.html'); render(); ensureData(); }
+
+/* ── รายละเอียดห้อง ── */
+function renderRoom() {
+  const r = _room, sec = r.section, st = r.stats, pf = sec.gradingType === 'passfail';
+  const blocking = r.warnings.filter(w => w.blocking), soft = r.warnings.filter(w => !w.blocking);
+  let warns = '';
+  if (_final) warns += blocking.length ? `<div class="warn block">${ICON.alert}<div><b>ยังตัดเกรดไม่ได้</b> — แก้ ${blocking.length} ข้อนี้ก่อน</div></div>` : `<div class="warn good">${ICON.ok}<div><b>พร้อมตัดเกรด</b> น้ำหนักหมวดครบ 100% และงานทุกชิ้นอยู่ในหมวด</div></div>`;
+  warns += blocking.map(w => `<div class="warn block">${ICON.alert}<div>${esc(warnTitle(w))}</div></div>`).join('') + soft.map(w => `<div class="warn">${ICON.alert}<div>${esc(warnTitle(w))}</div></div>`).join('');
+  const strip = pf
+    ? [['ผ', st.pass], ['มผ', st.fail], ['ร', st.ro], ['มส', st.ms], ['เวลาเรียนขั้นต่ำ', r.settings.attendanceMinPct + '%']]
+    : [['เกรดเฉลี่ย', fmt2(st.avgGp)], ['คะแนนเฉลี่ย', st.avgPct == null ? '–' : st.avgPct], ['สูงสุด / ต่ำสุด', st.maxPct == null ? '–' : st.maxPct + ' / ' + st.minPct], ['ผ่านเกณฑ์', st.passRate == null ? '–' : st.passRate + '%'], ['ร / มส', st.ro + ' / ' + st.ms]];
+  const cats = r.categories;
+  $('view').innerHTML = `
+    <a class="back" href="javascript:void 0" onclick="closeRoom()">${ICON.back}ทุกวิชา</a>
+    <div class="pg-head" style="margin-bottom:10px"><h1>${esc(sec.subjectName)} <span style="color:var(--teal-700)">${esc(sec.sectionName)}</span>${pf?'<span class="badge">ผ/มผ</span>':''}</h1>
+      <button class="btn" onclick="openSettings()">${ICON.gear}ตั้งค่าเกณฑ์</button>
+      <button class="btn" onclick="exportRoom()">${ICON.dl}CSV</button></div>
+    <div class="strip">${strip.map(x => `<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+    <div class="warns">${warns}</div>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr>
+      <th>เลขที่</th><th class="l sticky">ชื่อ-สกุล</th>${cats.map(c => `<th>${esc(c.name)}<br><small>${c.weight}%</small></th>`).join('')}
+      <th>รวม</th><th>${pf ? 'ผล' : 'เกรด'}</th><th>เวลาเรียน</th><th>กำหนดผลเอง</th></tr></thead><tbody>
+      ${r.students.map(s => `<tr><td>${esc(s.studentNumber)}</td>
+        <td class="l name sticky">${esc(s.name)}${s.missing?`<span class="flag a">ขาด ${s.missing} งาน</span>`:''}</td>
+        ${cats.map(c => `<td>${s.cats[c.categoryId] == null ? '–' : s.cats[c.categoryId]}</td>`).join('')}
+        <td><b>${s.total == null ? '–' : s.total}</b></td><td>${chip(s.result)}</td>
+        <td>${s.attPct == null ? '–' : s.attPct + '%'}${s.suggestMs && !s.override ? '<span class="flag r">ควร มส</span>' : ''}</td>
+        <td><select class="sel" onchange="setOverride('${esc(s.studentId)}', this)" aria-label="กำหนดผล ${esc(s.name)}">
+          ${['', 'ร', 'มส', 'ผ', 'มผ'].map(v => `<option value="${v}"${(s.override ? s.override.status : '') === v ? ' selected' : ''}>${v || 'ตามที่คำนวณ'}</option>`).join('')}</select></td></tr>`).join('')}
+      </tbody></table></div>
+      ${r.students.length ? '' : '<div class="empty">ยังไม่มีนักเรียนในกลุ่มนี้</div>'}</div>
+    <div class="note">${_final ? 'โหมดตัดเกรด: ' : 'โหมดระหว่างเทอม: '}คะแนนรวมปัดเป็นจำนวนเต็มก่อนหาเกรด · ${pf ? 'ผ = คะแนน ≥ ' + r.settings.passMin + '% และเวลาเรียน ≥ ' + r.settings.attendanceMinPct + '%' : 'เกรดเฉลี่ยวิชาแสดง 2 ตำแหน่ง'} · เวลาเรียน${r.settings.countLeaveAsAttended ? 'นับลาเป็นเข้าเรียน' : 'นับลาเป็นขาด'}</div>`;
+}
+
+async function setOverride(studentId, el) {
+  el.disabled = true;
+  const r = await api('saveGradeOverride', { courseSectionId: _roomId, studentId, status: el.value });
+  if (!r?.ok) { toast(r?.error || 'บันทึกไม่สำเร็จ', true); el.disabled = false; return; }
+  toast(el.value ? 'กำหนด ' + el.value + ' แล้ว' : 'กลับไปใช้ค่าที่คำนวณแล้ว');
+  _book = null; _subj = null;
+  const f = await api('getGradeReport', { courseSectionId: _roomId, final: _final });
+  if (f?.ok) _room = f;
+  renderRoom();
+}
+
+/* ── ตั้งค่าเกณฑ์ ── */
+function openSettings() {
+  const s = _room.settings, pf = _room.section.gradingType === 'passfail';
+  $('settings-sheet').innerHTML = `<h3>ตั้งค่าเกณฑ์</h3><div class="sub">${esc(_room.section.subjectName)} ${esc(_room.section.sectionName)}</div>
+    ${pf ? `<div class="field"><label>เกณฑ์ผ่าน (ผ) คะแนนรวมไม่ต่ำกว่า (%)</label><input type="number" id="st-pass" min="0" max="100" value="${s.passMin}"></div>` : ''}
+    <div class="field"><label>เวลาเรียนขั้นต่ำ (%)</label><input type="number" id="st-att" min="0" max="100" value="${s.attendanceMinPct}"><div class="hint">ใช้เสนอ มส และตัดสิน ผ/มผ</div></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="st-leave"${s.countLeaveAsAttended ? ' checked' : ''}><span>นับ "ลา" เป็นเวลาเรียน<br><span class="hint">ค่าเริ่มต้น: ลานับเป็นขาด</span></span></label></div>
+    <div class="field"><label>การปัดคะแนนรวม</label><select id="st-round"><option value="integer"${s.rounding === 'integer' ? ' selected' : ''}>ปัดเป็นจำนวนเต็ม (ปัดครึ่งขึ้น)</option><option value="none"${s.rounding === 'none' ? ' selected' : ''}>ไม่ปัด (ทศนิยม 2 ตำแหน่ง)</option></select></div>
+    <div class="sheet-actions"><button class="btn" onclick="closeSheets()">ยกเลิก</button><button class="btn primary" onclick="saveSettings()">บันทึก</button></div>`;
+  $('ov-settings').classList.add('open');
+}
+async function saveSettings() {
+  const pf = _room.section.gradingType === 'passfail';
+  const body = { courseSectionId: _roomId, passMin: pf ? Number($('st-pass').value) : _room.settings.passMin, attendanceMinPct: Number($('st-att').value),
+    countLeaveAsAttended: $('st-leave').checked, rounding: $('st-round').value };
+  const r = await api('saveSectionGradeSettings', body);
+  if (!r?.ok) { toast(r?.error || 'บันทึกไม่สำเร็จ', true); return; }
+  closeSheets(); toast('บันทึกเกณฑ์แล้ว');
+  _subj = null; _book = null;
+  const f = await api('getGradeReport', { courseSectionId: _roomId, final: _final });
+  if (f?.ok) { _room = f; renderRoom(); }
+}
+function closeSheets() { $('ov-settings').classList.remove('open'); $('ov-card').classList.remove('open'); }
+['ov-settings', 'ov-card'].forEach(id => $(id).addEventListener('click', e => { if (e.target === e.currentTarget) closeSheets(); }));
+
+/* ── รายบุคคล ── */
+function renderStudents() {
+  const b = _book, subs = b.subjects;
+  const classes = [...new Set(b.students.map(s => s.classroom).filter(Boolean))];
+  const q = _fQ.trim();
+  const rows = b.students.filter(s => (!_fCls || s.classroom === _fCls) && (!q || s.name.includes(q) || s.schoolStudentId.includes(q)));
+  $('view').innerHTML = `<div class="card">
+    <div class="tools">
+      <input type="search" id="f-q" placeholder="ค้นหาชื่อหรือรหัสนักเรียน" value="${esc(_fQ)}" oninput="_fQ=this.value;renderStudentRows()">
+      <select id="f-cls" onchange="_fCls=this.value;renderStudentRows()"><option value="">ทุกห้อง</option>${classes.map(c => `<option${c === _fCls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <button class="btn" onclick="exportBook()">${ICON.dl}CSV</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>ห้อง</th><th>เลขที่</th><th class="l sticky">ชื่อ-สกุล</th>
+      ${subs.map(s => `<th title="${esc(s.subjectName)}">${esc(s.subjectCode || s.subjectName)}<br><small>${esc(s.sectionName)} · ${s.gradingType === 'passfail' ? 'ผ/มผ' : s.credit + ' นก.'}</small></th>`).join('')}
+      <th>GPA</th><th>หน่วยกิตที่ได้</th></tr></thead><tbody id="stu-rows"></tbody></table></div>
+    <div class="note" id="stu-note"></div></div>`;
+  renderStudentRows();
+}
+function renderStudentRows() {
+  const b = _book, subs = b.subjects, q = _fQ.trim();
+  const rows = b.students.filter(s => (!_fCls || s.classroom === _fCls) && (!q || s.name.includes(q) || s.schoolStudentId.includes(q)));
+  $('stu-rows').innerHTML = rows.length ? rows.map(s => `<tr style="cursor:pointer" onclick="openCard('${esc(s.studentId)}')">
+    <td>${esc(s.classroom)}</td><td>${esc(s.number)}</td>
+    <td class="l name sticky">${esc(s.name)}<small>${esc(s.schoolStudentId)}</small></td>
+    ${subs.map(sub => `<td>${chip(s.results[sub.courseSectionId] && { kind: s.results[sub.courseSectionId].kind, display: s.results[sub.courseSectionId].display, gp: s.results[sub.courseSectionId].gp, pass: s.results[sub.courseSectionId].pass, source: s.results[sub.courseSectionId].source })}</td>`).join('')}
+    <td class="gpa">${fmt2(s.gpa)}${s.incomplete ? '<span class="flag a" title="มี ร / มส / ยังไม่มีผล">ไม่ครบ</span>' : ''}</td>
+    <td>${s.creditsEarned}/${s.credits}</td></tr>`).join('') : `<tr><td colspan="${subs.length + 5}" class="empty">ไม่พบนักเรียน</td></tr>`;
+  $('stu-note').textContent = `${rows.length} คน · GPA = Σ(เกรด × หน่วยกิต) ÷ Σหน่วยกิต ไม่รวม ร, มส และวิชา ผ/มผ` + (b.scopeNote === 'mine' ? ' · คิดเฉพาะวิชาที่คุณสอนในภาคเรียนนี้' : '');
+}
+
+function openCard(studentId) {
+  const s = _book.students.find(x => x.studentId === studentId); if (!s) return;
+  const subs = _book.subjects.filter(x => s.results[x.courseSectionId]);
+  $('card-sheet').innerHTML = `<h3>${esc(s.name)}</h3><div class="sub">${esc(s.classroom)} · เลขที่ ${esc(s.number)} · รหัส ${esc(s.schoolStudentId)}</div>
+    <div class="card-sum"><div><div class="gpa-big">${fmt2(s.gpa)}</div><small>GPA</small></div>
+      <div style="flex:1"><small>หน่วยกิตที่ได้ ${s.creditsEarned} จาก ${s.credits}</small>
+      <small>${s.counts.ro ? 'ร ' + s.counts.ro + ' วิชา · ' : ''}${s.counts.ms ? 'มส ' + s.counts.ms + ' วิชา · ' : ''}${s.counts.mp ? 'มผ ' + s.counts.mp + ' กิจกรรม · ' : ''}กิจกรรมผ่าน ${s.counts.activitiesPass}</small>
+      ${s.incomplete ? '<small style="color:#92400e;font-weight:700">ผลยังไม่ครบ — GPA คิดเฉพาะวิชาที่มีเกรดแล้ว</small>' : ''}</div></div>
+    ${subs.map(x => { const r = s.results[x.courseSectionId];
+      return `<div class="sj"><div class="sj-main"><div class="sj-name">${esc(x.subjectName)} <span style="color:var(--slate-500);font-weight:400">${esc(x.sectionName)}</span></div>
+        <div class="sj-sub">${esc(x.subjectCode)} · ${x.gradingType === 'passfail' ? 'ผ/มผ' : x.credit + ' หน่วยกิต'} · คะแนน ${r.total == null ? '–' : r.total} · เวลาเรียน ${r.attPct == null ? '–' : r.attPct + '%'}${r.missing ? ' · ขาด ' + r.missing + ' งาน' : ''}${r.suggestMs ? ' · ควรพิจารณา มส' : ''}</div></div>
+        ${chip(r)}
+        <select class="sel" onchange="setCardOverride('${esc(studentId)}','${esc(x.courseSectionId)}',this)" aria-label="กำหนดผล ${esc(x.subjectName)}">
+          ${['', 'ร', 'มส', 'ผ', 'มผ'].map(v => `<option value="${v}"${(r.source === 'override' ? r.display : '') === v ? ' selected' : ''}>${v || 'ตามที่คำนวณ'}</option>`).join('')}</select></div>`; }).join('')}
+    <div class="sheet-actions"><button class="btn" onclick="closeSheets()">ปิด</button></div>`;
+  $('ov-card').classList.add('open');
+}
+async function setCardOverride(studentId, secId, el) {
+  el.disabled = true;
+  const r = await api('saveGradeOverride', { courseSectionId: secId, studentId, status: el.value });
+  if (!r?.ok) { toast(r?.error || 'บันทึกไม่สำเร็จ', true); el.disabled = false; return; }
+  toast(el.value ? 'กำหนด ' + el.value + ' แล้ว' : 'กลับไปใช้ค่าที่คำนวณแล้ว');
+  _subj = null; _room = null;
+  const f = await api('getStudentGradeBook', { final: _final });
+  if (f?.ok) { _book = f; renderStudents(); openCard(studentId); }
+}
+
+/* ── CSV ── */
+function csvDownload(rows, name) {
+  const csv = '﻿' + rows.map(r => r.map(c => { const t = String(c == null ? '' : c); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportRoom() {
+  const r = _room, cats = r.categories;
+  csvDownload([['เลขที่', 'รหัส', 'ชื่อ-สกุล', ...cats.map(c => c.name + ' (%)'), 'รวม', 'ผลการเรียน', 'เวลาเรียน (%)'],
+    ...r.students.map(s => [s.studentNumber, s.schoolStudentId, s.name, ...cats.map(c => s.cats[c.categoryId] == null ? '' : s.cats[c.categoryId]), s.total == null ? '' : s.total, s.result.display, s.attPct == null ? '' : s.attPct])],
+    `ผลการเรียน ${r.section.subjectCode} ${r.section.sectionName}.csv`.replace(/[\/\\:*?"<>|]/g, ' '));
+}
+function exportBook() {
+  const b = _book;
+  csvDownload([['ห้อง', 'เลขที่', 'รหัส', 'ชื่อ-สกุล', ...b.subjects.map(s => s.subjectCode + ' ' + s.sectionName), 'GPA', 'หน่วยกิตที่ได้', 'หน่วยกิตทั้งหมด'],
+    ...b.students.map(s => [s.classroom, s.number, s.schoolStudentId, s.name, ...b.subjects.map(x => s.results[x.courseSectionId] ? s.results[x.courseSectionId].display : ''), s.gpa == null ? '' : s.gpa.toFixed(2), s.creditsEarned, s.credits])],
+    'ผลการเรียนรายบุคคล.csv');
+}
+
+/* ── start ── */
+$('mode-hint').textContent = 'โหมดระหว่างเทอม: คิดเฉพาะงานที่ตรวจแล้ว เพื่อดูแนวโน้ม';
+document.querySelectorAll('#tab-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === _tab)));
+render(); ensureData();
+
+</script>
+</body>
+</html>

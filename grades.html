@@ -337,7 +337,7 @@ const PARAMS = new URLSearchParams(location.search);
 let _tab = PARAMS.get('tab') === 'students' ? 'students' : 'subjects';
 let _final = false;
 let _subj = null, _book = null, _room = null, _roomId = PARAMS.get('sectionId') || '';
-let _fCls = '', _fQ = '';
+let _fCls = null, _fQ = '';
 
 const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $ = id => document.getElementById(id);
@@ -545,33 +545,39 @@ function closeSheets() { $('ov-settings').classList.remove('open'); $('ov-card')
 ['ov-settings', 'ov-card'].forEach(id => $(id).addEventListener('click', e => { if (e.target === e.currentTarget) closeSheets(); }));
 
 /* ── รายบุคคล ── */
+const natCmp = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
 function renderStudents() {
-  const b = _book, subs = b.subjects;
-  const classes = [...new Set(b.students.map(s => s.classroom).filter(Boolean))];
-  const q = _fQ.trim();
-  const rows = b.students.filter(s => (!_fCls || s.classroom === _fCls) && (!q || s.name.includes(q) || s.schoolStudentId.includes(q)));
+  const b = _book;
+  const classes = [...new Set(b.students.map(s => s.classroom).filter(Boolean))].sort(natCmp);
+  if (_fCls === null) _fCls = classes[0] || '';           // เริ่มที่ห้องแรก: ตารางไม่กว้างและไม่มีช่องว่างของวิชาที่ไม่ได้เรียน
   $('view').innerHTML = `<div class="card">
     <div class="tools">
       <input type="search" id="f-q" placeholder="ค้นหาชื่อหรือรหัสนักเรียน" value="${esc(_fQ)}" oninput="_fQ=this.value;renderStudentRows()">
       <select id="f-cls" onchange="_fCls=this.value;renderStudentRows()"><option value="">ทุกห้อง</option>${classes.map(c => `<option${c === _fCls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
       <button class="btn" onclick="exportBook()">${ICON.dl}CSV</button>
     </div>
-    <div class="tbl-wrap"><table><thead><tr><th>ห้อง</th><th>เลขที่</th><th class="l sticky">ชื่อ-สกุล</th>
-      ${subs.map(s => `<th title="${esc(s.subjectName)}">${esc(s.subjectCode || s.subjectName)}<br><small>${esc(s.sectionName)} · ${s.gradingType === 'passfail' ? 'ผ/มผ' : s.credit + ' นก.'}</small></th>`).join('')}
-      <th>GPA</th><th>หน่วยกิตที่ได้</th></tr></thead><tbody id="stu-rows"></tbody></table></div>
+    <div class="tbl-wrap"><table><thead id="stu-head"></thead><tbody id="stu-rows"></tbody></table></div>
     <div class="note" id="stu-note"></div></div>`;
   renderStudentRows();
 }
+function visibleStudents() {
+  const q = _fQ.trim();
+  return _book.students.filter(s => (!_fCls || s.classroom === _fCls) && (!q || s.name.includes(q) || s.schoolStudentId.includes(q)));
+}
+// แสดงเฉพาะวิชาที่มีนักเรียนในรายการที่เห็นลงทะเบียนอยู่ และเว้นช่องว่างให้คนที่ไม่ได้เรียนวิชานั้น
 function renderStudentRows() {
-  const b = _book, subs = b.subjects, q = _fQ.trim();
-  const rows = b.students.filter(s => (!_fCls || s.classroom === _fCls) && (!q || s.name.includes(q) || s.schoolStudentId.includes(q)));
+  const b = _book, rows = visibleStudents();
+  const subs = b.subjects.filter(sub => rows.some(s => s.results[sub.courseSectionId]));
+  $('stu-head').innerHTML = `<tr><th>ห้อง</th><th>เลขที่</th><th class="l sticky">ชื่อ-สกุล</th>
+    ${subs.map(s => `<th title="${esc(s.subjectName)}">${esc(s.subjectCode || s.subjectName)}<br><small>${esc(s.sectionName)} · ${s.gradingType === 'passfail' ? 'ผ/มผ' : s.credit + ' นก.'}</small></th>`).join('')}
+    <th>GPA</th><th>หน่วยกิตที่ได้</th></tr>`;
   $('stu-rows').innerHTML = rows.length ? rows.map(s => `<tr style="cursor:pointer" onclick="openCard('${esc(s.studentId)}')">
     <td>${esc(s.classroom)}</td><td>${esc(s.number)}</td>
     <td class="l name sticky">${esc(s.name)}<small>${esc(s.schoolStudentId)}</small></td>
-    ${subs.map(sub => `<td>${chip(s.results[sub.courseSectionId] && { kind: s.results[sub.courseSectionId].kind, display: s.results[sub.courseSectionId].display, gp: s.results[sub.courseSectionId].gp, pass: s.results[sub.courseSectionId].pass, source: s.results[sub.courseSectionId].source })}</td>`).join('')}
+    ${subs.map(sub => { const r = s.results[sub.courseSectionId]; return `<td>${r ? chip(r) : ''}</td>`; }).join('')}
     <td class="gpa">${fmt2(s.gpa)}${s.incomplete ? '<span class="flag a" title="มี ร / มส / ยังไม่มีผล">ไม่ครบ</span>' : ''}</td>
     <td>${s.creditsEarned}/${s.credits}</td></tr>`).join('') : `<tr><td colspan="${subs.length + 5}" class="empty">ไม่พบนักเรียน</td></tr>`;
-  $('stu-note').textContent = `${rows.length} คน · GPA = Σ(เกรด × หน่วยกิต) ÷ Σหน่วยกิต ไม่รวม ร, มส และวิชา ผ/มผ` + (b.scopeNote === 'mine' ? ' · คิดเฉพาะวิชาที่คุณสอนในภาคเรียนนี้' : '');
+  $('stu-note').textContent = `${rows.length} คน · ช่องว่าง = ไม่ได้ลงทะเบียนวิชานั้น · GPA = Σ(เกรด × หน่วยกิต) ÷ Σหน่วยกิต ไม่รวม ร, มส และวิชา ผ/มผ` + (b.scopeNote === 'mine' ? ' · คิดเฉพาะวิชาที่คุณสอนในภาคเรียนนี้' : '');
 }
 
 function openCard(studentId) {
@@ -613,9 +619,10 @@ function exportRoom() {
     `ผลการเรียน ${r.section.subjectCode} ${r.section.sectionName}.csv`.replace(/[\/\\:*?"<>|]/g, ' '));
 }
 function exportBook() {
-  const b = _book;
-  csvDownload([['ห้อง', 'เลขที่', 'รหัส', 'ชื่อ-สกุล', ...b.subjects.map(s => s.subjectCode + ' ' + s.sectionName), 'GPA', 'หน่วยกิตที่ได้', 'หน่วยกิตทั้งหมด'],
-    ...b.students.map(s => [s.classroom, s.number, s.schoolStudentId, s.name, ...b.subjects.map(x => s.results[x.courseSectionId] ? s.results[x.courseSectionId].display : ''), s.gpa == null ? '' : s.gpa.toFixed(2), s.creditsEarned, s.credits])],
+  const b = _book, rows = visibleStudents();
+  const subs = b.subjects.filter(sub => rows.some(s => s.results[sub.courseSectionId]));
+  csvDownload([['ห้อง', 'เลขที่', 'รหัส', 'ชื่อ-สกุล', ...subs.map(s => s.subjectCode + ' ' + s.sectionName), 'GPA', 'หน่วยกิตที่ได้', 'หน่วยกิตทั้งหมด'],
+    ...rows.map(s => [s.classroom, s.number, s.schoolStudentId, s.name, ...subs.map(x => s.results[x.courseSectionId] ? s.results[x.courseSectionId].display : ''), s.gpa == null ? '' : s.gpa.toFixed(2), s.creditsEarned, s.credits])],
     'ผลการเรียนรายบุคคล.csv');
 }
 

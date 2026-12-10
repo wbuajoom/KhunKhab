@@ -290,6 +290,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
     <div class="ed-title" id="ed-title">ใบงาน</div>
     <span class="status" id="ed-status"></span>
     <div class="actions">
+      <button class="btn" id="btn-save" onclick="manualSave()" title="บันทึก (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>บันทึก</span></button>
       <button class="btn" id="btn-print" onclick="doPrint()"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span id="print-lbl">พิมพ์</span></button>
       <button class="btn primary" id="btn-assign" onclick="openAssign()"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>มอบหมายให้ห้อง</button>
     </div>
@@ -558,15 +559,26 @@ function updateAssignBtn() { $('btn-assign').disabled = !(total() > 0); $('btn-a
 function setStatus(s, msg) {
   const el = $('ed-status'); el.className = 'status';
   if (s === 'saving') el.innerHTML = 'กำลังบันทึก…';
-  else if (s === 'saved') el.innerHTML = '<span style="color:var(--teal-700);display:flex">' + IC.chk + '</span>บันทึกอัตโนมัติ ' + lastSaved;
+  else if (s === 'saved') el.innerHTML = '<span style="color:var(--teal-700);display:flex">' + IC.chk + '</span>' + (lastManual ? 'บันทึกแล้ว ' : 'บันทึกอัตโนมัติ ') + lastSaved;
   else if (s === 'unsaved') { el.classList.add('warn'); el.textContent = 'ยังไม่ได้บันทึก'; }
   else if (s === 'error') { el.classList.add('err'); el.innerHTML = esc(msg || 'บันทึกไม่สำเร็จ') + ' <button class="btn sm" onclick="saveNow()">ลองใหม่</button>'; }
   else el.textContent = '';
 }
 function touch() {
-  rev++; dirty = true; setStatus('unsaved');
+  rev++; dirty = true; lastManual = false; setStatus('unsaved');
   clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1200);
   schedulePaper(); updateTotal(); updateAssignBtn(); $('ed-title').textContent = W.title || 'ใบงานไม่มีชื่อ';
+}
+let lastManual = false;
+async function manualSave() {
+  if (!W) return;
+  const b = $('btn-save'); if (b.disabled) return; b.disabled = true;
+  lastManual = true;
+  const wasDirty = dirty;
+  const ok = await flush();
+  b.disabled = false;
+  if (ok) toast(wasDirty ? 'บันทึกใบงานแล้ว' : 'บันทึกไว้แล้ว ไม่มีการเปลี่ยนแปลงใหม่');
+  else lastManual = false;
 }
 async function saveNow() {
   clearTimeout(saveTimer);
@@ -1044,6 +1056,7 @@ function pickDue(iso) { AS.due = iso; closeCal(); const s = $('due-show'); if (s
 function clearDue() { AS.due = ''; closeCal(); const s = $('due-show'); if (s) { s.textContent = 'ไม่ระบุ'; s.style.color = 'var(--slate-500)'; } }
 
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && W && !$('editor-view').classList.contains('hide')) { e.preventDefault(); manualSave(); return; }
   if (e.key !== 'Escape') return;
   if ($('due-cal').style.display === 'block') return closeCal();
   ['ov-confirm', 'ov-assign', 'ov-create', 'ov-print'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });

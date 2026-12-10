@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>คุณคาบ — ห้องเรียน</title>
@@ -14,7 +14,7 @@
 :root {
   --bg:#F3F4F6; --surface:#fff; --surface2:#F9FAFB;
   --border:#E5E7EB; --border2:#D1D5DB;
-  --primary:#059669; --primary-hover:#047857; --primary-light:#ECFDF5;
+  --primary:#0D9488; --primary-hover:#0F766E; --primary-light:#F0FDFA;
   --text:#111827; --text-muted:#6B7280; --text-dim:#9CA3AF;
   --success:#10B981; --warning:#F59E0B; --error:#EF4444; --info:#3B82F6;
   --teal-50:#F0FDFA; --teal-100:#CCFBF1; --teal-600:#0D9488; --teal-700:#0F766E;
@@ -27,7 +27,7 @@
 body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
 
 /* ── Topbar ── */
-.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;gap:10px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;gap:10px;height:56px;position:sticky;top:var(--kk-nav-h,52px);z-index:90;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .btn-back{background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:6px;border-radius:8px;transition:all .15s}
 .btn-back:hover{background:var(--surface2);color:var(--text)}
 .topbar-info{flex:1;min-width:0}
@@ -35,11 +35,11 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 .topbar-sub{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── Page tabs ── */
-.page-tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 12px;position:sticky;top:56px;z-index:90}
+.page-tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 12px;position:sticky;top:calc(var(--kk-nav-h,52px) + 56px);z-index:89}
 .page-tabs::-webkit-scrollbar{display:none}
 .page-tab{padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--text-muted);border-bottom:2.5px solid transparent;cursor:pointer;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Noto Sans Thai',sans-serif;display:flex;align-items:center;gap:5px}
 .page-tab i{width:14px;height:14px;flex-shrink:0}
-.page-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.page-tab.active{color:var(--teal-700);border-bottom-color:var(--primary)}
 .page-tab:hover{color:var(--text)}
 
 /* ── Container ── */
@@ -59,7 +59,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 .stat-label{font-size:11px;color:var(--text-muted);margin-top:2px}
 
 /* ── Banner ── */
-.sec-banner{background:linear-gradient(135deg,var(--primary) 0%,var(--teal-600) 100%);border-radius:14px;padding:18px 20px;margin-bottom:16px;color:#fff;display:flex;align-items:center;gap:14px}
+.sec-banner{background:linear-gradient(135deg,var(--teal-700) 0%,var(--teal-600) 100%);border-radius:14px;padding:18px 20px;margin-bottom:16px;color:#fff;display:flex;align-items:center;gap:14px}
 .sec-banner-icon{width:48px;height:48px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .sec-banner-icon i{width:24px;height:24px}
 .sec-banner-name{font-size:20px;font-weight:800;line-height:1.1}
@@ -201,7 +201,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 /* ── Toast ── */
 .toast-wrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .toast{background:#1F2937;color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;animation:toast-in .2s ease}
-.toast.ok{background:#059669}
+.toast.ok{background:var(--teal-700)}
 .toast.err{background:var(--error)}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
@@ -211,9 +211,21 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 /* ── Responsive ── */
 @media(max-width:600px){.sec-banner{flex-direction:column;text-align:center;gap:10px}}
+
+/* ── แถบเมนูหลัก (kk-nav.js) ── */
+@media(max-width:767px){
+  /* มือถือ: แถบบนเลื่อนหายไปได้ เหลือชื่อห้อง+แท็บค้างไว้ แถบล่างคงที่ */
+  .kk-topnav{position:static}
+  .topbar{top:0}
+  .page-tabs{top:56px}
+  body{padding-bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 24px)}
+  .att-save-bar,.score-save-bar{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px))}
+  .toast-wrap{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 14px)}
+}
 </style>
 </head>
 <body>
+<script src="kk-nav.js"></script>
 
 <!-- Topbar -->
 <div class="topbar">
@@ -911,7 +923,7 @@ function renderMiniCharts(sessions, records, total) {
     type: 'bar',
     data: { labels: sessLabels, datasets:[{
       data: presData, backgroundColor:'rgba(5,150,105,.75)',
-      borderColor:'#059669', borderWidth:1.5, borderRadius:4
+      borderColor:'#0D9488', borderWidth:1.5, borderRadius:4
     }]},
     options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
       scales:{ y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#f0f0f0'}},

@@ -50,59 +50,6 @@
 body { font-family: var(--font); background: var(--slate-50); color: var(--slate-800); min-height: 100vh; font-size: 15px; }
 button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 
-/* ── TOPNAV ── */
-.topnav {
-  position: sticky; top: 0; z-index: 80;
-  background: #fff; border-bottom: 1px solid var(--slate-200);
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 16px; height: 52px;
-}
-.topnav-brand {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 15px; font-weight: 800; color: var(--teal-700);
-  letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
-}
-.topnav-brand img { width: 28px; height: auto; display: block; }
-.topnav-links {
-  display: flex; gap: 2px; flex: 1;
-}
-.topnav-link {
-  display: flex; align-items: center; gap: 5px;
-  padding: 6px 10px; border-radius: 7px;
-  font-size: 12px; font-weight: 600; color: var(--slate-500);
-  text-decoration: none; transition: all var(--tr); white-space: nowrap;
-}
-.topnav-link:hover { background: var(--slate-100); color: var(--slate-700); }
-.topnav-link.active { background: var(--teal-50); color: var(--teal-700); }
-.topnav-link svg { width: 14px; height: 14px; }
-.topnav-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.btn-nav-icon {
-  display: flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; border-radius: 8px;
-  color: var(--slate-500); transition: all var(--tr); text-decoration: none;
-}
-.btn-nav-icon:hover { background: var(--slate-100); color: var(--slate-700); }
-.btn-nav-icon.logout:hover { background: #fee2e2; color: #ef4444; }
-.btn-nav-icon svg { width: 18px; height: 18px; }
-@media (max-width: 767px) { .topnav-links { display: none; } }
-
-/* ── BOTTOM NAV (mobile) ── */
-.bottom-nav {
-  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
-  background: #fff; border-top: 1px solid var(--slate-200);
-}
-.bottom-nav { --bnav-h: 62px; padding-bottom: env(safe-area-inset-bottom, 0px); }
-.bottom-nav nav { display: flex; justify-content: space-around; align-items: center; min-height: var(--bnav-h); padding: 4px 0 6px; box-sizing: border-box; }
-.bnav-item {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 6px 12px; font-size: 10px; font-weight: 600; color: var(--slate-500);
-  text-decoration: none; transition: color var(--tr); border: none; background: none;
-  font-family: var(--font); cursor: pointer;
-}
-.bnav-item svg { width: 22px; height: 22px; }
-.bnav-item.active { color: var(--teal-600); }
-.bnav-item:hover { color: var(--teal-600); }
-@media (max-width: 767px) { .bottom-nav { display: block; } }
 /* มือถือ: ปุ่มลอยต้องอยู่เหนือแถบเมนูล่าง (รวมพื้นที่ safe area ของ iPhone) */
 @media (max-width: 767px) {
   .page { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 76px); }
@@ -436,69 +383,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 </head>
 <body>
 
-<!-- Top navigation -->
-<nav class="topnav">
-  <a href="dashboard.html" class="topnav-brand">
-    <img src="assets/logo-icon.png" alt="" width="28" height="27">
-    คุณคาบ
-  </a>
-  <div class="topnav-links">
-    <a href="dashboard.html" class="topnav-link active">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-      วันนี้
-    </a>
-    <a href="setup.html" class="topnav-link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>
-      รายวิชา
-    </a>
-    <a href="students.html" class="topnav-link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>
-      นักเรียน
-    </a>
-    <a href="scorebook.html" class="topnav-link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v1"/><path d="m15.2 11.3 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4Z"/></svg>
-      งาน & คะแนน
-    </a>
-    <a href="grades.html" class="topnav-link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-      ผลการเรียน
-    </a>
-  </div>
-  <div class="topnav-right">
-    <a href="setup.html" class="btn-nav-icon" title="ตั้งค่า">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 19.07l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M2 12h2M20 12h2M12 2v2M12 20v2"/></svg>
-    </a>
-    <button class="btn-nav-icon logout" onclick="logout()" title="ออกจากระบบ">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-    </button>
-  </div>
-</nav>
-
-<!-- Bottom nav (mobile) -->
-<div class="bottom-nav">
-  <nav>
-    <a href="dashboard.html" class="bnav-item active">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-      วันนี้
-    </a>
-    <a href="setup.html" class="bnav-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/></svg>
-      รายวิชา
-    </a>
-    <a href="attendance.html" class="bnav-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-      สแกน
-    </a>
-    <a href="students.html" class="bnav-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>
-      นักเรียน
-    </a>
-    <a href="setup.html" class="bnav-item">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
-      เพิ่มเติม
-    </a>
-  </nav>
-</div>
+<script src="kk-nav.js"></script>
 
 <div class="page" id="app">
 

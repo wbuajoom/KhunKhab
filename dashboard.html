@@ -640,7 +640,7 @@ let _exc = null;      // วันหยุดของวันนี้
 let _ov  = null;      // overview (getDashboardOverview)
 let _ovState = 'idle';// idle | loading | ok | err
 let _ovErr = '';
-let _view = 'week';
+let _view = 'day';
 let _cur  = new Date();
 
 // ════════════════════════════════════════════════════════
@@ -1300,7 +1300,7 @@ function navSec(id)   { location.href=secUrl(id); }
 // ════════════════════════════════════════════════════════
 // START
 // ════════════════════════════════════════════════════════
-setView(window.matchMedia('(min-width: 768px)').matches ? 'week' : 'day');
+setView('day');
 init();
 </script>
 </body>

@@ -1,6 +1,6 @@
 /* คุณคาบ — แถบเมนูหลักที่ใช้ร่วมกันทุกหน้า
  * ใช้: วาง <script src="kk-nav.js"></script> ต่อจาก <body> ทันที
- * ระบุเมนูที่เน้นเองได้ด้วย data-active="today|courses|students|scores|grades"
+ * ระบุเมนูที่เน้นเองได้ด้วย data-active="today|courses|students|scores|worksheets|grades"
  * ปกติจะดูจากชื่อไฟล์ของหน้าให้เอง
  */
 (function () {
@@ -11,6 +11,7 @@
     courses: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="M6 8h2"/><path d="M6 12h2"/><path d="M16 8h2"/><path d="M16 12h2"/>',
     students:'<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
     scores:  '<circle cx="10" cy="8" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v1"/><path d="m15.2 11.3 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4Z"/>',
+    worksheets:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>',
     grades:  '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
     scan:    '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
     more:    '<line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>',
@@ -26,10 +27,12 @@
     { k: 'courses',  href: 'setup.html',     t: 'รายวิชา' },
     { k: 'students', href: 'students.html',  t: 'นักเรียน' },
     { k: 'scores',   href: 'scorebook.html', t: 'งาน &amp; คะแนน' },
+    { k: 'worksheets', href: 'worksheets.html', t: 'ใบงาน' },
     { k: 'grades',   href: 'grades.html',    t: 'ผลการเรียน' }
   ];
   var MORE = [
     { k: 'scores',   href: 'scorebook.html', t: 'งาน &amp; คะแนน' },
+    { k: 'worksheets', href: 'worksheets.html', t: 'ใบงาน' },
     { k: 'grades',   href: 'grades.html',    t: 'ผลการเรียน' },
     { k: 'settings', href: 'setup.html',     t: 'ตั้งค่า' }
   ];
@@ -39,11 +42,11 @@
     'dashboard.html': 'today', 'section.html': 'today',
     'attendance.html': 'today', 'attendance-history.html': 'today',
     'setup.html': 'courses', 'students.html': 'students',
-    'scorebook.html': 'scores', 'grades.html': 'grades'
+    'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'grades.html': 'grades'
   };
   var active = (self && self.getAttribute('data-active')) || FILE_ACTIVE[file] || '';
   var bottomActive = file === 'attendance.html' ? 'scan'
-    : (active === 'scores' || active === 'grades') ? 'more' : active;
+    : (active === 'scores' || active === 'worksheets' || active === 'grades') ? 'more' : active;
 
   var css = [
     ':root{--kk-nav-h:52px;--kk-bnav-h:62px}',

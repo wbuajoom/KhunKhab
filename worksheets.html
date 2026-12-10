@@ -69,7 +69,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .ws-title{font-size:15px;font-weight:700;line-height:1.35}
 .ws-meta{font-size:12px;color:var(--slate-500);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .badge{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#e0e7ff;color:#3730a3}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;background:var(--teal-50);color:var(--teal-700)}
+.pill{text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;background:var(--teal-50);color:var(--teal-700)}
 .pill.none{background:var(--slate-100);color:var(--slate-500)}
 .ws-rooms{display:flex;flex-wrap:wrap;gap:5px}
 .ws-act{display:flex;gap:2px;margin:2px -6px -6px;border-top:1px solid var(--slate-100);padding-top:6px;align-items:center}
@@ -240,6 +240,16 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .toast.err{background:var(--red-700)}
 .toast button{color:#5eead4;font-weight:700;font-size:13px;min-height:28px}
 
+#print-batch{display:none}
+.pcard{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--slate-300);border-radius:var(--r-sm);padding:10px 12px;min-height:56px;background:#fff}
+.pcard b{font-size:14px;display:block}
+.pcard small{font-size:12px;color:var(--slate-500);font-weight:500}
+.pcard .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--slate-400);flex-shrink:0;margin-top:2px;background:#fff}
+.pcard[aria-pressed="true"]{border-color:var(--teal-600);background:var(--teal-50)}
+.pcard[aria-pressed="true"] .rd{border:5px solid var(--teal-700)}
+.pcard[disabled]{opacity:.55;cursor:not-allowed;background:var(--slate-100)}
+.p-fields .fv{display:flex;align-items:flex-end;justify-content:center;font-weight:600;line-height:1.3}
+.p-fields .ln1.fv{justify-content:flex-start;padding-left:6px}
 /* ── พิมพ์ ── */
 @page{size:A4;margin:13mm 15mm}
 @media print{
@@ -250,6 +260,10 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
   .paper-wrap{border:none!important;box-shadow:none!important;height:auto!important;overflow:visible!important}
   .paper{transform:none!important;width:auto!important;min-height:0!important;padding:0!important}
   .paper-in{padding-right:2px}
+  body.pb #print-batch{display:block!important}
+  body.pb .col-prev,body.pb #editor-view{display:none!important}
+  .paper.bp{break-after:page;page-break-after:always}
+  .paper.bp:last-child{break-after:auto;page-break-after:auto}
 }
 </style>
 <script src="kk-auth.js"></script>
@@ -261,6 +275,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 <div class="page" id="list-view">
   <div class="pg-head">
     <h1>ใบงาน</h1>
+    <a class="btn" href="worksheet-check.html"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>ตรวจใบงาน</a>
     <button class="btn primary" id="btn-new" onclick="openCreate()"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>สร้างใบงาน</button>
   </div>
   <div class="notice hide" id="notice"><span class="grow" id="notice-text"></span><button class="btn sm" onclick="loadBoot()">ลองใหม่</button></div>
@@ -309,6 +324,14 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 <div class="overlay" id="ov-assign" onclick="if(event.target===this)closeAssign()">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="as-h" id="as-sheet"></div>
 </div>
+
+<!-- ══════════ พิมพ์ ══════════ -->
+<div class="overlay" id="ov-print" onclick="if(event.target===this)closePrint()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pr-h" id="pr-sheet"></div>
+</div>
+
+<!-- ชุดพิมพ์รายคน (ซ่อนบนจอ แสดงตอนพิมพ์) -->
+<div id="print-batch"></div>
 
 <!-- ══════════ ยืนยันลบ ══════════ -->
 <div class="overlay" id="ov-confirm" onclick="if(event.target===this)closeConfirm()">
@@ -435,14 +458,15 @@ function renderList() {
 }
 function cardHTML(w) {
   const rooms = w.assigned.length
-    ? w.assigned.slice().sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric:true })).map(a => '<span class="pill">' + esc(a.sectionName) + (a.dueDate ? ' · ส่ง ' + thDate(a.dueDate) : '') + '</span>').join('')
+    ? w.assigned.slice().sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric:true })).map(a => '<a class="pill" title="ตรวจใบงานห้องนี้" href="worksheet-check.html?w=' + encodeURIComponent(w.worksheetId) + '&s=' + encodeURIComponent(a.courseSectionId) + '" onclick="event.stopPropagation()">' + esc(a.sectionName) + (a.dueDate ? ' · ส่ง ' + thDate(a.dueDate) : '') + '</a>').join('')
     : '<span class="pill none">ยังไม่ได้มอบหมาย</span>';
   return '<div class="card ws-card" tabindex="0" role="link" data-id="' + esc(w.worksheetId) + '" onclick="openWs(\'' + esc(w.worksheetId) + '\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openWs(\'' + esc(w.worksheetId) + '\')">' +
     '<div><div class="ws-title">' + esc(w.title) + '</div>' +
     '<div class="ws-meta"><span class="badge">' + esc(w.subjectCode) + '</span><span>' + w.questionCount + ' ข้อ</span><span>คะแนนรวม ' + fmtN(w.totalScore) + '</span></div></div>' +
     '<div class="ws-rooms">' + rooms + '</div>' +
     '<div class="ws-act" onclick="event.stopPropagation()">' +
-      '<button class="btn sm" onclick="openAssignFor(\'' + esc(w.worksheetId) + '\')">' + IC.send + 'มอบหมาย</button><span class="grow"></span>' +
+      '<button class="btn sm" onclick="openAssignFor(\'' + esc(w.worksheetId) + '\')">' + IC.send + 'มอบหมาย</button>' +
+      (w.assigned.length ? '<a class="btn sm" style="margin-left:6px" href="worksheet-check.html?w=' + encodeURIComponent(w.worksheetId) + '">' + IC.chk + 'ตรวจ</a>' : '') + '<span class="grow"></span>' +
       '<button class="ibtn sm" aria-label="ทำสำเนา" title="ทำสำเนา" onclick="dupWs(\'' + esc(w.worksheetId) + '\')">' + IC.copy + '</button>' +
       '<button class="ibtn sm del" aria-label="ลบใบงาน" title="ลบ" onclick="askDelete(\'' + esc(w.worksheetId) + '\')">' + IC.trash + '</button></div></div>';
 }
@@ -528,7 +552,6 @@ function skeletonEd() {
 }
 function refreshHead() {
   $('ed-title').textContent = W.title || 'ใบงานไม่มีชื่อ';
-  $('print-lbl').textContent = VER === 'key' ? 'พิมพ์ฉบับเฉลย' : 'พิมพ์';
   updateAssignBtn();
 }
 function updateAssignBtn() { $('btn-assign').disabled = !(total() > 0); $('btn-assign').title = total() > 0 ? '' : 'ใส่คะแนนในแต่ละข้อก่อน'; }
@@ -785,22 +808,23 @@ function setMobTab(t) {
 }
 function setVer(v) {
   VER = v; $('v-student').setAttribute('aria-pressed', String(v === 'student')); $('v-key').setAttribute('aria-pressed', String(v === 'key'));
-  $('print-lbl').textContent = v === 'key' ? 'พิมพ์ฉบับเฉลย' : 'พิมพ์'; renderPaper();
+  renderPaper();
 }
 
 /* ════════ กระดาษ A4 ════════ */
 let _paperRaf = 0;
 function schedulePaper(now) { if (now) { renderPaper(); return; } cancelAnimationFrame(_paperRaf); _paperRaf = requestAnimationFrame(renderPaper); }
 const _qr = {};
-function qrData(id) {
-  if (_qr[id]) return _qr[id];
+function qrData(id, tok) {   // tok = qrToken ของนักเรียน (ใบงานรายคน) — ไม่ใส่ = QR ใบงานอย่างเดียว
+  const key = id + (tok ? ':' + tok : '');
+  if (_qr[key]) return _qr[key];
   if (!window.QRCode) return '';
   const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-9999px;top:0'; document.body.appendChild(d);
   try {
-    new QRCode(d, { text: 'KHUNKHAB:W:' + id, width: 240, height: 240, colorDark: '#111827', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-    const c = d.querySelector('canvas'); _qr[id] = c ? c.toDataURL('image/png') : ((d.querySelector('img') || {}).src || '');
+    new QRCode(d, { text: 'KHUNKHAB:W:' + key, width: 240, height: 240, colorDark: '#111827', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    const c = d.querySelector('canvas'); _qr[key] = c ? c.toDataURL('image/png') : ((d.querySelector('img') || {}).src || '');
   } catch (e) {}
-  d.remove(); return _qr[id] || '';
+  d.remove(); return _qr[key] || '';
 }
 function gradeText(g) { const m = /ม\.?\s*(\d)/.exec(g || ''); return m ? 'ชั้นมัธยมศึกษาปีที่ ' + m[1] : (g || ''); }
 function ptLabel(b) { return '<span class="pt">(' + fmtN(b.points) + ' คะแนน)</span>'; }
@@ -845,13 +869,14 @@ function qHTML(b, n, key) {
   }
   return '';
 }
-function paperHTML(key) {
+function paperHTML(key, stu) {   // stu = { name, number, room, qrToken } สำหรับใบงานรายคน
   const sub = subjOf(W.subjectId) || {}, tot = fmtN(total());
   let h = '<div class="paper-in">';
   if (key) h += '<div class="p-keybar"><span>ฉบับเฉลย (สำหรับครู)</span><span>คะแนนเต็ม ' + tot + '</span></div>';
+  else if (stu) h += '<div class="p-fields"><span>ชื่อ-สกุล</span><span class="ln1 fv">' + esc(stu.name) + '</span><span>ชั้น</span><span class="w56 fv">' + esc(stu.room) + '</span><span>เลขที่</span><span class="w40 fv">' + esc(stu.number) + '</span><span class="p-score">คะแนน &nbsp;&nbsp;&nbsp;&nbsp;/ ' + tot + '</span></div>';
   else h += '<div class="p-fields"><span>ชื่อ-สกุล</span><span class="ln1"></span><span>ชั้น</span><span class="w56"></span><span>เลขที่</span><span class="w40"></span><span class="p-score">คะแนน &nbsp;&nbsp;&nbsp;&nbsp;/ ' + tot + '</span></div>';
   h += '<div class="p-rule"></div>';
-  const qr = key ? '' : qrData(W.worksheetId);
+  const qr = key ? '' : qrData(W.worksheetId, stu && stu.qrToken);
   h += '<div class="p-title">' + esc(W.title || 'ใบงาน') + (key ? '' : (qr ? '<img class="p-qr" alt="QR ใบงาน" src="' + qr + '">' : '<span class="p-qr ph">QR</span>')) + '</div>';
   if (W.instructions && W.instructions.trim()) h += '<div class="p-instr">คำชี้แจง ' + esc(W.instructions.trim()) + '</div>';
   const nums = numbers();
@@ -873,11 +898,51 @@ function fitPaper() {
   p.style.transform = 'scale(' + sc + ')'; wrap.style.height = Math.ceil(p.offsetHeight * sc) + 'px';
   const inn = p.querySelector('.paper-in'); if (inn) { const pg = Math.max(1, Math.ceil(inn.offsetHeight / 1024)); $('pages').textContent = 'กระดาษ A4 · ประมาณ ' + pg + ' หน้า'; }
 }
+const PR = { mode: 'student', rooms: new Set() };
 async function doPrint() {
-  if (dirty) await flush();
-  renderPaper();
-  setTimeout(() => window.print(), 50);
+  if (dirty) { const ok = await flush(); if (!ok) { toast('บันทึกใบงานก่อนพิมพ์ไม่สำเร็จ', { err:true }); return; } }
+  PR.mode = VER === 'key' ? 'key' : 'student'; PR.rooms = new Set();
+  const m = metaOf(W.worksheetId); (m ? m.assigned : []).forEach(a => PR.rooms.add(a.courseSectionId));
+  renderPrint(); $('ov-print').classList.add('open');
 }
+function closePrint() { $('ov-print').classList.remove('open'); }
+function renderPrint() {
+  const m = metaOf(W.worksheetId) || { assigned: [] }, rooms = m.assigned.slice().sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric:true }));
+  const cnt = rooms.filter(a => PR.rooms.has(a.courseSectionId)).reduce((n, a) => n + ((BOOT.sections.find(s => s.courseSectionId === a.courseSectionId) || {}).studentCount || 0), 0);
+  const card = (mode, t, d, dis) => '<button type="button" class="pcard" aria-pressed="' + (PR.mode === mode) + '"' + (dis ? ' disabled' : '') + ' onclick="PR.mode=\'' + mode + '\';renderPrint()"><span class="rd"></span><span><b>' + t + '</b><small>' + d + '</small></span></button>';
+  let h = '<div class="sheet-hd"><h2 id="pr-h">พิมพ์ใบงาน</h2><button class="ibtn sm" onclick="closePrint()" aria-label="ปิด">' + IC.x + '</button></div><div class="sheet-bd">' +
+    card('student', 'ฉบับนักเรียน (ชุดเดียว)', 'ใช้ถ่ายเอกสารแจกทั้งห้อง มี QR ของใบงาน', false) +
+    card('key', 'ฉบับเฉลย', 'สำหรับครู มีเฉลยทุกข้อ ไม่มี QR', false) +
+    card('each', 'พิมพ์รายคน', rooms.length ? 'พิมพ์ชื่อ ชั้น เลขที่ และ QR ของนักเรียนลงแต่ละแผ่น สแกนแผ่นเดียวรู้ทั้งใบงานและนักเรียน' : 'ต้องมอบหมายใบงานให้ห้องก่อน', !rooms.length);
+  if (PR.mode === 'each') {
+    h += '<div class="lbl">ห้องที่จะพิมพ์<div class="rooms">' + rooms.map(a => {
+      const on = PR.rooms.has(a.courseSectionId), sc = (BOOT.sections.find(s => s.courseSectionId === a.courseSectionId) || {}).studentCount || 0;
+      return '<button type="button" class="room" aria-pressed="' + on + '" onclick="togglePrintRoom(\'' + esc(a.courseSectionId) + '\')"><span class="bx">' + (on ? IC.chk : '') + '</span><span>' + esc(a.sectionName) + '<small>' + sc + ' คน</small></span></button>';
+    }).join('') + '</div></div><div class="hint">1 คน = 1 ชุด (ใบงานยาวหลายหน้าจะพิมพ์ต่อกันทีละคน)</div>';
+  }
+  h += '<div class="err-t hide" id="pr-err"></div></div><div class="sheet-ft"><button class="btn" onclick="closePrint()">ยกเลิก</button><button class="btn primary" id="pr-ok" onclick="runPrint()"' + (PR.mode === 'each' && !cnt ? ' disabled' : '') + '>' + IC.send.replace('m22 2-7 20-4-9-9-4zM22 2 11 13', 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z') + (PR.mode === 'each' ? 'พิมพ์ ' + cnt + ' แผ่น' : 'พิมพ์') + '</button></div>';
+  $('pr-sheet').innerHTML = h;
+}
+function togglePrintRoom(id) { if (PR.rooms.has(id)) PR.rooms.delete(id); else PR.rooms.add(id); renderPrint(); }
+async function runPrint() {
+  if (PR.mode !== 'each') {
+    setVer(PR.mode === 'key' ? 'key' : 'student'); closePrint(); renderPaper(); setTimeout(() => window.print(), 80); return;
+  }
+  const btn = $('pr-ok'); btn.disabled = true; btn.textContent = 'กำลังเตรียม…';
+  const order = (metaOf(W.worksheetId) || { assigned: [] }).assigned.filter(a => PR.rooms.has(a.courseSectionId)).sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric:true })).map(a => a.courseSectionId);
+  const r = await api('getWorksheetRoster', { worksheetId: W.worksheetId, courseSectionIds: order });
+  if (!r.ok) { renderPrint(); const e = $('pr-err'); e.textContent = r.error || 'โหลดรายชื่อไม่ได้'; e.classList.remove('hide'); return; }
+  let html = '', n = 0, noTok = 0;
+  r.sections.forEach(sec => sec.students.forEach(st => {
+    if (!st.qrToken) noTok++;
+    html += '<div class="paper bp">' + paperHTML(false, { name: st.name, number: st.number, room: sec.sectionName, qrToken: st.qrToken }) + '</div>'; n++;
+  }));
+  if (!n) { renderPrint(); const e = $('pr-err'); e.textContent = 'ห้องที่เลือกยังไม่มีนักเรียน'; e.classList.remove('hide'); return; }
+  $('print-batch').innerHTML = html; closePrint();
+  if (noTok) toast('นักเรียน ' + noTok + ' คนยังไม่มี QR ส่วนตัว พิมพ์เป็น QR ของใบงานแทน');
+  document.body.classList.add('pb'); setTimeout(() => window.print(), 120);
+}
+window.addEventListener('afterprint', () => { document.body.classList.remove('pb'); $('print-batch').innerHTML = ''; });
 
 /* ════════ มอบหมายให้ห้อง ════════ */
 const AS = { id: '', rooms: new Set(), cat: '', due: '', busy: false };
@@ -981,7 +1046,7 @@ function clearDue() { AS.due = ''; closeCal(); const s = $('due-show'); if (s) {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if ($('due-cal').style.display === 'block') return closeCal();
-  ['ov-confirm', 'ov-assign', 'ov-create'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
+  ['ov-confirm', 'ov-assign', 'ov-create', 'ov-print'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
 });
 </script>
 </body>

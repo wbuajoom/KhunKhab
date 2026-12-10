@@ -42,7 +42,7 @@
     'dashboard.html': 'today', 'section.html': 'today',
     'attendance.html': 'today', 'attendance-history.html': 'today',
     'setup.html': 'courses', 'students.html': 'students',
-    'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'grades.html': 'grades'
+    'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'worksheet-check.html': 'worksheets', 'grades.html': 'grades'
   };
   var active = (self && self.getAttribute('data-active')) || FILE_ACTIVE[file] || '';
   var bottomActive = file === 'attendance.html' ? 'scan'

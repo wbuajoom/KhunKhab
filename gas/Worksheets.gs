@@ -14,7 +14,8 @@
 //    เพราะเกรดเอนจินจับคู่หมวดคะแนนตามห้อง (ScoreCategories เป็นของแต่ละ section)
 //  - คะแนนเต็มของงาน = คะแนนรวมของใบงาน ณ ตอนมอบหมาย (ถ้าแก้ใบงานทีหลัง ระบบแจ้งให้ปรับคะแนนเต็มของงานเอง)
 
-const WS_ACTIONS = ['getWorksheetBootstrap', 'getWorksheet', 'saveWorksheet', 'deleteWorksheet', 'duplicateWorksheet', 'assignWorksheet'];
+const WS_ACTIONS = ['getWorksheetBootstrap', 'getWorksheet', 'saveWorksheet', 'deleteWorksheet', 'duplicateWorksheet', 'assignWorksheet',
+                    'getWorksheetCheck', 'getWorksheetRoster'];
 
 const WS_HEADERS = {
   Worksheets: ['worksheetId', 'subjectId', 'title', 'instructions', 'content', 'totalScore', 'ownerId', 'status', 'createdAt', 'updatedAt'],
@@ -62,6 +63,8 @@ function worksheetsApi(action, body, user) {
   if (action === 'deleteWorksheet')       return ws_delete_(body, user);
   if (action === 'duplicateWorksheet')    return ws_duplicate_(body, user);
   if (action === 'assignWorksheet')       return ws_assign_(body, user);
+  if (action === 'getWorksheetCheck')     return ws_check_(body, user);
+  if (action === 'getWorksheetRoster')    return ws_roster_(body, user);
   throw new Error('Unknown worksheets action: ' + action);
 }
 
@@ -382,4 +385,102 @@ function ws_assign_(body, user) {
 
   if (rows.length) asgSheet.getRange(asgSheet.getLastRow() + 1, 1, rows.length, head.length).setValues(rows);
   return { ok: true, created: created, skipped: skipped, noCategory: noCategory, maxScore: total };
+}
+
+// ════════════════════════════════════════════════════════
+// CHECK — หน้าตรวจใบงาน (เฟส 2)
+//  body: { worksheetId, courseSectionId?, studentToken? }
+//   - ไม่ส่ง courseSectionId = เปิดห้องแรกที่มอบหมาย
+//   - ส่ง studentToken (จาก QR รายคน) แล้วไม่ส่งห้อง = เลือกห้องที่นักเรียนคนนั้นอยู่ให้เอง
+//  คืนรายชื่อห้องที่มอบหมาย (พร้อมจำนวนที่ตรวจแล้ว) + รายชื่อนักเรียนและคะแนนของห้องที่เลือก
+//  การบันทึกคะแนนใช้ saveScoresBatch เดิม (คะแนนเข้าสมุดคะแนนทันที)
+// ════════════════════════════════════════════════════════
+function ws_check_(body, user) {
+  if (!body.worksheetId) throw new Error('ต้องระบุ worksheetId');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const f = ws_find_(ws_readSheet_(ss), body.worksheetId);
+  if (!f) throw new Error('ไม่พบใบงาน');
+  const sections = ws_mySections_(ss, user);
+  if (!ws_canAccess_(f.obj, user, ws_subjectsOf_(sections).map(s => s.subjectId))) throw new Error('ไม่มีสิทธิ์');
+  const secMap = toMap(sections, 'courseSectionId');
+  const worksheet = { worksheetId: f.obj.worksheetId, title: f.obj.title, totalScore: Number(f.obj.totalScore || 0) };
+
+  const asgs = [];
+  const seenSec = {};
+  sheetToObjects(getOrCreateSheet(ss, 'Assignments', WS_HEADERS.Assignments)).forEach(a => {
+    if (a.worksheetId !== body.worksheetId || !secMap[a.courseSectionId] || seenSec[a.courseSectionId]) return;
+    seenSec[a.courseSectionId] = true; asgs.push(a);
+  });
+  if (!asgs.length) return { ok: true, worksheet, rooms: [], courseSectionId: '', students: [] };
+
+  const csAll = sheetToObjects(getOrCreateSheet(ss, 'CourseStudents', GR_HEADERS.CourseStudents)).filter(r => r.active !== 'false');
+  const stuMap = toMap(sheetToObjects(getOrCreateSheet(ss, 'Students', GR_HEADERS.Students)), 'studentId');
+  const asgIds = new Set(asgs.map(a => a.assignmentId));
+  const scoreMap = {};
+  sheetToObjects(getOrCreateSheet(ss, 'Scores', GR_HEADERS.Scores)).forEach(r => {
+    if (asgIds.has(r.assignmentId) && r.score !== '') scoreMap[r.assignmentId + '_' + r.studentId] = Number(r.score);
+  });
+
+  const rooms = asgs.map(a => {
+    const roster = csAll.filter(r => r.courseSectionId === a.courseSectionId);
+    return {
+      courseSectionId: a.courseSectionId, sectionName: secMap[a.courseSectionId].sectionName, assignmentId: a.assignmentId,
+      maxScore: Number(a.maxScore || 0), dueDate: a.dueDate || '', studentCount: roster.length,
+      graded: roster.filter(r => scoreMap[a.assignmentId + '_' + r.studentId] !== undefined).length
+    };
+  }).sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric: true }));
+
+  let sectionId = rooms.some(r => r.courseSectionId === body.courseSectionId) ? body.courseSectionId : '';
+  let focusStudentId = '';
+  if (!sectionId && body.studentToken) {
+    const tok = String(body.studentToken);
+    const stu = Object.keys(stuMap).map(k => stuMap[k]).filter(s => s.qrToken && s.qrToken === tok)[0];
+    if (!stu) throw new Error('ไม่พบนักเรียนจาก QR นี้');
+    const cs = csAll.filter(r => r.studentId === stu.studentId && rooms.some(x => x.courseSectionId === r.courseSectionId))[0];
+    if (!cs) throw new Error('นักเรียนคนนี้ไม่ได้อยู่ในห้องที่มอบหมายใบงานนี้');
+    sectionId = cs.courseSectionId; focusStudentId = stu.studentId;
+  }
+  if (!sectionId) sectionId = rooms[0].courseSectionId;
+  const room = rooms.filter(r => r.courseSectionId === sectionId)[0];
+
+  const students = csAll.filter(r => r.courseSectionId === sectionId).map(r => {
+    const st = stuMap[r.studentId] || {};
+    const k = room.assignmentId + '_' + r.studentId;
+    return {
+      studentId: r.studentId, number: r.studentNumber || '', name: ((st.prefix || '') + (st.firstName || '') + ' ' + (st.lastName || '')).trim(),
+      nickname: st.nickname || '', qrToken: st.qrToken || '', score: scoreMap[k] === undefined ? null : scoreMap[k]
+    };
+  }).sort((a, b) => Number(a.number) - Number(b.number));
+
+  return { ok: true, worksheet, rooms, courseSectionId: sectionId, assignmentId: room.assignmentId, maxScore: room.maxScore, students, focusStudentId };
+}
+
+// ════════════════════════════════════════════════════════
+// ROSTER — รายชื่อพร้อม QR token สำหรับพิมพ์ใบงานรายคน
+//  body: { worksheetId, courseSectionIds:[...] }  (ต้องเป็นห้องของวิชาเดียวกับใบงาน และครูสอนอยู่)
+// ════════════════════════════════════════════════════════
+function ws_roster_(body, user) {
+  const ids = Array.isArray(body.courseSectionIds) ? body.courseSectionIds.map(String) : [];
+  if (!body.worksheetId) throw new Error('ต้องระบุ worksheetId');
+  if (!ids.length) throw new Error('กรุณาเลือกห้อง');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const f = ws_find_(ws_readSheet_(ss), body.worksheetId);
+  if (!f) throw new Error('ไม่พบใบงาน');
+  const sections = ws_mySections_(ss, user);
+  if (!ws_canAccess_(f.obj, user, ws_subjectsOf_(sections).map(s => s.subjectId))) throw new Error('ไม่มีสิทธิ์');
+  const secMap = toMap(sections, 'courseSectionId');
+  ids.forEach(id => {
+    if (!secMap[id]) throw new Error('ไม่มีสิทธิ์หรือไม่พบห้อง: ' + id);
+    if (String(secMap[id].subjectId) !== String(f.obj.subjectId)) throw new Error('ห้อง ' + secMap[id].sectionName + ' ไม่ใช่วิชาเดียวกับใบงาน');
+  });
+  const csAll = sheetToObjects(getOrCreateSheet(ss, 'CourseStudents', GR_HEADERS.CourseStudents)).filter(r => r.active !== 'false');
+  const stuMap = toMap(sheetToObjects(getOrCreateSheet(ss, 'Students', GR_HEADERS.Students)), 'studentId');
+  const out = ids.map(id => ({
+    courseSectionId: id, sectionName: secMap[id].sectionName,
+    students: csAll.filter(r => r.courseSectionId === id).map(r => {
+      const st = stuMap[r.studentId] || {};
+      return { studentId: r.studentId, number: r.studentNumber || '', name: ((st.prefix || '') + (st.firstName || '') + ' ' + (st.lastName || '')).trim(), qrToken: st.qrToken || '' };
+    }).sort((a, b) => Number(a.number) - Number(b.number))
+  }));
+  return { ok: true, sections: out };
 }

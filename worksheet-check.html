@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>คุณคาบ — ตรวจใบงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+:root{
+  --teal-50:#f0fdfa;--teal-100:#ccfbf1;--teal-200:#99f6e4;--teal-500:#14b8a6;--teal-600:#0d9488;--teal-700:#0f766e;--teal-800:#115e59;
+  --amber-50:#fffbeb;--amber-100:#fef3c7;--amber-700:#b45309;--red-50:#fef2f2;--red-700:#b91c1c;
+  --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;--slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;--slate-800:#1e293b;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--font:'Noto Sans Thai',system-ui,sans-serif;--tr:150ms ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#f3f4f6;color:var(--slate-800);min-height:100vh;font-size:15px}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:var(--font);font-size:15px;color:var(--slate-800)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:focus-visible{outline:2px solid var(--teal-600);outline-offset:2px}
+.hide{display:none!important}
+.page{max-width:920px;margin:0 auto;padding:16px 14px calc(var(--kk-bnav-h,62px) + env(safe-area-inset-bottom,0px) + 28px)}
+@media(min-width:768px){.page{padding:20px 24px 60px}}
+.card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-md);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:var(--r-sm);font-size:13px;font-weight:700;border:1px solid var(--slate-300);background:#fff;color:var(--slate-700);white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--slate-50)}
+.btn.primary{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn.primary:hover{background:var(--teal-800)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:var(--r-sm);color:var(--slate-600)}
+.ibtn:hover{background:var(--slate-100)}
+.pg-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pg-head h1{font-size:19px;font-weight:800;flex:1;min-width:0}
+.pg-head .sub{font-size:12px;color:var(--slate-500);font-weight:500;display:block;margin-top:1px}
+.notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--amber-50);border:1px solid #fde68a;color:#92400e;border-radius:var(--r-md);padding:12px 14px;font-size:13px;margin-bottom:12px}
+.notice .grow{flex:1;min-width:180px}
+.sk{background:linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%);background-size:200% 100%;animation:shim 1.2s linear infinite;border-radius:6px}
+@keyframes shim{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* ตัวเลือกใบงาน (เมื่อไม่ได้ระบุใบงาน) */
+.pk{padding:14px 16px;margin-bottom:10px}
+.pk b{font-size:15px}
+.pk small{display:block;color:var(--slate-500);font-size:12px;margin:2px 0 10px}
+.pk .rooms{display:flex;flex-wrap:wrap;gap:6px}
+.empty{text-align:center;padding:40px 20px;color:var(--slate-500)}
+.empty b{display:block;font-size:16px;color:var(--slate-700);margin-bottom:6px}
+.empty p{font-size:13px;margin-bottom:14px}
+
+/* ห้อง + ความคืบหน้า */
+.top{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.rchips{display:flex;gap:6px;flex-wrap:wrap}
+.rchip{padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;border:1px solid var(--slate-300);background:#fff;color:var(--slate-600);min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.rchip small{font-weight:600;color:var(--slate-500);font-size:11px}
+.rchip[aria-pressed="true"]{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
+.prog{display:flex;flex-direction:column;gap:6px}
+.prog-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prog-top b{font-size:15px}
+.prog-top span{font-size:12px;color:var(--slate-500)}
+.bar{height:8px;background:var(--slate-100);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal-600);border-radius:6px;transition:width 200ms ease}
+.bar i.done{background:var(--teal-500)}
+
+/* ช่องกรอก */
+.entry{padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.entry-row{display:grid;grid-template-columns:96px minmax(0,1fr) 132px auto;gap:10px;align-items:end}
+@media(max-width:600px){.entry-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.entry-row .nm{grid-column:1/-1;order:3}.entry-row .go{grid-column:1/-1;order:4}}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--slate-600)}
+.inp{width:100%;border:1.5px solid var(--slate-300);border-radius:var(--r-sm);padding:9px 12px;background:var(--slate-50);font-size:20px;font-weight:700;text-align:center;min-height:50px}
+.inp:focus{outline:none;border-color:var(--teal-600);background:#fff}
+.inp.bad{border-color:#ef4444;background:var(--red-50)}
+.inp.score{padding-right:44px}
+.sc-wrap{position:relative}
+.sc-wrap em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--slate-500);pointer-events:none}
+.nm{min-height:50px;display:flex;flex-direction:column;justify-content:center;font-size:15px;font-weight:700;min-width:0}
+.nm small{font-weight:500;color:var(--slate-500);font-size:12px}
+.nm.err{color:var(--red-700)}
+.nm.none{color:var(--slate-400);font-weight:500}
+.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.quick .hint{font-size:12px;color:var(--slate-500);margin-left:auto}
+.qbtn{min-height:38px;padding:6px 14px;border-radius:var(--r-sm);border:1px solid var(--slate-300);background:#fff;font-weight:700;font-size:13px}
+.qbtn:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
+.qbtn[disabled]{opacity:.45;cursor:not-allowed}
+.last{font-size:12.5px;color:var(--teal-700);min-height:18px}
+
+/* ยังไม่ได้ตรวจ */
+.pend{padding:12px 16px;margin-top:12px}
+.pend h2{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--slate-700)}
+.pchips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{min-width:40px;height:36px;padding:0 10px;border-radius:8px;background:var(--amber-100);color:#92400e;font-weight:800;font-size:14px}
+.pchip:hover{background:#fde68a}
+.alldone{font-size:13px;color:var(--teal-700);font-weight:700}
+
+/* รายชื่อ */
+.list{margin-top:12px;overflow:hidden}
+.list-hd{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--slate-100);font-size:13px;font-weight:700;flex-wrap:wrap}
+.list-hd .grow{flex:1}
+.status{font-size:12px;font-weight:600;color:var(--slate-600);display:flex;align-items:center;gap:6px}
+.status.warn{color:var(--amber-700)}.status.err{color:var(--red-700)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--slate-100);min-height:50px}
+.row:last-child{border-bottom:none}
+.row .no{font-weight:800;color:var(--slate-500);text-align:right}
+.row .na{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.row .na small{color:var(--slate-500);margin-left:4px}
+.row.hl{background:var(--teal-50)}
+.row .sin{width:100%;border:1.5px solid var(--slate-200);border-radius:var(--r-sm);padding:6px 8px;text-align:center;font-weight:700;font-size:16px;min-height:42px;background:#fff}
+.row .sin:focus{outline:none;border-color:var(--teal-600)}
+.row .sin.bad{border-color:#ef4444;background:var(--red-50)}
+.row.ok .sin{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-800)}
+
+/* สแกน */
+.scan{position:fixed;inset:0;z-index:300;background:#0f172a;display:none;flex-direction:column}
+.scan.open{display:flex}
+.scan-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e293b;color:#f1f5f9;flex-shrink:0}
+.scan-top b{flex:1;font-size:14px}
+.scan-top button{color:#f1f5f9;width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.scan-top button:hover{background:#334155}
+.cam{flex:1;position:relative;background:#000;overflow:hidden;min-height:180px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.ret{position:absolute;left:50%;top:50%;width:min(62vw,240px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--teal-500);border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
+.cam-msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.55);padding:4px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
+.spanel{background:#1e293b;color:#f1f5f9;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));flex-shrink:0;display:flex;flex-direction:column;gap:10px}
+.spanel .idle{color:#94a3b8;font-size:13px;text-align:center;padding:6px 0}
+.spanel .who{font-size:18px;font-weight:800}
+.spanel .who small{display:block;font-size:12px;color:#94a3b8;font-weight:500}
+.spanel .srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spanel .inp{background:#0f172a;border-color:#334155;color:#f1f5f9;width:110px}
+.spanel .inp:focus{border-color:var(--teal-500)}
+.spanel .qbtn{background:#0f172a;border-color:#334155;color:#e2e8f0}
+.scan-count{font-size:12px;color:#94a3b8;margin-left:auto}
+
+.toast-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,62px) + env(safe-area-inset-bottom,0px) + 16px);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+@media(min-width:768px){.toast-wrap{bottom:24px}}
+.toast{background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;pointer-events:auto;max-width:92vw}
+.toast.err{background:var(--red-700)}
+</style>
+<script src="kk-auth.js"></script>
+</head>
+<body>
+<script src="kk-nav.js"></script>
+
+<div class="page">
+  <div class="pg-head">
+    <a class="ibtn" href="worksheets.html" aria-label="กลับไปหน้าใบงาน"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a>
+    <h1>ตรวจใบงาน<span class="sub" id="sub"></span></h1>
+    <button class="btn primary" id="btn-scan" onclick="openScan()"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>สแกน QR</button>
+  </div>
+  <div class="notice hide" id="notice"><span class="grow" id="notice-text"></span><button class="btn sm" onclick="init()">ลองใหม่</button></div>
+
+  <!-- เลือกใบงาน -->
+  <div id="picker" class="hide"></div>
+
+  <!-- หน้าตรวจ -->
+  <div id="check" class="hide">
+    <div class="card top">
+      <div class="rchips" id="rchips" role="group" aria-label="ห้องที่มอบหมาย"></div>
+      <div class="prog" id="prog"></div>
+    </div>
+    <div class="card entry">
+      <div class="entry-row">
+        <label class="f">เลขที่<input class="inp" id="in-no" inputmode="numeric" autocomplete="off" placeholder="เลขที่" aria-describedby="nm"></label>
+        <div class="nm none" id="nm" aria-live="polite">พิมพ์เลขที่นักเรียน</div>
+        <label class="f">คะแนน<span class="sc-wrap"><input class="inp score" id="in-sc" inputmode="decimal" autocomplete="off" placeholder="0"><em id="sc-max">/ 0</em></span></label>
+        <button class="btn primary go" id="btn-go" onclick="commitEntry()" style="min-height:50px">บันทึก</button>
+      </div>
+      <div class="quick"><button class="qbtn" id="q-full" onclick="quick('full')" disabled>เต็ม</button><button class="qbtn" id="q-zero" onclick="quick('zero')" disabled>0</button><span class="hint">กด Enter เพื่อบันทึกแล้วไปคนต่อไป</span></div>
+      <div class="last" id="last" aria-live="polite"></div>
+    </div>
+    <div class="card pend" id="pend"></div>
+    <div class="card list">
+      <div class="list-hd"><span class="grow">รายชื่อ</span><span class="status" id="status"></span></div>
+      <div id="rows"></div>
+    </div>
+  </div>
+  <div id="loading" class="hide"><div class="card top"><div class="sk" style="height:34px;width:60%"></div><div class="sk" style="height:10px"></div></div><div class="card entry"><div class="sk" style="height:50px"></div></div></div>
+</div>
+
+<!-- สแกนด้วยกล้อง -->
+<div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="สแกน QR ใบงาน">
+  <div class="scan-top"><b id="scan-title">สแกน QR บนใบงาน</b><button onclick="closeScan()" aria-label="ปิดกล้อง"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="cam"><video id="vid" playsinline muted></video><div class="ret"></div><div class="cam-msg" id="cam-msg">เล็ง QR บนมุมขวาบนของใบงาน</div></div>
+  <canvas id="cvs" class="hide"></canvas>
+  <div class="spanel" id="spanel"></div>
+</div>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const kkTok = () => localStorage.getItem('kk_token') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const PARAMS = new URLSearchParams(location.search);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fmtN(n) { n = Number(n) || 0; return String(Math.round(n * 100) / 100); }
+
+async function api(action, body) {
+  if (!kkTok()) { location.href = 'index.html'; return { ok: false, error: 'ยังไม่ได้เข้าสู่ระบบ' }; }
+  try {
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(Object.assign({ action: action, token: kkTok() }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' }; }
+}
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+
+/* ════════ สถานะ ════════ */
+let D = null;                 // ผลจาก getWorksheetCheck (ห้องที่เปิดอยู่)
+let S = {};                   // studentId -> คะแนน (number | null)
+let DIRTY = {};               // studentId -> คะแนนที่ยังไม่ได้บันทึก (number | null)
+let saveTimer = null, saving = false, lastErr = '';
+let cur = null;               // นักเรียนที่เลือกในช่องกรอก
+let ROSTER_NO = {};           // เลขที่ -> นักเรียน
+window.kkHasUnsaved = () => Object.keys(DIRTY).length > 0;
+window.addEventListener('beforeunload', e => { if (Object.keys(DIRTY).length) { e.preventDefault(); e.returnValue = ''; } });
+
+function showOnly(which) { ['picker', 'check', 'loading'].forEach(id => $(id).classList.toggle('hide', id !== which)); }
+
+/* ════════ เริ่มต้น ════════ */
+async function init() {
+  $('notice').classList.add('hide');
+  const w = PARAMS.get('w');
+  if (!w) { await showPicker(); if (PARAMS.get('scan') === '1') openScan(); return; }
+  await loadCheck(w, PARAMS.get('s') || '', '');
+  if (PARAMS.get('scan') === '1') openScan();
+}
+function fail(msg) {
+  $('notice-text').textContent = /Unknown action/i.test(msg || '')
+    ? 'ฝั่ง Apps Script ยังไม่ได้อัปเดตส่วนตรวจใบงาน — วางไฟล์ Worksheets.gs ฉบับล่าสุดแล้ว Deploy เวอร์ชันใหม่'
+    : (msg || 'โหลดข้อมูลไม่ได้');
+  $('notice').classList.remove('hide');
+}
+async function showPicker() {
+  showOnly('loading'); $('sub').textContent = '';
+  const r = await api('getWorksheetBootstrap');
+  if (!r.ok) { showOnly('picker'); $('picker').innerHTML = ''; fail(r.error); return; }
+  const list = r.worksheets.filter(x => x.assigned.length);
+  showOnly('picker');
+  if (!list.length) { $('picker').innerHTML = '<div class="card empty"><b>ยังไม่มีใบงานที่มอบหมาย</b><p>มอบหมายใบงานให้ห้องก่อน แล้วจึงตรวจที่นี่ได้</p><a class="btn primary" href="worksheets.html">ไปหน้าใบงาน</a></div>'; return; }
+  $('picker').innerHTML = '<div class="card pk" style="padding:12px 16px"><span style="font-size:13px;color:var(--slate-600)">เลือกใบงานและห้องที่จะตรวจ หรือกด “สแกน QR” แล้วสแกนใบงานได้เลย</span></div>' +
+    list.map(x => '<div class="card pk"><b>' + esc(x.title) + '</b><small>' + esc(x.subjectCode) + ' · คะแนนรวม ' + fmtN(x.totalScore) + '</small><div class="rooms">' +
+      x.assigned.slice().sort((a, b) => a.sectionName.localeCompare(b.sectionName, 'th', { numeric:true })).map(a => '<button class="rchip" onclick="openRoom(\'' + esc(x.worksheetId) + '\',\'' + esc(a.courseSectionId) + '\')">' + esc(a.sectionName) + '</button>').join('') + '</div></div>').join('');
+}
+function openRoom(w, s) { loadCheck(w, s, ''); }
+
+async function loadCheck(worksheetId, sectionId, studentToken) {
+  if (Object.keys(DIRTY).length) { const ok = await flush(); if (!ok) { toast('บันทึกคะแนนไม่สำเร็จ ลองใหม่อีกครั้ง', true); return false; } }
+  showOnly('loading');
+  const r = await api('getWorksheetCheck', { worksheetId: worksheetId, courseSectionId: sectionId || undefined, studentToken: studentToken || undefined });
+  if (!r.ok) { showOnly(D ? 'check' : 'picker'); if (!D) $('picker').innerHTML = ''; if (studentToken) toast(r.error || 'เปิดใบงานไม่ได้', true); else fail(r.error); return false; }
+  if (!r.rooms.length) { showOnly('picker'); $('picker').innerHTML = '<div class="card empty"><b>ใบงานนี้ยังไม่ได้มอบหมายให้ห้อง</b><p>' + esc(r.worksheet.title) + '</p><a class="btn primary" href="worksheets.html">ไปหน้าใบงาน</a></div>'; return false; }
+  D = r; S = {}; DIRTY = {}; cur = null; ROSTER_NO = {};
+  r.students.forEach(s => { S[s.studentId] = s.score; const n = parseInt(s.number, 10); if (isFinite(n) && !ROSTER_NO[n]) ROSTER_NO[n] = s; });
+  const u = new URL(location.href); u.searchParams.set('w', worksheetId); u.searchParams.set('s', r.courseSectionId); u.searchParams.delete('scan'); history.replaceState(null, '', u);
+  document.title = 'คุณคาบ — ตรวจ ' + r.worksheet.title;
+  $('sub').textContent = r.worksheet.title;
+  $('sc-max').textContent = '/ ' + fmtN(r.maxScore);
+  $('in-sc').value = ''; $('in-no').value = ''; $('last').textContent = '';
+  showOnly('check'); renderAll(); setStatus('');
+  if (r.focusStudentId) { const st = r.students.find(x => x.studentId === r.focusStudentId); if (st) selectStudent(st, true); }
+  return true;
+}
+
+/* ════════ วาดหน้า ════════ */
+function gradedCount() { return D.students.filter(s => S[s.studentId] !== null && S[s.studentId] !== undefined).length; }
+function renderAll() { renderRooms(); renderProgress(); renderPending(); renderRows(); }
+function renderRooms() {
+  D.rooms.forEach(r => { if (r.courseSectionId === D.courseSectionId) r.graded = gradedCount(); });
+  $('rchips').innerHTML = D.rooms.map(r => '<button class="rchip" aria-pressed="' + (r.courseSectionId === D.courseSectionId) + '" onclick="switchRoom(\'' + esc(r.courseSectionId) + '\')">' + esc(r.sectionName) + '<small>' + r.graded + '/' + r.studentCount + '</small></button>').join('');
+}
+function renderProgress() {
+  const g = gradedCount(), n = D.students.length, vals = D.students.map(s => S[s.studentId]).filter(v => v !== null && v !== undefined);
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  $('prog').innerHTML = '<div class="prog-top"><b>ตรวจแล้ว ' + g + '/' + n + ' คน</b><span>คะแนนเต็ม ' + fmtN(D.maxScore) + (avg === null ? '' : ' · เฉลี่ย ' + fmtN(avg)) + '</span></div><div class="bar" role="progressbar" aria-valuenow="' + g + '" aria-valuemin="0" aria-valuemax="' + n + '"><i class="' + (g === n && n ? 'done' : '') + '" style="width:' + (n ? Math.round(g * 100 / n) : 0) + '%"></i></div>';
+}
+function renderPending() {
+  const p = D.students.filter(s => S[s.studentId] === null || S[s.studentId] === undefined);
+  $('pend').innerHTML = p.length
+    ? '<h2>ยังไม่ได้ตรวจ ' + p.length + ' คน — แตะเลขที่เพื่อกรอกคะแนน</h2><div class="pchips">' + p.map(s => '<button class="pchip" onclick="pickNo(\'' + esc(s.number) + '\')" aria-label="เลขที่ ' + esc(s.number) + ' ' + esc(s.name) + '">' + esc(s.number || '–') + '</button>').join('') + '</div>'
+    : '<div class="alldone">ตรวจครบทุกคนแล้ว</div>';
+}
+function renderRows() {
+  $('rows').innerHTML = D.students.map(s => {
+    const v = S[s.studentId], has = v !== null && v !== undefined;
+    return '<div class="row' + (has ? ' ok' : '') + (cur && cur.studentId === s.studentId ? ' hl' : '') + '" data-sid="' + esc(s.studentId) + '"><span class="no">' + esc(s.number || '–') + '</span><span class="na">' + esc(s.name) + (s.nickname ? '<small>(' + esc(s.nickname) + ')</small>' : '') + '</span>' +
+      '<input class="sin" inputmode="decimal" autocomplete="off" value="' + (has ? esc(fmtN(v)) : '') + '" placeholder="–" aria-label="คะแนนเลขที่ ' + esc(s.number) + ' ' + esc(s.name) + '" data-sid="' + esc(s.studentId) + '"></div>';
+  }).join('') || '<div class="empty" style="padding:20px">ห้องนี้ยังไม่มีนักเรียน</div>';
+}
+function setStatus(kind, msg) {
+  const el = $('status'); el.className = 'status';
+  const n = Object.keys(DIRTY).length;
+  if (kind === 'saving') el.textContent = 'กำลังบันทึก…';
+  else if (kind === 'saved') el.textContent = 'บันทึกแล้ว';
+  else if (kind === 'err') { el.classList.add('err'); el.innerHTML = esc(msg || 'บันทึกไม่สำเร็จ') + ' <button class="btn sm" onclick="flush()">ลองใหม่</button>'; }
+  else if (n) { el.classList.add('warn'); el.textContent = 'รอบันทึก ' + n + ' รายการ'; }
+  else el.textContent = '';
+}
+
+/* ════════ ตั้งคะแนน + บันทึก ════════ */
+function setScore(studentId, v) {
+  S[studentId] = v; DIRTY[studentId] = v; setStatus('');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 900);
+}
+async function flush() {
+  clearTimeout(saveTimer);
+  for (let i = 0; i < 20; i++) {
+    const ids = Object.keys(DIRTY);
+    if (!ids.length) return true;
+    if (saving) { await sleep(250); continue; }
+    saving = true; setStatus('saving');
+    const snap = {}; ids.forEach(id => { snap[id] = DIRTY[id]; });
+    const asg = D.assignmentId;
+    const r = await api('saveScoresBatch', { updates: ids.map(id => ({ assignmentId: asg, studentId: id, score: snap[id] })) });
+    saving = false;
+    if (!r.ok) { lastErr = r.error; setStatus('err', r.error); return false; }
+    ids.forEach(id => { if (DIRTY[id] === snap[id]) delete DIRTY[id]; });
+    if (!Object.keys(DIRTY).length) setStatus('saved');
+  }
+  return !Object.keys(DIRTY).length;
+}
+function parseScore(str) {
+  const t = String(str).trim().replace(',', '.');
+  if (t === '') return { empty: true };
+  if (!/^\d+(\.\d+)?$/.test(t)) return { bad: 'ใส่ตัวเลขเท่านั้น' };
+  const v = Number(t);
+  if (v > D.maxScore) return { bad: 'เกินคะแนนเต็ม (' + fmtN(D.maxScore) + ')' };
+  return { v: Math.round(v * 100) / 100 };
+}
+
+/* ช่องกรอกด่วน */
+function findByNo(str) {
+  const n = parseInt(String(str).trim(), 10);
+  return isFinite(n) && /^\d+$/.test(String(str).trim()) ? (ROSTER_NO[n] || null) : null;
+}
+function selectStudent(st, focusScore) {
+  cur = st; const raw = $('in-no'); raw.value = st.number; raw.classList.remove('bad');
+  const nm = $('nm'); nm.className = 'nm'; nm.innerHTML = '<span>' + esc(st.name) + '</span>' + (S[st.studentId] != null ? '<small>มีคะแนนแล้ว ' + fmtN(S[st.studentId]) + ' — กรอกใหม่เพื่อแก้</small>' : (st.nickname ? '<small>' + esc(st.nickname) + '</small>' : ''));
+  $('q-full').disabled = $('q-zero').disabled = false;
+  const sc = $('in-sc'); sc.value = S[st.studentId] != null ? fmtN(S[st.studentId]) : '';
+  if (focusScore) { sc.focus(); sc.select(); }
+  highlight(st.studentId);
+}
+function clearSelection() {
+  cur = null; $('in-no').value = ''; $('in-sc').value = ''; $('in-sc').classList.remove('bad');
+  const nm = $('nm'); nm.className = 'nm none'; nm.textContent = 'พิมพ์เลขที่นักเรียน'; $('q-full').disabled = $('q-zero').disabled = true; highlight('');
+}
+function highlight(sid) { document.querySelectorAll('#rows .row').forEach(r => r.classList.toggle('hl', r.dataset.sid === sid)); }
+function pickNo(no) { const st = findByNo(no); if (st) selectStudent(st, true); }
+function onNoInput() {
+  const v = $('in-no').value; const nm = $('nm'), inp = $('in-no');
+  if (v.startsWith('KHUNKHAB:')) return;   // เครื่องสแกน USB: รอ Enter
+  if (v.trim() === '') { clearSelection(); return; }
+  const st = findByNo(v);
+  if (st) { selectStudent(st, false); inp.classList.remove('bad'); }
+  else { cur = null; nm.className = 'nm err'; nm.textContent = 'ไม่พบเลขที่ ' + v.trim() + ' ในห้องนี้'; inp.classList.add('bad'); $('q-full').disabled = $('q-zero').disabled = true; highlight(''); }
+}
+function commitEntry() {
+  if (!cur) { toast('พิมพ์เลขที่นักเรียนก่อน', true); $('in-no').focus(); return; }
+  const p = parseScore($('in-sc').value);
+  if (p.empty) { toast('ใส่คะแนนก่อน', true); $('in-sc').focus(); return; }
+  if (p.bad) { $('in-sc').classList.add('bad'); toast(p.bad, true); $('in-sc').focus(); return; }
+  doCommit(cur, p.v); clearSelection(); $('in-no').focus();
+}
+function doCommit(st, v) {
+  setScore(st.studentId, v);
+  $('last').textContent = 'บันทึกแล้ว: เลขที่ ' + st.number + ' ' + st.name + ' = ' + fmtN(v);
+  renderRooms(); renderProgress(); renderPending();
+  const row = document.querySelector('#rows .row[data-sid="' + st.studentId + '"]');
+  if (row) { row.classList.add('ok'); row.querySelector('.sin').value = fmtN(v); }
+}
+function quick(kind) {
+  if (!cur) return; const v = kind === 'full' ? D.maxScore : 0;
+  doCommit(cur, v); clearSelection(); $('in-no').focus();
+}
+async function switchRoom(sid) { if (sid === D.courseSectionId) return; await loadCheck(D.worksheet.worksheetId, sid, ''); }
+
+/* คะแนนที่แก้ในรายชื่อโดยตรง */
+function onRowInput(e) {
+  const t = e.target; if (!t.classList.contains('sin')) return;
+  const sid = t.dataset.sid, p = parseScore(t.value), row = t.closest('.row');
+  if (p.bad) { t.classList.add('bad'); return; }
+  t.classList.remove('bad');
+  setScore(sid, p.empty ? null : p.v);
+  row.classList.toggle('ok', !p.empty);
+  renderRooms(); renderProgress(); renderPending();
+}
+
+/* ════════ สแกน QR ════════ */
+let stream = null, tick = null, lastQR = '', lastQRAt = 0, scanned = 0, scanStu = null;
+function parseQR(t) {
+  t = String(t || '').trim();
+  let m = /^KHUNKHAB:W:([A-Za-z0-9_]+)(?::([A-Za-z0-9_\-]+))?$/.exec(t);
+  if (m) return { type: 'w', w: m[1], tok: m[2] || '' };
+  m = /^KHUNKHAB:S:([A-Za-z0-9_\-]+)$/.exec(t);
+  if (m) return { type: 's', tok: m[1] };
+  return null;
+}
+function openScan() {
+  $('scan').classList.add('open'); scanned = 0; scanStu = null; renderPanel();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam-msg').textContent = 'เบราว์เซอร์นี้ใช้กล้องไม่ได้'; return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => {
+    stream = s; const v = $('vid'); v.srcObject = s; v.play(); tick = setInterval(scanFrame, 200);
+  }).catch(() => { toast('เปิดกล้องไม่ได้ — พิมพ์เลขที่แทน หรือใช้เครื่องอ่าน QR', true); closeScan(); });
+}
+function closeScan() {
+  clearInterval(tick); tick = null; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('scan').classList.remove('open'); scanStu = null;
+  if (D) setTimeout(() => $('in-no').focus(), 50);
+}
+function scanFrame() {
+  const v = $('vid'); if (!v.videoWidth || !window.jsQR) return;
+  const c = $('cvs'); c.width = v.videoWidth; c.height = v.videoHeight;
+  const cx = c.getContext('2d'); cx.drawImage(v, 0, 0); const img = cx.getImageData(0, 0, c.width, c.height);
+  const code = jsQR(img.data, img.width, img.height); if (!code) return;
+  if (code.data === lastQR && Date.now() - lastQRAt < 3000) return;
+  lastQR = code.data; lastQRAt = Date.now(); handleQR(code.data);
+}
+async function handleQR(text) {
+  const q = parseQR(text);
+  if (!q) { toast('QR นี้ไม่ใช่ใบงานหรือนักเรียนของคุณคาบ', true); return; }
+  if (navigator.vibrate) navigator.vibrate(40);
+  // อยู่ในใบงานนี้และห้องนี้แล้ว → หาจากรายชื่อที่โหลดไว้ (ไม่ต้องเรียกเซิร์ฟเวอร์)
+  if (D && (q.type === 's' || q.w === D.worksheet.worksheetId) && q.tok) {
+    const st = D.students.find(s => s.qrToken && s.qrToken === q.tok);
+    if (st) { showScanStudent(st); return; }
+  }
+  if (q.type === 's' && !D) { toast('สแกนใบงานของนักเรียนเพื่อเริ่มตรวจ', true); return; }
+  if (D && q.w === D.worksheet.worksheetId && !q.tok) { toast('ใบงานนี้เปิดอยู่แล้ว — พิมพ์เลขที่เพื่อกรอกคะแนน'); closeScan(); return; }
+  const ok = await loadCheck(q.type === 's' ? D.worksheet.worksheetId : q.w, '', q.tok);
+  if (!ok) return;
+  if (q.tok) { const st = D.students.find(s => s.qrToken === q.tok); if (st) showScanStudent(st); }
+  else { toast('เปิดใบงาน ' + D.worksheet.title); closeScan(); }
+}
+function showScanStudent(st) { scanStu = st; renderPanel(true); }
+function renderPanel(focus) {
+  const p = $('spanel');
+  if (!scanStu) { p.innerHTML = '<div class="idle">' + (D ? 'สแกนใบงานของนักเรียนทีละแผ่น — ' + esc(D.worksheet.title) + ' · ' + esc((D.rooms.find(r => r.courseSectionId === D.courseSectionId) || {}).sectionName || '') : 'สแกนใบงานเพื่อเริ่มตรวจ') + '</div>' + (scanned ? '<div class="scan-count">บันทึกแล้วในรอบนี้ ' + scanned + ' แผ่น</div>' : ''); return; }
+  const v = S[scanStu.studentId];
+  p.innerHTML = '<div class="who">เลขที่ ' + esc(scanStu.number) + ' ' + esc(scanStu.name) + '<small>' + (v != null ? 'มีคะแนนแล้ว ' + fmtN(v) + ' — กรอกใหม่เพื่อแก้' : 'ยังไม่มีคะแนน') + '</small></div>' +
+    '<div class="srow"><input class="inp" id="sp-sc" inputmode="decimal" autocomplete="off" placeholder="คะแนน" aria-label="คะแนน" value="' + (v != null ? esc(fmtN(v)) : '') + '"><span style="color:#94a3b8">/ ' + fmtN(D.maxScore) + '</span>' +
+    '<button class="qbtn" onclick="spQuick(' + D.maxScore + ')">เต็ม</button><button class="qbtn" onclick="spQuick(0)">0</button>' +
+    '<button class="btn primary" onclick="spSave()">บันทึก · สแกนต่อ</button></div>';
+  const i = $('sp-sc'); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); spSave(); } });
+  if (focus) { i.focus(); i.select(); }
+}
+function spQuick(v) { $('sp-sc').value = fmtN(v); spSave(); }
+function spSave() {
+  const p = parseScore($('sp-sc').value);
+  if (p.empty) { toast('ใส่คะแนนก่อน', true); return; }
+  if (p.bad) { $('sp-sc').classList.add('bad'); toast(p.bad, true); return; }
+  doCommit(scanStu, p.v); scanned++; const st = scanStu; scanStu = null; if (cur && cur.studentId === st.studentId) clearSelection(); lastQR = ''; renderPanel();
+  toast('เลขที่ ' + st.number + ' = ' + fmtN(p.v));
+}
+
+/* ════════ อีเวนต์ ════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  $('in-no').addEventListener('input', onNoInput);
+  $('in-no').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    const v = $('in-no').value.trim();
+    if (v.startsWith('KHUNKHAB:')) { $('in-no').value = ''; handleQR(v); return; }
+    if (cur) { $('in-sc').focus(); $('in-sc').select(); }
+  });
+  $('in-sc').addEventListener('input', () => $('in-sc').classList.remove('bad'));
+  $('in-sc').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitEntry(); } });
+  $('rows').addEventListener('input', onRowInput);
+  $('rows').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.classList.contains('sin')) return; e.preventDefault();
+    const all = Array.from(document.querySelectorAll('#rows .sin')), i = all.indexOf(e.target); if (all[i + 1]) { all[i + 1].focus(); all[i + 1].select(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('scan').classList.contains('open')) closeScan(); });
+  init();
+});
+</script>
+</body>
+</html>

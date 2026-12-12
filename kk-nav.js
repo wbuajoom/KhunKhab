@@ -53,7 +53,7 @@
     '.kk-topnav,.kk-bnav,.kk-more{font-family:"Noto Sans Thai",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}',
     '.kk-topnav{position:sticky;top:0;z-index:80;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;padding:0 16px;height:var(--kk-nav-h);box-sizing:border-box}',
     '.kk-brand{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:#0f766e;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}',
-    '.kk-brand img{width:28px;height:auto;display:block}',
+    '.kk-brand img{width:32px;height:auto;display:block}',
     '.kk-links{display:flex;gap:2px;flex:1}',
     '.kk-link{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:#64748b;text-decoration:none;transition:all 150ms ease;white-space:nowrap}',
     '.kk-link:hover{background:#f1f5f9;color:#334155}',
@@ -84,7 +84,7 @@
 
   var html = '';
   html += '<nav class="kk-topnav" aria-label="เมนูหลัก">' +
-    '<a href="dashboard.html" class="kk-brand"><img src="assets/logo-icon.png" alt="" width="28" height="27">คุณคาบ</a>' +
+    '<a href="dashboard.html" class="kk-brand"><img src="assets/logo-icon.png?v=2" alt="" width="32" height="26">คุณคาบ</a>' +
     '<div class="kk-links">' + TOP.map(function (x) {
       return '<a href="' + x.href + '" class="kk-link' + (x.k === active ? ' active' : '') + '"' +
         (x.k === active ? ' aria-current="page"' : '') + '>' + svg(x.k) + x.t + '</a>';

@@ -97,6 +97,25 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.5}
 .seg button[aria-pressed="true"]{border-color:var(--pri);background:var(--soft);color:var(--pri)}
 .chk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--pri)}
+.dlg.rv{max-width:1000px;padding:16px 20px}
+.rvb{display:flex;gap:16px;flex-direction:column}
+.rvp{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rvf{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(min-width:820px){.rvb{flex-direction:row}.rvp{flex:1.5}.rvf{width:320px;flex-shrink:0}}
+.rvimg{background:#0F172A;border-radius:10px;height:min(40vh,380px);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in;position:relative}
+.rvimg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+@media(min-width:820px){.rvimg{height:min(62vh,640px)}}
+.rvth{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.rvth button{width:56px;height:70px;border-radius:8px;border:2px solid transparent;background:#E2E8F0;padding:0;overflow:hidden;flex-shrink:0}
+.rvth button[aria-current="true"]{border-color:var(--pri)}
+.rvth img{width:100%;height:100%;object-fit:cover;display:block}
+#zm{position:fixed;inset:0;z-index:500;background:rgba(15,23,42,.96);overflow:auto;display:flex}
+#zm img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+#zm.z img{max-width:none;max-height:none;width:220%;cursor:zoom-out}
+#zm .zx{position:fixed;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2}
+.wrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid #F1F5F9;min-height:56px;flex-wrap:wrap}
+.wrow:first-child{border-top:none}
+button.stat{text-align:left;font-family:inherit;cursor:pointer}
 .cal{position:fixed;z-index:400;width:290px;background:#fff;border:1.5px solid #CBD5E1;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);overflow:hidden}
 .cal .ch{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#F8FAFC;border-bottom:1px solid var(--bd)}
 .cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px 8px}
@@ -118,7 +137,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.5}
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 var SEC=new URLSearchParams(location.search).get('sectionId')||'';
-var D=null, busy={}, confirmOff=false, confirmRegen=false, TAB='reg', C=null, PR=null;
+var D=null, busy={}, confirmOff=false, confirmRegen=false, TAB='reg', C=null, PR=null, W=null, WA='', WS=null, RV=null;
 
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -146,6 +165,7 @@ function load(){
     if(!r.ok&&r.error!=='Unauthorized'){D={error:r.error||'โหลดข้อมูลไม่สำเร็จ'}}
     else if(r.ok)D=r;
     render();
+    if(r.ok&&r.enabled&&!W)loadWork();
   }).catch(function(){D={error:'เชื่อมต่อไม่สำเร็จ'};render()});
 }
 
@@ -191,7 +211,7 @@ function render(){
      (L.length?'<div class="tbl-scroll"><table><thead><tr><th>ชื่อ</th><th>รหัสนักเรียน</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>'+lr+'</tbody></table></div>':'<div style="color:var(--mut);font-size:14px;padding:6px 0">ยังไม่มีนักเรียนออนไลน์ ส่งลิงก์เชิญให้นักเรียนได้เลย</div>')+
      '<div style="font-size:13px;color:var(--mut);margin-top:10px">คะแนนของนักเรียนออนไลน์อยู่ในสมุดคะแนนของห้องนี้เหมือนนักเรียนปกติ</div></div>'+
    '<div style="text-align:center">'+(confirmOff?'<div class="cfm" style="text-align:left"><div>ปิดระบบเรียนออนไลน์ของห้องนี้? ลิงก์เชิญจะใช้ไม่ได้ และนักเรียนออนไลน์จะไม่เห็นวิชานี้อีก (ข้อมูลคะแนนยังอยู่ในสมุดคะแนน)</div><div style="display:flex;gap:8px"><button class="btn red sm" onclick="disable()">ปิดระบบออนไลน์</button><button class="btn line sm" onclick="confirmOff=false;render()">ยกเลิก</button></div></div>':'<button style="border:none;background:none;color:var(--err);font-weight:600;font-size:14px;min-height:44px" onclick="confirmOff=true;render()">ปิดระบบเรียนออนไลน์ของห้องนี้</button>')+'</div>';
-  root.innerHTML=head+tabsHtml()+(TAB==='content'?contentHtml():TAB==='progress'?progressHtml():regHtml);
+  root.innerHTML=head+tabsHtml()+(TAB==='content'?contentHtml():TAB==='work'?workHtml():TAB==='progress'?progressHtml():regHtml);
   if(TAB==='reg')drawQR(url);
 }
 
@@ -249,12 +269,14 @@ function removeLearner(studentId){
 function goBack(){location.href=SEC?'section.html?sectionId='+encodeURIComponent(SEC):'setup.html'}
 /* ═════════ แท็บ: ลงทะเบียน | เนื้อหา | ความคืบหน้า ═════════ */
 function tabsHtml(){
-  var t=[['reg','ลงทะเบียน'],['content','เนื้อหา'],['progress','ความคืบหน้า']];
-  return '<div class="tabs" role="tablist" aria-label="เมนูเรียนออนไลน์">'+t.map(function(x){return '<button role="tab" aria-selected="'+(TAB===x[0])+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+(x[0]==='reg'&&D.pending&&D.pending.length?' <span class="chip wait">'+D.pending.length+'</span>':'')+'</button>'}).join('')+'</div>';
+  var t=[['reg','ลงทะเบียน'],['content','เนื้อหา'],['work','งานที่ส่ง'],['progress','ความคืบหน้า']];
+  return '<div class="tabs" role="tablist" aria-label="เมนูเรียนออนไลน์">'+t.map(function(x){return '<button role="tab" aria-selected="'+(TAB===x[0])+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+(x[0]==='reg'&&D.pending&&D.pending.length?' <span class="chip wait">'+D.pending.length+'</span>':'')+(x[0]==='work'&&W&&W.pendingReview?' <span class="chip wait">'+W.pendingReview+'</span>':'')+'</button>'}).join('')+'</div>';
 }
 function setTab(t){
   TAB=t;closeCal();render();
   if(t==='content'&&!C)loadContent();
+  if(t==='content'||t==='work')loadWork();
+  if(t==='work'&&WA)loadSubs();
   if(t==='progress')loadProgress();
 }
 function loadContent(){
@@ -266,8 +288,8 @@ function loadProgress(){
 }
 
 /* ── เนื้อหา ── */
-var KIND={video:'วิดีโอ',reading:'เอกสารอ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ'};
-var KICON={video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'};
+var KIND={video:'วิดีโอ',reading:'เอกสารอ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ',worksheet:'ใบงาน'};
+var KICON={video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',worksheet:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>'};
 var TH_MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 function dShort(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_M[+m[2]-1]:''}
 function dLong(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_MF[+m[2]-1]+' '+(+m[1]+543):''}
@@ -285,6 +307,7 @@ function contentHtml(){
     var items=u.items.map(function(i,ii){
       var meta=KIND[i.kind]||'';
       if(i.kind==='live')meta+=' · '+dShort(i.startDate)+' '+esc(i.startTime)+' น.';
+      if(i.kind==='worksheet'){var wa=W&&W.assignments.filter(function(a){return a.assignmentId===i.refId})[0];if(wa)meta+=(wa.dueDate?' · กำหนดส่ง '+dShort(wa.dueDate):' · ไม่กำหนดวันส่ง');else if(W)meta+=' · ไม่พบใบงานในห้องนี้'}
       if(!i.required)meta+=' · ไม่บังคับ';
       return '<div class="it"><span style="color:var(--mut2);display:flex">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;word-break:break-word">'+esc(i.title)+'</div><div style="font-size:12.5px;color:var(--mut);word-break:break-all">'+esc(meta)+(i.url?' · '+esc(i.url):'')+'</div></div>'+
         '<button class="ib" aria-label="เลื่อนขึ้น" '+(ii===0?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',-1)">'+ic(AR.up)+'</button><button class="ib" aria-label="เลื่อนลง" '+(ii===u.items.length-1?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',1)">'+ic(AR.down)+'</button>'+
@@ -307,15 +330,15 @@ function move(kind,id,dir){
 
 /* ── หน้าต่างแก้ไข ── */
 var MODAL_RETURN=null;
-function openModal(html){
+function openModal(html,cls){
   closeModal();closeCal();
-  var o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="dlg" role="dialog" aria-modal="true" id="dlg">'+html+'</div>';
+  var o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="dlg'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true" id="dlg">'+html+'</div>';
   o.addEventListener('mousedown',function(e){if(e.target===o)closeModal()});
   document.body.appendChild(o);MODAL_RETURN=document.activeElement;
   var f=o.querySelector('input,textarea,button.pri');if(f)f.focus();
 }
 function closeModal(){var o=$('#ov');if(o)o.remove();closeCal();if(MODAL_RETURN&&MODAL_RETURN.focus&&document.contains(MODAL_RETURN))MODAL_RETURN.focus();MODAL_RETURN=null}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#cal'))closeCal();else closeModal()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#zm'))closeZoom();else if($('#cal'))closeCal();else closeModal()}});
 function mErr(m){var e=$('#merr');if(e){e.textContent=m;e.classList.remove('hide')}}
 function askConfirm(msg,label,fn){
   openModal('<h3>ยืนยัน</h3><div style="font-size:15px;line-height:1.6">'+esc(msg)+'</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn line" onclick="closeModal()">ยกเลิก</button><button class="btn red pri" id="cfok">'+esc(label)+'</button></div>');
@@ -394,21 +417,28 @@ var F={};
 function editItem(unitId,itemId){
   var u=C.units.filter(function(x){return x.unitId===unitId})[0];
   var it=itemId?u.items.filter(function(x){return x.itemId===itemId})[0]:null;
-  F=it?{unitId:unitId,itemId:itemId,kind:it.kind,title:it.title,url:it.url,note:it.note,startTime:it.startTime,required:it.required}:{unitId:unitId,kind:'video',title:'',url:'',note:'',startTime:'09:00',required:true};
+  F=it?{unitId:unitId,itemId:itemId,kind:it.kind,title:it.title,url:it.url,note:it.note,startTime:it.startTime,required:it.required,refId:it.refId||''}:{unitId:unitId,kind:'video',title:'',url:'',note:'',startTime:'09:00',required:true,refId:''};
   DV={sd:it?it.startDate:''};
   itemForm();
 }
 function readItemForm(){
   if(!$('#it'))return;
+  if(F.title!==$('#it').value)F.titleAuto=false;
   F.title=$('#it').value;if($('#iu'))F.url=$('#iu').value;if($('#in'))F.note=$('#in').value;if($('#itm'))F.startTime=$('#itm').value;F.required=$('#ir').checked;
 }
-function pickKind(k){readItemForm();F.kind=k;itemForm()}
+function pickKind(k){readItemForm();F.kind=k;if(k==='worksheet'&&!W)loadWork();itemForm()}
+function pickWs(id){readItemForm();F.refId=id;var a=W&&W.assignments.filter(function(x){return x.assignmentId===id})[0];if(a&&(!F.title||F.titleAuto)){F.title=a.title;F.titleAuto=true}itemForm()}
 function itemForm(){
   var k=F.kind,ks=Object.keys(KIND);
   var seg='<div class="seg" role="group" aria-label="ชนิดรายการ">'+ks.map(function(x){return '<button type="button" aria-pressed="'+(x===k)+'" onclick="pickKind(\''+x+'\')">'+ic(KICON[x],16)+KIND[x]+'</button>'}).join('')+'</div>';
-  var urlLbl={video:'ลิงก์วิดีโอ (YouTube, Google Drive ฯลฯ)',reading:'ลิงก์เอกสาร (Google Docs, PDF ฯลฯ)',link:'ลิงก์',live:'ลิงก์ห้องเรียนสด (Google Meet ฯลฯ ไม่บังคับ)'}[k];
+  var urlLbl={worksheet:null,video:'ลิงก์วิดีโอ (YouTube, Google Drive ฯลฯ)',reading:'ลิงก์เอกสาร (Google Docs, PDF ฯลฯ)',link:'ลิงก์',live:'ลิงก์ห้องเรียนสด (Google Meet ฯลฯ ไม่บังคับ)'}[k];
   var h='<h3>'+(F.itemId?'แก้ไขรายการ':'เพิ่มรายการ')+'</h3><div class="fld">ชนิด'+seg+'</div>'+
-   '<label class="fld">ชื่อรายการ<input class="inp" id="it" maxlength="160" value="'+esc(F.title)+'" placeholder="'+({video:'เช่น วิดีโอ: แรงลัพธ์',reading:'เช่น สรุปกฎของนิวตัน',link:'เช่น แบบฝึกหัดออนไลน์',live:'เช่น เรียนสดบทที่ 3',note:'เช่น ข้อควรระวัง'}[k])+'"></label>';
+   '<label class="fld">ชื่อรายการ<input class="inp" id="it" maxlength="160" value="'+esc(F.title)+'" placeholder="'+({worksheet:'เว้นว่างเพื่อใช้ชื่อใบงาน',video:'เช่น วิดีโอ: แรงลัพธ์',reading:'เช่น สรุปกฎของนิวตัน',link:'เช่น แบบฝึกหัดออนไลน์',live:'เช่น เรียนสดบทที่ 3',note:'เช่น ข้อควรระวัง'}[k])+'"></label>';
+  if(k==='worksheet'){
+    if(!W)h+='<div class="sk" style="height:96px"></div>';
+    else if(!W.assignments.length)h+='<div class="card" style="padding:14px 16px;font-size:14px;line-height:1.6;color:var(--mut2)">ยังไม่มีใบงานที่มอบหมายให้ห้องนี้<br>ไปที่หน้า "ใบงาน" เลือกใบงานแล้วกดมอบหมายให้ห้องนี้ก่อน แล้วกลับมาแนบที่นี่</div>';
+    else h+='<div class="fld">เลือกใบงาน<div role="radiogroup" aria-label="ใบงาน" style="display:flex;flex-direction:column;gap:6px">'+W.assignments.map(function(a){var on=F.refId===a.assignmentId;return '<button type="button" role="radio" aria-checked="'+on+'" onclick="pickWs(\''+esc(a.assignmentId)+'\')" style="min-height:52px;text-align:left;border:1.5px solid '+(on?'var(--pri)':'#CBD5E1')+';background:'+(on?'var(--soft)':'#fff')+';border-radius:10px;padding:8px 14px;font-family:inherit"><span style="display:block;font-size:14px;font-weight:600;color:var(--ink)">'+esc(a.title)+'</span><span style="display:block;font-size:12.5px;color:var(--mut);font-weight:400">'+fmtN(a.maxScore)+' คะแนน · '+(a.dueDate?'กำหนดส่ง '+dShort(a.dueDate):'ไม่กำหนดวันส่ง')+'</span></button>'}).join('')+'</div></div>';
+  }
   if(urlLbl)h+='<label class="fld">'+urlLbl+'<input class="inp" id="iu" inputmode="url" maxlength="500" value="'+esc(F.url)+'" placeholder="https://"></label>';
   if(k==='live')h+='<div style="display:flex;gap:12px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:200px">วันที่เรียนสด'+dateBtn('sd',DV.sd,'วันที่เรียนสด')+'</div><label class="fld" style="width:130px">เวลา<input class="inp" id="itm" inputmode="numeric" maxlength="5" value="'+esc(F.startTime||'')+'" placeholder="09:30"></label></div>';
   h+='<label class="fld">'+(k==='note'?'ข้อความที่ให้นักเรียนอ่าน':'ข้อความเพิ่มเติม (ไม่บังคับ)')+'<textarea class="inp" id="in" maxlength="2000">'+esc(F.note)+'</textarea></label>'+
@@ -421,9 +451,10 @@ function itemForm(){
 function saveItem(){
   readItemForm();
   var k=F.kind;
-  if(!F.title.trim()){mErr('กรุณาใส่ชื่อรายการ');return}
+  if(k==='worksheet'&&!F.refId){mErr('กรุณาเลือกใบงาน');return}
+  if(k!=='worksheet'&&!F.title.trim()){mErr('กรุณาใส่ชื่อรายการ');return}
   var b=$('#isv');b.disabled=true;b.textContent='กำลังบันทึก...';
-  api('saveOnlineItem',{unitId:F.unitId,itemId:F.itemId||undefined,kind:k,title:F.title,url:k==='note'?'':F.url,note:F.note,startDate:k==='live'?(DV.sd||''):'',startTime:k==='live'?F.startTime:'',required:F.required}).then(function(r){
+  api('saveOnlineItem',{unitId:F.unitId,itemId:F.itemId||undefined,kind:k,title:F.title,refId:k==='worksheet'?F.refId:undefined,url:(k==='note'||k==='worksheet')?'':F.url,note:F.note,startDate:k==='live'?(DV.sd||''):'',startTime:k==='live'?F.startTime:'',required:F.required}).then(function(r){
     if(!r.ok){b.disabled=false;b.textContent='บันทึก';mErr(r.error||'บันทึกไม่สำเร็จ');return}
     closeModal();toast(F.itemId?'บันทึกรายการแล้ว':'เพิ่มรายการแล้ว');loadContent();
   }).catch(function(){b.disabled=false;b.textContent='บันทึก';mErr('เชื่อมต่อไม่สำเร็จ')});
@@ -435,7 +466,8 @@ function progressHtml(){
   if(PR.error)return '<div class="card empty"><p style="color:var(--err)" role="alert">'+esc(PR.error)+'</p><button class="btn line" onclick="loadProgress()">ลองใหม่</button></div>';
   var st=PR.stats;
   var tiles='<div style="display:flex;gap:12px;flex-wrap:wrap"><div class="stat"><b>'+st.learners+'</b><span>นักเรียนออนไลน์</span></div><div class="stat"><b style="color:var(--pri)">'+st.avgPercent+'%</b><span>ความคืบหน้าเฉลี่ย</span></div>'+
-   '<div class="stat'+(st.overdueCells?' warn':'')+'"><b>'+st.overdueCells+'</b><span>หน่วยที่เลยกำหนด</span></div><div class="stat'+(st.inactive?' warn':'')+'"><b>'+st.inactive+'</b><span>ไม่เข้าเรียนเกิน 7 วัน</span></div></div>';
+   '<div class="stat'+(st.overdueCells?' warn':'')+'"><b>'+st.overdueCells+'</b><span>หน่วยที่เลยกำหนด</span></div><div class="stat'+(st.inactive?' warn':'')+'"><b>'+st.inactive+'</b><span>ไม่เข้าเรียนเกิน 7 วัน</span></div>'+
+   '<button class="stat'+(st.pendingReview?' warn':'')+'" onclick="WA=\'\';WS=null;setTab(\'work\')" aria-label="งานรอตรวจ '+(st.pendingReview||0)+' ชิ้น ไปที่งานที่ส่ง"><b>'+(st.pendingReview||0)+'</b><span>งานรอตรวจ</span></button></div>';
   if(!PR.rows.length)return tiles+'<div class="card" style="color:var(--mut);font-size:14px">ยังไม่มีนักเรียนออนไลน์ในห้องนี้</div>';
   if(!PR.units.length)return tiles+'<div class="card" style="color:var(--mut);font-size:14px">ยังไม่มีหน่วยที่เผยแพร่และมีรายการ ไปที่แท็บ "เนื้อหา" เพื่อเพิ่ม</div>';
   var n=PR.units.length;
@@ -451,6 +483,142 @@ function progressHtml(){
     return '<tr><td style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.name||r.email)+'</td>'+cells+'<td style="text-align:right;font-weight:700;color:var(--pri)">'+r.percent+'%</td><td style="font-size:13px;white-space:nowrap;'+(r.inactive?'color:#B45309;font-weight:600':'color:var(--mut)')+'">'+(r.inactive&&r.inactiveDays!=null?'ไม่เข้า '+r.inactiveDays+' วัน':last)+'</td></tr>';
   }).join('');
   return tiles+'<div class="card"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px"><div style="font-size:16px;font-weight:700;flex:1">ใครเรียนถึงหน่วยไหน</div>'+legend+'</div><div class="tbl-scroll"><table class="hm" style="min-width:'+(150+n*48+64+150)+'px"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+
+/* ═════════ งานที่ส่ง (Phase 3) ═════════ */
+function fmtN(n){return String(Math.round((Number(n)||0)*100)/100)}
+var WST={submitted:['รอตรวจ','wait'],returned:['ส่งกลับให้แก้','red'],todo:['ยังไม่ส่ง','mute'],graded:['ตรวจแล้ว','ok']};
+function stChip(st){var x=WST[st]||WST.todo;return '<span class="chip '+x[1]+'">'+x[0]+'</span>'}
+function loadWork(){
+  return api('getOnlineWork',{courseSectionId:SEC}).then(function(r){
+    if(r.ok){W=r}else if(!W)W={error:r.error||'โหลดงานไม่สำเร็จ',assignments:[]};
+    if($('#dlg')){if(TAB==='content'&&F&&F.kind==='worksheet')itemForm()}else render();
+  }).catch(function(){if(!W)W={error:'เชื่อมต่อไม่สำเร็จ',assignments:[]};if(TAB==='work')render()});
+}
+function loadSubs(){
+  if(!WA)return;
+  WS=null;render();
+  return api('getOnlineSubmissions',{assignmentId:WA,courseSectionId:SEC}).then(function(r){WS=r.ok?r:{error:r.error||'โหลดไม่สำเร็จ',rows:[]};render()}).catch(function(){WS={error:'เชื่อมต่อไม่สำเร็จ',rows:[]};render()});
+}
+function openAsg(id){WA=id;loadSubs()}
+function closeAsg(){WA='';WS=null;render();loadWork()}
+function countChips(c){
+  var h='';
+  if(c.submitted)h+='<span class="chip wait">รอตรวจ '+c.submitted+'</span> ';
+  if(c.returned)h+='<span class="chip red">ส่งกลับ '+c.returned+'</span> ';
+  if(c.todo)h+='<span class="chip mute">ยังไม่ส่ง '+c.todo+'</span> ';
+  if(c.graded)h+='<span class="chip ok">ตรวจแล้ว '+c.graded+'</span>';
+  return h;
+}
+function workHtml(){
+  if(WA)return subsHtml();
+  if(!W)return '<div class="sk" style="height:90px"></div><div class="sk" style="height:90px"></div>';
+  if(W.error)return '<div class="card empty"><p role="alert" style="color:var(--err)">'+esc(W.error)+'</p><button class="btn line" onclick="W=null;render();loadWork()">ลองใหม่</button></div>';
+  if(!W.assignments.length)return '<div class="card empty"><p><b>ยังไม่มีใบงานที่มอบหมายให้ห้องนี้</b><br>มอบหมายใบงานให้ห้องนี้ที่หน้า "ใบงาน" แล้วนักเรียนออนไลน์จะเห็นในแท็บ "งานของฉัน" และส่งรูปงานมาให้ตรวจที่นี่</p><a class="btn" href="worksheets.html">ไปหน้าใบงาน</a></div>';
+  var head='<div style="font-size:14px;color:var(--mut2)">นักเรียนออนไลน์ '+W.learners+' คน'+(W.pendingReview?' · <b style="color:var(--warn)">รอตรวจ '+W.pendingReview+' ชิ้น</b>':'')+'</div>';
+  return head+W.assignments.map(function(a){
+    return '<button class="card" style="width:100%;text-align:left;display:flex;align-items:center;gap:14px;font-family:inherit;cursor:pointer;padding:14px 18px;min-height:76px" onclick="openAsg(\''+esc(a.assignmentId)+'\')"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;word-break:break-word">'+esc(a.title)+'</div><div style="font-size:13px;color:var(--mut);margin:2px 0 6px">'+fmtN(a.maxScore)+' คะแนน · '+(a.dueDate?'กำหนดส่ง '+dShort(a.dueDate)+(a.overdue?' (เลยกำหนด)':''):'ไม่กำหนดวันส่ง')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+(countChips(a.counts)||'<span class="chip mute">ไม่มีนักเรียน</span>')+'</div></div><span style="color:var(--mut);display:flex">'+ic('<path d="m9 18 6-6-6-6"/>',20)+'</span></button>';
+  }).join('');
+}
+function subsHtml(){
+  var back='<div><button class="btn line sm" onclick="closeAsg()">'+ic(I.back,18)+'ใบงานทั้งหมด</button></div>';
+  if(!WS)return back+'<div class="sk" style="height:70px"></div><div class="sk" style="height:260px"></div>';
+  if(WS.error)return back+'<div class="card empty"><p role="alert" style="color:var(--err)">'+esc(WS.error)+'</p><button class="btn line" onclick="loadSubs()">ลองใหม่</button></div>';
+  var a=WS.assignment,rows=WS.rows;
+  var c={submitted:0,returned:0,todo:0,graded:0};rows.forEach(function(r){c[r.status]++});
+  var list=rows.map(function(r){
+    var has=!!r.submissionId;
+    var meta=has?'ส่ง '+fmtWhen(r.submittedAt)+' · '+r.photoCount+' รูป':'ยังไม่ส่งงาน';
+    var sc=r.status==='graded'?'<b style="font-size:15px;white-space:nowrap">'+fmtN(r.score)+' <span style="font-weight:500;color:var(--mut)">/ '+fmtN(a.maxScore)+'</span></b>':'';
+    return '<div class="wrow"><div style="flex:1;min-width:150px"><div style="font-weight:600;word-break:break-word">'+esc(r.name||'-')+'</div><div style="font-size:12.5px;color:var(--mut)">'+esc(r.schoolStudentId)+' · '+esc(meta)+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+stChip(r.status)+(r.isLate?'<span class="chip wait">ส่งช้า</span>':'')+'</div>'+sc+
+      (has?'<button class="btn sm'+(r.status==='submitted'?'':' line')+'" onclick="openReview(\''+esc(r.submissionId)+'\')">'+(r.status==='submitted'?'ตรวจ':'เปิดดู')+'</button>':'<span style="min-width:72px"></span>')+'</div>';
+  }).join('');
+  return back+'<div class="card"><div style="font-size:18px;font-weight:700;word-break:break-word">'+esc(a.title)+'</div><div style="font-size:13px;color:var(--mut);margin:2px 0 10px">'+fmtN(a.maxScore)+' คะแนน · '+(a.dueDate?'กำหนดส่ง '+dShort(a.dueDate):'ไม่กำหนดวันส่ง')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+countChips(c)+'</div></div>'+
+    '<div class="card" style="padding:6px 16px">'+(list||'<div style="padding:20px;text-align:center;color:var(--mut)">ยังไม่มีนักเรียนออนไลน์ในห้องนี้</div>')+'</div>';
+}
+
+/* ── หน้าตรวจ ── */
+function openReview(id){
+  var list=(WS&&WS.rows||[]).filter(function(r){return r.submissionId});
+  var idx=Math.max(0,list.findIndex(function(r){return r.submissionId===id}));
+  RV={list:list,idx:idx,d:null,photos:[],cur:0,score:'',note:'',busy:false,err:'',seq:0};
+  openModal('<div class="sk" style="height:300px"></div>','rv');
+  loadRv();
+}
+function loadRv(){
+  var row=RV.list[RV.idx],my=++RV.seq;RV.d=null;RV.photos=[];RV.cur=0;RV.err='';rvRender();
+  api('getOnlineSubmission',{submissionId:row.submissionId}).then(function(d){
+    if(my!==RV.seq)return;
+    if(!d.ok){RV.err=d.error||'โหลดไม่สำเร็จ';return rvRender()}
+    RV.d=d;RV.score=d.score===null?'':String(d.score);RV.note=d.teacherNote||'';RV.photos=d.photos.map(function(p){return {photoId:p.photoId,url:''}});rvRender();
+    var chain=Promise.resolve();
+    RV.photos.forEach(function(p,i){chain=chain.then(function(){
+      if(my!==RV.seq)return;
+      return api('getOnlinePhoto',{photoId:p.photoId}).then(function(r){if(my!==RV.seq)return;if(r.ok)p.url=r.dataUrl;else p.err=r.error||'โหลดรูปไม่สำเร็จ';rvRender(true)}).catch(function(){p.err='เชื่อมต่อไม่สำเร็จ'})
+    })});
+  }).catch(function(){if(my===RV.seq){RV.err='เชื่อมต่อไม่สำเร็จ';rvRender()}});
+}
+function rvRead(){var s=$('#rsc'),n=$('#rnt');if(s)RV.score=s.value;if(n)RV.note=n.value}
+function rvRender(keep){
+  var dlg=$('#dlg');if(!dlg||!RV)return;
+  if(keep)rvRead();
+  var d=RV.d,n=RV.list.length;
+  if(!d){dlg.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>ตรวจงาน</h3><button class="ib" aria-label="ปิด" onclick="closeModal()">'+ic(AR.x)+'</button></div>'+(RV.err?'<div role="alert" style="color:var(--err)">'+esc(RV.err)+'</div>':'<div class="sk" style="height:320px"></div>');return}
+  var ph=RV.photos,cur=ph[RV.cur];
+  var main=cur&&cur.url?'<img src="'+esc(cur.url)+'" alt="รูปงานที่ '+(RV.cur+1)+'">':cur&&cur.err?'<span style="color:#fff;font-size:14px">'+esc(cur.err)+'</span>':'<span style="color:#CBD5E1;font-size:14px">กำลังโหลดรูป...</span>';
+  var th=ph.length>1?'<div class="rvth" role="group" aria-label="รูปงาน">'+ph.map(function(p,i){return '<button aria-label="รูปที่ '+(i+1)+'" aria-current="'+(i===RV.cur)+'" onclick="rvGo('+i+')">'+(p.url?'<img src="'+esc(p.url)+'" alt="">':'')+'</button>'}).join('')+'</div>':'';
+  var late=d.isLate?' <span class="chip wait">ส่งช้า</span>':'';
+  var pos=RV.list.length>1?'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button class="btn line sm" '+(RV.idx===0?'disabled':'')+' onclick="rvNav(-1)">'+ic('<path d="m15 18-6-6 6-6"/>',16)+'ก่อนหน้า</button><span style="font-size:13px;color:var(--mut)">'+(RV.idx+1)+' / '+n+'</span><button class="btn line sm" '+(RV.idx===n-1?'disabled':'')+' onclick="rvNav(1)">ถัดไป'+ic('<path d="m9 18 6-6-6-6"/>',16)+'</button></div>':'';
+  dlg.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><h3 style="word-break:break-word">'+esc(d.name||'-')+'</h3><div style="font-size:13px;color:var(--mut);word-break:break-word">'+esc(d.title)+' · ส่ง '+fmtWhen(d.submittedAt)+' '+stChip(d.status)+late+'</div></div><button class="ib" aria-label="ปิด" onclick="closeModal()">'+ic(AR.x)+'</button></div>'+
+   '<div class="rvb"><div class="rvp"><div class="rvimg" role="button" tabindex="0" aria-label="ขยายรูป" onclick="rvZoom()" onkeydown="if(event.key===\'Enter\')rvZoom()">'+main+'</div>'+th+
+   '<div style="display:flex;gap:8px"><button class="btn line sm" onclick="rvRotate()" '+(cur&&cur.url?'':'disabled')+'>'+ic('<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',16)+'หมุนรูป</button><button class="btn line sm" onclick="rvZoom()" '+(cur&&cur.url?'':'disabled')+'>'+ic('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>',16)+'ขยาย</button></div></div>'+
+   '<div class="rvf">'+(d.studentNote?'<div style="background:#F8FAFC;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55"><div style="font-size:12px;color:var(--mut)">ข้อความจากนักเรียน</div><div style="white-space:pre-wrap;word-break:break-word">'+esc(d.studentNote)+'</div></div>':'')+
+   '<label class="fld">คะแนน (เต็ม '+fmtN(d.maxScore)+')<div style="display:flex;gap:8px"><input class="inp" id="rsc" inputmode="decimal" autocomplete="off" value="'+esc(RV.score)+'" placeholder="0 - '+fmtN(d.maxScore)+'" style="flex:1" onkeydown="if(event.key===\'Enter\')rvGrade()"><button type="button" class="btn line" onclick="$(\'#rsc\').value=\''+fmtN(d.maxScore)+'\'">เต็ม</button></div></label>'+
+   '<label class="fld">ข้อความถึงนักเรียน<small>จำเป็นเมื่อส่งกลับให้แก้</small><textarea class="inp" id="rnt" maxlength="500" placeholder="เช่น ถ่ายใหม่ให้ชัด หรือ ข้อ 3 ยังไม่ได้ตอบ">'+esc(RV.note)+'</textarea></label>'+
+   '<div id="merr" class="'+(RV.err?'':'hide')+'" role="alert" style="color:var(--err);font-size:14px">'+esc(RV.err)+'</div>'+
+   '<button class="btn pri" id="rgb" '+(RV.busy?'disabled':'')+' onclick="rvGrade()">'+(d.status==='graded'?'บันทึกคะแนนใหม่':'ให้คะแนน')+'</button>'+
+   '<button class="btn red" '+(RV.busy?'disabled':'')+' onclick="rvReturn()">ส่งกลับให้แก้</button>'+(d.status==='graded'?'<div style="font-size:12.5px;color:var(--mut)">ถ้าส่งกลับ คะแนนที่ให้ไว้จะถูกล้างจนกว่านักเรียนส่งใหม่</div>':'')+pos+'</div></div>';
+}
+function rvGo(i){rvRead();RV.cur=i;rvRender()}
+function rvNav(dir){rvRead();var j=RV.idx+dir;if(j<0||j>=RV.list.length)return;RV.idx=j;loadRv()}
+function rvZoom(){
+  var cur=RV&&RV.photos[RV.cur];if(!cur||!cur.url)return;
+  closeZoom();var z=document.createElement('div');z.id='zm';z.innerHTML='<img src="'+esc(cur.url)+'" alt="รูปงานขยาย"><button class="zx" aria-label="ปิดรูปขยาย">'+ic(AR.x,22)+'</button>';
+  z.querySelector('img').onclick=function(){z.classList.toggle('z')};z.querySelector('.zx').onclick=closeZoom;document.body.appendChild(z);
+}
+function closeZoom(){var z=$('#zm');if(z)z.remove()}
+function rvRotate(){
+  var cur=RV.photos[RV.cur];if(!cur||!cur.url)return;
+  var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=im.height;c.height=im.width;var x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(im,-im.width/2,-im.height/2);cur.url=c.toDataURL('image/jpeg',0.9);rvRender(true)};im.src=cur.url;
+}
+function rvAfter(msg){
+  toast(msg);loadWork();
+  var next=-1;
+  for(var k=1;k<RV.list.length;k++){var j=(RV.idx+k)%RV.list.length;if(RV.list[j].status==='submitted'){next=j;break}}
+  loadSubsQuiet();
+  if(next>=0){RV.idx=next;RV.busy=false;loadRv()}else{closeModal();RV=null;toast(msg+' · ไม่มีงานรอตรวจแล้ว')}
+}
+function loadSubsQuiet(){api('getOnlineSubmissions',{assignmentId:WA,courseSectionId:SEC}).then(function(r){if(r.ok){WS=r;if(TAB==='work'&&!$('#ov'))render()}}).catch(function(){})}
+function rvGrade(){
+  rvRead();var d=RV.d;if(!d||RV.busy)return;
+  var raw=String(RV.score).trim().replace(',','.');
+  if(raw===''||!isFinite(Number(raw))||Number(raw)<0||Number(raw)>d.maxScore){RV.err='ใส่คะแนนระหว่าง 0 ถึง '+fmtN(d.maxScore);rvRender();$('#rsc').focus();return}
+  RV.busy=true;RV.err='';rvRender();
+  var row=RV.list[RV.idx];
+  api('gradeOnlineSubmission',{submissionId:d.submissionId,score:Number(raw),teacherNote:RV.note}).then(function(r){
+    if(!r.ok){RV.busy=false;RV.err=r.error||'บันทึกไม่สำเร็จ';rvRender();return}
+    row.status='graded';row.score=r.score;rvAfter('ให้คะแนนแล้ว');
+  }).catch(function(){RV.busy=false;RV.err='เชื่อมต่อไม่สำเร็จ';rvRender()});
+}
+function rvReturn(){
+  rvRead();var d=RV.d;if(!d||RV.busy)return;
+  if(!String(RV.note).trim()){RV.err='ใส่ข้อความบอกสิ่งที่ต้องแก้ก่อนส่งกลับ';rvRender();$('#rnt').focus();return}
+  RV.busy=true;RV.err='';rvRender();
+  var row=RV.list[RV.idx];
+  api('returnOnlineSubmission',{submissionId:d.submissionId,teacherNote:RV.note}).then(function(r){
+    if(!r.ok){RV.busy=false;RV.err=r.error||'ส่งกลับไม่สำเร็จ';rvRender();return}
+    row.status='returned';row.score=null;rvAfter('ส่งกลับให้นักเรียนแก้แล้ว');
+  }).catch(function(){RV.busy=false;RV.err='เชื่อมต่อไม่สำเร็จ';rvRender()});
 }
 
 /* เปิดหน้านี้ตรง ๆ โดยไม่มี sectionId → ให้เลือกวิชา */

@@ -27,6 +27,9 @@
 //  - OnlineUnits     : หน่วยเรียนของห้อง (ลำดับ, วันเปิด, กำหนดเรียนให้จบ, เผยแพร่/ฉบับร่าง)
 //  - OnlineItems     : รายการในหน่วย (video | reading | link | live | note) ; ลิงก์ของหน่วยที่ยังไม่เปิดไม่ถูกส่งไปเครื่องนักเรียน
 //  - OnlineProgress  : นักเรียนติ๊กว่าเรียนรายการนั้นแล้ว (studentId + itemId)
+//  Phase 3 (ส่งงาน)
+//  - OnlineSubmissions      : การส่งงานของนักเรียน 1 แถวต่อ (ใบงาน, นักเรียน) สถานะ submitted | returned | graded
+//  - OnlineSubmissionPhotos : รูปงาน (ไฟล์เก็บใน Google Drive โฟลเดอร์ส่วนตัว KhunKhab-OnlineWork) ; ต้องรัน lrnSetupStorage หนึ่งครั้งเพื่ออนุมัติสิทธิ์ Drive
 //  ชีตเดิมที่ขาดคอลัมน์ใหม่ ระบบเติมหัวคอลัมน์ให้เองตอนใช้งาน (ไม่ต้องรัน migrate)
 
 const LRN_ALLOWED_DOMAINS = ['bp-school.ac.th'];
@@ -37,8 +40,10 @@ const LRN_MAX_FAIL_PER_HOUR = 12;       // เลขประจำตัว/ร
 const LRN_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const LRN_ACTIONS = ['getOnlineSection', 'saveOnlineSection', 'decideLearnerRequest', 'removeOnlineLearner',
-                     'getOnlineContent', 'saveOnlineUnit', 'deleteOnlineUnit', 'saveOnlineItem', 'deleteOnlineItem', 'reorderOnline', 'getOnlineProgress'];
-const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout', 'learnerPath', 'learnerMarkItem'];
+                     'getOnlineContent', 'saveOnlineUnit', 'deleteOnlineUnit', 'saveOnlineItem', 'deleteOnlineItem', 'reorderOnline', 'getOnlineProgress',
+                     'getOnlineWork', 'getOnlineSubmissions', 'getOnlineSubmission', 'getOnlinePhoto', 'gradeOnlineSubmission', 'returnOnlineSubmission'];
+const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout', 'learnerPath', 'learnerMarkItem',
+                             'learnerWorkList', 'learnerWork', 'learnerUploadPhoto', 'learnerRemovePhoto', 'learnerPhoto', 'learnerSubmitWork'];
 
 const LRN_HEADERS = {
   OnlineSections: ['courseSectionId', 'joinCode', 'open', 'approvalMode', 'createdAt', 'updatedAt', 'sequential'],
@@ -46,10 +51,15 @@ const LRN_HEADERS = {
   LearnerRequests: ['requestId', 'email', 'googleName', 'schoolStudentId', 'studentId', 'courseSectionId', 'status', 'createdAt', 'decidedAt', 'decidedBy'],
   LearnerSessions: ['tokenHash', 'email', 'createdAt', 'expiresAt', 'lastUsedAt', 'revoked', 'device', 'name'],
   OnlineUnits: ['unitId', 'courseSectionId', 'order', 'title', 'description', 'openDate', 'dueDate', 'published', 'createdAt', 'updatedAt'],
-  OnlineItems: ['itemId', 'unitId', 'courseSectionId', 'order', 'kind', 'title', 'url', 'note', 'startDate', 'startTime', 'required', 'createdAt', 'updatedAt'],
-  OnlineProgress: ['studentId', 'itemId', 'courseSectionId', 'done', 'doneAt', 'updatedAt']
+  OnlineItems: ['itemId', 'unitId', 'courseSectionId', 'order', 'kind', 'title', 'url', 'note', 'startDate', 'startTime', 'required', 'createdAt', 'updatedAt', 'refId'],
+  OnlineProgress: ['studentId', 'itemId', 'courseSectionId', 'done', 'doneAt', 'updatedAt'],
+  OnlineSubmissions: ['submissionId', 'assignmentId', 'courseSectionId', 'studentId', 'status', 'submittedAt', 'updatedAt', 'isLate', 'studentNote', 'teacherNote', 'gradedAt'],
+  OnlineSubmissionPhotos: ['photoId', 'submissionId', 'studentId', 'assignmentId', 'fileId', 'order', 'bytes', 'createdAt']
 };
-const LRN_KINDS = ['video', 'reading', 'link', 'live', 'note'];
+const LRN_PHOTO_MAX = 5;                  // รูปต่อการส่ง 1 ครั้ง
+const LRN_PHOTO_BYTES = 1500000;          // ขนาดรูปหลังย่อ (ไบต์) ฝั่งนักเรียนย่อให้ ~300-500 KB
+const LRN_UPLOADS_PER_HOUR = 60;
+const LRN_KINDS = ['video', 'reading', 'link', 'live', 'note', 'worksheet'];
 const LRN_INACTIVE_DAYS = 7;
 
 // ════════════════════════════════════════════════════════
@@ -82,6 +92,12 @@ function learnerTeacherApi(action, body, user) {
   if (action === 'deleteOnlineItem')     return lrn_deleteItem_(body, user);
   if (action === 'reorderOnline')        return lrn_reorder_(body, user);
   if (action === 'getOnlineProgress')    return lrn_getProgress_(body, user);
+  if (action === 'getOnlineWork')           return lrn_getWork_(body, user);
+  if (action === 'getOnlineSubmissions')    return lrn_getSubmissions_(body, user);
+  if (action === 'getOnlineSubmission')     return lrn_getSubmission_(body, user);
+  if (action === 'getOnlinePhoto')          return lrn_getPhoto_(body, user);
+  if (action === 'gradeOnlineSubmission')   return lrn_gradeSubmission_(body, user);
+  if (action === 'returnOnlineSubmission')  return lrn_returnSubmission_(body, user);
   throw new Error('Unknown learner action: ' + action);
 }
 function learnerPublicApi(action, body) {
@@ -94,6 +110,12 @@ function learnerPublicApi(action, body) {
   if (action === 'learnerLogout')      return lrn_logout_(body);
   if (action === 'learnerPath')        return lrn_path_(body);
   if (action === 'learnerMarkItem')    return lrn_markItem_(body);
+  if (action === 'learnerWorkList')    return lrn_workList_(body);
+  if (action === 'learnerWork')        return lrn_work_(body);
+  if (action === 'learnerUploadPhoto') return lrn_uploadPhoto_(body);
+  if (action === 'learnerRemovePhoto') return lrn_removePhoto_(body);
+  if (action === 'learnerPhoto')       return lrn_studentPhoto_(body);
+  if (action === 'learnerSubmitWork')  return lrn_submitWork_(body);
   throw new Error('Unknown learner action: ' + action);
 }
 
@@ -362,7 +384,9 @@ function lrn_me_(body) {
     const onlineMap = {};
     lrn_rows_(ss, 'OnlineSections').forEach(o => { onlineMap[o.courseSectionId] = o; });
     const pathAll = lrn_pathLoad_(ss);
-    const doneSet = lrn_doneSet_(ss, acc.studentId);
+    const stState = lrn_studentState_(ss, acc.studentId);
+    pathAll.work = stState.work;
+    const doneSet = stState.doneSet;
     mine.forEach(r => {
       if (!onlineMap[r.courseSectionId]) return;            // แสดงเฉพาะวิชาที่เปิดเป็นออนไลน์
       const t = lrn_sectionTitle_(ss, r.courseSectionId);
@@ -370,7 +394,8 @@ function lrn_me_(body) {
       const pc = lrn_pathCompute_(pathAll, r.courseSectionId, doneSet, lrn_isTrue_(onlineMap[r.courseSectionId].sequential));
       out.courses.push({ courseSectionId: r.courseSectionId, subjectName: t.subjectName, sectionName: t.sectionName, gradeLevel: t.gradeLevel,
         earned: sc.earned, max: sc.max, graded: sc.graded, total: sc.total, todo: sc.todo,
-        hasPath: pc.units.length > 0, unitsTotal: pc.unitsTotal, unitsDone: pc.unitsDone, percent: pc.percent, next: pc.next });
+        hasPath: pc.units.length > 0, unitsTotal: pc.unitsTotal, unitsDone: pc.unitsDone, percent: pc.percent, next: pc.next,
+        workTodo: lrn_workCounts_(stState.work, r.courseSectionId) });
     });
   }
   reqs.filter(r => r.status === 'pending').forEach(r => {
@@ -653,7 +678,8 @@ function lrn_pathCompute_(all, courseSectionId, doneSet, sequential) {
       locked: locked, complete: complete, overdue: overdue, itemCount: its.length, requiredCount: req.length, requiredDone: rDone };
     if (!locked) {
       unit.items = its.map(i => ({ itemId: i.itemId, kind: i.kind, title: i.title, url: i.url || '', note: i.note || '',
-        startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required), done: !!doneSet[i.itemId] }));
+        startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required), done: !!doneSet[i.itemId],
+        refId: i.refId || '', work: i.kind === 'worksheet' ? ((all.work && all.work[i.refId]) || null) : null }));
     }
     if (its.length > 0) {
       out.unitsTotal++; if (complete) out.unitsDone++;
@@ -687,7 +713,9 @@ function lrn_path_(body) {
   return lrn_pathResponse_(ss, courseSectionId, m);
 }
 function lrn_pathResponse_(ss, courseSectionId, m) {
-  const pc = lrn_pathCompute_(lrn_pathLoad_(ss), courseSectionId, lrn_doneSet_(ss, m.acc.studentId), lrn_isTrue_(m.os.sequential));
+  const all = lrn_pathLoad_(ss), st = lrn_studentState_(ss, m.acc.studentId);
+  all.work = st.work;
+  const pc = lrn_pathCompute_(all, courseSectionId, st.doneSet, lrn_isTrue_(m.os.sequential));
   const t = lrn_sectionTitle_(ss, courseSectionId);
   pc.ok = true; pc.courseSectionId = courseSectionId; pc.subjectName = t.subjectName; pc.sectionName = t.sectionName; pc.gradeLevel = t.gradeLevel;
   pc.sequential = lrn_isTrue_(m.os.sequential); pc.today = lrn_todayStr_();
@@ -705,8 +733,10 @@ function lrn_markItem_(body) {
     const all = lrn_pathLoad_(ss);
     const item = lrn_rows_(ss, 'OnlineItems').filter(i => i.itemId === itemId && i.courseSectionId === courseSectionId)[0];
     if (!item) throw new Error('ไม่พบรายการนี้');
-    const doneSet = lrn_doneSet_(ss, m.acc.studentId);
-    const pc = lrn_pathCompute_(all, courseSectionId, doneSet, lrn_isTrue_(m.os.sequential));
+    const st = lrn_studentState_(ss, m.acc.studentId);
+    all.work = st.work;
+    if (item.kind === 'worksheet') throw new Error('ใบงานนับว่าเรียนแล้วเมื่อส่งงาน กดปุ่มส่งงานได้เลย');
+    const pc = lrn_pathCompute_(all, courseSectionId, st.doneSet, lrn_isTrue_(m.os.sequential));
     const unit = pc.units.filter(u => u.unitId === item.unitId)[0];
     if (!unit) throw new Error('หน่วยนี้ยังไม่เปิดให้เรียน');
     if (unit.locked) throw new Error(unit.locked === 'date' ? 'หน่วยนี้ยังไม่ถึงวันเปิดเรียน' : 'ต้องเรียนหน่วยก่อนหน้าให้ครบก่อน');
@@ -733,7 +763,7 @@ function lrn_unitOut_(u) {
 }
 function lrn_itemOut_(i) {
   return { itemId: i.itemId, unitId: i.unitId, order: Number(i.order) || 0, kind: i.kind, title: i.title, url: i.url || '', note: i.note || '',
-    startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required) };
+    startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required), refId: i.refId || '' };
 }
 
 function lrn_getContent_(body, user) {
@@ -823,7 +853,14 @@ function lrn_saveItem_(body, user) {
   lrn_requireTeacher_(ss, unit.courseSectionId, user);
   const kind = String(body.kind || '');
   if (LRN_KINDS.indexOf(kind) < 0) throw new Error('ชนิดรายการไม่ถูกต้อง');
-  const title = lrn_txt_(body.title, 160, 'ชื่อรายการ', true);
+  let refId = '', titleIn = body.title;
+  if (kind === 'worksheet') {
+    refId = String(body.refId || '');
+    const wa = lrn_workAssignments_(ss).filter(a => a.assignmentId === refId && lrn_targets_(a.targetSections, a.courseSectionId).indexOf(unit.courseSectionId) >= 0)[0];
+    if (!wa) throw new Error('ไม่พบใบงานที่มอบหมายให้ห้องนี้ — มอบหมายใบงานให้ห้องนี้ก่อน');
+    if (!String(titleIn || '').trim()) titleIn = wa.title;
+  }
+  const title = lrn_txt_(titleIn, 160, 'ชื่อรายการ', true);
   const note = lrn_txt_(body.note, 2000, 'ข้อความ', kind === 'note');
   const url = lrn_validUrl_(body.url, kind === 'video' || kind === 'reading' || kind === 'link');
   let startDate = '', startTime = '';
@@ -836,12 +873,12 @@ function lrn_saveItem_(body, user) {
     const sh = lrn_sheet_(ss, 'OnlineItems');
     const now = lrn_iso_();
     if (existing) {
-      lrn_setCells_(sh, lrn_findRow_(sh, 'itemId', existing.itemId), { kind: kind, title: lrn_cell_(title), url: url, note: lrn_cell_(note), startDate: startDate, startTime: startTime, required: required, updatedAt: now });
+      lrn_setCells_(sh, lrn_findRow_(sh, 'itemId', existing.itemId), { kind: kind, title: lrn_cell_(title), url: url, note: lrn_cell_(note), startDate: startDate, startTime: startTime, required: required, refId: refId, updatedAt: now });
       return { ok: true, itemId: existing.itemId };
     }
     const orders = sheetToObjects(sh).filter(i => i.unitId === unitId).map(i => Number(i.order) || 0);
     const itemId = lrn_id_('itm');
-    sh.appendRow([itemId, unitId, unit.courseSectionId, (orders.length ? Math.max.apply(null, orders) : 0) + 1, kind, lrn_cell_(title), url, lrn_cell_(note), startDate, startTime, required, now, now]);
+    sh.appendRow([itemId, unitId, unit.courseSectionId, (orders.length ? Math.max.apply(null, orders) : 0) + 1, kind, lrn_cell_(title), url, lrn_cell_(note), startDate, startTime, required, now, now, refId]);
     return { ok: true, itemId: itemId };
   });
 }
@@ -906,6 +943,21 @@ function lrn_getProgress_(body, user) {
     (doneBy[r.studentId] = doneBy[r.studentId] || {})[r.itemId] = 1;
     if (!lastBy[r.studentId] || String(r.updatedAt) > lastBy[r.studentId]) lastBy[r.studentId] = String(r.updatedAt);
   });
+  // ใบงานที่แนบในหน่วย: นับว่าเรียนแล้วเมื่อส่งงานหรือมีคะแนน
+  const wsItems = lrn_rows_(ss, 'OnlineItems').filter(i => i.courseSectionId === courseSectionId && i.kind === 'worksheet' && i.refId);
+  const subsAll = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.courseSectionId === courseSectionId);
+  let pendingReview = 0;
+  if (wsItems.length || subsAll.length) {
+    const lset = {}; learners.forEach(l => { lset[l.studentId] = true; });
+    const refSet = {}; wsItems.forEach(i => { refSet[i.refId] = true; });
+    const sc = lrn_scoresOf_(ss, r => lset[r.studentId] && refSet[r.assignmentId]);
+    wsItems.forEach(i => learners.forEach(l => {
+      const sub = subsAll.filter(x => x.assignmentId === i.refId && x.studentId === l.studentId)[0];
+      const st = lrn_workStatus_(sub, sc[i.refId + '_' + l.studentId]);
+      if (st === 'submitted' || st === 'graded') (doneBy[l.studentId] = doneBy[l.studentId] || {})[i.itemId] = 1;
+    }));
+    subsAll.forEach(r => { if (lset[r.studentId] && r.status === 'submitted') pendingReview++; });
+  }
   const nowMs = lrn_now_();
   let sumPct = 0, overdueCells = 0, inactive = 0;
   const rows = learners.map(l => {
@@ -933,5 +985,399 @@ function lrn_getProgress_(body, user) {
     return { studentId: l.studentId, name: lrn_fullName_(stu), schoolStudentId: lrn_normStudentCode_(stu.schoolStudentId), email: a.email, percent: percent, cells: cells, lastActiveAt: last, inactiveDays: days, inactive: isInactive };
   }).sort((x, y) => String(x.schoolStudentId).localeCompare(String(y.schoolStudentId)));
   return { ok: true, units: us.map(u => ({ unitId: u.unitId, order: Number(u.order) || 0, title: u.title, dueDate: u.dueDate || '' })), rows: rows,
-    stats: { learners: rows.length, avgPercent: rows.length ? Math.round(sumPct / rows.length) : 0, overdueCells: overdueCells, inactive: inactive } };
+    stats: { learners: rows.length, avgPercent: rows.length ? Math.round(sumPct / rows.length) : 0, overdueCells: overdueCells, inactive: inactive, pendingReview: pendingReview } };
+}
+
+
+// ════════════════════════════════════════════════════════
+// PHASE 3 — ส่งงาน (ถ่ายรูปงานเขียนมือ) และตรวจงาน
+//  - ใบงาน = Assignment ที่มี worksheetId (มอบหมายจากหน้าใบงานเดิม) ; คะแนนอยู่ในชีต Scores เดิม
+//  - รูปเก็บใน Google Drive โฟลเดอร์ส่วนตัว (ไม่แชร์) ; ครูดูผ่านฟังก์ชันนี้เท่านั้น
+//  - สถานะที่นักเรียนเห็น: todo | submitted | returned | graded  (graded = มีคะแนนใน Scores)
+// ════════════════════════════════════════════════════════
+
+// เรียกจาก Apps Script editor หนึ่งครั้ง เพื่ออนุมัติสิทธิ์ Drive และสร้างโฟลเดอร์เก็บรูป
+function lrnSetupStorage() {
+  const f = lrn_folder_();
+  Logger.log('โฟลเดอร์เก็บรูปงาน: ' + f.getUrl());
+  return f.getUrl();
+}
+
+function lrn_folder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('LRN_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* โฟลเดอร์ถูกลบ → สร้างใหม่ */ } }
+  return lrn_lock_(() => {
+    const again = props.getProperty('LRN_FOLDER_ID');
+    if (again && again !== id) { try { return DriveApp.getFolderById(again); } catch (e) {} }
+    const f = DriveApp.createFolder('KhunKhab-OnlineWork');
+    props.setProperty('LRN_FOLDER_ID', f.getId());
+    return f;
+  });
+}
+
+function lrn_trashFile_(fileId) { try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) { /* ไฟล์หายไปแล้ว ไม่เป็นไร */ } }
+
+function lrn_workAssignments_(ss) {
+  return sheetToObjects(getOrCreateSheet(ss, 'Assignments', ['assignmentId', 'courseSectionId', 'scoreCategoryId', 'title', 'maxScore', 'type', 'dueDate', 'createdAt', 'targetSections', 'worksheetId']))
+    .filter(a => a.worksheetId);
+}
+
+// ใบงานทั้งหมดที่มอบหมายให้ห้องนี้
+function lrn_sectionWork_(asgAll, courseSectionId) {
+  return asgAll.filter(a => lrn_targets_(a.targetSections, a.courseSectionId).indexOf(courseSectionId) >= 0);
+}
+
+function lrn_scoresOf_(ss, pred) {
+  const map = {};
+  sheetToObjects(getOrCreateSheet(ss, 'Scores', ['scoreId', 'assignmentId', 'studentId', 'score', 'updatedAt', 'updatedBy'])).forEach(r => {
+    if (r.score === '' || r.score === null || r.score === undefined || !isFinite(Number(r.score))) return;
+    if (pred(r)) map[r.assignmentId + '_' + r.studentId] = Number(r.score);
+  });
+  return map;
+}
+
+function lrn_workStatus_(sub, score) {
+  if (score !== undefined) return 'graded';
+  if (sub) return sub.status === 'returned' ? 'returned' : 'submitted';
+  return 'todo';
+}
+
+// สถานะงานของผู้เรียนหนึ่งคน : map assignmentId → ข้อมูลงาน (อ่านชีตครั้งเดียว)
+function lrn_workMapFor_(ss, studentId, asgAll) {
+  const subs = {};
+  lrn_rows_(ss, 'OnlineSubmissions').forEach(r => { if (r.studentId === studentId) subs[r.assignmentId] = r; });
+  const sc = lrn_scoresOf_(ss, r => r.studentId === studentId);
+  const map = {};
+  asgAll.forEach(a => {
+    const sub = subs[a.assignmentId], score = sc[a.assignmentId + '_' + studentId];
+    map[a.assignmentId] = {
+      assignmentId: a.assignmentId, courseSectionId: a.courseSectionId, title: a.title, maxScore: Number(a.maxScore || 0), dueDate: a.dueDate || '',
+      status: lrn_workStatus_(sub, score), score: score === undefined ? null : score, isLate: !!sub && lrn_isTrue_(sub.isLate),
+      submittedAt: sub ? String(sub.submittedAt || '') : '', teacherNote: sub ? String(sub.teacherNote || '') : '', _targets: lrn_targets_(a.targetSections, a.courseSectionId)
+    };
+  });
+  return { map: map, subs: subs };
+}
+
+// สถานะรวมของผู้เรียน: ติ๊กเอง + ใบงานที่ส่งแล้ว
+function lrn_studentState_(ss, studentId) {
+  const doneSet = lrn_doneSet_(ss, studentId);
+  const asgAll = lrn_workAssignments_(ss);
+  const w = lrn_workMapFor_(ss, studentId, asgAll);
+  lrn_rows_(ss, 'OnlineItems').forEach(i => {
+    if (i.kind !== 'worksheet' || !i.refId) return;
+    const st = w.map[i.refId];
+    if (st && (st.status === 'submitted' || st.status === 'graded')) doneSet[i.itemId] = true;
+  });
+  const work = {};
+  Object.keys(w.map).forEach(k => { const o = w.map[k]; work[k] = { assignmentId: o.assignmentId, title: o.title, maxScore: o.maxScore, dueDate: o.dueDate, status: o.status, score: o.score, isLate: o.isLate, targets: o._targets }; });
+  return { doneSet: doneSet, work: work, workFull: w.map };
+}
+
+// จำนวนงานที่ยังต้องส่ง (todo + returned) ในห้องนี้
+function lrn_workCounts_(work, courseSectionId) {
+  let n = 0;
+  Object.keys(work).forEach(k => { const o = work[k]; if (o.targets.indexOf(courseSectionId) >= 0 && (o.status === 'todo' || o.status === 'returned')) n++; });
+  return n;
+}
+
+// ตรวจว่านักเรียนคนนี้เป็นสมาชิกห้องของใบงานนี้ และดึงใบงาน
+function lrn_workCtx_(ss, s, assignmentId) {
+  const asg = lrn_workAssignments_(ss).filter(a => a.assignmentId === String(assignmentId || ''))[0];
+  if (!asg) throw new Error('ไม่พบงานนี้');
+  const email = lrn_email_(s.email);
+  const acc = lrn_rows_(ss, 'LearnerAccounts').filter(r => lrn_email_(r.email) === email && !lrn_isFalse_(r.active))[0];
+  if (!acc) throw new Error('ยังไม่ได้รับอนุมัติ');
+  const targets = lrn_targets_(asg.targetSections, asg.courseSectionId);
+  const sections = lrn_rows_(ss, 'OnlineSections').map(o => o.courseSectionId);
+  const mine = sheetToObjects(lrn_csSheet_(ss)).filter(r => r.studentId === acc.studentId && !lrn_isFalse_(r.active) && targets.indexOf(r.courseSectionId) >= 0 && sections.indexOf(r.courseSectionId) >= 0)[0];
+  if (!mine) throw new Error('ไม่พบงานนี้ในวิชาของคุณ');
+  return { ss: ss, asg: asg, acc: acc, courseSectionId: mine.courseSectionId };
+}
+
+function lrn_photosOf_(ss, studentId, assignmentId) {
+  return lrn_rows_(ss, 'OnlineSubmissionPhotos').filter(p => p.studentId === studentId && p.assignmentId === assignmentId)
+    .sort((a, b) => (a.submissionId ? 0 : 1) - (b.submissionId ? 0 : 1) || (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+// โจทย์ใบงานสำหรับนักเรียน — ตัดเฉลยทุกชนิดออกก่อนส่ง
+function lrn_safeBlocks_(ss, worksheetId) {
+  const ws = sheetToObjects(getOrCreateSheet(ss, 'Worksheets', ['worksheetId', 'subjectId', 'title', 'instructions', 'content', 'totalScore', 'ownerId', 'status', 'createdAt', 'updatedAt']))
+    .filter(w => w.worksheetId === worksheetId)[0];
+  if (!ws) return { instructions: '', blocks: [] };
+  let raw = ws.content, blocks = [];
+  try { blocks = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { blocks = []; }
+  if (!Array.isArray(blocks)) blocks = [];
+  const out = blocks.map(b => {
+    if (!b || typeof b !== 'object') return null;
+    const o = { id: String(b.id || ''), type: String(b.type || ''), text: String(b.text || '') };
+    if (o.type !== 'heading' && o.type !== 'text') o.points = Number(b.points) || 0;
+    if (o.type === 'mcq') o.options = Array.isArray(b.options) ? b.options.map(String) : [];
+    else if (o.type === 'match') { o.left = Array.isArray(b.left) ? b.left.map(String) : []; o.right = Array.isArray(b.right) ? b.right.map(String) : []; }
+    else if (o.type === 'essay') o.lines = Number(b.lines) || 4;
+    else if (o.type === 'table') { o.rows = Number(b.rows) || 0; o.cols = Number(b.cols) || 0; o.cells = Array.isArray(b.cells) ? b.cells.map(r => (Array.isArray(r) ? r.map(String) : [])) : []; }
+    return o;      // correct / answers / key / answer ไม่ถูกคัดลอก
+  }).filter(Boolean);
+  return { instructions: String(ws.instructions || ''), blocks: out };
+}
+
+function lrn_workDetail_(ss, ctx) {
+  const asg = ctx.asg, sid = ctx.acc.studentId;
+  const sub = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.studentId === sid && r.assignmentId === asg.assignmentId)[0] || null;
+  const sc = lrn_scoresOf_(ss, r => r.studentId === sid && r.assignmentId === asg.assignmentId)[asg.assignmentId + '_' + sid];
+  const status = lrn_workStatus_(sub, sc);
+  const t = lrn_sectionTitle_(ss, ctx.courseSectionId);
+  const content = lrn_safeBlocks_(ss, asg.worksheetId);
+  const photos = lrn_photosOf_(ss, sid, asg.assignmentId).map(p => ({ photoId: p.photoId, attached: !!p.submissionId, bytes: Number(p.bytes) || 0 }));
+  return { ok: true, assignmentId: asg.assignmentId, courseSectionId: ctx.courseSectionId, subjectName: t.subjectName, sectionName: t.sectionName,
+    title: asg.title, maxScore: Number(asg.maxScore || 0), dueDate: asg.dueDate || '', today: lrn_todayStr_(),
+    instructions: content.instructions, blocks: content.blocks, status: status, score: sc === undefined ? null : sc,
+    canSubmit: status !== 'graded', photos: photos, maxPhotos: LRN_PHOTO_MAX,
+    submission: sub ? { submittedAt: String(sub.submittedAt || ''), isLate: lrn_isTrue_(sub.isLate), studentNote: String(sub.studentNote || ''), teacherNote: String(sub.teacherNote || '') } : null };
+}
+
+function lrn_workList_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const email = lrn_email_(s.email);
+  const acc = lrn_rows_(ss, 'LearnerAccounts').filter(r => lrn_email_(r.email) === email && !lrn_isFalse_(r.active))[0];
+  if (!acc) return { ok: true, items: [], today: lrn_todayStr_() };
+  const online = {};
+  lrn_rows_(ss, 'OnlineSections').forEach(o => { online[o.courseSectionId] = true; });
+  const mine = sheetToObjects(lrn_csSheet_(ss)).filter(r => r.studentId === acc.studentId && !lrn_isFalse_(r.active) && online[r.courseSectionId]).map(r => r.courseSectionId);
+  const w = lrn_workMapFor_(ss, acc.studentId, lrn_workAssignments_(ss));
+  const today = lrn_todayStr_();
+  const items = [];
+  Object.keys(w.map).forEach(k => {
+    const o = w.map[k];
+    const sec = o._targets.filter(x => mine.indexOf(x) >= 0)[0];
+    if (!sec) return;
+    const t = lrn_sectionTitle_(ss, sec);
+    items.push({ assignmentId: o.assignmentId, courseSectionId: sec, subjectName: t.subjectName, title: o.title, maxScore: o.maxScore, dueDate: o.dueDate,
+      status: o.status, score: o.score, isLate: o.isLate, submittedAt: o.submittedAt, teacherNote: o.teacherNote,
+      overdue: !!o.dueDate && o.dueDate < today && (o.status === 'todo' || o.status === 'returned') });
+  });
+  return { ok: true, items: items, today: today };
+}
+
+function lrn_work_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return lrn_workDetail_(ss, lrn_workCtx_(ss, s, body.assignmentId));
+}
+
+function lrn_rateOk_(email) {
+  const cache = CacheService.getScriptCache(), key = 'lu:' + lrn_hash_(email);
+  const n = Number(cache.get(key) || 0);
+  if (n >= LRN_UPLOADS_PER_HOUR) return false;
+  cache.put(key, String(n + 1), 3600);
+  return true;
+}
+
+function lrn_uploadPhoto_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const ctx = lrn_workCtx_(ss, s, body.assignmentId);
+  const sid = ctx.acc.studentId, aid = ctx.asg.assignmentId;
+  const detail = lrn_workDetail_(ss, ctx);
+  if (!detail.canSubmit) throw new Error('งานนี้ครูให้คะแนนแล้ว ส่งเพิ่มไม่ได้');
+  if (!lrn_rateOk_(lrn_email_(s.email))) throw new Error('อัปโหลดรูปถี่เกินไป กรุณารอสักครู่');
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(body.image || ''));
+  if (!m || m[1].length > Math.ceil(LRN_PHOTO_BYTES * 4 / 3) + 8) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป');
+  const bytes = Utilities.base64Decode(m[1]);
+  if (bytes.length < 200 || bytes.length > LRN_PHOTO_BYTES || bytes[0] !== -1 || bytes[1] !== -40) throw new Error('รูปต้องเป็นไฟล์ JPEG ขนาดไม่เกิน ' + Math.round(LRN_PHOTO_BYTES / 1000) + ' KB');
+  if (detail.photos.length >= LRN_PHOTO_MAX + 3) throw new Error('มีรูปค้างเยอะเกินไป ลบรูปที่ไม่ใช้ก่อน');
+  const folder = lrn_folder_();
+  const photoId = lrn_id_('pho');
+  const file = folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', photoId + '.jpg'));
+  lrn_lock_(() => {
+    lrn_sheet_(ss, 'OnlineSubmissionPhotos').appendRow([photoId, '', sid, aid, file.getId(), 0, bytes.length, lrn_iso_()]);
+  });
+  return { ok: true, photoId: photoId, bytes: bytes.length };
+}
+
+function lrn_removePhoto_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const photoId = String(body.photoId || '');
+  const p = lrn_rows_(ss, 'OnlineSubmissionPhotos').filter(x => x.photoId === photoId)[0];
+  if (!p) return { ok: true };
+  const ctx = lrn_workCtx_(ss, s, p.assignmentId);
+  if (p.studentId !== ctx.acc.studentId) throw new Error('ไม่มีสิทธิ์');
+  if (p.submissionId) throw new Error('รูปที่ส่งแล้วลบได้เฉพาะตอนส่งงานใหม่');
+  lrn_lock_(() => { lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineSubmissionPhotos'), r => r.photoId === photoId); });
+  lrn_trashFile_(p.fileId);
+  return { ok: true };
+}
+
+function lrn_readPhoto_(fileId) {
+  const blob = DriveApp.getFileById(fileId).getBlob();
+  return 'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes());
+}
+
+function lrn_studentPhoto_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const p = lrn_rows_(ss, 'OnlineSubmissionPhotos').filter(x => x.photoId === String(body.photoId || ''))[0];
+  if (!p) throw new Error('ไม่พบรูป');
+  const ctx = lrn_workCtx_(ss, s, p.assignmentId);
+  if (p.studentId !== ctx.acc.studentId) throw new Error('ไม่มีสิทธิ์');
+  return { ok: true, dataUrl: lrn_readPhoto_(p.fileId) };
+}
+
+function lrn_submitWork_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const ctx = lrn_workCtx_(ss, s, body.assignmentId);
+  const sid = ctx.acc.studentId, aid = ctx.asg.assignmentId;
+  const ids = (Array.isArray(body.photoIds) ? body.photoIds : []).map(String).filter((v, i, a) => a.indexOf(v) === i);
+  if (!ids.length) throw new Error('กรุณาแนบรูปงานอย่างน้อย 1 รูป');
+  if (ids.length > LRN_PHOTO_MAX) throw new Error('แนบรูปได้ไม่เกิน ' + LRN_PHOTO_MAX + ' รูป');
+  const note = lrn_txt_(body.note, 500, 'ข้อความถึงครู', false);
+  const removed = [];
+  lrn_lock_(() => {
+    const cur = lrn_workDetail_(ss, ctx);
+    if (!cur.canSubmit) throw new Error('งานนี้ครูให้คะแนนแล้ว แก้ไม่ได้');
+    const mine = lrn_photosOf_(ss, sid, aid);
+    ids.forEach(id => { if (!mine.some(p => p.photoId === id)) throw new Error('ไม่พบรูปที่แนบ กรุณาอัปโหลดใหม่'); });
+    const now = lrn_iso_(), late = !!ctx.asg.dueDate && lrn_todayStr_() > String(ctx.asg.dueDate);
+    const subSh = lrn_sheet_(ss, 'OnlineSubmissions');
+    const existing = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.studentId === sid && r.assignmentId === aid)[0];
+    let submissionId;
+    if (existing) {
+      submissionId = existing.submissionId;
+      lrn_setCells_(subSh, lrn_findRow_(subSh, 'submissionId', submissionId), { status: 'submitted', submittedAt: now, updatedAt: now, isLate: late ? 'true' : 'false', studentNote: lrn_cell_(note) });
+    } else {
+      submissionId = lrn_id_('sub');
+      subSh.appendRow([submissionId, aid, ctx.courseSectionId, sid, 'submitted', now, now, late ? 'true' : 'false', lrn_cell_(note), '', '']);
+    }
+    const phSh = lrn_sheet_(ss, 'OnlineSubmissionPhotos');
+    mine.forEach(p => {
+      const k = ids.indexOf(p.photoId);
+      if (k >= 0) lrn_setCells_(phSh, lrn_findRow_(phSh, 'photoId', p.photoId), { submissionId: submissionId, order: k + 1 });
+      else { removed.push(p.fileId); }
+    });
+    if (removed.length) lrn_deleteWhere_(phSh, r => r.studentId === sid && r.assignmentId === aid && ids.indexOf(r.photoId) < 0);
+  });
+  removed.forEach(lrn_trashFile_);
+  return lrn_workDetail_(ss, ctx);
+}
+
+// ════════════════════════════════════════════════════════
+// TEACHER — งานที่ส่ง / ตรวจ
+// ════════════════════════════════════════════════════════
+function lrn_learnersOf_(ss, courseSectionId) {
+  const stuMap = toMap(sheetToObjects(getOrCreateSheet(ss, 'Students', ['studentId', 'schoolStudentId', 'firstName', 'lastName', 'nickname', 'gender', 'birthDate', 'phone', 'parentPhone', 'qrToken'])), 'studentId');
+  const accByStu = {};
+  lrn_rows_(ss, 'LearnerAccounts').forEach(a => { if (!lrn_isFalse_(a.active)) accByStu[a.studentId] = a; });
+  return sheetToObjects(lrn_csSheet_(ss)).filter(r => r.courseSectionId === courseSectionId && !lrn_isFalse_(r.active) && accByStu[r.studentId]).map(r => {
+    const stu = stuMap[r.studentId] || {};
+    return { studentId: r.studentId, name: lrn_fullName_(stu), schoolStudentId: lrn_normStudentCode_(stu.schoolStudentId), email: accByStu[r.studentId].email };
+  }).sort((a, b) => String(a.schoolStudentId).localeCompare(String(b.schoolStudentId)));
+}
+
+// รายการใบงานของห้อง + จำนวนตามสถานะ (ใช้ทั้งหน้า "งานที่ส่ง" และตัวเลือกแนบใบงานในหน่วย)
+function lrn_getWork_(body, user) {
+  const courseSectionId = String(body.courseSectionId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  lrn_requireTeacher_(ss, courseSectionId, user);
+  const learners = lrn_learnersOf_(ss, courseSectionId), ids = {};
+  learners.forEach(l => { ids[l.studentId] = true; });
+  const asgs = lrn_sectionWork_(lrn_workAssignments_(ss), courseSectionId);
+  const subs = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.courseSectionId === courseSectionId && ids[r.studentId]);
+  const aset = {}; asgs.forEach(a => { aset[a.assignmentId] = true; });
+  const sc = lrn_scoresOf_(ss, r => aset[r.assignmentId] && ids[r.studentId]);
+  const today = lrn_todayStr_();
+  let pendingReview = 0;
+  const out = asgs.map(a => {
+    const c = { learners: learners.length, todo: 0, submitted: 0, returned: 0, graded: 0 };
+    learners.forEach(l => {
+      const sub = subs.filter(x => x.assignmentId === a.assignmentId && x.studentId === l.studentId)[0];
+      c[lrn_workStatus_(sub, sc[a.assignmentId + '_' + l.studentId])]++;
+    });
+    pendingReview += c.submitted;
+    return { assignmentId: a.assignmentId, title: a.title, maxScore: Number(a.maxScore || 0), dueDate: a.dueDate || '', overdue: !!a.dueDate && String(a.dueDate) < today, counts: c };
+  }).sort((x, y) => String(x.dueDate || '9999').localeCompare(String(y.dueDate || '9999')) || String(x.title).localeCompare(String(y.title), 'th'));
+  return { ok: true, assignments: out, learners: learners.length, pendingReview: pendingReview, today: today };
+}
+
+function lrn_getSubmissions_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const a = lrn_workAssignments_(ss).filter(x => x.assignmentId === String(body.assignmentId || ''))[0];
+  if (!a) throw new Error('ไม่พบงานนี้');
+  const courseSectionId = String(body.courseSectionId || a.courseSectionId);
+  if (lrn_targets_(a.targetSections, a.courseSectionId).indexOf(courseSectionId) < 0) throw new Error('ไม่พบงานนี้ในห้องนี้');
+  lrn_requireTeacher_(ss, courseSectionId, user);
+  const learners = lrn_learnersOf_(ss, courseSectionId);
+  const subs = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.assignmentId === a.assignmentId);
+  const photoCnt = {};
+  lrn_rows_(ss, 'OnlineSubmissionPhotos').forEach(p => { if (p.submissionId) photoCnt[p.submissionId] = (photoCnt[p.submissionId] || 0) + 1; });
+  const sc = lrn_scoresOf_(ss, r => r.assignmentId === a.assignmentId);
+  const rows = learners.map(l => {
+    const sub = subs.filter(x => x.studentId === l.studentId)[0] || null, score = sc[a.assignmentId + '_' + l.studentId];
+    return { studentId: l.studentId, name: l.name, schoolStudentId: l.schoolStudentId, status: lrn_workStatus_(sub, score), score: score === undefined ? null : score,
+      submissionId: sub ? sub.submissionId : '', submittedAt: sub ? String(sub.submittedAt || '') : '', isLate: !!sub && lrn_isTrue_(sub.isLate), photoCount: sub ? (photoCnt[sub.submissionId] || 0) : 0 };
+  });
+  const rank = { submitted: 0, returned: 1, todo: 2, graded: 3 };
+  rows.sort((x, y) => rank[x.status] - rank[y.status] || String(x.submittedAt).localeCompare(String(y.submittedAt)) || String(x.schoolStudentId).localeCompare(String(y.schoolStudentId)));
+  return { ok: true, assignment: { assignmentId: a.assignmentId, title: a.title, maxScore: Number(a.maxScore || 0), dueDate: a.dueDate || '' }, courseSectionId: courseSectionId, rows: rows };
+}
+
+function lrn_subCtx_(ss, submissionId, user) {
+  const sub = lrn_rows_(ss, 'OnlineSubmissions').filter(r => r.submissionId === String(submissionId || ''))[0];
+  if (!sub) throw new Error('ไม่พบงานที่ส่ง');
+  lrn_requireTeacher_(ss, sub.courseSectionId, user);
+  const asg = lrn_workAssignments_(ss).filter(a => a.assignmentId === sub.assignmentId)[0];
+  if (!asg) throw new Error('ไม่พบงานนี้');
+  return { sub: sub, asg: asg };
+}
+
+function lrn_getSubmission_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const c = lrn_subCtx_(ss, body.submissionId, user), sub = c.sub;
+  const stu = lrn_studentById_(ss, sub.studentId);
+  const photos = lrn_rows_(ss, 'OnlineSubmissionPhotos').filter(p => p.submissionId === sub.submissionId).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).map(p => ({ photoId: p.photoId, bytes: Number(p.bytes) || 0 }));
+  const sc = lrn_scoresOf_(ss, r => r.studentId === sub.studentId && r.assignmentId === sub.assignmentId)[sub.assignmentId + '_' + sub.studentId];
+  return { ok: true, submissionId: sub.submissionId, assignmentId: sub.assignmentId, title: c.asg.title, maxScore: Number(c.asg.maxScore || 0), dueDate: c.asg.dueDate || '',
+    studentId: sub.studentId, name: lrn_fullName_(stu), schoolStudentId: lrn_normStudentCode_(stu && stu.schoolStudentId), status: lrn_workStatus_(sub, sc), score: sc === undefined ? null : sc,
+    submittedAt: String(sub.submittedAt || ''), isLate: lrn_isTrue_(sub.isLate), studentNote: String(sub.studentNote || ''), teacherNote: String(sub.teacherNote || ''), photos: photos };
+}
+
+function lrn_getPhoto_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const p = lrn_rows_(ss, 'OnlineSubmissionPhotos').filter(x => x.photoId === String(body.photoId || ''))[0];
+  if (!p || !p.submissionId) throw new Error('ไม่พบรูป');
+  lrn_subCtx_(ss, p.submissionId, user);                       // ตรวจสิทธิ์ครูของห้องนี้
+  return { ok: true, dataUrl: lrn_readPhoto_(p.fileId) };
+}
+
+function lrn_gradeSubmission_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const c = lrn_subCtx_(ss, body.submissionId, user), sub = c.sub;
+  const max = Number(c.asg.maxScore || 0);
+  const raw = body.score;
+  if (raw === '' || raw === null || raw === undefined) throw new Error('กรุณาใส่คะแนน');
+  const score = Math.round(Number(raw) * 100) / 100;
+  if (!isFinite(score) || score < 0 || score > max) throw new Error('คะแนนต้องอยู่ระหว่าง 0 ถึง ' + max);
+  const note = lrn_txt_(body.teacherNote, 500, 'ข้อความถึงนักเรียน', false);
+  return lrn_lock_(() => {
+    saveScoresBatch({ updates: [{ assignmentId: sub.assignmentId, studentId: sub.studentId, score: score }] }, user);
+    const sh = lrn_sheet_(ss, 'OnlineSubmissions'), now = lrn_iso_();
+    lrn_setCells_(sh, lrn_findRow_(sh, 'submissionId', sub.submissionId), { status: 'graded', gradedAt: now, updatedAt: now, teacherNote: lrn_cell_(note) });
+    return { ok: true, status: 'graded', score: score };
+  });
+}
+
+function lrn_returnSubmission_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const c = lrn_subCtx_(ss, body.submissionId, user), sub = c.sub;
+  const note = lrn_txt_(body.teacherNote, 500, 'ข้อความถึงนักเรียน', true);
+  return lrn_lock_(() => {
+    const had = lrn_scoresOf_(ss, r => r.studentId === sub.studentId && r.assignmentId === sub.assignmentId)[sub.assignmentId + '_' + sub.studentId];
+    if (had !== undefined) saveScoresBatch({ updates: [{ assignmentId: sub.assignmentId, studentId: sub.studentId, score: null }] }, user);
+    const sh = lrn_sheet_(ss, 'OnlineSubmissions'), now = lrn_iso_();
+    lrn_setCells_(sh, lrn_findRow_(sh, 'submissionId', sub.submissionId), { status: 'returned', gradedAt: '', updatedAt: now, teacherNote: lrn_cell_(note) });
+    return { ok: true, status: 'returned' };
+  });
 }

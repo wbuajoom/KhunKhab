@@ -281,6 +281,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
     <span class="status" id="ed-status"></span>
     <div class="actions">
       <button class="btn" id="btn-save" onclick="manualSave()" title="บันทึก (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>บันทึก</span></button>
+      <button class="btn" id="btn-print" onclick="openPrint()" title="พิมพ์ข้อสอบ"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>พิมพ์</span></button>
       <button class="btn primary" id="btn-assign" onclick="openAssign()"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>มอบหมายให้ห้อง</button>
     </div>
   </div></div>
@@ -345,6 +346,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<script src="exam-shuffle.js"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 const kkTok = () => localStorage.getItem('kk_token') || '';   // อ่านสดทุกครั้ง เผื่อล็อกอินซ้ำกลางหน้า
@@ -360,6 +362,7 @@ const CH = { manual: 'พิมพ์เอง', omr: 'สแกนกระด�
 const IC = {
   chk:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   copy:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  print:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   trash:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
   x:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   send:'<svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>',
@@ -460,10 +463,16 @@ function cardHTML(x) {
     '<div class="ex-act" onclick="event.stopPropagation()">' +
       '<button class="btn sm" onclick="openAssignFor(\'' + id + '\')">' + IC.send + 'มอบหมาย</button>' +
       (x.assigned.length ? '<a class="btn sm" style="margin-left:6px" href="#/e/' + enc(x.examId) + '/results">' + IC.list + 'ผลสอบ</a>' : '') + '<span class="grow"></span>' +
+      '<a class="ibtn sm" aria-label="พิมพ์ข้อสอบ" title="พิมพ์ข้อสอบ" href="exam-print.html?e=' + enc(x.examId) + '">' + IC.print + '</a>' +
       '<button class="ibtn sm" aria-label="ทำสำเนา" title="ทำสำเนา" onclick="dupEx(\'' + id + '\')">' + IC.copy + '</button>' +
       '<button class="ibtn sm del" aria-label="ลบข้อสอบ" title="ลบ" onclick="askDelete(\'' + id + '\')">' + IC.trash + '</button></div></div>';
 }
 function openEx(id) { location.hash = '#/e/' + enc(id); }
+async function openPrint() {
+  if (!E) return;
+  if (dirty) { const ok = await flush(); if (!ok) { toast('บันทึกข้อสอบก่อนพิมพ์ไม่สำเร็จ', { err: true }); return; } }
+  location.href = 'exam-print.html?e=' + enc(E.examId);
+}
 function metaOf(id) { return BOOT && BOOT.exams.find(x => x.examId === id); }
 function subjOf(id) { return BOOT && BOOT.subjects.find(s => s.subjectId === id); }
 async function dupEx(id) {
@@ -721,7 +730,7 @@ function renderKey() {
     '<span class="chip-s st" id="miss-chip"></span></div>' +
     '<div class="paste"><div class="row"><button type="button" class="btn sm" data-act="paste-toggle">วางเฉลยทั้งชุด</button>' +
     '<div class="row" style="gap:6px"><span class="hint">คะแนนทุกข้อ</span><input class="inp pts" id="bulk-pts" type="number" inputmode="decimal" min="0" step="0.5" value="1" aria-label="คะแนนต่อข้อ" style="width:70px"><button type="button" class="btn sm" data-act="bulk-pts">ตั้งทุกข้อ</button></div>' +
-    (KV > 0 ? '<button type="button" class="btn sm" data-act="copy-a">คัดลอกเฉลยจากชุด A</button>' : '') + '</div>' +
+    (KV > 0 ? '<button type="button" class="btn sm" data-act="copy-a" title="สลับลำดับข้อจากชุด A แล้วตั้งเฉลยชุด ' + VERS[KV] + ' ให้ตรงกัน">สร้างเฉลยชุด ' + VERS[KV] + ' จากชุด A</button>' : '') + '</div>' +
     '<div class="hide" id="paste-box" style="display:flex;flex-direction:column;gap:8px"><textarea class="inp" id="paste-ta" rows="3" placeholder="พิมพ์หรือวางเฉลยเรียงตามข้อ เช่น กขคงกขคง… (ใช้ - ถ้ายังไม่ตั้ง, (กข) ถ้าข้อนั้นถูกได้หลายตัว) รับได้ทั้ง ก ข ค ง / A B C D / 1 2 3 4"></textarea>' +
     '<div class="paste-msg" id="paste-msg"></div><div class="row"><button type="button" class="btn sm primary" id="paste-ok" data-act="paste-apply" disabled>ใช้เฉลยนี้</button><button type="button" class="btn sm" data-act="paste-toggle">ปิด</button></div></div></div>' +
     '<div id="key-rows">';
@@ -858,7 +867,11 @@ function onBodyClick(e) {
     const v = parseFloat($('bulk-pts').value); if (!(v >= 0)) { toast('คะแนนไม่ถูกต้อง', { err: true }); return; }
     E.items.forEach(it => { it.pts = v; }); touchKey(); renderKey(); return;
   }
-  if (act === 'copy-a') { E.keys[KV] = E.keys[0].map(k => k.slice()); touchKey(); renderKey(); toast('คัดลอกเฉลยจากชุด A แล้ว — ปรับเฉพาะข้อที่ต่างกัน'); return; }
+  if (act === 'copy-a') {
+    const perm = kkExamPerm(E.examId, KV, E.items);
+    E.keys[KV] = perm.map(p => (E.keys[0][p] || []).slice()); touchKey(); renderKey();
+    toast('สร้างเฉลยชุด ' + VERS[KV] + ' แล้ว (สลับลำดับข้อจากชุด A) — ถ้าแก้เฉลยชุด A ทีหลัง ให้กดสร้างใหม่'); return;
+  }
   if (act === 'rescore') return rescore();
   if (act === 'q-close') { const old = QSEL; QSEL = -1; return refreshQ(old); }
   if (act === 'q-key') {

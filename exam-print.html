@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<title>คุณคาบ — พิมพ์ข้อสอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="kk-auth.js"></script>
+<script src="exam-shuffle.js"></script>
+<style>
+:root{
+  --teal-50:#f0fdfa; --teal-600:#0d9488; --teal-700:#0f766e;
+  --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-700:#b45309;
+  --red-50:#fef2f2; --red-700:#b91c1c;
+  --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155; --slate-800:#1e293b;
+  --font:'Noto Sans Thai',system-ui,sans-serif; --paper:'Sarabun','Noto Sans Thai',system-ui,sans-serif;
+  --z:1; --fs:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#e5e7eb;color:var(--slate-800);min-height:100vh;font-size:14px}
+button,a{font-family:var(--font);cursor:pointer}
+button{border:none;background:none;color:inherit}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:focus-visible{outline:2px solid var(--teal-600);outline-offset:2px}
+.hide{display:none!important}
+
+/* แถบควบคุม (ไม่ถูกพิมพ์) */
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--slate-200)}
+.bar-in{max-width:960px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--slate-300);background:#fff;font-size:14px;font-weight:600;color:var(--slate-700);text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--slate-50)}
+.btn.primary{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn.primary:hover{background:#115e59}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--slate-600);text-decoration:none}
+.ibtn:hover{background:var(--slate-100)}
+.grp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--slate-500)}
+.seg{display:inline-flex;background:var(--slate-200);border-radius:8px;padding:3px;gap:2px}
+.seg button{min-height:34px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--slate-600)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--teal-700);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.spacer{flex:1}
+.notes{max-width:960px;margin:0 auto;padding:10px 14px 0;display:flex;flex-direction:column;gap:8px}
+.note{padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.5;background:var(--amber-50);border:1px solid var(--amber-100);color:var(--amber-700)}
+.note.err{background:var(--red-50);border-color:#fecaca;color:var(--red-700)}
+.note a{color:inherit;font-weight:600}
+.sk{background:linear-gradient(90deg,var(--slate-100),#fff,var(--slate-100));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* กระดาษ */
+.stage{padding:14px 0 40px;display:flex;justify-content:center;overflow:hidden}
+#paper{width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);padding:14mm;font-family:var(--paper);font-size:var(--fs);line-height:1.45;color:#000;zoom:var(--z);flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hd h1{font-size:1.35em;font-weight:700;line-height:1.3}
+.hd .sub{font-size:.95em;color:#222;margin-top:2px}
+.ver{border:2px solid #000;border-radius:6px;padding:2px 14px;font-weight:700;font-size:1.25em;white-space:nowrap}
+.tchr{border:1.5px solid #000;border-radius:4px;padding:1px 8px;font-size:.8em;font-weight:700;margin-left:8px;vertical-align:middle}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 8px;font-size:.95em}
+.info .f{display:flex;align-items:flex-end;gap:6px;white-space:nowrap}
+.info .f .ln{flex:1;border-bottom:1px dotted #000;height:1.3em;min-width:30px}
+.info .id{display:flex;gap:3px}
+.info .id i{display:block;width:1.5em;height:1.7em;border:1px solid #000}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.9em;border-top:1.5px solid #000;border-bottom:1px solid #000;padding:4px 0;margin-bottom:8px}
+.ins{font-size:.93em;margin:0 0 8px;white-space:pre-wrap}
+.keyline{border:1px solid #000;padding:6px 8px;margin:0 0 10px;font-size:.88em;line-height:1.6}
+.keyline b{font-weight:700}
+.keyline span{display:inline-block;margin-right:10px;white-space:nowrap}
+.qs{margin-top:8px}
+.qs.cols2{column-count:2;column-gap:10mm;column-rule:1px solid #bbb}
+.q{display:flex;gap:6px;margin:0 0 .75em;break-inside:avoid;page-break-inside:avoid}
+.q .n{min-width:1.9em;text-align:right;font-weight:600;flex-shrink:0}
+.q .b{flex:1;min-width:0}
+.q .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.q .t.blank{color:var(--red-700);font-style:italic}
+.q .o{margin-top:.15em}
+.q .o.col div{margin:.05em 0}
+.q .o.row{display:flex;flex-wrap:wrap;gap:0 1.6em}
+.q .o div{display:flex;gap:.35em;overflow-wrap:anywhere}
+.q .o .l{flex-shrink:0}
+.q .o .ok{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.cxl{font-size:.85em;color:#444;font-style:italic;margin-top:.1em}
+.foot{margin-top:10px;text-align:center;font-size:.85em;border-top:1px solid #000;padding-top:4px}
+.empty{padding:40px 10px;text-align:center;color:var(--slate-500)}
+
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  .bar,.notes{display:none!important}
+  .stage{padding:0;display:block;overflow:visible}
+  #paper{width:auto;min-height:0;box-shadow:none;padding:0;zoom:1!important}
+  .q .t.blank{color:#000}
+}
+@media (max-width:640px){
+  .bar-in{gap:8px}
+  .btn.primary{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="ibtn" id="back" href="exams.html" aria-label="กลับไปหน้าข้อสอบ"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a>
+  <div class="grp hide" id="g-ver">ชุด<div class="seg" id="s-ver" role="group"></div></div>
+  <div class="grp">แบบ<div class="seg" role="group"><button data-mode="s" aria-pressed="true">นักเรียน</button><button data-mode="t" aria-pressed="false">ครู (มีเฉลย)</button></div></div>
+  <div class="grp">คอลัมน์<div class="seg" role="group"><button data-cols="1" aria-pressed="true">1</button><button data-cols="2" aria-pressed="false">2</button></div></div>
+  <div class="grp">ตัวอักษร<div class="seg" role="group"><button data-fs="14" aria-pressed="false">เล็ก</button><button data-fs="16" aria-pressed="true">กลาง</button><button data-fs="18" aria-pressed="false">ใหญ่</button></div></div>
+  <span class="spacer"></span>
+  <button class="btn primary" id="btn-print" disabled><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>พิมพ์ / บันทึก PDF</button>
+</div></div>
+<div class="notes" id="notes"></div>
+<div class="stage"><div id="paper"><div class="sk" style="height:26px;width:60%"></div><div class="sk" style="height:16px;width:90%;margin-top:18px"></div><div class="sk" style="height:16px;width:80%;margin-top:10px"></div><div class="sk" style="height:16px;width:85%;margin-top:10px"></div></div></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const LBL = { thai: ['ก','ข','ค','ง','จ'], abc: ['A','B','C','D','E'], num: ['1','2','3','4','5'] };
+const VERS = ['A','B','C','D'];
+const qs = new URLSearchParams(location.search);
+const EID = qs.get('e') || '';
+let X = null;                       // ข้อสอบ
+let SUBJ = '';
+const P = { v: 0, mode: 's', cols: 1, fs: 16 };
+
+function load(k, d) { try { const v = localStorage.getItem('kk_print_' + k); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem('kk_print_' + k, String(v)); } catch (e) {} }
+
+async function api(action, body) {
+  const tok = localStorage.getItem('kk_token') || '';
+  if (!tok) { location.href = 'index.html'; return { ok: false, error: 'ยังไม่ได้เข้าสู่ระบบ' }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: tok }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' }; }
+}
+function fmtN(n) { return String(Math.round((Number(n) || 0) * 100) / 100); }
+
+async function init() {
+  if (!EID) { $('paper').innerHTML = '<div class="empty">ไม่พบรหัสข้อสอบ — เปิดจากปุ่มพิมพ์ในหน้าข้อสอบ</div>'; return; }
+  $('back').href = 'exams.html#/e/' + encodeURIComponent(EID);
+  P.mode = load('mode', 's') === 't' ? 't' : 's'; P.cols = load('cols', '1') === '2' ? 2 : 1; P.fs = [14, 16, 18].indexOf(Number(load('fs', 16))) >= 0 ? Number(load('fs', 16)) : 16;
+  const [r, b] = await Promise.all([api('getExam', { examId: EID }), api('getExamBootstrap')]);
+  if (!r.ok) { $('paper').innerHTML = '<div class="empty">' + esc(r.error || 'โหลดข้อสอบไม่ได้') + '<br><br><a class="btn" href="exams.html">กลับไปหน้าข้อสอบ</a></div>'; return; }
+  X = r.exam; X.keys = X.keys || []; X.items = X.items || []; X.questions = X.questions || [];
+  if (b && b.ok) { const m = (b.exams || []).find(e => e.examId === EID); if (m) SUBJ = (m.subjectCode ? m.subjectCode + ' ' : '') + (m.subjectName || ''); }
+  document.title = 'พิมพ์ — ' + (X.title || 'ข้อสอบ');
+  const vi = Number(qs.get('v')); P.v = vi >= 0 && vi < X.versionCount ? vi : 0;
+  if (qs.get('mode') === 't') P.mode = 't';
+  if (X.versionCount > 1) {
+    $('g-ver').classList.remove('hide');
+    $('s-ver').innerHTML = VERS.slice(0, X.versionCount).map((v, i) => '<button data-v="' + i + '" aria-pressed="' + (i === P.v) + '">' + v + '</button>').join('');
+  }
+  $('btn-print').disabled = false;
+  syncControls(); render();
+}
+function syncControls() {
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === P.mode)));
+  document.querySelectorAll('[data-cols]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.cols) === P.cols)));
+  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.fs) === P.fs)));
+  document.querySelectorAll('#s-ver [data-v]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === P.v)));
+  document.documentElement.style.setProperty('--fs', P.fs + 'px');
+}
+function fit() {   // ย่อหน้ากระดาษให้พอดีจอแคบ (ตอนพิมพ์ไม่ย่อ)
+  const w = 210 * 96 / 25.4;
+  const z = Math.min(1, (window.innerWidth - 16) / w);
+  document.documentElement.style.setProperty('--z', z.toFixed(3));
+}
+function render() {
+  if (!X) return;
+  const n = X.itemCount, c = X.choiceCount, L = LBL[X.labelStyle] || LBL.thai, T = P.mode === 't';
+  const perm = kkExamPerm(X.examId, P.v, X.items);
+  const keyA = X.keys[0] || [];
+  const total = X.items.reduce((a, it) => a + (Number(it.pts) || 0), 0);
+  const notes = [];
+
+  // ข้อที่ยังไม่มีคำถาม
+  const emptyQ = [];
+  for (let i = 0; i < n; i++) { const q = X.questions[perm[i]]; if (!q || !String(q.text || '').trim()) emptyQ.push(i + 1); }
+  if (emptyQ.length) notes.push('<div class="note err">ข้อ ' + emptyQ.slice(0, 12).join(', ') + (emptyQ.length > 12 ? ' และอีก ' + (emptyQ.length - 12) + ' ข้อ' : '') + ' ยังไม่มีคำถาม — <a href="exams.html#/e/' + encodeURIComponent(EID) + '/questions">ไปพิมพ์คำถาม</a></div>');
+  // เฉลยของชุดนี้ที่ตั้งไว้ ไม่ตรงกับที่สลับจากชุด A
+  let keyMismatch = false;
+  if (P.v > 0) {
+    const stored = X.keys[P.v] || [];
+    for (let i = 0; i < n; i++) { const a = (keyA[perm[i]] || []).join(), b2 = (stored[i] || []).join(); if (a !== b2) { keyMismatch = true; break; } }
+    if (keyMismatch) notes.push('<div class="note">เฉลยชุด ' + VERS[P.v] + ' ที่ตั้งไว้ไม่ตรงกับลำดับข้อบนกระดาษนี้ (ซึ่งสลับมาจากชุด A) — การตรวจคะแนนจะผิด ให้เปิดหน้าเฉลยของชุด ' + VERS[P.v] + ' แล้วกด “สร้างเฉลยชุด ' + VERS[P.v] + ' จากชุด A” ก่อนพิมพ์ <a href="exams.html#/e/' + encodeURIComponent(EID) + '/key">ไปหน้าเฉลย</a></div>');
+  }
+  if (X.versionCount > 1 && P.v > 0 && !keyMismatch) notes.push('<div class="note" style="background:var(--teal-50);border-color:#99f6e4;color:var(--teal-700)">ชุด ' + VERS[P.v] + ' สลับลำดับข้อจากชุด A เฉพาะข้อที่คะแนนเท่ากัน (ข้อที่ยกเลิกอยู่ที่เดิม) ตัวเลือกไม่ถูกสลับ</div>');
+  $('notes').innerHTML = notes.join('');
+
+  let h = '<div class="hd"><div><h1>' + esc(X.title || 'ข้อสอบ') + (T ? '<span class="tchr">ฉบับครู</span>' : '') + '</h1>' +
+    (SUBJ ? '<div class="sub">' + esc(SUBJ) + '</div>' : '') + '</div>' +
+    (X.versionCount > 1 ? '<div class="ver">ชุด ' + VERS[P.v] + '</div>' : '') + '</div>';
+  h += '<div class="info"><div class="f">ชื่อ-สกุล<span class="ln"></span></div><div class="f">ชั้น<span class="ln"></span>เลขที่<span class="ln" style="max-width:60px"></span></div>' +
+    '<div class="f">วันที่<span class="ln"></span></div><div class="f">เลขประจำตัว<span class="id"><i></i><i></i><i></i><i></i><i></i></span></div></div>';
+  h += '<div class="meta"><span>จำนวน ' + n + ' ข้อ</span><span>คะแนนเต็ม ' + fmtN(total) + ' คะแนน</span></div>';
+  if (X.instructions && String(X.instructions).trim()) h += '<div class="ins"><b>คำชี้แจง</b> ' + esc(X.instructions) + '</div>';
+
+  if (T) {
+    h += '<div class="keyline"><b>เฉลย' + (X.versionCount > 1 ? ' ชุด ' + VERS[P.v] : '') + ':</b> ';
+    for (let i = 0; i < n; i++) {
+      const k = keyA[perm[i]] || [], cx = X.items[i] && X.items[i].cancel;
+      h += '<span>' + (i + 1) + '. ' + (cx ? 'ยกเลิก' : k.length ? k.map(x => L[x]).join('/') : '?') + '</span>';
+    }
+    h += '</div>';
+  }
+
+  h += '<div class="qs' + (P.cols === 2 ? ' cols2' : '') + '">';
+  for (let i = 0; i < n; i++) {
+    const oi = perm[i], q = X.questions[oi] || { text: '', options: [] }, k = keyA[oi] || [], cx = X.items[i] && X.items[i].cancel;
+    const opts = []; for (let j = 0; j < c; j++) opts.push(String((q.options || [])[j] || ''));
+    const short = P.cols === 1 && opts.every(o => o.length <= 14) ;
+    const txt = String(q.text || '').trim();
+    h += '<div class="q"><span class="n">' + (i + 1) + '.</span><div class="b"><div class="t' + (txt ? '' : ' blank') + '">' + (txt ? esc(txt) : '(ยังไม่ได้พิมพ์คำถาม)') + '</div>' +
+      '<div class="o ' + (short ? 'row' : 'col') + '">' + opts.map((o, j) => '<div' + (T && k.indexOf(j) >= 0 && !cx ? ' class="ok"' : '') + '><span class="l">' + L[j] + '.</span><span>' + (o ? esc(o) : '<span style="color:#999">…</span>') + '</span></div>').join('') + '</div>' +
+      (T && cx ? '<div class="cxl">ข้อนี้ยกเลิก — ทุกคนได้คะแนนเต็ม</div>' : '') + '</div></div>';
+  }
+  h += '</div><div class="foot">— หมดข้อสอบ —</div>';
+  $('paper').innerHTML = h;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !X) return;
+  if (b.dataset.mode) { P.mode = b.dataset.mode; save('mode', P.mode); }
+  else if (b.dataset.cols) { P.cols = Number(b.dataset.cols); save('cols', P.cols); }
+  else if (b.dataset.fs) { P.fs = Number(b.dataset.fs); save('fs', P.fs); }
+  else if (b.dataset.v !== undefined) { P.v = Number(b.dataset.v); }
+  else return;
+  syncControls(); render();
+});
+$('btn-print').addEventListener('click', () => window.print());
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) { /* ให้เบราว์เซอร์จัดการเอง */ } });
+window.addEventListener('resize', fit); fit();
+init();
+</script>
+</body>
+</html>

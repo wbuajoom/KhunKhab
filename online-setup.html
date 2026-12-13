@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — เรียนออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0F766E;--mint:#14C4B8;--soft:#F0FDFA;--soft2:#CCFBF1;--ink:#0F172A;--mut:#64748B;--mut2:#475569;--bd:#E2E8F0;--bg:#F1F5F9;--warn:#92400E;--warnbg:#FEF3C7;--err:#B91C1C}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 90px;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;align-items:center;gap:12px}
+.head h1{margin:0;font-size:22px;font-weight:700;line-height:1.3}
+.head .sub{font-size:14px;color:var(--mut)}
+.back{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;color:#334155;border-radius:10px;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:20px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.grid>*{min-width:0}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.btn{min-height:44px;border:none;border-radius:10px;background:var(--pri);color:#fff;font-size:14px;font-weight:700;padding:0 18px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.line{background:#fff;color:#334155;border:1px solid #CBD5E1}
+.btn.sm{min-height:40px;padding:0 14px;border-radius:8px}
+.btn.red{background:#fff;color:var(--err);border:1px solid #FCA5A5}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;display:inline-block}
+.chip.wait{background:var(--warnbg);color:var(--warn)}
+.chip.ok{background:var(--soft2);color:#115E59}
+.linkrow{display:flex;gap:8px}
+.linkbox{flex:1;min-width:0;min-height:44px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;padding:0 14px;display:flex;align-items:center;font-size:14px;color:#334155;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note{display:flex;gap:8px;align-items:center;font-size:14px;background:var(--soft);border:1px solid var(--soft2);border-radius:10px;padding:10px 12px;color:#115E59}
+.sw{width:44px;height:26px;border-radius:13px;background:#94A3B8;position:relative;border:none;padding:0;flex-shrink:0;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked="true"]{background:var(--pri)}
+.sw[aria-checked="true"]::after{left:21px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px;background:#fff;text-align:left;width:100%;font-size:15px}
+.opt[aria-checked="true"]{border:2px solid var(--pri);background:var(--soft);padding:11.5px 13.5px}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #94A3B8;margin-top:2px;flex-shrink:0}
+.opt[aria-checked="true"] .dot{border:6px solid var(--pri)}
+.opt small{display:block;font-size:13px;color:var(--mut2);margin-top:2px;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;padding:8px;font-size:13px;font-weight:600;color:var(--mut)}
+td{padding:12px 8px;border-top:1px solid #F1F5F9;vertical-align:middle}
+.mail{font-size:13px;color:var(--mut);word-break:break-all}
+.ok-t{color:#047857;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.bad-t{color:#B45309;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tright{text-align:right;white-space:nowrap}
+.sk{border-radius:8px;background:linear-gradient(90deg,#E2E8F0 25%,#F1F5F9 50%,#E2E8F0 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0F172A;color:#fff;font-size:14px;padding:12px 18px;border-radius:10px;z-index:200;max-width:92vw;line-height:1.5}
+.toast.err{background:var(--err)}
+.hide{display:none!important}
+.empty{text-align:center;padding:36px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty p{margin:0;color:var(--mut2);line-height:1.6;max-width:460px}
+.cfm{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55}
+@media(max-width:640px){.tbl-scroll{overflow-x:auto}table{min-width:560px}}
+</style>
+<script src="assets/qrcode-generator.min.js?v=1"></script>
+<script src="kk-auth.js"></script>
+</head>
+<body>
+<script src="kk-nav.js" data-active="courses"></script>
+<div class="wrap" id="root"></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+var API_URL='https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+var SEC=new URLSearchParams(location.search).get('sectionId')||'';
+var D=null, busy={}, confirmOff=false, confirmRegen=false;
+
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ic(p,sz,c){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">'+p+'</svg>'}
+var I={back:'<path d="m12 19-7-7 7-7M19 12H5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',chk:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>'};
+function toast(m,err){var t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(function(){t.className='toast hide'},3500)}
+var TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fmtWhen(iso){
+  var t=Date.parse(iso);if(!isFinite(t))return '-';
+  var d=new Date(t),n=new Date(),p=function(x){return ('0'+x).slice(-2)};
+  var days=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);
+  var hm=p(d.getHours())+':'+p(d.getMinutes());
+  if(days===0)return 'วันนี้ '+hm; if(days===1)return 'เมื่อวาน '+hm; if(days>1&&days<7)return days+' วันก่อน';
+  return d.getDate()+' '+TH_M[d.getMonth()];
+}
+function api(action,body){
+  var tok=localStorage.getItem('kk_token')||'';
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action:action,token:tok},body||{}))}).then(function(r){return r.json()});
+}
+function joinUrl(code){var base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');return base+'learn.html?c='+encodeURIComponent(code)}
+
+function load(){
+  render();
+  api('getOnlineSection',{courseSectionId:SEC}).then(function(r){
+    if(!r.ok&&r.error!=='Unauthorized'){D={error:r.error||'โหลดข้อมูลไม่สำเร็จ'}}
+    else if(r.ok)D=r;
+    render();
+  }).catch(function(){D={error:'เชื่อมต่อไม่สำเร็จ'};render()});
+}
+
+function render(){
+  var root=$('#root');
+  var title=D&&D.subjectName?esc(D.subjectName)+(D.sectionName?' · '+esc(D.sectionName):''):'';
+  var head='<div class="head"><button class="back" aria-label="กลับไปหน้าวิชา" onclick="goBack()">'+ic(I.back,22)+'</button><div><h1>'+(title?title+' · เรียนออนไลน์':'เรียนออนไลน์')+'</h1><div class="sub">นักเรียนลงทะเบียนเองผ่านลิงก์ ครูอนุมัติก่อนเข้าเรียน</div></div></div>';
+  if(!SEC){root.innerHTML=head+'<div class="card empty"><p>ไม่พบวิชา กรุณาเปิดจากหน้าวิชา</p></div>';return}
+  if(!D){root.innerHTML=head+'<div class="grid"><div class="sk" style="height:190px"></div><div class="sk" style="height:190px"></div></div><div class="sk" style="height:180px"></div>';return}
+  if(D.error){root.innerHTML=head+'<div class="card empty"><p style="color:var(--err)" role="alert">'+esc(D.error)+'</p><button class="btn line" onclick="D=null;load()">ลองใหม่</button></div>';return}
+  if(!D.enabled){
+    root.innerHTML=head+'<div class="card empty"><p><b>วิชานี้ยังไม่เปิดรับนักเรียนออนไลน์</b><br>เมื่อเปิดแล้ว ระบบจะสร้างลิงก์ให้ส่งนักเรียนที่มาโรงเรียนไม่ได้ (เช่น ไปเรียนต่างประเทศ หรือลาป่วยนาน) ให้ลงทะเบียนเองด้วยอีเมลโรงเรียน คะแนนจะอยู่ในสมุดคะแนนเดียวกับห้องนี้</p>'+
+      '<button class="btn" id="en" onclick="enable()">เปิดรับนักเรียนออนไลน์</button></div>';
+    return;
+  }
+  var url=joinUrl(D.joinCode), p=D.pending||[], L=D.learners||[];
+  var pr=p.map(function(x){
+    var m=x.nameMatch?'<span class="ok-t">'+ic(I.chk,16,'#047857')+esc(x.registeredName)+'</span>':'<span class="bad-t">'+ic(I.warn,16,'#B45309')+'ชื่อไม่ตรง: '+esc(x.registeredName||'-')+'</span>';
+    return '<tr><td><div style="font-weight:600">'+esc(x.googleName||'-')+'</div><div class="mail">'+esc(x.email)+'</div></td><td style="font-variant-numeric:tabular-nums">'+esc(x.schoolStudentId)+'</td><td>'+m+'</td><td class="mail">'+fmtWhen(x.createdAt)+'</td>'+
+      '<td class="tright"><button class="btn line sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'reject\')">ปฏิเสธ</button> <button class="btn sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'approve\')">อนุมัติ</button></td></tr>';
+  }).join('');
+  var lr=L.map(function(x){
+    return '<tr><td style="font-weight:600">'+esc(x.name||'-')+'<div class="mail" style="font-weight:400">'+esc(x.email)+'</div></td><td style="font-variant-numeric:tabular-nums;color:var(--mut2)">'+esc(x.schoolStudentId)+'</td><td class="mail">'+(x.lastLoginAt?fmtWhen(x.lastLoginAt):'ยังไม่เคยเข้า')+'</td><td class="tright"><button class="btn red sm" onclick="removeLearner(\''+esc(x.studentId)+'\',\''+esc(x.name)+'\')">นำออก</button></td></tr>';
+  }).join('');
+  var dom=(D.domains||[]).map(function(d){return '@'+d}).join(', ');
+  root.innerHTML=head+
+   '<div class="grid"><div class="card" style="display:flex;gap:20px;flex-wrap:wrap">'+
+     '<div id="qr" style="width:132px;height:132px;padding:8px;background:#fff;border:1px solid var(--bd);border-radius:10px;flex-shrink:0" aria-label="QR ลิงก์เชิญ" role="img"></div>'+
+     '<div style="flex:1;min-width:230px;display:flex;flex-direction:column;gap:12px">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="font-size:16px;font-weight:700">ลิงก์เชิญ</div>'+
+      '<label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:'+(D.open?'var(--pri)':'var(--mut)')+'"><span>'+(D.open?'เปิดรับลงทะเบียน':'ปิดรับลงทะเบียน')+'</span><button class="sw" role="switch" aria-checked="'+(D.open?'true':'false')+'" aria-label="เปิดรับลงทะเบียน" onclick="toggleOpen()"></button></label></div>'+
+      '<div class="linkrow"><div class="linkbox" id="lk" title="'+esc(url)+'">'+esc(url)+'</div><button class="btn" onclick="copyLink()">'+ic(I.copy,18,'#fff')+'คัดลอก</button></div>'+
+      '<div style="font-size:13px;color:var(--mut)">รหัสเชิญ <b style="color:var(--ink)">'+esc(D.joinCode)+'</b> · <button style="border:none;background:none;color:var(--pri);font-weight:700;font-size:13px;padding:6px 0;min-height:32px" onclick="confirmRegen=true;render()">สร้างรหัสใหม่</button> (ลิงก์เก่าจะใช้ไม่ได้)</div>'+
+      (confirmRegen?'<div class="cfm"><div>สร้างรหัสใหม่? ลิงก์ที่ส่งไปแล้วจะใช้ไม่ได้ทันที (นักเรียนที่ได้รับอนุมัติแล้วไม่กระทบ)</div><div style="display:flex;gap:8px"><button class="btn red sm" onclick="regen()">สร้างรหัสใหม่</button><button class="btn line sm" onclick="confirmRegen=false;render()">ยกเลิก</button></div></div>':'')+
+      '<div class="note">'+ic(I.shield,18,'#0F766E')+'รับเฉพาะอีเมล '+esc(dom)+' ที่ล็อกอินด้วย Google</div>'+
+     '</div></div>'+
+     '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div style="font-size:16px;font-weight:700">วิธีอนุมัติ</div><div role="radiogroup" aria-label="วิธีอนุมัติ" style="display:flex;flex-direction:column;gap:10px">'+
+       '<button class="opt" role="radio" aria-checked="'+(D.approvalMode==='manual')+'" onclick="setMode(\'manual\')"><span class="dot"></span><span><b>ครูอนุมัติทีละคน</b><small>ตรวจชื่อกับรหัสนักเรียนก่อนเข้าเรียน (แนะนำ)</small></span></button>'+
+       '<button class="opt" role="radio" aria-checked="'+(D.approvalMode==='auto')+'" onclick="setMode(\'auto\')"><span class="dot"></span><span><b>อนุมัติอัตโนมัติ</b><small>เฉพาะอีเมลที่เคยผูกกับรหัสนักเรียนแล้ว ส่วนคนใหม่ยังรอครูอนุมัติ</small></span></button></div></div></div>'+
+   '<div class="card"><h2>รออนุมัติ '+(p.length?'<span class="chip wait">'+p.length+'</span>':'')+'</h2>'+
+     (p.length?'<div class="tbl-scroll"><table><thead><tr><th>ชื่อจาก Google</th><th>รหัสนักเรียนที่กรอก</th><th>ตรงกับทะเบียน</th><th>ส่งคำขอ</th><th></th></tr></thead><tbody>'+pr+'</tbody></table></div>':'<div style="color:var(--mut);font-size:14px;padding:6px 0">ไม่มีคำขอที่รออนุมัติ</div>')+'</div>'+
+   '<div class="card"><h2>นักเรียนที่เรียนอยู่ <span class="chip ok">'+L.length+'</span></h2>'+
+     (L.length?'<div class="tbl-scroll"><table><thead><tr><th>ชื่อ</th><th>รหัสนักเรียน</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>'+lr+'</tbody></table></div>':'<div style="color:var(--mut);font-size:14px;padding:6px 0">ยังไม่มีนักเรียนออนไลน์ ส่งลิงก์เชิญให้นักเรียนได้เลย</div>')+
+     '<div style="font-size:13px;color:var(--mut);margin-top:10px">คะแนนของนักเรียนออนไลน์อยู่ในสมุดคะแนนของห้องนี้เหมือนนักเรียนปกติ</div></div>'+
+   '<div style="text-align:center">'+(confirmOff?'<div class="cfm" style="text-align:left"><div>ปิดระบบเรียนออนไลน์ของห้องนี้? ลิงก์เชิญจะใช้ไม่ได้ และนักเรียนออนไลน์จะไม่เห็นวิชานี้อีก (ข้อมูลคะแนนยังอยู่ในสมุดคะแนน)</div><div style="display:flex;gap:8px"><button class="btn red sm" onclick="disable()">ปิดระบบออนไลน์</button><button class="btn line sm" onclick="confirmOff=false;render()">ยกเลิก</button></div></div>':'<button style="border:none;background:none;color:var(--err);font-weight:600;font-size:14px;min-height:44px" onclick="confirmOff=true;render()">ปิดระบบเรียนออนไลน์ของห้องนี้</button>')+'</div>';
+  drawQR(url);
+}
+
+function drawQR(url){
+  var h=$('#qr');if(!h)return;
+  if(typeof qrcode!=='function'){h.innerHTML='<div style="font-size:12px;color:var(--mut);padding:8px">โหลด QR ไม่สำเร็จ</div>';return}
+  try{
+    var q=qrcode(0,'M');q.addData(url);q.make();
+    var n=q.getModuleCount(),d=[];
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d.push('M'+c+' '+r+'h1v1h-1z');
+    h.innerHTML='<svg viewBox="0 0 '+n+' '+n+'" width="116" height="116" shape-rendering="crispEdges"><path d="'+d.join('')+'" fill="#0F172A"/></svg>';
+  }catch(e){h.innerHTML=''}
+}
+
+function save(patch,okMsg){
+  return api('saveOnlineSection',Object.assign({courseSectionId:SEC},patch)).then(function(r){
+    if(!r.ok){toast(r.error||'บันทึกไม่สำเร็จ',true);return false}
+    if(okMsg)toast(okMsg);return r;
+  }).catch(function(){toast('เชื่อมต่อไม่สำเร็จ',true);return false});
+}
+function reload(){return api('getOnlineSection',{courseSectionId:SEC}).then(function(r){if(r.ok){D=r;render()}})}
+function enable(){var b=$('#en');b.disabled=true;b.textContent='กำลังเปิด...';save({},'เปิดรับนักเรียนออนไลน์แล้ว').then(function(r){if(r)reload();else{b.disabled=false;b.textContent='เปิดรับนักเรียนออนไลน์'}})}
+function toggleOpen(){
+  var want=!D.open;D.open=want;render();                       // optimistic
+  save({open:want},want?'เปิดรับลงทะเบียนแล้ว':'ปิดรับลงทะเบียนแล้ว').then(function(r){if(!r){D.open=!want;render()}});
+}
+function setMode(m){
+  if(D.approvalMode===m)return;var old=D.approvalMode;D.approvalMode=m;render();
+  save({approvalMode:m},m==='auto'?'ตั้งเป็นอนุมัติอัตโนมัติ (เฉพาะอีเมลที่ผูกแล้ว)':'ตั้งเป็นครูอนุมัติทีละคน').then(function(r){if(!r){D.approvalMode=old;render()}});
+}
+function regen(){confirmRegen=false;save({regenerate:true},'สร้างรหัสใหม่แล้ว').then(function(r){if(r)reload();else render()})}
+function disable(){confirmOff=false;save({enabled:false},'ปิดระบบเรียนออนไลน์แล้ว').then(function(r){if(r)reload();else render()})}
+function copyLink(){
+  var url=joinUrl(D.joinCode);
+  var done=function(){toast('คัดลอกลิงก์แล้ว')};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){fallbackCopy(url);done()})}
+  else{fallbackCopy(url);done()}
+}
+function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+function decide(id,dec){
+  busy[id]=1;render();
+  api('decideLearnerRequest',{requestId:id,decision:dec}).then(function(r){
+    delete busy[id];
+    if(!r.ok){toast(r.error||'ดำเนินการไม่สำเร็จ',true);return reload()}
+    toast(dec==='approve'?'อนุมัติแล้ว นักเรียนเข้าเรียนได้ทันที':'ปฏิเสธคำขอแล้ว');return reload();
+  }).catch(function(){delete busy[id];toast('เชื่อมต่อไม่สำเร็จ',true);render()});
+}
+function removeLearner(studentId,name){
+  D._rm=studentId;
+  api('removeOnlineLearner',{courseSectionId:SEC,studentId:studentId}).then(function(r){
+    if(!r.ok){toast(r.error||'นำออกไม่สำเร็จ',true);return}
+    toast('นำ '+(name||'นักเรียน')+' ออกจากวิชาออนไลน์แล้ว');return reload();
+  }).catch(function(){toast('เชื่อมต่อไม่สำเร็จ',true)});
+}
+function goBack(){location.href='section.html?sectionId='+encodeURIComponent(SEC)}
+load();
+</script>
+</body>
+</html>

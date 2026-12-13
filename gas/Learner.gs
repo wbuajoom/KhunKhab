@@ -23,6 +23,11 @@
 //  - LearnerAccounts : อีเมล ↔ studentId (ผูกเมื่อครูอนุมัติครั้งแรก)
 //  - LearnerRequests : คำขอเข้าเรียน pending | approved | rejected | removed
 //  - LearnerSessions : เก็บเฉพาะ hash ของโทเค็น kl_...
+//  Phase 2 (เส้นทางการเรียน)
+//  - OnlineUnits     : หน่วยเรียนของห้อง (ลำดับ, วันเปิด, กำหนดเรียนให้จบ, เผยแพร่/ฉบับร่าง)
+//  - OnlineItems     : รายการในหน่วย (video | reading | link | live | note) ; ลิงก์ของหน่วยที่ยังไม่เปิดไม่ถูกส่งไปเครื่องนักเรียน
+//  - OnlineProgress  : นักเรียนติ๊กว่าเรียนรายการนั้นแล้ว (studentId + itemId)
+//  ชีตเดิมที่ขาดคอลัมน์ใหม่ ระบบเติมหัวคอลัมน์ให้เองตอนใช้งาน (ไม่ต้องรัน migrate)
 
 const LRN_ALLOWED_DOMAINS = ['bp-school.ac.th'];
 const LRN_CLIENT_ID = '275550795528-l1ea3np27p8qfm0ls7mdc1tba2mct0dt.apps.googleusercontent.com';
@@ -31,15 +36,21 @@ const LRN_CACHE_SEC = 600;
 const LRN_MAX_FAIL_PER_HOUR = 12;       // เลขประจำตัว/รหัสผิดต่ออีเมลต่อชั่วโมง
 const LRN_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-const LRN_ACTIONS = ['getOnlineSection', 'saveOnlineSection', 'decideLearnerRequest', 'removeOnlineLearner'];
-const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout'];
+const LRN_ACTIONS = ['getOnlineSection', 'saveOnlineSection', 'decideLearnerRequest', 'removeOnlineLearner',
+                     'getOnlineContent', 'saveOnlineUnit', 'deleteOnlineUnit', 'saveOnlineItem', 'deleteOnlineItem', 'reorderOnline', 'getOnlineProgress'];
+const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout', 'learnerPath', 'learnerMarkItem'];
 
 const LRN_HEADERS = {
-  OnlineSections: ['courseSectionId', 'joinCode', 'open', 'approvalMode', 'createdAt', 'updatedAt'],
+  OnlineSections: ['courseSectionId', 'joinCode', 'open', 'approvalMode', 'createdAt', 'updatedAt', 'sequential'],
   LearnerAccounts: ['email', 'studentId', 'name', 'active', 'createdAt', 'lastLoginAt'],
   LearnerRequests: ['requestId', 'email', 'googleName', 'schoolStudentId', 'studentId', 'courseSectionId', 'status', 'createdAt', 'decidedAt', 'decidedBy'],
-  LearnerSessions: ['tokenHash', 'email', 'createdAt', 'expiresAt', 'lastUsedAt', 'revoked', 'device']
+  LearnerSessions: ['tokenHash', 'email', 'createdAt', 'expiresAt', 'lastUsedAt', 'revoked', 'device', 'name'],
+  OnlineUnits: ['unitId', 'courseSectionId', 'order', 'title', 'description', 'openDate', 'dueDate', 'published', 'createdAt', 'updatedAt'],
+  OnlineItems: ['itemId', 'unitId', 'courseSectionId', 'order', 'kind', 'title', 'url', 'note', 'startDate', 'startTime', 'required', 'createdAt', 'updatedAt'],
+  OnlineProgress: ['studentId', 'itemId', 'courseSectionId', 'done', 'doneAt', 'updatedAt']
 };
+const LRN_KINDS = ['video', 'reading', 'link', 'live', 'note'];
+const LRN_INACTIVE_DAYS = 7;
 
 // ════════════════════════════════════════════════════════
 // MIGRATION (ไม่บังคับ)
@@ -64,6 +75,13 @@ function learnerTeacherApi(action, body, user) {
   if (action === 'saveOnlineSection')    return lrn_saveSection_(body, user);
   if (action === 'decideLearnerRequest') return lrn_decide_(body, user);
   if (action === 'removeOnlineLearner')  return lrn_remove_(body, user);
+  if (action === 'getOnlineContent')     return lrn_getContent_(body, user);
+  if (action === 'saveOnlineUnit')       return lrn_saveUnit_(body, user);
+  if (action === 'deleteOnlineUnit')     return lrn_deleteUnit_(body, user);
+  if (action === 'saveOnlineItem')       return lrn_saveItem_(body, user);
+  if (action === 'deleteOnlineItem')     return lrn_deleteItem_(body, user);
+  if (action === 'reorderOnline')        return lrn_reorder_(body, user);
+  if (action === 'getOnlineProgress')    return lrn_getProgress_(body, user);
   throw new Error('Unknown learner action: ' + action);
 }
 function learnerPublicApi(action, body) {
@@ -74,6 +92,8 @@ function learnerPublicApi(action, body) {
   if (action === 'learnerMe')          return lrn_me_(body);
   if (action === 'learnerCourse')      return lrn_course_(body);
   if (action === 'learnerLogout')      return lrn_logout_(body);
+  if (action === 'learnerPath')        return lrn_path_(body);
+  if (action === 'learnerMarkItem')    return lrn_markItem_(body);
   throw new Error('Unknown learner action: ' + action);
 }
 
@@ -85,7 +105,22 @@ function lrn_lock_(fn) {
   lock.waitLock(20000);
   try { return fn(); } finally { lock.releaseLock(); }
 }
-function lrn_sheet_(ss, name) { return getOrCreateSheet(ss, name, LRN_HEADERS[name]); }
+var LRN_HDR_OK = {};
+function lrn_sheet_(ss, name) {
+  const sh = getOrCreateSheet(ss, name, LRN_HEADERS[name]);
+  if (!LRN_HDR_OK[name]) {                       // ชีตเก่าขาดคอลัมน์ใหม่ → เติมหัวคอลัมน์ต่อท้าย (ครั้งเดียวต่อการรัน)
+    const want = LRN_HEADERS[name];
+    const have = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map(String);
+    const miss = want.filter(h => have.indexOf(h) < 0);
+    if (miss.length) {
+      let col = have.length;
+      while (col > 0 && have[col - 1] === '') col--;
+      sh.getRange(1, col + 1, 1, miss.length).setValues([miss]);
+    }
+    LRN_HDR_OK[name] = true;
+  }
+  return sh;
+}
 function lrn_rows_(ss, name) { return sheetToObjects(lrn_sheet_(ss, name)); }
 function lrn_isFalse_(v) { return String(v).toLowerCase() === 'false'; }
 function lrn_isTrue_(v) { return String(v).toLowerCase() === 'true'; }
@@ -106,6 +141,34 @@ function lrn_normStudentCode_(v) {
 function lrn_normCode_(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function lrn_showCode_(c) { c = lrn_normCode_(c); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
 function lrn_normName_(v) { return String(v || '').replace(/\s+/g, '').replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นาย|นางสาว|น\.ส\.|นาง)/, '').toLowerCase(); }
+// กันสูตรในชีต: ข้อความที่ขึ้นต้นด้วย = + - @ ให้เป็นข้อความธรรมดา
+function lrn_cell_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function lrn_txt_(v, max, label, required) {
+  v = String(v == null ? '' : v).trim();
+  if (required && !v) throw new Error('กรุณาใส่' + label);
+  if (v.length > max) throw new Error(label + 'ยาวเกินไป (ไม่เกิน ' + max + ' ตัวอักษร)');
+  return v;
+}
+function lrn_validDate_(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!s) return '';
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T00:00:00Z') : null;
+  if (!d || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) throw new Error('รูปแบบวันที่ไม่ถูกต้อง');
+  return s;
+}
+function lrn_validTime_(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!s) return '';
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s)) throw new Error('เวลาต้องเป็นรูปแบบ 09:30');
+  return s;
+}
+function lrn_validUrl_(s, required) {
+  s = String(s == null ? '' : s).trim();
+  if (!s) { if (required) throw new Error('กรุณาใส่ลิงก์'); return ''; }
+  if (s.length > 500 || !/^https?:\/\/[^\s]+$/i.test(s)) throw new Error('ลิงก์ต้องขึ้นต้นด้วย https:// และไม่มีช่องว่าง');
+  return s;
+}
+function lrn_todayStr_() { return new Date(lrn_now_() + 7 * 3600000).toISOString().slice(0, 10); }
 function lrn_emailAllowed_(email) {
   const at = String(email).lastIndexOf('@');
   if (at < 1) return false;
@@ -160,14 +223,14 @@ function lrn_session_(token) {
   const hash = lrn_hash_(token), cache = CacheService.getScriptCache();
   const hit = cache.get('ls:' + hash);
   if (hit) {
-    try { const c = JSON.parse(hit); if (c.exp > lrn_now_()) return { email: c.email, hash: hash }; } catch (e) {}
+    try { const c = JSON.parse(hit); if (c.exp > lrn_now_()) return { email: c.email, hash: hash, name: c.name || '' }; } catch (e) {}
   }
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const row = lrn_rows_(ss, 'LearnerSessions').filter(r => r.tokenHash === hash)[0];
   if (!row || lrn_isTrue_(row.revoked) || lrn_ms_(row.expiresAt) < lrn_now_()) return null;
   if (!lrn_emailAllowed_(row.email)) return null;
-  cache.put('ls:' + hash, JSON.stringify({ email: row.email, exp: Math.min(lrn_ms_(row.expiresAt), lrn_now_() + LRN_CACHE_SEC * 1000) }), LRN_CACHE_SEC);
-  return { email: row.email, hash: hash };
+  cache.put('ls:' + hash, JSON.stringify({ email: row.email, name: row.name || '', exp: Math.min(lrn_ms_(row.expiresAt), lrn_now_() + LRN_CACHE_SEC * 1000) }), LRN_CACHE_SEC);
+  return { email: row.email, hash: hash, name: row.name || '' };
 }
 function lrn_requireSession_(body) {
   const s = lrn_session_(body.token);
@@ -258,7 +321,7 @@ function lrn_login_(body) {
     if (acc && lrn_isFalse_(acc.active)) return { ok: false, error: 'บัญชีนี้ถูกปิดการใช้งาน กรุณาติดต่อครู' };
     const token = 'kl_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
     const now = lrn_now_();
-    lrn_sheet_(ss, 'LearnerSessions').appendRow([lrn_hash_(token), email, lrn_iso_(now), lrn_iso_(now + LRN_SESSION_DAYS * 86400000), lrn_iso_(now), 'false', String(body.device || '').slice(0, 120)]);
+    lrn_sheet_(ss, 'LearnerSessions').appendRow([lrn_hash_(token), email, lrn_iso_(now), lrn_iso_(now + LRN_SESSION_DAYS * 86400000), lrn_iso_(now), 'false', String(body.device || '').slice(0, 120), lrn_cell_(String(info.name || '').slice(0, 120))]);
     if (acc) {
       const sh = lrn_sheet_(ss, 'LearnerAccounts');
       const f = lrn_findRow_(sh, 'email', acc.email);
@@ -298,12 +361,16 @@ function lrn_me_(body) {
     const mine = sheetToObjects(cs).filter(r => r.studentId === acc.studentId && !lrn_isFalse_(r.active));
     const onlineMap = {};
     lrn_rows_(ss, 'OnlineSections').forEach(o => { onlineMap[o.courseSectionId] = o; });
+    const pathAll = lrn_pathLoad_(ss);
+    const doneSet = lrn_doneSet_(ss, acc.studentId);
     mine.forEach(r => {
       if (!onlineMap[r.courseSectionId]) return;            // แสดงเฉพาะวิชาที่เปิดเป็นออนไลน์
       const t = lrn_sectionTitle_(ss, r.courseSectionId);
       const sc = lrn_scoreSummary_(ss, r.courseSectionId, acc.studentId);
+      const pc = lrn_pathCompute_(pathAll, r.courseSectionId, doneSet, lrn_isTrue_(onlineMap[r.courseSectionId].sequential));
       out.courses.push({ courseSectionId: r.courseSectionId, subjectName: t.subjectName, sectionName: t.sectionName, gradeLevel: t.gradeLevel,
-        earned: sc.earned, max: sc.max, graded: sc.graded, total: sc.total, todo: sc.todo });
+        earned: sc.earned, max: sc.max, graded: sc.graded, total: sc.total, todo: sc.todo,
+        hasPath: pc.units.length > 0, unitsTotal: pc.unitsTotal, unitsDone: pc.unitsDone, percent: pc.percent, next: pc.next });
     });
   }
   reqs.filter(r => r.status === 'pending').forEach(r => {
@@ -349,7 +416,7 @@ function lrn_requestJoin_(body) {
     const now = lrn_iso_();
     const requestId = lrn_id_('lrq');
     const auto = String(os.approvalMode) === 'auto' && !!mine && mine.studentId === stu.studentId;   // อัตโนมัติ เฉพาะอีเมลที่ผูกแล้วเท่านั้น
-    reqSheet.appendRow([requestId, email, String(body.googleName || '').slice(0, 120), code, stu.studentId, os.courseSectionId, 'pending', now, '', '']);
+    reqSheet.appendRow([requestId, email, lrn_cell_(s.name), code, stu.studentId, os.courseSectionId, 'pending', now, '', '']);
     if (auto) {
       lrn_approveCore_(ss, requestId, 'auto');
       return { ok: true, state: 'active', requestId: requestId };
@@ -410,7 +477,7 @@ function lrn_course_(body) {
 // ════════════════════════════════════════════════════════
 function lrn_cfg_(os) {
   return { enabled: true, joinCode: lrn_showCode_(os.joinCode), open: !lrn_isFalse_(os.open),
-    approvalMode: String(os.approvalMode) === 'auto' ? 'auto' : 'manual', domains: LRN_ALLOWED_DOMAINS.slice() };
+    approvalMode: String(os.approvalMode) === 'auto' ? 'auto' : 'manual', sequential: lrn_isTrue_(os.sequential), domains: LRN_ALLOWED_DOMAINS.slice() };
 }
 
 function lrn_getSection_(body, user) {
@@ -458,11 +525,12 @@ function lrn_saveSection_(body, user) {
     }
     if (!found) {
       const code = lrn_newCode_(all.map(o => lrn_normCode_(o.joinCode)));
-      sh.appendRow([courseSectionId, code, 'true', body.approvalMode === 'auto' ? 'auto' : 'manual', now, now]);
+      sh.appendRow([courseSectionId, code, 'true', body.approvalMode === 'auto' ? 'auto' : 'manual', now, now, body.sequential ? 'true' : 'false']);
     } else {
       const patch = { updatedAt: now };
       if (body.open !== undefined) patch.open = body.open ? 'true' : 'false';
       if (body.approvalMode !== undefined) patch.approvalMode = body.approvalMode === 'auto' ? 'auto' : 'manual';
+      if (body.sequential !== undefined) patch.sequential = body.sequential ? 'true' : 'false';
       if (body.regenerate) patch.joinCode = lrn_newCode_(all.map(o => lrn_normCode_(o.joinCode)));
       lrn_setCells_(sh, found, patch);
     }
@@ -544,4 +612,326 @@ function lrn_remove_(body, user) {
     });
     return { ok: true };
   });
+}
+
+// ════════════════════════════════════════════════════════
+// PHASE 2 — เส้นทางการเรียน (หน่วย / รายการ / ความคืบหน้า)
+// ════════════════════════════════════════════════════════
+function lrn_byOrder_(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt).localeCompare(String(b.createdAt)); }
+function lrn_secKey_(r) { return String(r.courseSectionId); }
+
+// อ่านหน่วย/รายการทั้งหมดครั้งเดียว จัดกลุ่มตามห้อง
+function lrn_pathLoad_(ss) {
+  const units = {}, items = {};
+  lrn_rows_(ss, 'OnlineUnits').forEach(u => { (units[lrn_secKey_(u)] = units[lrn_secKey_(u)] || []).push(u); });
+  lrn_rows_(ss, 'OnlineItems').forEach(i => { (items[i.unitId] = items[i.unitId] || []).push(i); });
+  return { units: units, items: items };
+}
+function lrn_doneSet_(ss, studentId) {
+  const set = {};
+  lrn_rows_(ss, 'OnlineProgress').forEach(r => { if (r.studentId === studentId && lrn_isTrue_(r.done)) set[r.itemId] = r.doneAt || true; });
+  return set;
+}
+// คำนวณเส้นทางของผู้เรียนหนึ่งคนในห้องหนึ่ง
+// หน่วยจะ "ล็อก" เมื่อ ยังไม่ถึงวันเปิด (date) หรือ (โหมดเรียนตามลำดับ) หน่วยก่อนหน้ายังเรียนไม่ครบ (prev)
+// ลิงก์/เนื้อหาของหน่วยที่ล็อกไม่ถูกส่งออกไป
+function lrn_pathCompute_(all, courseSectionId, doneSet, sequential) {
+  const today = lrn_todayStr_();
+  const us = (all.units[courseSectionId] || []).filter(u => !lrn_isFalse_(u.published)).sort(lrn_byOrder_);
+  const out = { units: [], unitsTotal: 0, unitsDone: 0, percent: 0, next: null };
+  let reqAll = 0, reqDone = 0, blocked = false;
+  us.forEach(u => {
+    const its = (all.items[u.unitId] || []).slice().sort(lrn_byOrder_);
+    let req = its.filter(i => !lrn_isFalse_(i.required));
+    if (!req.length) req = its;
+    const rDone = req.filter(i => doneSet[i.itemId]).length;
+    const complete = its.length > 0 && rDone === req.length;
+    const dateLocked = !!u.openDate && String(u.openDate) > today;
+    const locked = dateLocked ? 'date' : (sequential && blocked ? 'prev' : null);
+    const overdue = !!u.dueDate && String(u.dueDate) < today && !complete && its.length > 0;
+    const unit = { unitId: u.unitId, order: Number(u.order) || 0, title: u.title, description: u.description || '', openDate: u.openDate || '', dueDate: u.dueDate || '',
+      locked: locked, complete: complete, overdue: overdue, itemCount: its.length, requiredCount: req.length, requiredDone: rDone };
+    if (!locked) {
+      unit.items = its.map(i => ({ itemId: i.itemId, kind: i.kind, title: i.title, url: i.url || '', note: i.note || '',
+        startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required), done: !!doneSet[i.itemId] }));
+    }
+    if (its.length > 0) {
+      out.unitsTotal++; if (complete) out.unitsDone++;
+      reqAll += req.length; reqDone += rDone;
+      if (!complete) blocked = true;                       // หน่วยถัดไปจะล็อกในโหมดตามลำดับ
+    }
+    if (!locked && !complete && !out.next && its.length > 0) {
+      const nx = its.filter(i => !doneSet[i.itemId])[0];
+      if (nx) out.next = { unitId: u.unitId, unitTitle: u.title, itemId: nx.itemId, itemTitle: nx.title, kind: nx.kind };
+    }
+    out.units.push(unit);
+  });
+  out.percent = reqAll ? Math.round(reqDone / reqAll * 100) : 0;
+  return out;
+}
+
+function lrn_memberCheck_(ss, email, courseSectionId) {
+  const acc = lrn_rows_(ss, 'LearnerAccounts').filter(r => lrn_email_(r.email) === email && !lrn_isFalse_(r.active))[0];
+  if (!acc) throw new Error('ยังไม่ได้รับอนุมัติ');
+  const inCourse = sheetToObjects(lrn_csSheet_(ss)).some(r => r.courseSectionId === courseSectionId && r.studentId === acc.studentId && !lrn_isFalse_(r.active));
+  const os = lrn_rows_(ss, 'OnlineSections').filter(o => o.courseSectionId === courseSectionId)[0];
+  if (!inCourse || !os) throw new Error('ไม่พบวิชานี้ในบัญชีของคุณ');
+  return { acc: acc, os: os };
+}
+
+function lrn_path_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const courseSectionId = String(body.courseSectionId || '');
+  const m = lrn_memberCheck_(ss, lrn_email_(s.email), courseSectionId);
+  return lrn_pathResponse_(ss, courseSectionId, m);
+}
+function lrn_pathResponse_(ss, courseSectionId, m) {
+  const pc = lrn_pathCompute_(lrn_pathLoad_(ss), courseSectionId, lrn_doneSet_(ss, m.acc.studentId), lrn_isTrue_(m.os.sequential));
+  const t = lrn_sectionTitle_(ss, courseSectionId);
+  pc.ok = true; pc.courseSectionId = courseSectionId; pc.subjectName = t.subjectName; pc.sectionName = t.sectionName; pc.gradeLevel = t.gradeLevel;
+  pc.sequential = lrn_isTrue_(m.os.sequential); pc.today = lrn_todayStr_();
+  return pc;
+}
+
+// ติ๊ก/ยกเลิกว่าเรียนรายการนี้แล้ว (ทำได้เฉพาะหน่วยที่เปิดอยู่)
+function lrn_markItem_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const courseSectionId = String(body.courseSectionId || ''), itemId = String(body.itemId || '');
+  const done = body.done !== false && String(body.done).toLowerCase() !== 'false';
+  const m = lrn_memberCheck_(ss, lrn_email_(s.email), courseSectionId);
+  return lrn_lock_(() => {
+    const all = lrn_pathLoad_(ss);
+    const item = lrn_rows_(ss, 'OnlineItems').filter(i => i.itemId === itemId && i.courseSectionId === courseSectionId)[0];
+    if (!item) throw new Error('ไม่พบรายการนี้');
+    const doneSet = lrn_doneSet_(ss, m.acc.studentId);
+    const pc = lrn_pathCompute_(all, courseSectionId, doneSet, lrn_isTrue_(m.os.sequential));
+    const unit = pc.units.filter(u => u.unitId === item.unitId)[0];
+    if (!unit) throw new Error('หน่วยนี้ยังไม่เปิดให้เรียน');
+    if (unit.locked) throw new Error(unit.locked === 'date' ? 'หน่วยนี้ยังไม่ถึงวันเปิดเรียน' : 'ต้องเรียนหน่วยก่อนหน้าให้ครบก่อน');
+    const sh = lrn_sheet_(ss, 'OnlineProgress');
+    const data = sh.getDataRange().getValues();
+    const h = data[0].map(String), iS = h.indexOf('studentId'), iI = h.indexOf('itemId');
+    const now = lrn_iso_();
+    let row = 0;
+    for (let i = 1; i < data.length; i++) if (String(data[i][iS]) === m.acc.studentId && String(data[i][iI]) === itemId) { row = i + 1; break; }
+    if (row) {
+      lrn_setCells_(sh, { row: row, headers: h }, { done: done ? 'true' : 'false', doneAt: done ? now : '', updatedAt: now });
+    } else if (done) {
+      sh.appendRow([m.acc.studentId, itemId, courseSectionId, 'true', now, now]);
+    }
+    return lrn_pathResponse_(ss, courseSectionId, m);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// TEACHER — เนื้อหา
+// ════════════════════════════════════════════════════════
+function lrn_unitOut_(u) {
+  return { unitId: u.unitId, order: Number(u.order) || 0, title: u.title, description: u.description || '', openDate: u.openDate || '', dueDate: u.dueDate || '', published: !lrn_isFalse_(u.published) };
+}
+function lrn_itemOut_(i) {
+  return { itemId: i.itemId, unitId: i.unitId, order: Number(i.order) || 0, kind: i.kind, title: i.title, url: i.url || '', note: i.note || '',
+    startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required) };
+}
+
+function lrn_getContent_(body, user) {
+  const courseSectionId = String(body.courseSectionId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  lrn_requireTeacher_(ss, courseSectionId, user);
+  const all = lrn_pathLoad_(ss);
+  const os = lrn_rows_(ss, 'OnlineSections').filter(o => o.courseSectionId === courseSectionId)[0];
+  const units = (all.units[courseSectionId] || []).slice().sort(lrn_byOrder_).map(u => {
+    const o = lrn_unitOut_(u);
+    o.items = (all.items[u.unitId] || []).slice().sort(lrn_byOrder_).map(lrn_itemOut_);
+    return o;
+  });
+  return { ok: true, enabled: !!os, sequential: !!os && lrn_isTrue_(os.sequential), units: units };
+}
+
+function lrn_saveUnit_(body, user) {
+  const courseSectionId = String(body.courseSectionId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  lrn_requireTeacher_(ss, courseSectionId, user);
+  const title = lrn_txt_(body.title, 120, 'ชื่อหน่วย', true);
+  const description = lrn_txt_(body.description, 1000, 'คำอธิบาย', false);
+  const openDate = lrn_validDate_(body.openDate), dueDate = lrn_validDate_(body.dueDate);
+  if (openDate && dueDate && dueDate < openDate) throw new Error('กำหนดเรียนให้จบต้องไม่ก่อนวันเปิดหน่วย');
+  const published = body.published === false || String(body.published).toLowerCase() === 'false' ? 'false' : 'true';
+  return lrn_lock_(() => {
+    const sh = lrn_sheet_(ss, 'OnlineUnits');
+    const now = lrn_iso_();
+    if (body.unitId) {
+      const f = lrn_findRow_(sh, 'unitId', body.unitId);
+      const cur = f && sheetToObjects(sh).filter(u => u.unitId === body.unitId)[0];
+      if (!cur || cur.courseSectionId !== courseSectionId) throw new Error('ไม่พบหน่วยนี้');
+      lrn_setCells_(sh, f, { title: lrn_cell_(title), description: lrn_cell_(description), openDate: openDate, dueDate: dueDate, published: published, updatedAt: now });
+      return { ok: true, unitId: body.unitId };
+    }
+    const orders = sheetToObjects(sh).filter(u => u.courseSectionId === courseSectionId).map(u => Number(u.order) || 0);
+    const unitId = lrn_id_('unt');
+    sh.appendRow([unitId, courseSectionId, (orders.length ? Math.max.apply(null, orders) : 0) + 1, lrn_cell_(title), lrn_cell_(description), openDate, dueDate, published, now, now]);
+    return { ok: true, unitId: unitId };
+  });
+}
+
+// ลบแถวตามเงื่อนไข (จากล่างขึ้นบน)
+function lrn_deleteWhere_(sheet, pred) {
+  const data = sheet.getDataRange().getValues();
+  const h = data[0].map(String);
+  for (let i = data.length - 1; i >= 1; i--) {
+    const o = {}; h.forEach((k, j) => { o[k] = data[i][j]; });
+    if (pred(o)) sheet.deleteRow(i + 1);
+  }
+}
+function lrn_progressCount_(ss, itemIds) {
+  const set = {}; itemIds.forEach(i => { set[i] = 1; });
+  const students = {};
+  lrn_rows_(ss, 'OnlineProgress').forEach(r => { if (set[r.itemId] && lrn_isTrue_(r.done)) students[r.studentId] = 1; });
+  return Object.keys(students).length;
+}
+
+function lrn_deleteUnit_(body, user) {
+  const unitId = String(body.unitId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const unit = lrn_rows_(ss, 'OnlineUnits').filter(u => u.unitId === unitId)[0];
+  if (!unit) throw new Error('ไม่พบหน่วยนี้');
+  lrn_requireTeacher_(ss, unit.courseSectionId, user);
+  return lrn_lock_(() => {
+    const itemIds = lrn_rows_(ss, 'OnlineItems').filter(i => i.unitId === unitId).map(i => i.itemId);
+    const n = lrn_progressCount_(ss, itemIds);
+    if (n > 0 && !body.force) return { ok: false, needsConfirm: true, learnerCount: n, error: 'มีนักเรียน ' + n + ' คนเรียนหน่วยนี้แล้ว ถ้าลบ ความคืบหน้าของหน่วยนี้จะหายไป' };
+    const idSet = {}; itemIds.forEach(i => { idSet[i] = 1; });
+    lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineProgress'), r => idSet[String(r.itemId)]);
+    lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineItems'), r => String(r.unitId) === unitId);
+    lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineUnits'), r => String(r.unitId) === unitId);
+    return { ok: true };
+  });
+}
+
+function lrn_saveItem_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let unitId = String(body.unitId || ''), existing = null;
+  if (body.itemId) {
+    existing = lrn_rows_(ss, 'OnlineItems').filter(i => i.itemId === body.itemId)[0];
+    if (!existing) throw new Error('ไม่พบรายการนี้');
+    unitId = existing.unitId;
+  }
+  const unit = lrn_rows_(ss, 'OnlineUnits').filter(u => u.unitId === unitId)[0];
+  if (!unit) throw new Error('ไม่พบหน่วยนี้');
+  lrn_requireTeacher_(ss, unit.courseSectionId, user);
+  const kind = String(body.kind || '');
+  if (LRN_KINDS.indexOf(kind) < 0) throw new Error('ชนิดรายการไม่ถูกต้อง');
+  const title = lrn_txt_(body.title, 160, 'ชื่อรายการ', true);
+  const note = lrn_txt_(body.note, 2000, 'ข้อความ', kind === 'note');
+  const url = lrn_validUrl_(body.url, kind === 'video' || kind === 'reading' || kind === 'link');
+  let startDate = '', startTime = '';
+  if (kind === 'live') {
+    startDate = lrn_validDate_(body.startDate); if (!startDate) throw new Error('กรุณาเลือกวันที่เรียนสด');
+    startTime = lrn_validTime_(body.startTime); if (!startTime) throw new Error('กรุณาใส่เวลาเรียนสด เช่น 09:30');
+  }
+  const required = body.required === false || String(body.required).toLowerCase() === 'false' ? 'false' : 'true';
+  return lrn_lock_(() => {
+    const sh = lrn_sheet_(ss, 'OnlineItems');
+    const now = lrn_iso_();
+    if (existing) {
+      lrn_setCells_(sh, lrn_findRow_(sh, 'itemId', existing.itemId), { kind: kind, title: lrn_cell_(title), url: url, note: lrn_cell_(note), startDate: startDate, startTime: startTime, required: required, updatedAt: now });
+      return { ok: true, itemId: existing.itemId };
+    }
+    const orders = sheetToObjects(sh).filter(i => i.unitId === unitId).map(i => Number(i.order) || 0);
+    const itemId = lrn_id_('itm');
+    sh.appendRow([itemId, unitId, unit.courseSectionId, (orders.length ? Math.max.apply(null, orders) : 0) + 1, kind, lrn_cell_(title), url, lrn_cell_(note), startDate, startTime, required, now, now]);
+    return { ok: true, itemId: itemId };
+  });
+}
+
+function lrn_deleteItem_(body, user) {
+  const itemId = String(body.itemId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const item = lrn_rows_(ss, 'OnlineItems').filter(i => i.itemId === itemId)[0];
+  if (!item) throw new Error('ไม่พบรายการนี้');
+  lrn_requireTeacher_(ss, item.courseSectionId, user);
+  return lrn_lock_(() => {
+    const n = lrn_progressCount_(ss, [itemId]);
+    if (n > 0 && !body.force) return { ok: false, needsConfirm: true, learnerCount: n, error: 'มีนักเรียน ' + n + ' คนติ๊กว่าเรียนรายการนี้แล้ว ถ้าลบ ความคืบหน้าส่วนนี้จะหายไป' };
+    lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineProgress'), r => String(r.itemId) === itemId);
+    lrn_deleteWhere_(lrn_sheet_(ss, 'OnlineItems'), r => String(r.itemId) === itemId);
+    return { ok: true };
+  });
+}
+
+// ย้ายหน่วย/รายการขึ้น (dir = -1) หรือลง (dir = 1) โดยสลับลำดับกับตัวข้างเคียง
+function lrn_reorder_(body, user) {
+  const kind = body.kind === 'item' ? 'item' : 'unit';
+  const dir = Number(body.dir) < 0 ? -1 : 1;
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetName = kind === 'item' ? 'OnlineItems' : 'OnlineUnits', idField = kind === 'item' ? 'itemId' : 'unitId';
+  const sh = lrn_sheet_(ss, sheetName);
+  const all = sheetToObjects(sh);
+  const me = all.filter(r => r[idField] === String(body.id || ''))[0];
+  if (!me) throw new Error('ไม่พบรายการ');
+  lrn_requireTeacher_(ss, me.courseSectionId, user);
+  return lrn_lock_(() => {
+    const sibs = sheetToObjects(sh).filter(r => kind === 'item' ? r.unitId === me.unitId : r.courseSectionId === me.courseSectionId).sort(lrn_byOrder_);
+    const idx = sibs.findIndex(r => r[idField] === me[idField]);
+    const other = sibs[idx + dir];
+    if (!other) return { ok: true, moved: false };
+    // กำหนดลำดับใหม่ให้เรียงต่อเนื่อง 1..n แล้วสลับ
+    const seq = sibs.map(r => r[idField]);
+    seq[idx] = other[idField]; seq[idx + dir] = me[idField];
+    seq.forEach((id, k) => { const f = lrn_findRow_(sh, idField, id); lrn_setCells_(sh, f, { order: k + 1 }); });
+    return { ok: true, moved: true };
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// TEACHER — ความคืบหน้าของนักเรียนออนไลน์
+// ════════════════════════════════════════════════════════
+function lrn_getProgress_(body, user) {
+  const courseSectionId = String(body.courseSectionId || '');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  lrn_requireTeacher_(ss, courseSectionId, user);
+  const all = lrn_pathLoad_(ss);
+  const today = lrn_todayStr_();
+  const us = (all.units[courseSectionId] || []).filter(u => !lrn_isFalse_(u.published)).sort(lrn_byOrder_)
+    .filter(u => (all.items[u.unitId] || []).length > 0);
+  const stuMap = toMap(sheetToObjects(getOrCreateSheet(ss, 'Students', ['studentId', 'schoolStudentId', 'firstName', 'lastName', 'nickname', 'gender', 'birthDate', 'phone', 'parentPhone', 'qrToken', 'active', 'createdAt'])), 'studentId');
+  const accByStu = {};
+  lrn_rows_(ss, 'LearnerAccounts').forEach(a => { if (!lrn_isFalse_(a.active)) accByStu[a.studentId] = a; });
+  const learners = sheetToObjects(lrn_csSheet_(ss)).filter(r => r.courseSectionId === courseSectionId && !lrn_isFalse_(r.active) && accByStu[r.studentId]);
+  const prog = lrn_rows_(ss, 'OnlineProgress').filter(r => r.courseSectionId === courseSectionId && lrn_isTrue_(r.done));
+  const doneBy = {}, lastBy = {};
+  prog.forEach(r => {
+    (doneBy[r.studentId] = doneBy[r.studentId] || {})[r.itemId] = 1;
+    if (!lastBy[r.studentId] || String(r.updatedAt) > lastBy[r.studentId]) lastBy[r.studentId] = String(r.updatedAt);
+  });
+  const nowMs = lrn_now_();
+  let sumPct = 0, overdueCells = 0, inactive = 0;
+  const rows = learners.map(l => {
+    const stu = stuMap[l.studentId] || {}, a = accByStu[l.studentId], done = doneBy[l.studentId] || {};
+    let reqAll = 0, reqDone = 0, firstOpen = true;
+    const cells = us.map(u => {
+      const its = all.items[u.unitId] || [];
+      let req = its.filter(i => !lrn_isFalse_(i.required)); if (!req.length) req = its;
+      const rd = req.filter(i => done[i.itemId]).length;
+      reqAll += req.length; reqDone += rd;
+      const complete = rd === req.length;
+      const late = !complete && !!u.dueDate && String(u.dueDate) < today;
+      let st = 'todo';
+      if (complete) st = 'done'; else if (late) st = 'late'; else if (firstOpen) st = 'current';
+      if (!complete) firstOpen = false;
+      if (late) overdueCells++;
+      return { unitId: u.unitId, status: st, done: rd, total: req.length };
+    });
+    const percent = reqAll ? Math.round(reqDone / reqAll * 100) : 0;
+    const last = [a.lastLoginAt || '', lastBy[l.studentId] || ''].sort().pop();
+    const days = last ? Math.floor((nowMs - lrn_ms_(last)) / 86400000) : null;
+    const isInactive = days === null || days >= LRN_INACTIVE_DAYS;
+    if (isInactive) inactive++;
+    sumPct += percent;
+    return { studentId: l.studentId, name: lrn_fullName_(stu), schoolStudentId: lrn_normStudentCode_(stu.schoolStudentId), email: a.email, percent: percent, cells: cells, lastActiveAt: last, inactiveDays: days, inactive: isInactive };
+  }).sort((x, y) => String(x.schoolStudentId).localeCompare(String(y.schoolStudentId)));
+  return { ok: true, units: us.map(u => ({ unitId: u.unitId, order: Number(u.order) || 0, title: u.title, dueDate: u.dueDate || '' })), rows: rows,
+    stats: { learners: rows.length, avgPercent: rows.length ? Math.round(sumPct / rows.length) : 0, overdueCells: overdueCells, inactive: inactive } };
 }

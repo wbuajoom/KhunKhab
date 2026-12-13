@@ -49,9 +49,9 @@
     var cols = Math.ceil(n / A.rows);
     var blockW = A.numW + k * A.choicePitch;
     var span = A.right - A.left;
-    var gap = cols > 1 ? Math.min(14, (span - cols * blockW) / (cols - 1)) : 0;
-    var total = cols * blockW + (cols - 1) * gap;
-    var startX = A.left + (span - total) / 2;
+    // ล็อกคอลัมน์ไว้ที่เดิมเสมอ (คำนวณจากจำนวนคอลัมน์เต็ม) ชิดซ้าย — ข้อ 1 อยู่ตำแหน่งเดียวกันทุกแผ่น ที่ว่างเหลือด้านขวา
+    var gap = Math.min(14, (span - A.maxCols * blockW) / (A.maxCols - 1));
+    var startX = A.left;
     var L = { size: size, page: C.page, opt: { k: k, n: n, versions: o.versions || 1 }, labels: labels, cols: cols, blockW: blockW, gap: gap, blocks: [], bubbles: [], R: R };
     var I = C.id;
     for (var d = 0; d < 5; d++) for (var v = 0; v < 10; v++)

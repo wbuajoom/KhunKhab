@@ -207,27 +207,52 @@ function screenWait() {
   show('<div class="card center"><h2>รอครูเริ่มสอบ</h2><div class="dots"><i></i><i></i><i></i></div><p id="w-n">อยู่ในห้องแล้ว</p><p class="muted">' + esc(G.who.name) + '</p><div id="w-e"></div></div>');
   pollWait();
 }
+let pollBusy = false, pollFail = 0, pollLast = 0;
 async function pollWait() {
   clearTimeout(pollT);
-  const r = await api('examState', { code: G.code, token: G.token });
-  if (!r.ok) { if ($('w-e')) $('w-e').innerHTML = '<div class="err">' + esc(r.error) + '</div>'; if (!r.net) return; }
-  else {
+  if (X || pollBusy) return;
+  pollBusy = true; pollLast = Date.now();
+  let r;
+  try { r = await api('examState', { code: G.code, token: G.token }); } finally { pollBusy = false; }
+  if (X) return;
+  if (!r.ok) {
+    pollFail++;
+    // ขัดข้องชั่วคราว (เน็ตหลุด/เซิร์ฟเวอร์ช้า) ไม่หยุดตรวจ แต่ถ้าโทเค็นใช้ไม่ได้แล้วให้แจ้งและพากลับไปเข้าห้อง
+    if ($('w-e')) $('w-e').innerHTML = '<div class="err">' + esc(r.error) + (r.net || pollFail < 4 ? ' (กำลังลองใหม่)' : '') + '</div>' + (!r.net && pollFail >= 4 ? '<button class="btn" onclick="screenJoin(\'\', G.studentCode)">เข้าห้องใหม่</button>' : '');
+  } else {
+    pollFail = 0;
     if ($('w-e')) $('w-e').innerHTML = '';
     if (r.joined && $('w-n')) $('w-n').textContent = 'เข้าห้องแล้ว ' + r.joined + ' คน';
     if (r.attemptStatus === 'submitted' || r.attemptStatus === 'forced') return beginExam(true);
     if (r.status === 'running' || r.status === 'ended') return beginExam(false);
     if (r.status === 'closed') return screenClosed();
   }
-  pollT = setTimeout(pollWait, 3500 + Math.random() * 1500);
+  pollT = setTimeout(pollWait, 3000 + Math.random() * 1500);
 }
+// กันค้างในห้องรอ: กลับมาที่หน้า/เน็ตกลับมา/ตัวจับเวลาถูกมือถือชะลอ → ตรวจสถานะทันที
+function kickPoll() { if (!X && G.token && !$('app').classList.contains('hide') && $('w-n') && Date.now() - pollLast > 2500) pollWait(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kickPoll(); });
+window.addEventListener('focus', kickPoll); window.addEventListener('online', kickPoll);
+setInterval(() => { if (!X && $('w-n') && Date.now() - pollLast > 12000) pollWait(); }, 4000);
 function screenClosed(msg) {
   stopTimers(); setScreen('app');
   show('<div class="card center"><h2>' + esc(msg || 'รอบสอบนี้ปิดแล้ว') + '</h2><p>ถ้าคุณทำข้อสอบไว้ ระบบส่งให้แล้ว สอบถามผลกับครู</p></div>');
 }
 
 /* ═════════ 4) ทำข้อสอบ ═════════ */
+let beginning = false;
 async function beginExam(reload) {
-  clearTimeout(pollT);
+  if (beginning || X) return;
+  beginning = true; clearTimeout(pollT);
+  try { await beginExamInner(reload); }
+  catch (e) {
+    // เกิดข้อผิดพลาดตอนสร้างหน้าสอบ: ไม่ปล่อยให้จอค้างว่าง ให้กดลองใหม่ (ไม่นับเป็นการออกจากหน้า)
+    X = null; setScreen('app');
+    show('<div class="card"><div class="err">เปิดข้อสอบไม่สำเร็จ ลองใหม่อีกครั้ง</div><button class="btn primary" onclick="beginExam(false)">ลองอีกครั้ง</button></div>');
+  }
+  finally { beginning = false; }
+}
+async function beginExamInner(reload) {
   const r = await api('examBegin', { code: G.code, token: G.token, reload: !!reload });
   if (!r.ok) {
     if (r.net) { show('<div class="card"><div class="err">' + esc(r.error) + '</div><button class="btn primary" onclick="beginExam(' + !!reload + ')">ลองอีกครั้ง</button></div>'); return; }

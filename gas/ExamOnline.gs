@@ -616,7 +616,12 @@ function exo_begin_(body) {
   const who = exo_roster_(ss, info).byId[String(a.studentId)] || { name: '', number: '', schoolStudentId: '' };
   const patch = { lastSeenAt: exo_iso_(exo_now_()) };
   if (a.status === 'joined') { patch.status = 'running'; patch.startedAt = exo_iso_(exo_now_()); }
-  else if (body.reload) patch.exits = (Number(a.exits) || 0) + 1;   // โหลดหน้าใหม่ระหว่างสอบ นับเป็นการออกหนึ่งครั้ง
+  else if (body.reload) {
+    // โหลดหน้าใหม่ระหว่างสอบ นับเป็นการออกหนึ่งครั้ง — ยกเว้นเครื่องที่เพิ่งได้รับข้อสอบแล้วยังไม่เคยบันทึกอะไรเลย
+    // (หน้าค้างตอนเริ่มสอบ แล้วนักเรียนรีเฟรช) ไม่ใช่การแอบออกจากหน้า
+    const neverSynced = Math.abs(exo_ms_(a.lastSeenAt) - exo_ms_(a.startedAt)) <= 2000 && String(a.answers || '').replace(/_/g, '') === '';
+    if (!neverSynced) patch.exits = (Number(a.exits) || 0) + 1;
+  }
   exo_writeAttempt_(ss, a, patch);
   if (body.reload && settings.exitLimit > 0 && (Number(a.exits) || 0) >= settings.exitLimit) {
     return exo_forceOne_(ss, info, ex, settings, a, String(a.answers || ''));

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<title>คุณคาบ — พิมพ์กระดาษคำตอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="kk-auth.js"></script>
+<script src="omr-layout.js"></script>
+<script src="assets/qrcode-generator.min.js"></script>
+<style id="pg">@page{size:A4 portrait;margin:0}</style>
+<style>
+:root{
+  --teal-50:#f0fdfa; --teal-600:#0d9488; --teal-700:#0f766e;
+  --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-700:#b45309;
+  --red-50:#fef2f2; --red-700:#b91c1c;
+  --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1; --slate-500:#64748b; --slate-600:#475569; --slate-800:#1e293b;
+  --font:'Noto Sans Thai',system-ui,sans-serif; --z:1;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#e5e7eb;color:var(--slate-800);min-height:100vh;font-size:14px}
+button,a{font-family:var(--font);cursor:pointer}
+button{border:none;background:none;color:inherit}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:focus-visible{outline:2px solid var(--teal-600);outline-offset:2px}
+.hide{display:none!important}
+
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--slate-200)}
+.bar-in{max-width:960px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--slate-300);background:#fff;font-size:14px;font-weight:600;color:var(--slate-800);text-decoration:none}
+.btn:hover{background:var(--slate-50)}
+.btn.primary{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn.primary:hover{background:#115e59}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;color:var(--slate-600);text-decoration:none}
+.ibtn:hover{background:var(--slate-100)}
+.grp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--slate-500)}
+.seg{display:inline-flex;background:var(--slate-200);border-radius:8px;padding:3px;gap:2px}
+.seg button{min-height:34px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--slate-600)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--teal-700);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg button[disabled]{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.notes{max-width:960px;margin:0 auto;padding:10px 14px 0;display:flex;flex-direction:column;gap:8px}
+.note{padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;background:var(--teal-50);border:1px solid #99f6e4;color:var(--teal-700)}
+.note.warn{background:var(--amber-50);border-color:var(--amber-100);color:var(--amber-700)}
+.note.err{background:var(--red-50);border-color:#fecaca;color:var(--red-700)}
+.note b{font-weight:700}
+.sk{background:linear-gradient(90deg,var(--slate-100),#fff,var(--slate-100));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+
+.stage{padding:14px 0 40px;display:flex;justify-content:center;overflow:hidden}
+#page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);zoom:var(--z);flex-shrink:0;overflow:hidden}
+#page.a4{width:210mm;height:296.8mm}
+#page.a5{width:296mm;height:210mm;display:flex}
+#page svg{display:block;flex-shrink:0}
+#page.a5::after{content:"";position:absolute;left:148mm;top:0;bottom:0;border-left:.2mm dashed #9ca3af;pointer-events:none}
+.cap{max-width:960px;margin:-26px auto 30px;padding:0 14px;text-align:center;font-size:12px;color:var(--slate-500)}
+.empty{padding:40px 10px;text-align:center;color:var(--slate-500);width:100%}
+
+@media print{
+  html,body{background:#fff!important}
+  .bar,.notes,.cap{display:none!important}
+  .stage{padding:0;display:block;overflow:visible}
+  #page{box-shadow:none;zoom:1!important}
+}
+@media(max-width:640px){.bar-in{gap:8px}.btn.primary{flex:1}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="ibtn" id="back" href="exams.html" aria-label="กลับไปหน้าข้อสอบ"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a>
+  <div class="grp">ขนาด<div class="seg" role="group" aria-label="ขนาดกระดาษคำตอบ"><button data-size="A4" aria-pressed="true">A4</button><button data-size="A5" aria-pressed="false">A5</button></div></div>
+  <a class="btn" id="to-exam" href="exam-print.html">พิมพ์ข้อสอบ</a>
+  <span class="spacer"></span>
+  <button class="btn primary" id="btn-print" disabled><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>พิมพ์</button>
+</div></div>
+<div class="notes" id="notes"></div>
+<div class="stage"><div id="page" class="a4"><div class="sk" style="width:210mm;height:296mm"></div></div></div>
+<div class="cap" id="cap"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const qs = new URLSearchParams(location.search);
+const EID = qs.get('e') || '';
+let X = null, SUBJ = '', SIZE = 'A4';
+
+function load(k, d) { try { const v = localStorage.getItem('kk_sheet_' + k); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem('kk_sheet_' + k, String(v)); } catch (e) {} }
+async function api(action, body) {
+  const tok = localStorage.getItem('kk_token') || '';
+  if (!tok) { location.href = 'index.html'; return { ok: false, error: 'ยังไม่ได้เข้าสู่ระบบ' }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: tok }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' }; }
+}
+
+async function init() {
+  if (!EID) { $('page').innerHTML = '<div class="empty">ไม่พบรหัสข้อสอบ — เปิดจากปุ่มพิมพ์ในหน้าข้อสอบ</div>'; return; }
+  $('back').href = 'exams.html#/e/' + encodeURIComponent(EID);
+  $('to-exam').href = 'exam-print.html?e=' + encodeURIComponent(EID);
+  const [r, b] = await Promise.all([api('getExam', { examId: EID }), api('getExamBootstrap')]);
+  if (!r.ok) { $('page').innerHTML = '<div class="empty">' + esc(r.error || 'โหลดข้อสอบไม่ได้') + '<br><br><a class="btn" href="exams.html">กลับไปหน้าข้อสอบ</a></div>'; return; }
+  X = r.exam;
+  if (b && b.ok) { const m = (b.exams || []).find(e => e.examId === EID); if (m) SUBJ = (m.subjectCode ? m.subjectCode + ' ' : '') + (m.subjectName || ''); }
+  document.title = 'พิมพ์กระดาษคำตอบ — ' + (X.title || 'ข้อสอบ');
+  const want = qs.get('size') || load('size', 'A4');
+  SIZE = OMRLayout.SIZES.indexOf(want) >= 0 ? want : 'A4';
+  if (X.itemCount > OMRLayout.capacity(SIZE)) SIZE = 'A4';
+  render();
+}
+
+function render() {
+  if (!X) return;
+  const cap = OMRLayout.capacity(SIZE), n = X.itemCount, notes = [];
+  document.querySelectorAll('[data-size]').forEach(b => {
+    const over = n > OMRLayout.capacity(b.dataset.size);
+    b.setAttribute('aria-pressed', String(b.dataset.size === SIZE)); b.disabled = over;
+    b.title = over ? 'ข้อสอบนี้มี ' + n + ' ข้อ เกินที่ ' + b.dataset.size + ' รับได้ (' + OMRLayout.capacity(b.dataset.size) + ' ข้อ)' : '';
+  });
+  if (n > OMRLayout.capacity('A5')) notes.push('<div class="note warn">ข้อสอบนี้มี ' + n + ' ข้อ มากกว่าที่ A5 รับได้ (' + OMRLayout.capacity('A5') + ' ข้อ) จึงใช้ได้เฉพาะ A4</div>');
+  if (typeof qrcode !== 'function') notes.push('<div class="note err">โหลดตัวสร้าง QR ไม่สำเร็จ กระดาษคำตอบจะไม่มี QR รหัสข้อสอบ ลองโหลดหน้านี้ใหม่</div>');
+  notes.push('<div class="note"><b>ก่อนพิมพ์:</b> เลือกกระดาษ A4 · ขนาด 100% (ห้ามเลือก "ย่อให้พอดีหน้า") · ปิด "ส่วนหัวและส่วนท้าย" · ใช้กระดาษขาวไม่มัน ' +
+    (SIZE === 'A5' ? '<br>A5: พิมพ์ 1 หน้า A4 ได้กระดาษคำตอบ 2 แผ่น ตัดตามเส้นประตรงกลาง' : '') + '</div>');
+  $('notes').innerHTML = notes.join('');
+
+  let qr = null;
+  if (typeof qrcode === 'function') {
+    try { const q = qrcode(0, 'M'); q.addData(OMRLayout.payload(X.examId, SIZE)); q.make(); qr = OMRLayout.qrPath(q); } catch (e) { qr = null; }
+  }
+  const L = OMRLayout.layout({ size: SIZE, itemCount: n, choiceCount: X.choiceCount, labelStyle: X.labelStyle, versions: X.versionCount });
+  const one = OMRLayout.svg(L, { examTitle: X.title || 'ข้อสอบ', subject: SUBJ, qr: qr });
+  const pg = $('page');
+  pg.className = SIZE === 'A5' ? 'a5' : 'a4';
+  pg.innerHTML = SIZE === 'A5' ? one + one : one;
+  $('pg').textContent = '@page{size:A4 ' + (SIZE === 'A5' ? 'landscape' : 'portrait') + ';margin:0}';
+  $('cap').textContent = SIZE === 'A5' ? 'ตัวอย่างหน้าที่จะพิมพ์ (A4 แนวนอน = กระดาษคำตอบ A5 สองแผ่น) · ' + n + ' ข้อ' : 'ตัวอย่างหน้าที่จะพิมพ์ (A4) · ' + n + ' ข้อ';
+  $('btn-print').disabled = false;
+  fit();
+}
+function fit() {
+  const mm = SIZE === 'A5' ? 296 : 210, w = mm * 96 / 25.4;
+  document.documentElement.style.setProperty('--z', Math.min(1, (window.innerWidth - 16) / w).toFixed(3));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-size]'); if (!b || !X || b.disabled) return;
+  SIZE = b.dataset.size; save('size', SIZE); render();
+});
+$('btn-print').addEventListener('click', () => window.print());
+window.addEventListener('resize', fit);
+init();
+</script>
+</body>
+</html>

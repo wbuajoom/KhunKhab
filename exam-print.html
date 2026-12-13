@@ -108,6 +108,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="grp">คอลัมน์<div class="seg" role="group"><button data-cols="1" aria-pressed="true">1</button><button data-cols="2" aria-pressed="false">2</button></div></div>
   <div class="grp">ตัวอักษร<div class="seg" role="group"><button data-fs="14" aria-pressed="false">เล็ก</button><button data-fs="16" aria-pressed="true">กลาง</button><button data-fs="18" aria-pressed="false">ใหญ่</button></div></div>
   <span class="spacer"></span>
+  <a class="btn" id="to-sheet" href="exam-sheet.html">กระดาษคำตอบ</a>
   <button class="btn primary" id="btn-print" disabled><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>พิมพ์ / บันทึก PDF</button>
 </div></div>
 <div class="notes" id="notes"></div>
@@ -121,6 +122,7 @@ const LBL = { thai: ['ก','ข','ค','ง','จ'], abc: ['A','B','C','D','E'],
 const VERS = ['A','B','C','D'];
 const qs = new URLSearchParams(location.search);
 const EID = qs.get('e') || '';
+document.getElementById('to-sheet').href = 'exam-sheet.html?e=' + encodeURIComponent(EID);
 let X = null;                       // ข้อสอบ
 let SUBJ = '';
 const P = { v: 0, mode: 's', cols: 1, fs: 16 };

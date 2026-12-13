@@ -38,6 +38,11 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn.danger:hover{background:var(--red-50)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .btn.sm{min-height:34px;padding:5px 11px;font-size:12px}
+.pmenu{position:fixed;z-index:60;min-width:210px;background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-md);box-shadow:0 6px 24px rgba(15,23,42,.16);padding:6px;display:none}
+.pmenu.open{display:block}
+.pmenu a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:var(--r-sm);color:var(--slate-800);text-decoration:none;font-size:14px;font-weight:600}
+.pmenu a:hover,.pmenu a:focus-visible{background:var(--slate-100)}
+.pmenu a small{display:block;font-size:11px;font-weight:400;color:var(--slate-500);line-height:1.3}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-sm);color:var(--slate-600);transition:background var(--tr)}
 .ibtn:hover{background:var(--slate-100)}
 .ibtn.sm{width:34px;height:34px}
@@ -286,7 +291,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
     <span class="status" id="ed-status"></span>
     <div class="actions">
       <button class="btn" id="btn-save" onclick="manualSave()" title="บันทึก (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>บันทึก</span></button>
-      <button class="btn" id="btn-print" onclick="openPrint()" title="พิมพ์ข้อสอบ"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>พิมพ์</span></button>
+      <button class="btn" id="btn-print" onclick="openPrintMenu(this)" title="พิมพ์" aria-haspopup="true" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>พิมพ์</span></button>
       <button class="btn primary" id="btn-assign" onclick="openAssign()"><svg class="i" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>มอบหมายให้ห้อง</button>
     </div>
   </div></div>
@@ -360,6 +365,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 </div>
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div class="pmenu" id="pmenu" role="menu"></div>
 
 <script src="exam-shuffle.js"></script>
 <script>
@@ -479,16 +485,42 @@ function cardHTML(x) {
     '<div class="ex-act" onclick="event.stopPropagation()">' +
       '<button class="btn sm" onclick="openAssignFor(\'' + id + '\')">' + IC.send + 'มอบหมาย</button>' +
       (x.assigned.length ? '<a class="btn sm" style="margin-left:6px" href="#/e/' + enc(x.examId) + '/results">' + IC.list + 'ผลสอบ</a>' : '') + '<span class="grow"></span>' +
-      '<a class="ibtn sm" aria-label="พิมพ์ข้อสอบ" title="พิมพ์ข้อสอบ" href="exam-print.html?e=' + enc(x.examId) + '">' + IC.print + '</a>' +
+      '<button class="ibtn sm" aria-label="พิมพ์" title="พิมพ์" aria-haspopup="true" aria-expanded="false" onclick="openPrintMenu(this,\'' + id + '\')">' + IC.print + '</button>' +
       '<button class="ibtn sm" aria-label="ทำสำเนา" title="ทำสำเนา" onclick="dupEx(\'' + id + '\')">' + IC.copy + '</button>' +
       '<button class="ibtn sm del" aria-label="ลบข้อสอบ" title="ลบ" onclick="askDelete(\'' + id + '\')">' + IC.trash + '</button></div></div>';
 }
 function openEx(id) { location.hash = '#/e/' + enc(id); }
-async function openPrint() {
-  if (!E) return;
-  if (dirty) { const ok = await flush(); if (!ok) { toast('บันทึกข้อสอบก่อนพิมพ์ไม่สำเร็จ', { err: true }); return; } }
-  location.href = 'exam-print.html?e=' + enc(E.examId);
+let PM = { id: '', btn: null };
+function openPrintMenu(btn, id) {
+  const m = $('pmenu');
+  if (m.classList.contains('open') && PM.btn === btn) return closePrintMenu();
+  closePrintMenu();
+  PM = { id: id || (E && E.examId) || '', btn: btn };
+  if (!PM.id) return;
+  const ex = '<svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>';
+  const sh = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="9" r="1.6"/><circle cx="9" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/></svg>';
+  m.innerHTML = '<a role="menuitem" href="exam-print.html?e=' + enc(PM.id) + '" onclick="return goPrint(this)">' + ex + '<span>พิมพ์ข้อสอบ<small>ใบข้อสอบให้นักเรียน / ฉบับเฉลย</small></span></a>' +
+    '<a role="menuitem" href="exam-sheet.html?e=' + enc(PM.id) + '" onclick="return goPrint(this)">' + sh + '<span>พิมพ์กระดาษคำตอบ<small>A4 หรือ A5 สำหรับตรวจด้วยกล้อง</small></span></a>';
+  const r = btn.getBoundingClientRect(), w = 240;
+  m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+  m.style.width = w + 'px'; m.style.visibility = 'hidden'; m.classList.add('open');
+  const mh = m.offsetHeight;
+  m.style.top = (r.bottom + 6 + mh > window.innerHeight - 8 ? Math.max(8, r.top - 6 - mh) : r.bottom + 6) + 'px';
+  m.style.visibility = ''; btn.setAttribute('aria-expanded', 'true');
+  const f = m.querySelector('a'); if (f) f.focus();
 }
+function closePrintMenu() {
+  const m = $('pmenu'); if (!m.classList.contains('open')) return false;
+  m.classList.remove('open'); if (PM.btn) PM.btn.setAttribute('aria-expanded', 'false'); return true;
+}
+async function goPrint(a) {
+  const href = a.getAttribute('href');
+  closePrintMenu();
+  if (E && dirty && E.examId === PM.id) { const ok = await flush(); if (!ok) { toast('บันทึกข้อสอบก่อนพิมพ์ไม่สำเร็จ', { err: true }); return false; } }
+  location.href = href; return false;
+}
+document.addEventListener('click', e => { if (!e.target.closest('#pmenu') && !e.target.closest('[aria-haspopup]')) closePrintMenu(); });
+window.addEventListener('scroll', closePrintMenu, true); window.addEventListener('resize', closePrintMenu);
 function metaOf(id) { return BOOT && BOOT.exams.find(x => x.examId === id); }
 function subjOf(id) { return BOOT && BOOT.subjects.find(s => s.subjectId === id); }
 async function dupEx(id) {
@@ -1376,6 +1408,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && E && !$('editor-view').classList.contains('hide')) { e.preventDefault(); manualSave(); return; }
   if (e.key !== 'Escape') return;
+  if (closePrintMenu()) { if (PM.btn) PM.btn.focus(); return; }
   if ($('due-cal').style.display === 'block') return closeCal();
   ['ov-confirm', 'ov-unassign', 'ov-assign', 'ov-create', 'ov-ans', 'ov-online'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
 });

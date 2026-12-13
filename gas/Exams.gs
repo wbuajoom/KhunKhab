@@ -21,7 +21,7 @@
 //  - คะแนนเต็มของงาน = คะแนนรวมของข้อสอบ ; แก้เฉลย/คะแนนหลังมีคำตอบแล้ว ต้องกด "คำนวณคะแนนใหม่" (rescoreExam)
 
 const EX_ACTIONS = ['getExamBootstrap', 'getExam', 'saveExam', 'deleteExam', 'duplicateExam', 'assignExam',
-                    'getExamResults', 'saveExamResponses', 'deleteExamResponse', 'rescoreExam', 'getExamAnalysis'];
+                    'getExamResults', 'saveExamResponses', 'deleteExamResponse', 'rescoreExam', 'getExamAnalysis', 'unassignExam'];
 
 const EX_HEADERS = {
   Exams: ['examId', 'subjectId', 'title', 'instructions', 'ownerId', 'status', 'itemCount', 'choiceCount', 'labelStyle',
@@ -77,6 +77,7 @@ function examsApi(action, body, user) {
   if (action === 'deleteExam')         return ex_delete_(body, user);
   if (action === 'duplicateExam')      return ex_duplicate_(body, user);
   if (action === 'assignExam')         return ex_assign_(body, user);
+  if (action === 'unassignExam')       return ex_unassign_(body, user);
   if (action === 'getExamResults')     return ex_results_(body, user);
   if (action === 'saveExamResponses')  return ex_saveResponses_(body, user);
   if (action === 'deleteExamResponse') return ex_deleteResponse_(body, user);
@@ -408,10 +409,13 @@ function ex_delete_(body, user) {
   const f = ex_find_(sheet, body.examId);
   if (!f) return { ok: true };
   if (!ws_canAccess_(f.obj, user, ex_sectionsFor_(ss, user).subjectIds)) throw new Error('ไม่มีสิทธิ์');
-  // ลบแบบซ่อน (status=deleted) เพื่อไม่ให้ Assignment และคำตอบที่อ้างถึงข้อสอบนี้หลุดอ้างอิง
+  // ค่าเริ่มต้น: ลบแบบซ่อน (status=deleted) งานและคะแนนในสมุดคะแนนไม่ถูกแตะ
+  // removeScores=true: ถอนงาน + ลบคะแนน/คำตอบทุกห้องก่อน (ถ้ามีรอบสอบออนไลน์เปิดอยู่จะหยุดและแจ้ง)
+  let removed = [];
+  if (body.removeScores === true) removed = ex_unassignCore_(ss, body.examId, null, 'delete', user).removed;
   sheet.getRange(f.row, f.headers.indexOf('status') + 1).setValue('deleted');
   sheet.getRange(f.row, f.headers.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
-  return { ok: true, deleted: body.examId };
+  return { ok: true, deleted: body.examId, removed: removed };
 }
 
 function ex_duplicate_(body, user) {
@@ -476,7 +480,94 @@ function ex_assign_(body, user) {
       created.push({ assignmentId: assignmentId, courseSectionId: s.courseSectionId, sectionName: s.sectionName });
     });
     if (rows.length) asgSheet.getRange(asgSheet.getLastRow() + 1, 1, rows.length, head.length).setValues(rows);
-    return { ok: true, created: created, skipped: skipped, noCategory: noCategory, maxScore: ex.totalScore };
+    // มอบหมายกลับให้ห้องที่เคยถอนไว้ (คำตอบเดิมยังอยู่): ใส่คะแนนเดิมกลับเข้าสมุดคะแนน
+    const asgBySec = {};
+    created.forEach(c => { asgBySec[c.courseSectionId] = c.assignmentId; });
+    const restore = [];
+    if (created.length) {
+      sheetToObjects(ex_respSheet_(ss)).forEach(r => {
+        if (r.examId === ex.examId && asgBySec[r.courseSectionId] && r.score !== '') restore.push({ assignmentId: asgBySec[r.courseSectionId], studentId: r.studentId, score: Number(r.score) });
+      });
+      if (restore.length) saveScoresBatch({ updates: restore }, user);
+    }
+    return { ok: true, created: created, skipped: skipped, noCategory: noCategory, maxScore: ex.totalScore, restored: restore.length };
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// UNASSIGN — ถอนมอบหมายจากห้อง
+//  body: { examId, courseSectionIds?:[...] (ไม่ส่ง = ทุกห้องที่มอบไว้), mode:'keep'|'delete', dryRun? }
+//  keep   = เอางานออกจากสมุดคะแนน เก็บคำตอบสอบไว้ (มอบหมายกลับมาแล้วคะแนนกลับมาเอง)
+//  delete = เอางานออก + ลบคะแนนในสมุดคะแนน + ลบคำตอบสอบของห้องนั้น (กู้คืนไม่ได้)
+//  dryRun = ไม่แก้อะไร แค่บอกว่าแต่ละห้องมีงาน/คะแนน/คำตอบเท่าไร และมีรอบสอบออนไลน์เปิดอยู่ไหม
+// ════════════════════════════════════════════════════════
+function ex_unassign_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const mode = body.mode === 'delete' ? 'delete' : 'keep';
+  const ids = Array.isArray(body.courseSectionIds) ? body.courseSectionIds.map(String) : null;
+  if (body.dryRun === true) return { ok: true, rooms: ex_unassignScan_(ss, body.examId, ids, user) };
+  return ex_unassignCore_(ss, body.examId, ids, mode, user);
+}
+
+// สำรวจห้องที่มอบไว้ (เฉพาะห้องที่ผู้ใช้เข้าถึงได้)
+function ex_unassignScan_(ss, examId, ids, user) {
+  const L = ex_loadForUser_(ss, examId, user), secMap = L.sf.secMap;
+  const want = ids ? new Set(ids) : null;
+  const asgRows = sheetToObjects(getOrCreateSheet(ss, 'Assignments', WS_HEADERS.Assignments))
+    .filter(a => a.examId === L.ex.examId && secMap[a.courseSectionId] && (!want || want.has(a.courseSectionId)));
+  const rooms = {};
+  asgRows.forEach(a => {
+    const r = rooms[a.courseSectionId] || (rooms[a.courseSectionId] = { courseSectionId: a.courseSectionId, sectionName: secMap[a.courseSectionId].sectionName, assignmentIds: [], gradebookScores: 0, responses: 0, openSession: false });
+    r.assignmentIds.push(a.assignmentId);
+  });
+  if (want) want.forEach(id => { if (!rooms[id] && !secMap[id]) throw new Error('ไม่มีสิทธิ์หรือไม่พบห้อง: ' + id); });
+  const asgToRoom = {};
+  Object.keys(rooms).forEach(k => rooms[k].assignmentIds.forEach(id => { asgToRoom[id] = k; }));
+  sheetToObjects(ss.getSheetByName('Scores')).forEach(r => { if (asgToRoom[r.assignmentId] && r.score !== '') rooms[asgToRoom[r.assignmentId]].gradebookScores++; });
+  sheetToObjects(ex_respSheet_(ss)).forEach(r => { if (r.examId === L.ex.examId && rooms[r.courseSectionId]) rooms[r.courseSectionId].responses++; });
+  Object.keys(rooms).forEach(k => { rooms[k].openSession = (typeof exo_hasOpenSession_ === 'function') && exo_hasOpenSession_(ss, L.ex.examId, k); });
+  return Object.keys(rooms).map(k => rooms[k]).sort((a, b) => String(a.sectionName).localeCompare(String(b.sectionName), 'th'));
+}
+
+function ex_deleteRows_(sheet, rowNums) {
+  if (!rowNums.length) return;
+  const rs = rowNums.slice().sort((a, b) => b - a);          // ลบจากล่างขึ้นบน เป็นช่วงต่อเนื่อง
+  let start = rs[0], count = 1;
+  for (let i = 1; i < rs.length; i++) {
+    if (rs[i] === start - 1) { start = rs[i]; count++; }
+    else { sheet.deleteRows(start, count); start = rs[i]; count = 1; }
+  }
+  sheet.deleteRows(start, count);
+}
+
+function ex_unassignCore_(ss, examId, ids, mode, user) {
+  const scan = ex_unassignScan_(ss, examId, ids, user);
+  if (!scan.length) return { ok: true, removed: [] };
+  const busy = scan.filter(r => r.openSession).map(r => r.sectionName);
+  if (busy.length) throw new Error('ห้อง ' + busy.join(', ') + ' ยังมีรอบสอบออนไลน์เปิดอยู่ — ปิดรอบสอบก่อนจึงถอนมอบหมายได้');
+  return ex_lock_(function () {
+    const roomSet = {}, asgSet = {};
+    scan.forEach(r => { roomSet[r.courseSectionId] = true; r.assignmentIds.forEach(id => { asgSet[id] = true; }); });
+    // งานในสมุดคะแนน
+    const asgSheet = getOrCreateSheet(ss, 'Assignments', WS_HEADERS.Assignments);
+    const ad = asgSheet.getDataRange().getValues(), ah = ad[0].map(String), aI = ah.indexOf('assignmentId');
+    const asgRows = [];
+    for (let i = 1; i < ad.length; i++) if (asgSet[String(ad[i][aI])]) asgRows.push(i + 1);
+    if (mode === 'delete') {
+      // คะแนนในสมุดคะแนนของงานเหล่านี้
+      const sc = ss.getSheetByName('Scores');
+      if (sc) {
+        const sd = sc.getDataRange().getValues(), sI = sd[0].map(String).indexOf('assignmentId'), rows = [];
+        for (let i = 1; i < sd.length; i++) if (asgSet[String(sd[i][sI])]) rows.push(i + 1);
+        ex_deleteRows_(sc, rows);
+      }
+      // คำตอบสอบของห้องเหล่านี้
+      const rs = ex_respSheet_(ss), rd = rs.getDataRange().getValues(), rh = rd[0].map(String), eI = rh.indexOf('examId'), cI = rh.indexOf('courseSectionId'), rrows = [];
+      for (let i = 1; i < rd.length; i++) if (String(rd[i][eI]) === String(examId) && roomSet[String(rd[i][cI])]) rrows.push(i + 1);
+      ex_deleteRows_(rs, rrows);
+    }
+    ex_deleteRows_(asgSheet, asgRows);                       // ลบงานเป็นอันสุดท้าย (ถ้าพลาดกลางทางยังรันซ้ำได้)
+    return { ok: true, mode: mode, removed: scan.map(r => ({ courseSectionId: r.courseSectionId, sectionName: r.sectionName, gradebookScores: r.gradebookScores, responses: r.responses })) };
   });
 }
 

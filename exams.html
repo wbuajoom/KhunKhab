@@ -323,6 +323,11 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="as-h" id="as-sheet"></div>
 </div>
 
+<!-- ══════════ ถอนมอบหมาย ══════════ -->
+<div class="overlay" id="ov-unassign" onclick="if(event.target===this)closeUnassign()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="un-h" id="un-sheet"></div>
+</div>
+
 <!-- ══════════ เปิดรอบสอบออนไลน์ ══════════ -->
 <div class="overlay" id="ov-online" onclick="if(event.target===this)closeOnline()">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="on-h" id="on-sheet"></div>
@@ -491,20 +496,43 @@ async function dupEx(id) {
   if (!r.ok) { toast(r.error || 'ทำสำเนาไม่ได้', { err:true }); return; }
   toast('ทำสำเนาแล้ว'); await loadBoot();
 }
-let _delId = '';
-function askDelete(id) {
+const DEL = { id: '', rooms: null, wipe: false, err: '' };
+async function askDelete(id) {
   const x = metaOf(id); if (!x) return;
-  _delId = id;
-  const n = x.assigned.length;
-  $('cf-msg').innerHTML = 'ลบข้อสอบ <b>' + esc(x.title) + '</b> ?' + (n ? '<br><span class="hint">ข้อสอบนี้มอบหมายไว้ ' + n + ' ห้อง งานและคะแนนในสมุดคะแนนจะไม่ถูกลบ</span>' : '');
-  $('cf-ok').onclick = confirmDelete; $('ov-confirm').classList.add('open');
+  Object.assign(DEL, { id: id, rooms: null, wipe: false, err: '' });
+  renderDelete(); $('ov-confirm').classList.add('open');
+  if (!x.assigned.length) { DEL.rooms = []; return renderDelete(); }
+  const r = await api('unassignExam', { examId: id, dryRun: true });
+  if (DEL.id !== id) return;
+  if (!r.ok) { DEL.err = r.error || 'ตรวจข้อมูลห้องไม่สำเร็จ'; DEL.rooms = []; } else DEL.rooms = r.rooms;
+  renderDelete();
 }
+function delSum() { const rs = DEL.rooms || []; return { sc: rs.reduce((a, r) => a + r.gradebookScores, 0), rp: rs.reduce((a, r) => a + r.responses, 0), busy: rs.filter(r => r.openSession).map(r => r.sectionName) }; }
+function renderDelete() {
+  const x = metaOf(DEL.id); if (!x) return;
+  const n = x.assigned.length, rs = DEL.rooms, t = delSum();
+  let h = 'ลบข้อสอบ <b>' + esc(x.title) + '</b> ?';
+  if (n && !rs) h += '<div class="sk" style="height:44px;margin-top:10px"></div><div class="sk" style="height:44px;margin-top:8px"></div>';
+  else if (n) {
+    h += '<div class="hint" style="margin-top:6px">ข้อสอบนี้มอบหมายไว้ ' + n + ' ห้อง</div><div class="rooms" style="grid-template-columns:1fr;margin-top:10px">' +
+      '<button type="button" class="room" aria-pressed="' + !DEL.wipe + '" onclick="setWipe(false)"><span class="bx">' + (!DEL.wipe ? IC.chk : '') + '</span><span>เก็บงานและคะแนนไว้ในสมุดคะแนน<small>ลบแค่ตัวข้อสอบ ไปลบงานเองที่หน้างาน &amp; คะแนนได้ภายหลัง</small></span></button>' +
+      '<button type="button" class="room" aria-pressed="' + DEL.wipe + '" onclick="setWipe(true)"><span class="bx">' + (DEL.wipe ? IC.chk : '') + '</span><span>ลบงานและคะแนนของทุกห้องด้วย<small>คะแนนในสมุด ' + t.sc + ' รายการ · คำตอบสอบ ' + t.rp + ' ชุด จะหายถาวร</small></span></button></div>';
+    if (DEL.wipe && t.busy.length) h += '<div class="warn-t" style="margin-top:10px">ห้อง ' + t.busy.map(esc).join(', ') + ' ยังมีรอบสอบออนไลน์เปิดอยู่ ปิดรอบสอบก่อนจึงลบคะแนนได้</div>';
+    if (DEL.err) h += '<div class="err-t" style="margin-top:8px">' + esc(DEL.err) + '</div>';
+  }
+  $('cf-msg').innerHTML = h;
+  const ok = $('cf-ok'); ok.onclick = confirmDelete;
+  ok.disabled = (n > 0 && !rs) || (DEL.wipe && t.busy.length > 0);
+  ok.textContent = DEL.wipe ? 'ลบข้อสอบและคะแนน' : 'ลบข้อสอบ';
+}
+function setWipe(v) { DEL.wipe = v; renderDelete(); }
 function closeConfirm() { $('ov-confirm').classList.remove('open'); }
 async function confirmDelete() {
-  const id = _delId; closeConfirm();
-  const r = await api('deleteExam', { examId: id });
-  if (!r.ok) { toast(r.error || 'ลบไม่ได้', { err:true }); return; }
-  BOOT.exams = BOOT.exams.filter(x => x.examId !== id); renderList(); toast('ลบข้อสอบแล้ว');
+  const id = DEL.id, wipe = DEL.wipe; const ok = $('cf-ok'); ok.disabled = true;
+  const r = await api('deleteExam', { examId: id, removeScores: wipe });
+  if (!r.ok) { DEL.err = r.error || 'ลบไม่ได้'; renderDelete(); return; }
+  closeConfirm();
+  BOOT.exams = BOOT.exams.filter(x => x.examId !== id); renderList(); toast(wipe ? 'ลบข้อสอบและคะแนนแล้ว' : 'ลบข้อสอบแล้ว');
 }
 
 /* ════════ สร้างข้อสอบ ════════ */
@@ -1216,6 +1244,7 @@ function renderAssign() {
       return '<button type="button" class="room" aria-pressed="' + on + '"' + (d ? ' disabled' : '') + ' onclick="toggleRoom(\'' + esc(s.courseSectionId) + '\')"><span class="bx">' + (on ? IC.chk : '') + '</span><span>' + esc(s.sectionName) + '<small>' + (d ? 'มอบแล้ว' : s.studentCount + ' คน') + '</small></span></button>';
     }).join('') + '</div>' +
     (secs.length > 1 && secs.some(s => !done.has(s.courseSectionId)) ? '<span class="row" style="gap:12px"><button type="button" class="btn sm" onclick="allRooms(true)">เลือกทั้งหมด</button><button type="button" class="btn sm" onclick="allRooms(false)">ล้างที่เลือก</button></span>' : '') + '</div>' +
+    (done.size ? '<div><button type="button" class="btn sm" onclick="openUnassign()">ถอนมอบหมายจากห้อง…</button></div>' : '') +
     '<label class="lbl">หมวดคะแนน<select class="inp" onchange="AS.cat=this.value;renderAssign()"><option value="">ไม่ระบุหมวด</option>' + names.map(n => '<option value="' + esc(n) + '"' + (n === AS.cat ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' +
     (lacking.length ? '<div class="warn-t">ห้อง ' + lacking.map(s => esc(s.sectionName)).join(', ') + ' ยังไม่มีหมวด “' + esc(AS.cat) + '” งานของห้องนี้จะอยู่ในกลุ่ม “ไม่ระบุหมวด” จนกว่าจะเพิ่มหมวดในสมุดคะแนน</div>' : '') +
     (!names.length ? '<div class="hint">ยังไม่มีหมวดคะแนนในวิชานี้ เพิ่มได้ที่หน้างาน &amp; คะแนน</div>' : '') +
@@ -1229,6 +1258,59 @@ function toggleRoom(id) { if (AS.rooms.has(id)) AS.rooms.delete(id); else AS.roo
 function allRooms(on) {
   const m = metaOf(AS.id), done = new Set(m.assigned.map(a => a.courseSectionId));
   AS.rooms = new Set(on ? BOOT.sections.filter(s => s.subjectId === m.subjectId && !done.has(s.courseSectionId)).map(s => s.courseSectionId) : []); renderAssign();
+}
+/* ════════ ถอนมอบหมาย ════════ */
+const UN = { id: '', rooms: null, sel: new Set(), mode: 'keep', ack: false, busy: false, err: '' };
+async function openUnassign() {
+  const id = AS.id, m = metaOf(id); if (!m || !m.assigned.length) return;
+  closeAssign();
+  Object.assign(UN, { id: id, rooms: null, sel: new Set(), mode: 'keep', ack: false, busy: false, err: '' });
+  renderUnassign(); $('ov-unassign').classList.add('open');
+  const r = await api('unassignExam', { examId: id, dryRun: true });
+  if (UN.id !== id) return;
+  if (!r.ok) { UN.err = r.error || 'ตรวจข้อมูลห้องไม่สำเร็จ'; UN.rooms = []; }
+  else { UN.rooms = r.rooms; if (r.rooms.length === 1 && !r.rooms[0].openSession) UN.sel.add(r.rooms[0].courseSectionId); }
+  renderUnassign();
+}
+function closeUnassign() { $('ov-unassign').classList.remove('open'); }
+function toggleUn(id) { if (UN.sel.has(id)) UN.sel.delete(id); else UN.sel.add(id); UN.ack = false; renderUnassign(); }
+function setUnMode(m) { UN.mode = m; UN.ack = false; renderUnassign(); }
+function renderUnassign() {
+  const m = metaOf(UN.id) || { title: '' }, rs = UN.rooms, picked = rs ? rs.filter(r => UN.sel.has(r.courseSectionId)) : [];
+  const sc = picked.reduce((a, r) => a + r.gradebookScores, 0), rp = picked.reduce((a, r) => a + r.responses, 0), del = UN.mode === 'delete';
+  let body = '<div class="sum-card"><b>' + esc(m.title) + '</b></div>';
+  if (!rs) body += '<div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div>';
+  else if (!rs.length) body += '<div class="hint">ข้อสอบนี้ไม่ได้มอบหมายให้ห้องใดแล้ว</div>' + (UN.err ? '<div class="err-t">' + esc(UN.err) + '</div>' : '');
+  else {
+    body += '<div class="lbl">ถอนจากห้อง<div class="rooms">' + rs.map(r => {
+      const on = UN.sel.has(r.courseSectionId);
+      return '<button type="button" class="room" aria-pressed="' + on + '"' + (r.openSession ? ' disabled' : '') + ' onclick="toggleUn(\'' + esc(r.courseSectionId) + '\')"><span class="bx">' + (on ? IC.chk : '') + '</span><span>' + esc(r.sectionName) +
+        '<small>' + (r.openSession ? 'รอบสอบออนไลน์ยังเปิดอยู่' : 'คะแนน ' + r.gradebookScores + ' คน · คำตอบ ' + r.responses + ' ชุด') + '</small></span></button>';
+    }).join('') + '</div></div>' +
+    '<div class="lbl">วิธีถอน<div class="rooms" style="grid-template-columns:1fr">' +
+      '<button type="button" class="room" aria-pressed="' + !del + '" onclick="setUnMode(\'keep\')"><span class="bx">' + (!del ? IC.chk : '') + '</span><span>ถอนงานออกจากสมุดคะแนน<small>เก็บคำตอบสอบไว้ มอบหมายกลับมาภายหลังแล้วคะแนนจะกลับมาเอง</small></span></button>' +
+      '<button type="button" class="room" aria-pressed="' + del + '" onclick="setUnMode(\'delete\')"><span class="bx">' + (del ? IC.chk : '') + '</span><span>ถอนงานและลบคะแนนของห้องนี้<small>ลบคะแนนในสมุดคะแนนและคำตอบสอบ กู้คืนไม่ได้</small></span></button></div></div>';
+    if (del && picked.length) body += '<div class="warn-t">คะแนนในสมุด ' + sc + ' รายการ และคำตอบสอบ ' + rp + ' ชุด ของ ' + picked.map(r => esc(r.sectionName)).join(', ') + ' จะถูกลบถาวร</div>' +
+      '<button type="button" class="room" aria-pressed="' + UN.ack + '" onclick="UN.ack=!UN.ack;renderUnassign()"><span class="bx">' + (UN.ack ? IC.chk : '') + '</span><span>ฉันเข้าใจว่ากู้คืนไม่ได้</span></button>';
+    if (UN.err) body += '<div class="err-t">' + esc(UN.err) + '</div>';
+  }
+  const can = picked.length > 0 && !UN.busy && (!del || UN.ack);
+  $('un-sheet').innerHTML = '<div class="sheet-hd"><h2 id="un-h">ถอนมอบหมายข้อสอบ</h2><button class="ibtn sm" onclick="closeUnassign()" aria-label="ปิด">' + IC.x + '</button></div><div class="sheet-bd">' + body + '</div>' +
+    '<div class="sheet-ft"><button class="btn" onclick="closeUnassign()">ยกเลิก</button><button class="btn ' + (del ? 'danger' : 'primary') + '" id="un-ok" onclick="submitUnassign()"' + (can ? '' : ' disabled') + '>' +
+    (UN.busy ? 'กำลังถอน…' : picked.length ? (del ? 'ลบคะแนนและถอน ' : 'ถอน ') + picked.length + ' ห้อง' : 'ถอนมอบหมาย') + '</button></div>';
+}
+async function submitUnassign() {
+  const id = UN.id, picked = (UN.rooms || []).filter(r => UN.sel.has(r.courseSectionId));
+  if (UN.busy || !picked.length || (UN.mode === 'delete' && !UN.ack)) return;
+  UN.busy = true; UN.err = ''; renderUnassign();
+  const r = await api('unassignExam', { examId: id, courseSectionIds: picked.map(x => x.courseSectionId), mode: UN.mode });
+  UN.busy = false;
+  if (!r.ok) { UN.err = r.error || 'ถอนไม่สำเร็จ'; renderUnassign(); return; }
+  closeUnassign();
+  const gone = new Set(picked.map(x => x.courseSectionId)), m = metaOf(id);
+  if (m) m.assigned = m.assigned.filter(a => !gone.has(a.courseSectionId));
+  toast('ถอนมอบหมาย ' + picked.length + ' ห้องแล้ว' + (r.mode === 'delete' ? ' และลบคะแนนแล้ว' : ' · เก็บคำตอบสอบไว้'));
+  await loadBootQuiet(); route();
 }
 function closeAssign() { closeCal(); $('ov-assign').classList.remove('open'); }
 async function submitAssign() {
@@ -1245,6 +1327,7 @@ async function submitAssign() {
   });
   closeAssign();
   let msg = 'มอบหมายให้ ' + r.created.length + ' ห้องแล้ว';
+  if (r.restored) msg += ' · นำคะแนนเดิมกลับเข้าสมุดคะแนน ' + r.restored + ' คน';
   if (r.skipped.length) msg += ' (ข้ามห้องที่มอบไว้แล้ว: ' + r.skipped.join(', ') + ')';
   toast(msg);
   if (r.noCategory.length) setTimeout(() => toast('ห้อง ' + r.noCategory.join(', ') + ' ยังไม่มีหมวด “' + AS.cat + '” งานอยู่ในกลุ่มไม่ระบุหมวด'), 3200);
@@ -1294,7 +1377,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && E && !$('editor-view').classList.contains('hide')) { e.preventDefault(); manualSave(); return; }
   if (e.key !== 'Escape') return;
   if ($('due-cal').style.display === 'block') return closeCal();
-  ['ov-confirm', 'ov-assign', 'ov-create', 'ov-ans', 'ov-online'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
+  ['ov-confirm', 'ov-unassign', 'ov-assign', 'ov-create', 'ov-ans', 'ov-online'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
 });
 </script>
 </body>

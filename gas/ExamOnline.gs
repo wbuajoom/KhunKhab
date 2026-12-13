@@ -90,6 +90,13 @@ function exo_attSheet_(ss) { return getOrCreateSheet(ss, 'ExamAttempts', EXO_HEA
 function exo_now_() { return new Date().getTime(); }
 function exo_iso_(ms) { return new Date(ms).toISOString(); }
 function exo_ms_(iso) { const t = Date.parse(String(iso || '')); return isFinite(t) ? t : 0; }
+// มีรอบสอบออนไลน์ของข้อสอบ+ห้องนี้ที่ยังไม่ปิดอยู่ไหม (Exams.gs ใช้กันถอนมอบหมาย/ลบคะแนนระหว่างสอบ)
+function exo_hasOpenSession_(ss, examId, courseSectionId) {
+  const sh = ss.getSheetByName('ExamSessions');
+  if (!sh) return false;
+  return sheetToObjects(sh).some(r => r.examId === String(examId) && r.courseSectionId === String(courseSectionId) && r.status !== 'closed');
+}
+
 function exo_cache_() { return CacheService.getScriptCache(); }
 function exo_hash_(s) {
   const d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8);

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<title>คุณคาบ — ห้องสอบออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="kk-auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --teal-50:#f0fdfa; --teal-100:#ccfbf1; --teal-500:#14b8a6; --teal-600:#0d9488; --teal-700:#0f766e; --teal-800:#115e59;
+  --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-700:#b45309;
+  --red-50:#fef2f2; --red-100:#fee2e2; --red-700:#b91c1c;
+  --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1; --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155; --slate-800:#1e293b;
+  --font:'Noto Sans Thai',system-ui,sans-serif; --r-sm:8px; --r-md:12px; --tr:150ms ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#f3f4f6;color:var(--slate-800);min-height:100vh;font-size:15px}
+button,a{font-family:var(--font);cursor:pointer}
+button{border:none;background:none;color:inherit}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:focus-visible{outline:2px solid var(--teal-600);outline-offset:2px}
+.hide{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--slate-300);background:#fff;font-size:14px;font-weight:600;color:var(--slate-700);text-decoration:none;white-space:nowrap;transition:background var(--tr)}
+.btn:hover{background:var(--slate-50)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--teal-800)}
+.btn.danger{background:#fff;border-color:#fecaca;color:var(--red-700)}
+.btn.danger:hover{background:var(--red-50)}
+.btn.big{min-height:52px;font-size:17px;padding:0 28px}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-sm);color:var(--slate-600);text-decoration:none}
+.ibtn:hover{background:var(--slate-100)}
+.top{background:#fff;border-bottom:1px solid var(--slate-200);position:sticky;top:0;z-index:30}
+.top-in{max-width:1180px;margin:0 auto;padding:8px 16px;min-height:60px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:16px;font-weight:700;line-height:1.3}
+.top .sub{font-size:12.5px;color:var(--slate-500)}
+.grow{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12.5px;font-weight:700}
+.pill.lobby{background:var(--amber-100);color:var(--amber-700)}
+.pill.running{background:var(--teal-100);color:var(--teal-800)}
+.pill.closed{background:var(--slate-200);color:var(--slate-600)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block}
+.pill.running i{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.banner{padding:10px 14px;border-radius:var(--r-sm);font-size:13.5px;background:var(--amber-50);border:1px solid var(--amber-100);color:var(--amber-700);margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.err{background:var(--red-50);border-color:#fecaca;color:var(--red-700)}
+.card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-md);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.join{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:20px;align-items:center}
+.qr{background:#fff;padding:10px;border:1px solid var(--slate-200);border-radius:var(--r-md);width:244px;height:244px;display:flex;align-items:center;justify-content:center}
+.qr canvas,.qr img{max-width:100%;height:auto}
+.code{font-size:56px;font-weight:800;letter-spacing:.12em;color:var(--teal-800);line-height:1.1;font-variant-numeric:tabular-nums}
+.url{font-size:13px;color:var(--slate-500);word-break:break-all}
+.step{font-size:14px;color:var(--slate-600);line-height:1.7}
+.bigstat{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 14px}
+.bigstat div b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.bigstat div small{font-size:12.5px;color:var(--slate-500)}
+.timer{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal-800);line-height:1}
+.timer.low{color:var(--red-700)}
+.runbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 20px}
+.prog{height:10px;border-radius:99px;background:var(--slate-200);overflow:hidden;min-width:160px;flex:1}
+.prog i{display:block;height:100%;background:var(--teal-600);transition:width .4s}
+.sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.sec-h h2{font-size:15px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.st{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:76px}
+.st.absent{background:var(--slate-50)}
+.st.absent .nm{color:var(--slate-500)}
+.st.warn{border-color:#fcd34d;background:var(--amber-50)}
+.st.done{border-color:var(--teal-100);background:var(--teal-50)}
+.st .r1{display:flex;align-items:center;gap:8px}
+.st .no{min-width:26px;font-weight:700;color:var(--slate-500);font-size:13px}
+.st .nm{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.joined{background:var(--teal-100);color:var(--teal-800)}
+.tag.running{background:#dbeafe;color:#1e40af}
+.tag.submitted{background:var(--teal-700);color:#fff}
+.tag.forced{background:var(--amber-100);color:var(--amber-700)}
+.tag.absent{background:var(--slate-200);color:var(--slate-500)}
+.st .r2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate-500);flex-wrap:wrap}
+.st .mini{flex:1;height:6px;border-radius:99px;background:var(--slate-200);overflow:hidden;min-width:50px}
+.st .mini i{display:block;height:100%;background:#3b82f6}
+.exits{color:var(--red-700);font-weight:700}
+.sc{font-weight:800;color:var(--teal-800);font-size:14px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:16px;width:100%;max-width:420px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(15,23,42,.3)}
+.sheet h2{font-size:17px}
+.sheet p{font-size:14px;color:var(--slate-600);line-height:1.6}
+.sheet .ft{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sk{background:linear-gradient(90deg,var(--slate-100),#fff,var(--slate-100));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.toasts{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:200;pointer-events:none}
+.toast{background:var(--slate-800);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.err{background:var(--red-700)}
+@media (max-width:760px){
+  .join{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .code{font-size:44px}
+  .timer{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <a class="ibtn" id="back" href="exams.html" aria-label="กลับไปหน้าข้อสอบ"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a>
+  <div class="grow"><h1 id="t-title">ห้องสอบออนไลน์</h1><div class="sub" id="t-sub"></div></div>
+  <span class="pill lobby hide" id="t-pill"><i></i><span></span></span>
+</div></div>
+<main id="main"><div class="sk" style="height:300px"></div></main>
+
+<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SID = new URLSearchParams(location.search).get('s') || '';
+const ST_TH = { absent: 'ยังไม่เข้า', joined: 'เข้าห้องแล้ว', running: 'กำลังทำ', submitted: 'ส่งแล้ว', forced: 'ระบบส่งให้' };
+let D = null;                 // ข้อมูลล่าสุดจาก getExamSessionLive
+let offset = 0;               // เวลาเซิร์ฟเวอร์ - เวลาเครื่องนี้ (ms)
+let pollT = null, busy = false, failN = 0, qrFor = '';
+
+async function api(action, body) {
+  const tok = localStorage.getItem('kk_token') || '';
+  if (!tok) { location.href = 'index.html'; return { ok: false, error: 'ยังไม่ได้เข้าสู่ระบบ' }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: tok }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', net: true }; }
+}
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; $('toasts').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+function nowSrv() { return Date.now() + offset; }
+function fmtT(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function joinUrl(code) { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'exam-take.html?c=' + code; }
+
+/* ──────── โหลด/โพล ──────── */
+async function load() {
+  if (busy) return; busy = true;
+  const r = await api('getExamSessionLive', { sessionId: SID });
+  busy = false;
+  if (!r.ok) {
+    failN++;
+    if (!D) { $('main').innerHTML = '<div class="banner err"><span class="grow">' + esc(/Unknown action/i.test(r.error || '') ? 'ฝั่ง Apps Script ยังไม่ได้ติดตั้งส่วนสอบออนไลน์ (ExamOnline.gs)' : (r.error || 'โหลดไม่ได้')) + '</span><button class="btn sm" onclick="load()">ลองใหม่</button></div>'; }
+    else if (failN === 3) toast('การเชื่อมต่อมีปัญหา กำลังลองใหม่…', true);
+    schedule(); return;
+  }
+  failN = 0; D = r; offset = Date.parse(r.serverNow) - Date.now();
+  render(); schedule();
+}
+function schedule() {
+  clearTimeout(pollT);
+  if (D && D.session.status === 'closed') return;
+  pollT = setTimeout(load, document.hidden ? 8000 : 3000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && D.session.status !== 'closed') { clearTimeout(pollT); load(); } });
+
+/* ──────── วาดหน้า ──────── */
+function render() {
+  const s = D.session, c = D.counts, total = D.students.length;
+  document.title = 'ห้องสอบ ' + s.sectionName + ' — ' + D.examTitle;
+  $('t-title').textContent = D.examTitle; $('t-sub').textContent = 'ห้อง ' + s.sectionName + ' · ' + D.itemCount + ' ข้อ · คะแนนเต็ม ' + D.totalScore + ' · ' + s.durationMin + ' นาที';
+  $('back').href = 'exams.html#/e/' + encodeURIComponent(s.examId) + '/results/' + encodeURIComponent(s.courseSectionId);
+  const pill = $('t-pill'); pill.className = 'pill ' + s.status; pill.classList.remove('hide');
+  pill.lastElementChild.textContent = s.status === 'lobby' ? 'รอนักเรียนเข้าห้อง' : s.status === 'running' ? 'กำลังสอบ' : 'ปิดรอบแล้ว';
+  const inRoom = c.joined + c.running + c.submitted;
+  let h = '';
+  if (s.status === 'lobby') {
+    const url = joinUrl(s.joinCode);
+    h += '<div class="card join"><div class="qr" id="qr"></div><div><div class="step">1. สแกน QR ด้วยกล้องมือถือ หรือเปิด <b>' + esc(url.replace(/\?.*$/, '').replace(/^https?:\/\//, '')) + '</b></div>' +
+      '<div class="step">2. ใส่รหัสห้องนี้</div><div class="code" aria-label="รหัสห้องสอบ">' + esc(s.joinCode) + '</div>' +
+      '<div class="step" style="margin-top:6px">3. กรอกเลขประจำตัว 5 หลัก ตรวจชื่อ แล้วรอครูกดเริ่ม</div><div class="url" style="margin-top:8px">' + esc(url) + '</div></div></div>';
+    h += '<div class="card" style="margin-top:12px;padding:16px 20px"><div class="bigstat"><div><b>' + inRoom + '</b><small>เข้าห้องแล้ว จาก ' + total + ' คน</small></div></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary big" onclick="askStart()"' + (inRoom ? '' : ' disabled') + '>เริ่มสอบ</button>' +
+      '<button class="btn danger" onclick="askClose()">ยกเลิกรอบสอบนี้</button>' +
+      '<span style="font-size:13px;color:var(--slate-500)">ก่อนกดเริ่ม ให้เดินดูว่านักเรียนล็อกเครื่องแล้ว (Guided Access / ปักหมุดแอป)</span></div></div>';
+  } else if (s.status === 'running') {
+    const left = Date.parse(s.endAt) - nowSrv();
+    h += '<div class="card runbar"><div><div style="font-size:12.5px;color:var(--slate-500)">เวลาที่เหลือ</div><div class="timer' + (left < 300000 ? ' low' : '') + '" id="timer">' + fmtT(left) + '</div></div>' +
+      '<div class="grow" style="min-width:200px"><div style="font-size:13.5px;margin-bottom:6px"><b>ส่งแล้ว ' + c.submitted + '</b> จากที่เข้าห้อง ' + inRoom + ' คน (ทั้งห้อง ' + total + ')</div><div class="prog"><i style="width:' + (inRoom ? Math.round(c.submitted / inRoom * 100) : 0) + '%"></i></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="extend(5)">+5 นาที</button><button class="btn danger" onclick="askClose()">ปิดรอบสอบ</button></div></div>';
+  } else {
+    const done = D.students.filter(x => x.score !== null);
+    const avg = done.length ? Math.round(done.reduce((a, x) => a + x.score, 0) / done.length * 100) / 100 : null;
+    h += '<div class="card" style="padding:18px 20px"><div class="bigstat"><div><b>' + c.submitted + '</b><small>ส่งข้อสอบแล้ว</small></div><div><b>' + (avg === null ? '–' : avg) + '</b><small>คะแนนเฉลี่ย (เต็ม ' + D.totalScore + ')</small></div><div><b>' + c.absent + '</b><small>ไม่ได้เข้าสอบ</small></div></div>' +
+      '<a class="btn primary" href="exams.html#/e/' + encodeURIComponent(s.examId) + '/results/' + encodeURIComponent(s.courseSectionId) + '">ดูผลสอบและวิเคราะห์ข้อสอบ</a></div>';
+  }
+  h += '<div class="sec-h"><h2>นักเรียน</h2><span style="font-size:12.5px;color:var(--slate-500)">' +
+    'ยังไม่เข้า ' + c.absent + ' · รอเริ่ม ' + c.joined + ' · กำลังทำ ' + c.running + ' · ส่งแล้ว ' + c.submitted + '</span></div><div class="grid" id="grid">';
+  const nowMs = nowSrv();
+  h += D.students.map(x => {
+    const seen = x.lastSeenAt ? nowMs - Date.parse(x.lastSeenAt) : 0;
+    const lost = (x.status === 'running') && seen > 75000;
+    const cls = 'st ' + (x.status === 'absent' ? 'absent' : (x.status === 'submitted' || x.status === 'forced') ? 'done' : (lost || x.exits > 0) ? 'warn' : '');
+    let r2 = '';
+    if (x.status === 'running') r2 = '<div class="mini"><i style="width:' + (D.itemCount ? Math.round(x.answered / D.itemCount * 100) : 0) + '%"></i></div><span>ตอบ ' + x.answered + '/' + D.itemCount + '</span>';
+    else if (x.score !== null) r2 = '<span class="sc">' + x.score + '/' + D.totalScore + '</span>';
+    else if (x.status === 'joined') r2 = '<span>รอเริ่มสอบ</span>';
+    if (x.exits > 0) r2 += '<span class="exits">ออกจากหน้า ' + x.exits + ' ครั้ง</span>';
+    if (lost) r2 += '<span class="exits">ขาดการติดต่อ ' + Math.round(seen / 1000) + ' วินาที</span>';
+    const reset = (x.status === 'joined' || x.status === 'running') ? '<button class="btn sm" onclick="askReset(\'' + esc(x.studentId) + '\')" title="เมื่อเครื่องนักเรียนมีปัญหาหรือเปลี่ยนเครื่อง">ให้เข้าใหม่</button>' : '';
+    return '<div class="' + cls + '"><div class="r1"><span class="no">' + esc(x.number) + '</span><span class="nm" title="' + esc(x.name) + '">' + esc(x.name) + '</span><span class="tag ' + x.status + '">' + ST_TH[x.status] + '</span></div>' +
+      (r2 || reset ? '<div class="r2">' + r2 + (reset ? '<span style="margin-left:auto">' + reset + '</span>' : '') + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+  $('main').innerHTML = h;
+  if (s.status === 'lobby') drawQr(joinUrl(s.joinCode));
+}
+function drawQr(url) {
+  const el = $('qr'); if (!el) return;
+  if (typeof QRCode === 'undefined') { el.innerHTML = '<span style="font-size:12px;color:var(--slate-500);text-align:center;padding:10px">โหลด QR ไม่สำเร็จ ให้นักเรียนพิมพ์รหัสแทน</span>'; return; }
+  el.innerHTML = ''; new QRCode(el, { text: url, width: 220, height: 220, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+}
+// นาฬิกานับถอยหลังขยับทุกวินาทีโดยไม่ต้องรอโพล
+setInterval(() => {
+  const t = $('timer'); if (!t || !D || D.session.status !== 'running') return;
+  const left = Date.parse(D.session.endAt) - nowSrv(); t.textContent = fmtT(left); t.classList.toggle('low', left < 300000);
+}, 500);
+
+/* ──────── การกระทำของครู ──────── */
+function openSheet(html) { $('sheet').innerHTML = html; $('ov').classList.add('open'); }
+function closeSheet() { $('ov').classList.remove('open'); }
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+function askStart() {
+  const c = D.counts, inRoom = c.joined + c.running + c.submitted;
+  openSheet('<h2>เริ่มสอบตอนนี้?</h2><p>เข้าห้องแล้ว ' + inRoom + ' จาก ' + D.students.length + ' คน เมื่อกดเริ่ม เวลา ' + D.session.durationMin + ' นาทีจะเริ่มนับพร้อมกันทุกคน ' +
+    (c.absent ? 'คนที่ยังไม่เข้าห้อง (' + c.absent + ' คน) ยังเข้าทีหลังได้ แต่เสียเวลาไปแล้ว' : '') + '</p><div class="ft"><button class="btn" onclick="closeSheet()">ยังไม่เริ่ม</button><button class="btn primary" id="go" onclick="doStart()">เริ่มสอบ</button></div>');
+}
+async function doStart() {
+  $('go').disabled = true;
+  const r = await api('startExamSession', { sessionId: SID }); closeSheet();
+  if (!r.ok) { toast(r.error || 'เริ่มสอบไม่ได้', true); return; }
+  toast('เริ่มสอบแล้ว'); load();
+}
+function askClose() {
+  const run = D.session.status === 'running', c = D.counts;
+  openSheet('<h2>' + (run ? 'ปิดรอบสอบ?' : 'ยกเลิกรอบสอบนี้?') + '</h2><p>' + (run ? 'นักเรียนที่ยังทำอยู่ (' + c.running + ' คน) จะถูกส่งข้อสอบให้ทันทีด้วยคำตอบที่บันทึกล่าสุด และคะแนนจะเข้าสมุดคะแนน' : 'นักเรียนที่เข้าห้องแล้วจะเข้าสอบรอบนี้ไม่ได้อีก') +
+    '</p><div class="ft"><button class="btn" onclick="closeSheet()">กลับ</button><button class="btn danger" id="go" onclick="doClose()">' + (run ? 'ปิดรอบสอบ' : 'ยกเลิกรอบสอบ') + '</button></div>');
+}
+async function doClose() {
+  $('go').disabled = true;
+  const r = await api('closeExamSession', { sessionId: SID }); closeSheet();
+  if (!r.ok) { toast(r.error || 'ปิดรอบไม่ได้', true); return; }
+  toast(r.finalized ? 'ปิดรอบแล้ว ส่งข้อสอบให้ ' + r.finalized + ' คน' : 'ปิดรอบแล้ว'); load();
+}
+async function extend(m) {
+  const r = await api('extendExamSession', { sessionId: SID, minutes: m });
+  if (!r.ok) { toast(r.error || 'เพิ่มเวลาไม่ได้', true); return; }
+  toast('เพิ่มเวลา ' + m + ' นาทีแล้ว'); load();
+}
+function askReset(sid) {
+  const x = D.students.find(s => s.studentId === sid); if (!x) return;
+  openSheet('<h2>ให้ ' + esc(x.name) + ' เข้าใหม่?</h2><p>ใช้เมื่อเครื่องเดิมมีปัญหาหรือเปลี่ยนเครื่อง เครื่องเดิมจะใช้ต่อไม่ได้ คำตอบที่ทำไว้ยังอยู่ และเวลายังนับต่อ</p>' +
+    '<div class="ft"><button class="btn" onclick="closeSheet()">ยกเลิก</button><button class="btn primary" id="go" onclick="doReset(\'' + esc(sid) + '\')">ให้เข้าใหม่</button></div>');
+}
+async function doReset(sid) {
+  $('go').disabled = true;
+  const r = await api('resetExamAttempt', { sessionId: SID, studentId: sid }); closeSheet();
+  if (!r.ok) { toast(r.error || 'ไม่สำเร็จ', true); return; }
+  toast('ให้เข้าใหม่แล้ว — ให้นักเรียนกรอกเลขประจำตัวอีกครั้ง'); load();
+}
+
+window.kkHasUnsaved = () => false;
+if (!SID) $('main').innerHTML = '<div class="banner err">ไม่พบรอบสอบ — เปิดจากปุ่ม “สอบออนไลน์” ในหน้าผลสอบ</div>'; else load();
+</script>
+</body>
+</html>

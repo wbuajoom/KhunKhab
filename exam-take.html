@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="assets/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+<title>คุณคาบ — ทำข้อสอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal-50:#f0fdfa; --teal-100:#ccfbf1; --teal-600:#0d9488; --teal-700:#0f766e; --teal-800:#115e59;
+  --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-700:#b45309;
+  --red-50:#fef2f2; --red-700:#b91c1c;
+  --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155; --slate-800:#1e293b;
+  --font:'Noto Sans Thai',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--slate-50);color:var(--slate-800);font-size:16px;line-height:1.5;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text;font-family:var(--font)}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:focus-visible{outline:3px solid var(--teal-600);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));min-height:100%;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--teal-800);font-size:17px}
+.brand img{width:28px;height:28px}
+.card{background:#fff;border:1px solid var(--slate-200);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h1{font-size:22px;font-weight:800;line-height:1.3}
+h2{font-size:18px;font-weight:700}
+p,.muted{font-size:14.5px;color:var(--slate-600)}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--slate-700)}
+.inp{height:56px;border:2px solid var(--slate-300);border-radius:12px;padding:0 16px;font-size:26px;font-weight:700;letter-spacing:.18em;text-align:center;color:var(--slate-800);background:#fff;width:100%;font-variant-numeric:tabular-nums}
+.inp:focus{border-color:var(--teal-600);outline:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 20px;border-radius:14px;border:2px solid var(--slate-300);background:#fff;font-size:17px;font-weight:700;color:var(--slate-700);width:100%}
+.btn.primary{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn:disabled{opacity:.45}
+.btn.sm{min-height:44px;font-size:15px;width:auto}
+.err{background:var(--red-50);border:1px solid #fecaca;color:var(--red-700);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.warn{background:var(--amber-50);border:1px solid var(--amber-100);color:var(--amber-700);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.who{background:var(--teal-50);border:2px solid var(--teal-100);border-radius:14px;padding:16px;text-align:center}
+.who b{display:block;font-size:22px;color:var(--teal-800);line-height:1.3}
+.who span{font-size:14.5px;color:var(--slate-600)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+details{border:1px solid var(--slate-200);border-radius:12px;padding:12px 14px;font-size:14.5px}
+details summary{font-weight:700;cursor:pointer}
+details ol{margin:8px 0 0 20px;color:var(--slate-600);line-height:1.7}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:600;padding:12px;border:2px solid var(--slate-200);border-radius:12px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--teal-700);flex-shrink:0;margin-top:1px}
+.center{text-align:center;align-items:center}
+.big{font-size:44px;font-weight:800;color:var(--teal-800);font-variant-numeric:tabular-nums;line-height:1.1}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--teal-600);animation:b 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* หน้าสอบ */
+#exam{position:fixed;inset:0;background:var(--slate-50);display:flex;flex-direction:column;z-index:10}
+.xbar{background:#fff;border-bottom:1px solid var(--slate-200);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px}
+.xbar .tm{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal-800);min-width:74px}
+.xbar .tm.low{color:var(--red-700)}
+.xbar .pr{flex:1;min-width:0;font-size:13px;color:var(--slate-600);line-height:1.3}
+.xbar .pr b{color:var(--slate-800);font-size:15px}
+.bar2{height:5px;background:var(--slate-200)}
+.bar2 i{display:block;height:100%;background:var(--teal-600);transition:width .2s}
+.sv{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.sv.ok{background:var(--teal-100);color:var(--teal-800)}
+.sv.wait{background:var(--amber-100);color:var(--amber-700)}
+.sv.bad{background:#fee2e2;color:var(--red-700)}
+.xbody{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.xin{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.qno{font-size:14px;font-weight:700;color:var(--teal-700)}
+.qtx{font-size:19px;font-weight:600;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 14px;border:2px solid var(--slate-200);border-radius:14px;background:#fff;text-align:left;font-size:17px;width:100%;transition:border-color .12s,background .12s}
+.opt .lt{width:36px;height:36px;border-radius:50%;border:2px solid var(--slate-300);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;color:var(--slate-600)}
+.opt .tx{flex:1;overflow-wrap:anywhere}
+.opt[aria-pressed=true]{border-color:var(--teal-700);background:var(--teal-50)}
+.opt[aria-pressed=true] .lt{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.xft{background:#fff;border-top:1px solid var(--slate-200);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+.xft .btn{min-height:52px;font-size:16px}
+.xft .btn.nav{flex:0 0 auto;width:auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.gn{height:48px;border-radius:12px;border:2px solid var(--slate-200);background:#fff;font-weight:700;font-size:16px;color:var(--slate-600)}
+.gn.a{background:var(--teal-100);border-color:var(--teal-600);color:var(--teal-800)}
+.gn.c{outline:3px solid var(--slate-800);outline-offset:1px}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.07;background-repeat:repeat}
+#away{position:fixed;inset:0;background:#0f172a;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
+#away .card{max-width:420px;width:100%}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sk{background:linear-gradient(90deg,var(--slate-100),#fff,var(--slate-100));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><div class="sk" style="height:40px;width:50%"></div><div class="sk" style="height:260px"></div></div></div>
+
+<div id="exam" class="hide"></div>
+<div id="away" class="hide"></div>
+<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const LBL = { thai: ['ก','ข','ค','ง','จ'], abc: ['A','B','C','D','E'], num: ['1','2','3','4','5'] };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const P = new URLSearchParams(location.search);
+
+const G = { code: (P.get('c') || '').replace(/\D/g, '').slice(0, 6), token: '', studentCode: '', who: null, info: null, prepDone: false, offset: 0, endAt: 0 };
+let X = null;                  // ข้อสอบที่ได้จาก examBegin
+let ANS = [];                  // คำตอบตามลำดับ "ต้นฉบับ" (a-e หรือ _)
+let cur = 0, away = false, exits = 0, dirty = false, inflight = false, finished = false, saveT = null, hbT = null, tickT = null, pollT = null;
+let lastOk = 0;
+
+const lsKey = () => 'kk_exam_' + G.code;
+function lsGet() { try { return JSON.parse(localStorage.getItem(lsKey()) || 'null'); } catch (e) { return null; } }
+function lsSet(o) { try { localStorage.setItem(lsKey(), JSON.stringify(Object.assign(lsGet() || {}, o))); } catch (e) {} }
+function lsDel() { try { localStorage.removeItem(lsKey()); } catch (e) {} }
+
+async function api(action, body, opt) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action }, body || {})), keepalive: !!(opt && opt.keepalive) });
+    const j = await r.json();
+    if (j && j.serverNow) G.offset = Date.parse(j.serverNow) - Date.now();
+    return j;
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต', net: true }; }
+}
+const srvNow = () => Date.now() + G.offset;
+function show(html) { $('app').innerHTML = '<div class="wrap"><div class="brand"><img src="assets/favicon-64.png" alt="">คุณคาบ</div>' + html + '</div>'; }
+function setScreen(name) {   // 'app' | 'exam'
+  $('app').classList.toggle('hide', name !== 'app'); $('exam').classList.toggle('hide', name !== 'exam');
+}
+function openSheet(h) { $('sheet').innerHTML = h; $('ov').classList.add('open'); }
+function closeSheet() { $('ov').classList.remove('open'); }
+
+/* ═════════ 1) เข้าห้อง ═════════ */
+function screenJoin(err, keepId) {
+  setScreen('app');
+  show('<div class="card"><h1>เข้าห้องสอบ</h1><p>ใส่รหัสห้องสอบที่ครูแสดงบนจอ และเลขประจำตัวนักเรียน</p>' +
+    (err ? '<div class="err" role="alert">' + esc(err) + '</div>' : '') +
+    '<label class="lbl">รหัสห้องสอบ (6 หลัก)<input class="inp" id="i-code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------" value="' + esc(G.code) + '"></label>' +
+    '<label class="lbl">เลขประจำตัว (5 หลัก)<input class="inp" id="i-id" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="-----" value="' + esc(keepId || '') + '"></label>' +
+    '<button class="btn primary" id="b-go" onclick="doLookup()">ตรวจสอบ</button></div>');
+  ['i-code', 'i-id'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+  $('i-id').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+  setTimeout(() => (G.code.length === 6 ? $('i-id') : $('i-code')).focus(), 50);
+}
+async function doLookup() {
+  const code = $('i-code').value.replace(/\D/g, ''), id = $('i-id').value.replace(/\D/g, '');
+  if (code.length !== 6) return screenJoin('รหัสห้องสอบต้องมี 6 หลัก', id);
+  if (id.length < 1 || id.length > 5) return screenJoin('กรอกเลขประจำตัว 5 หลัก', id);
+  const b = $('b-go'); b.disabled = true; b.textContent = 'กำลังตรวจสอบ…';
+  G.code = code;
+  const r = await api('examLookup', { code: code, studentCode: id });
+  if (!r.ok) return screenJoin(r.error || 'ตรวจสอบไม่ได้', id);
+  G.studentCode = id; G.info = r;
+  screenConfirm(r);
+}
+function screenConfirm(r) {
+  show('<div class="card"><h2>ตรวจสอบชื่อ</h2><div class="who"><span>ห้อง ' + esc(r.sectionName) + ' · เลขที่ ' + esc(r.number) + '</span><b>' + esc(r.name) + '</b></div>' +
+    '<p>' + esc(r.examTitle) + ' · เวลา ' + esc(r.durationMin) + ' นาที</p>' +
+    '<div class="row"><button class="btn" onclick="screenJoin(\'\')">ไม่ใช่</button><button class="btn primary" id="b-yes" onclick="doJoin()">ใช่ ฉันคือคนนี้</button></div></div>');
+}
+async function doJoin() {
+  const b = $('b-yes'); b.disabled = true;
+  const st = lsGet();
+  const r = await api('examJoin', { code: G.code, studentCode: G.studentCode, token: st && st.studentCode === G.studentCode ? st.token : '', device: (navigator.userAgent || '').slice(0, 110) });
+  if (!r.ok) return screenJoin(r.error || 'เข้าห้องไม่ได้', G.studentCode);
+  G.token = r.token; G.who = { name: r.name, number: r.number };
+  lsSet({ token: r.token, studentCode: G.studentCode, name: r.name, number: r.number });
+  if (r.resumed && r.status === 'running') return beginExam(true);
+  if (G.info && G.info.status === 'running' && r.status !== 'running') return afterPrep();   // รอบกำลังสอบอยู่แล้ว (เข้าสาย)
+  screenPrep();
+}
+
+/* ═════════ 2) เตรียมเครื่อง ═════════ */
+function screenPrep() {
+  const lim = G.info && G.info.settings ? G.info.settings.exitLimit : 2;
+  show('<div class="card"><h2>ก่อนเริ่มสอบ</h2><p>' + esc(G.who.name) + ' · เลขที่ ' + esc(G.who.number) + '</p>' +
+    '<div class="warn"><b>ห้ามออกจากหน้าสอบ</b> ทุกครั้งที่ออก (สลับแอป ดึงแถบแจ้งเตือน ปิดจอ) ระบบจะบันทึกและแจ้งครู ' +
+    (lim > 0 ? (lim === 1 ? 'ออกครั้งแรกระบบจะส่งข้อสอบให้ทันที' : 'ครั้งที่ ' + lim + ' ระบบจะส่งข้อสอบให้ทันที') : '') + '</div>' +
+    '<details><summary>iPhone / iPad: เปิด Guided Access</summary><ol><li>ตั้งค่า &gt; การช่วยการเข้าถึง &gt; การเข้าถึงแบบมีไกด์ → เปิด</li><li>เปิดหน้านี้ค้างไว้ แล้วกดปุ่มด้านข้างสามครั้งติด</li><li>กด “เริ่ม” มุมขวาบน</li></ol></details>' +
+    '<details><summary>Android: ปักหมุดแอป</summary><ol><li>ตั้งค่า &gt; ความปลอดภัย &gt; ปักหมุดแอป (Pin app) → เปิด</li><li>เปิดแอปเบราว์เซอร์ที่ใช้อยู่ที่หน้านี้ แล้วเปิดรายการแอปล่าสุด</li><li>แตะไอคอนแอปด้านบน เลือก “ปักหมุด”</li></ol><p style="margin-top:6px">ชื่อเมนูต่างกันตามรุ่น ถ้าหาไม่เจอให้ถามครู</p></details>' +
+    '<label class="chk"><input type="checkbox" id="c-ok" onchange="$(\'b-ready\').disabled=!this.checked"><span>ฉันล็อกเครื่องแล้ว ปิดแจ้งเตือน และพร้อมสอบ</span></label>' +
+    '<button class="btn primary" id="b-ready" disabled onclick="afterPrep()">พร้อมแล้ว</button></div>');
+}
+function afterPrep() {
+  G.prepDone = true; lsSet({ prep: 1 });
+  screenWait();
+}
+
+/* ═════════ 3) ห้องรอ ═════════ */
+function screenWait() {
+  setScreen('app');
+  show('<div class="card center"><h2>รอครูเริ่มสอบ</h2><div class="dots"><i></i><i></i><i></i></div><p id="w-n">อยู่ในห้องแล้ว</p><p class="muted">' + esc(G.who.name) + '</p><div id="w-e"></div></div>');
+  pollWait();
+}
+async function pollWait() {
+  clearTimeout(pollT);
+  const r = await api('examState', { code: G.code, token: G.token });
+  if (!r.ok) { if ($('w-e')) $('w-e').innerHTML = '<div class="err">' + esc(r.error) + '</div>'; if (!r.net) return; }
+  else {
+    if ($('w-e')) $('w-e').innerHTML = '';
+    if (r.joined && $('w-n')) $('w-n').textContent = 'เข้าห้องแล้ว ' + r.joined + ' คน';
+    if (r.attemptStatus === 'submitted' || r.attemptStatus === 'forced') return beginExam(true);
+    if (r.status === 'running' || r.status === 'ended') return beginExam(false);
+    if (r.status === 'closed') return screenClosed();
+  }
+  pollT = setTimeout(pollWait, 3500 + Math.random() * 1500);
+}
+function screenClosed(msg) {
+  stopTimers(); setScreen('app');
+  show('<div class="card center"><h2>' + esc(msg || 'รอบสอบนี้ปิดแล้ว') + '</h2><p>ถ้าคุณทำข้อสอบไว้ ระบบส่งให้แล้ว สอบถามผลกับครู</p></div>');
+}
+
+/* ═════════ 4) ทำข้อสอบ ═════════ */
+async function beginExam(reload) {
+  clearTimeout(pollT);
+  const r = await api('examBegin', { code: G.code, token: G.token, reload: !!reload });
+  if (!r.ok) {
+    if (r.net) { show('<div class="card"><div class="err">' + esc(r.error) + '</div><button class="btn primary" onclick="beginExam(' + !!reload + ')">ลองอีกครั้ง</button></div>'); return; }
+    if (/ยังไม่เริ่ม/.test(r.error || '')) return screenWait();
+    return screenJoin(r.error || 'เริ่มสอบไม่ได้', G.studentCode);
+  }
+  if (r.done) return screenDone(r);
+  X = r; exits = r.exits || 0; finished = false; cur = 0;
+  G.endAt = Date.parse(r.endAt);
+  ANS = String(r.saved || '').split(''); while (ANS.length < r.itemCount) ANS.push('_'); ANS.length = r.itemCount;
+  try { const loc = JSON.parse(localStorage.getItem('kk_exam_ans_' + G.code) || 'null'); if (loc && loc.t === G.token && loc.a && loc.a.length === ANS.length) ANS = ANS.map((c, i) => (c === '_' && loc.a[i] !== '_' ? loc.a[i] : c)); } catch (e) {}
+  const first = r.questions.findIndex(q => ANS[q.orig] === '_'); cur = first >= 0 ? first : 0;
+  setScreen('exam'); history.pushState({ x: 1 }, '', location.href);
+  renderExam(); startTimers();
+  if (reload && exits > 0) showAway(true);
+}
+function answeredCount() { return X.questions.filter(q => ANS[q.orig] !== '_').length; }
+function renderExam() {
+  const n = X.questions.length, q = X.questions[cur], L = LBL[X.labelStyle] || LBL.thai, a = ANS[q.orig];
+  const wm = X.settings.watermark ? '<div class="wm" style="background-image:url(\'' + wmUrl() + '\')"></div>' : '';
+  $('exam').innerHTML = wm +
+    '<div class="xbar"><div class="tm" id="tm">--:--</div><div class="pr"><b>ข้อ ' + (cur + 1) + '/' + n + '</b><br>ตอบแล้ว <span id="ac">' + answeredCount() + '</span>/' + n + '</div><span class="sv ok" id="sv">บันทึกแล้ว</span></div>' +
+    '<div class="bar2"><i id="pb" style="width:' + Math.round(answeredCount() / n * 100) + '%"></i></div>' +
+    '<div class="xbody" id="xbody"><div class="xin"><div class="qno">ข้อ ' + (cur + 1) + '</div><div class="qtx">' + esc(q.text) + '</div>' +
+    '<div class="opts" role="group" aria-label="ตัวเลือก">' + q.options.map((o, j) => '<button class="opt" aria-pressed="' + (a === 'abcde'.charAt(o.orig)) + '" onclick="pick(' + j + ')"><span class="lt">' + L[j] + '</span><span class="tx">' + esc(o.text) + '</span></button>').join('') + '</div></div></div>' +
+    '<div class="xft">' + (X.settings.allowBack && cur > 0 ? '<button class="btn nav" onclick="go(-1)" aria-label="ข้อก่อนหน้า"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>' : '') +
+    (X.settings.allowBack ? '<button class="btn nav" onclick="showGrid()" aria-label="แผงข้อ"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>' : '') +
+    (cur < n - 1 ? '<button class="btn primary" onclick="go(1)">ข้อถัดไป</button>' : '<button class="btn primary" onclick="screenReview()">ตรวจทานและส่ง</button>') + '</div>';
+  tick();
+}
+function wmUrl() {
+  const t = esc((X.who.name || '') + '  ' + (X.who.number ? 'เลขที่ ' + X.who.number : '') + '  ' + (X.who.schoolStudentId || ''));
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170"><text x="10" y="100" font-size="17" font-family="sans-serif" fill="#000" transform="rotate(-24 160 85)">' + t + '</text></svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function pick(j) {
+  const q = X.questions[cur], o = q.options[j], ch = 'abcde'.charAt(o.orig);
+  ANS[q.orig] = ANS[q.orig] === ch ? '_' : ch;
+  persistLocal(); markDirty();
+  document.querySelectorAll('.opt').forEach((b, k) => b.setAttribute('aria-pressed', String(ANS[q.orig] === 'abcde'.charAt(q.options[k].orig))));
+  $('ac').textContent = answeredCount(); $('pb').style.width = Math.round(answeredCount() / X.questions.length * 100) + '%';
+}
+function go(d) { cur = Math.max(0, Math.min(X.questions.length - 1, cur + d)); renderExam(); }
+function showGrid() {
+  const n = X.questions.length;
+  openSheet('<h2>แผงข้อสอบ</h2><div class="grid">' + X.questions.map((q, i) => '<button class="gn' + (ANS[q.orig] !== '_' ? ' a' : '') + (i === cur ? ' c' : '') + '" onclick="jump(' + i + ')">' + (i + 1) + '</button>').join('') + '</div>' +
+    '<p>ตอบแล้ว ' + answeredCount() + ' จาก ' + n + ' ข้อ</p><button class="btn" onclick="closeSheet()">ปิด</button>');
+}
+function jump(i) { closeSheet(); cur = i; renderExam(); }
+function screenReview() {
+  const n = X.questions.length, un = X.questions.map((q, i) => ANS[q.orig] === '_' ? i + 1 : 0).filter(Boolean);
+  $('exam').innerHTML = '<div class="xbar"><div class="tm" id="tm">--:--</div><div class="pr"><b>ตรวจทาน</b><br>ตอบแล้ว ' + (n - un.length) + '/' + n + '</div><span class="sv ok" id="sv">บันทึกแล้ว</span></div><div class="bar2"><i style="width:' + Math.round((n - un.length) / n * 100) + '%"></i></div>' +
+    '<div class="xbody"><div class="xin"><h2>' + (un.length ? 'ยังไม่ได้ตอบ ' + un.length + ' ข้อ' : 'ตอบครบทุกข้อแล้ว') + '</h2>' +
+    (un.length ? '<div class="grid">' + un.map(i => (X.settings.allowBack ? '<button class="gn" onclick="jump(' + (i - 1) + ')">' + i + '</button>' : '<span class="gn" style="display:flex;align-items:center;justify-content:center">' + i + '</span>')).join('') + '</div>' + (X.settings.allowBack ? '<p>แตะเลขข้อเพื่อกลับไปตอบ</p>' : '<p>ข้อที่ข้ามไปแล้วกลับไปตอบไม่ได้</p>') : '') +
+    '<p>เมื่อส่งแล้วแก้ไขไม่ได้</p></div></div>' +
+    '<div class="xft">' + (X.settings.allowBack ? '<button class="btn nav" onclick="renderExam()" aria-label="กลับไปทำข้อสอบ"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>' : '') + '<button class="btn primary" onclick="askSubmit()">ส่งข้อสอบ</button></div>';
+  tick();
+}
+function askSubmit() {
+  const un = X.questions.filter(q => ANS[q.orig] === '_').length;
+  openSheet('<h2>ส่งข้อสอบ?</h2><p>' + (un ? 'ยังไม่ได้ตอบ ' + un + ' ข้อ ข้อที่ไม่ตอบจะได้ 0 คะแนน ' : 'ตอบครบทุกข้อแล้ว ') + 'เมื่อส่งแล้วแก้ไขไม่ได้</p><div class="row"><button class="btn" onclick="closeSheet()">กลับไปตรวจ</button><button class="btn primary" id="b-sub" onclick="doSubmit()">ส่งข้อสอบ</button></div>');
+}
+async function doSubmit() {
+  const b = $('b-sub'); if (b) { b.disabled = true; b.textContent = 'กำลังส่ง…'; }
+  const r = await submitNow();
+  if (!r.ok) { if (b) { b.disabled = false; b.textContent = 'ลองส่งอีกครั้ง'; } const p = $('sheet').querySelector('p'); if (p) p.innerHTML = '<span style="color:var(--red-700)">' + esc(r.error || 'ส่งไม่สำเร็จ') + ' — คำตอบของคุณยังอยู่ในเครื่อง กดส่งอีกครั้ง</span>'; return; }
+  closeSheet(); screenDone(r);
+}
+async function submitNow() {
+  if (finished) return { ok: true, done: true };
+  const r = await api('examSubmit', { code: G.code, token: G.token, answers: ANS.join(''), exits: exits });
+  if (r.ok && r.done) finished = true;
+  return r;
+}
+
+/* ═════════ บันทึกอัตโนมัติ + นาฬิกา ═════════ */
+function persistLocal() { try { localStorage.setItem('kk_exam_ans_' + G.code, JSON.stringify({ t: G.token, a: ANS })); } catch (e) {} }
+function markDirty() { dirty = true; setSv('wait', 'กำลังบันทึก…'); clearTimeout(saveT); saveT = setTimeout(sync, 2500); }
+function setSv(k, t) { const el = $('sv'); if (el) { el.className = 'sv ' + k; el.textContent = t; } }
+async function sync(opt) {
+  if (finished || !X) return;
+  if (inflight) { dirty = true; return; }
+  inflight = true; const sent = ANS.join(''); const wasDirty = dirty; dirty = false;
+  const r = await api('examSave', { code: G.code, token: G.token, answers: sent, exits: exits }, opt);
+  inflight = false;
+  if (!r.ok) { dirty = true; setSv('bad', 'ยังไม่ได้บันทึก'); clearTimeout(saveT); saveT = setTimeout(sync, 4000); return; }
+  lastOk = Date.now();
+  if (r.done) { finished = true; return screenDone(r); }
+  if (r.endAt) G.endAt = Date.parse(r.endAt);
+  if (!dirty) setSv('ok', 'บันทึกแล้ว'); else { clearTimeout(saveT); saveT = setTimeout(sync, 800); }
+}
+function startTimers() {
+  stopTimers();
+  tickT = setInterval(tick, 500);
+  hbT = setInterval(() => sync(), 20000);
+}
+function stopTimers() { clearInterval(tickT); clearInterval(hbT); clearTimeout(saveT); clearTimeout(pollT); }
+let autoSubmitted = false;
+function tick() {
+  if (!X || finished) return;
+  const left = G.endAt - srvNow(), t = $('tm');
+  if (t) { const s = Math.max(0, Math.floor(left / 1000)); t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); t.classList.toggle('low', left < 300000); }
+  if (left <= 0 && !autoSubmitted) {
+    autoSubmitted = true; closeSheet();
+    $('exam').innerHTML = '<div class="xbody"><div class="xin center" style="text-align:center;margin-top:30vh"><h2>หมดเวลา กำลังส่งข้อสอบ…</h2><div class="dots"><i></i><i></i><i></i></div></div></div>';
+    (async function loop() { for (let i = 0; i < 8; i++) { const r = await submitNow(); if (r.ok) return screenDone(r); await sleep(2500); } screenDone({ done: true, how: 'forced' }); })();
+  }
+}
+
+/* ═════════ ออกจากหน้าสอบ ═════════ */
+function onAway() {
+  if (!X || finished || away) return;
+  away = true; exits++; dirty = true;
+  sync({ keepalive: true });
+  showAway(false);
+}
+function onBack() { if (!X || finished || !away) return; }
+function showAway(fromReload) {
+  const lim = X.settings.exitLimit, left = lim > 0 ? lim - exits : null;
+  $('away').classList.remove('hide');
+  $('away').innerHTML = '<div class="card center"><h2>คุณออกจากหน้าสอบ</h2><p>' + (fromReload ? 'ตรวจพบการโหลดหน้าใหม่' : 'ระบบบันทึกเหตุการณ์นี้และแจ้งครูแล้ว') + ' (ครั้งที่ ' + exits + ')</p>' +
+    (lim > 0 ? '<div class="warn">' + (left > 0 ? 'ถ้าออกอีก ' + left + ' ครั้ง ระบบจะส่งข้อสอบให้ทันที' : 'ระบบกำลังส่งข้อสอบให้') + '</div>' : '') +
+    '<button class="btn primary" onclick="resumeExam()">กลับเข้าสอบ</button></div>';
+}
+function resumeExam() { away = false; $('away').classList.add('hide'); $('away').innerHTML = ''; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) onAway(); });
+window.addEventListener('pagehide', () => onAway());
+window.addEventListener('blur', () => { if (X && !finished) onAway(); });
+window.addEventListener('focus', () => { /* ผู้ใช้กดกลับเข้าสอบเองที่หน้าจอบัง */ });
+window.addEventListener('popstate', () => { if (X && !finished) { history.pushState({ x: 1 }, '', location.href); } });
+window.addEventListener('beforeunload', e => { if (X && !finished) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('contextmenu', e => e.preventDefault());
+['copy', 'cut', 'dragstart'].forEach(ev => document.addEventListener(ev, e => { if (X && !finished) e.preventDefault(); }));
+
+/* ═════════ จบ ═════════ */
+function screenDone(r) {
+  finished = true; stopTimers(); X = null; setScreen('app'); $('away').classList.add('hide'); closeSheet();
+  try { localStorage.removeItem('kk_exam_ans_' + G.code); } catch (e) {}
+  lsSet({ done: 1 });
+  const forced = r && r.how === 'forced';
+  show('<div class="card center"><div style="width:64px;height:64px;border-radius:50%;background:var(--teal-100);color:var(--teal-800);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M20 6 9 17l-5-5"/></svg></div>' +
+    '<h1>' + (forced ? 'ระบบส่งข้อสอบให้แล้ว' : 'ส่งข้อสอบแล้ว') + '</h1>' +
+    (r && r.score !== undefined ? '<div class="who" style="width:100%"><span>คะแนนของคุณ</span><b style="font-size:40px">' + esc(r.score) + ' / ' + esc(r.maxScore) + '</b></div>' : '<p>ครูจะแจ้งผลคะแนนภายหลัง</p>') +
+    (forced ? '<p>เหตุผล: หมดเวลา ออกจากหน้าสอบเกินกำหนด หรือครูปิดรอบสอบ ข้อที่ยังไม่ตอบนับเป็น 0</p>' : '') +
+    (r && r.exits ? '<p class="muted">ออกจากหน้าสอบ ' + esc(r.exits) + ' ครั้ง</p>' : '') +
+    '<p class="muted">ปิดหน้านี้ได้ และปลดล็อกเครื่องได้เลย</p></div>');
+}
+
+/* ═════════ เริ่มต้น ═════════ */
+(async function init() {
+  const st = G.code ? lsGet() : null;
+  if (st && st.token && st.studentCode && !st.done) {
+    // กลับมาที่หน้าเดิม (รีเฟรช/เปิดใหม่) — เข้าห้องด้วยโทเค็นเดิม
+    const r = await api('examLookup', { code: G.code, studentCode: st.studentCode });
+    if (r.ok) {
+      G.studentCode = st.studentCode; G.info = r;
+      const j = await api('examJoin', { code: G.code, studentCode: st.studentCode, token: st.token, device: (navigator.userAgent || '').slice(0, 110) });
+      if (j.ok) {
+        G.token = j.token; G.who = { name: j.name, number: j.number };
+        if (j.status === 'running') return beginExam(true);
+        if (st.prep) return afterPrep();
+        return screenPrep();
+      }
+      return screenJoin(j.error || '', st.studentCode);
+    }
+  }
+  if (st && st.done) lsDel();
+  screenJoin('');
+})();
+</script>
+</body>
+</html>

@@ -223,6 +223,11 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .room[aria-pressed="true"] .bx{background:var(--teal-700);border-color:var(--teal-700)}
 .room[disabled]{opacity:.55;cursor:not-allowed;background:var(--slate-100)}
 .err-t{color:var(--red-700);font-size:12.5px}
+.onl{display:flex;flex-direction:column;gap:2px}
+.onl label.sw{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;font-size:13.5px;font-weight:500;color:var(--slate-700);cursor:pointer}
+.onl label.sw input{width:20px;height:20px;accent-color:var(--teal-700);margin-top:1px;flex-shrink:0}
+.onl label.sw small{display:block;font-size:12px;font-weight:400;color:var(--slate-500)}
+.onl-open{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r-sm);background:var(--teal-50);border:1px solid var(--teal-100);font-size:13px;color:var(--teal-800)}
 .warn-t{color:var(--amber-700);font-size:12.5px;background:var(--amber-50);border:1px solid #fde68a;border-radius:var(--r-sm);padding:8px 10px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px solid var(--slate-300);border-radius:var(--r-sm);padding:9px 12px;background:var(--slate-50);font-size:14px;min-height:42px;text-align:left}
 .pick:hover{border-color:var(--teal-600)}
@@ -318,6 +323,11 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="as-h" id="as-sheet"></div>
 </div>
 
+<!-- ══════════ เปิดรอบสอบออนไลน์ ══════════ -->
+<div class="overlay" id="ov-online" onclick="if(event.target===this)closeOnline()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="on-h" id="on-sheet"></div>
+</div>
+
 <!-- ══════════ ใส่คำตอบนักเรียน ══════════ -->
 <div class="overlay" id="ov-ans" onclick="if(event.target===this)closeAns()">
   <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="an-h" id="an-sheet"></div>
@@ -362,6 +372,7 @@ const CH = { manual: 'พิมพ์เอง', omr: 'สแกนกระด�
 const IC = {
   chk:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
   copy:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  phone:'<svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>',
   print:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   trash:'<svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
   x:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -879,6 +890,7 @@ function onBodyClick(e) {
     E.keys[0][qi] = (k.length === 1 && k[0] === c) ? [] : [c]; touchKey(); return refreshQ(qi);
   }
   if (act === 'open-assign') return openAssign();
+  if (act === 'open-online') return openOnline();
   if (act === 'room') { location.hash = '#/e/' + enc(E.examId) + '/results/' + enc(el.dataset.sec); return; }
   if (act === 'ans') return openAns(el.dataset.sid);
   if (act === 'an-room') { ANA.sec = el.dataset.sec; ANA.data = null; renderAnalysis(); return; }
@@ -928,7 +940,8 @@ function renderResults() {
   if (!RES.data || (want && RES.data.courseSectionId !== want)) { loadResults(want); return; }
   const d = RES.data, room = d.rooms.find(r => r.courseSectionId === d.courseSectionId);
   let h = staleBannerHTML();
-  h += '<div class="rooms-bar" role="group" aria-label="เลือกห้อง">' + d.rooms.map(r => '<button class="chip-f" data-act="room" data-sec="' + esc(r.courseSectionId) + '" aria-pressed="' + (r.courseSectionId === d.courseSectionId) + '">' + esc(r.sectionName) + ' · ' + r.responded + '/' + r.studentCount + '</button>').join('') + '</div>';
+  h += '<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="rooms-bar" role="group" aria-label="เลือกห้อง">' + d.rooms.map(r => '<button class="chip-f" data-act="room" data-sec="' + esc(r.courseSectionId) + '" aria-pressed="' + (r.courseSectionId === d.courseSectionId) + '">' + esc(r.sectionName) + ' · ' + r.responded + '/' + r.studentCount + '</button>').join('') + '</div>' +
+    '<button class="btn sm" data-act="open-online" title="ให้นักเรียนทำข้อสอบนี้บนมือถือในห้อง">' + IC.phone + 'สอบออนไลน์</button></div>';
   const sc = d.students.filter(s => s.response).map(s => s.response.score);
   const mx = Math.max.apply(null, sc), mn = Math.min.apply(null, sc);
   h += '<div class="stats"><div class="stat"><small>ตรวจแล้ว</small><b>' + room.responded + '/' + room.studentCount + '</b></div><div class="stat"><small>คะแนนเต็ม</small><b>' + fmtN(room.maxScore) + '</b></div>' +
@@ -1108,6 +1121,65 @@ function renderAnalysisBody() {
   box.innerHTML = h;
 }
 
+/* ════════ สอบออนไลน์: เปิดรอบสอบ ════════ */
+const ON = { sec: '', dur: 45, st: { allowBack: true, shuffle: true, showScore: true, watermark: false, exitLimit: 2 }, sessions: null, busy: false, err: '' };
+async function openOnline() {
+  if (!E || !RES.data) return;
+  if (dirty) { const ok = await flush(); if (!ok) { toast('บันทึกข้อสอบก่อนไม่สำเร็จ', { err: true }); return; } }
+  ON.sec = RES.data.courseSectionId; ON.sessions = null; ON.busy = false; ON.err = '';
+  renderOnline(); $('ov-online').classList.add('open');
+  const r = await api('getExamSessions', { examId: E.examId });
+  if (!$('ov-online').classList.contains('open')) return;
+  if (!r.ok) { ON.err = /Unknown action/i.test(r.error || '') ? 'ฝั่ง Apps Script ยังไม่ได้ติดตั้งส่วนสอบออนไลน์ (ExamOnline.gs) — ทำตามขั้นตอนในหัวไฟล์ แล้ว Deploy เวอร์ชันใหม่' : (r.error || 'โหลดรอบสอบไม่ได้'); ON.sessions = []; }
+  else ON.sessions = r.sessions;
+  renderOnline();
+}
+function closeOnline() { $('ov-online').classList.remove('open'); }
+function onlineOpenSession() { return ON.sessions && ON.sessions.find(s => s.courseSectionId === ON.sec && s.status !== 'closed'); }
+function renderOnline() {
+  const room = RES.data.rooms.find(r => r.courseSectionId === ON.sec) || {};
+  const open = onlineOpenSession(), past = (ON.sessions || []).filter(s => s.courseSectionId === ON.sec && s.status === 'closed');
+  let h = '<div class="sheet-hd"><h2 id="on-h">สอบออนไลน์ · ' + esc(room.sectionName || '') + '</h2><button class="ibtn sm" onclick="closeOnline()" aria-label="ปิด">' + IC.x + '</button></div><div class="sheet-bd">';
+  if (ON.sessions === null) h += '<div class="sk" style="height:44px"></div><div class="sk" style="height:44px"></div>';
+  else if (open) {
+    h += '<div class="onl-open"><b>มีรอบสอบที่เปิดอยู่แล้ว</b><span>รหัสห้อง ' + esc(open.joinCode) + ' · ' + (open.status === 'running' ? 'กำลังสอบ' : 'รอนักเรียนเข้าห้อง') + '</span></div>' +
+      '<a class="btn primary" href="exam-live.html?s=' + enc(open.sessionId) + '">เปิดหน้าควบคุมห้องสอบ</a>';
+  } else {
+    h += '<div class="hint">นักเรียนสแกน QR หรือพิมพ์รหัส แล้วกรอกเลขประจำตัวเพื่อเข้าห้อง ครูกดเริ่มพร้อมกันทั้งห้อง ระบบตรวจคะแนนทันทีเมื่อส่ง</div>' +
+      '<div class="lbl">เวลาสอบ (นาที)<div class="row" style="gap:8px"><div class="seg" role="group">' + [30, 45, 60, 90].map(m => '<button type="button" data-on-dur="' + m + '" aria-pressed="' + (ON.dur === m) + '">' + m + '</button>').join('') + '</div>' +
+      '<input class="inp num-in" type="number" inputmode="numeric" min="5" max="300" id="on-dur" value="' + ON.dur + '" aria-label="เวลาสอบเป็นนาที" style="width:84px"></div></div>' +
+      '<div class="onl">' +
+      '<label class="sw"><input type="checkbox" data-on="shuffle"' + (ON.st.shuffle ? ' checked' : '') + '><span>สลับลำดับข้อต่อคน<small>แต่ละคนเห็นลำดับข้อไม่เหมือนกัน ลดการบอกเฉลยกัน</small></span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="allowBack"' + (ON.st.allowBack ? ' checked' : '') + '><span>ย้อนกลับไปแก้ข้อก่อนหน้าได้<small>ปิด = ทำไปข้างหน้าอย่างเดียว</small></span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="showScore"' + (ON.st.showScore ? ' checked' : '') + '><span>แสดงคะแนนให้นักเรียนหลังส่ง</span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="watermark"' + (ON.st.watermark ? ' checked' : '') + '><span>ลายน้ำชื่อนักเรียนบนหน้าข้อสอบ<small>ถ้ามีการแคปหน้าจอไปแชร์ จะตามกลับมาที่คนได้</small></span></label></div>' +
+      '<div class="lbl">ออกจากหน้าสอบกี่ครั้งจึงบังคับส่ง<div class="seg" role="group">' + [[1, 'ครั้งแรก'], [2, 'ครั้งที่ 2'], [3, 'ครั้งที่ 3'], [0, 'ไม่บังคับ']].map(x => '<button type="button" data-on-exit="' + x[0] + '" aria-pressed="' + (ON.st.exitLimit === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<span class="hint" style="font-weight:400">ทุกครั้งที่ออก ระบบจะบังหน้าข้อสอบและบันทึกให้ครูเห็น “ไม่บังคับ” = แค่บันทึก</span></div>' +
+      (room.studentCount ? '' : '<div class="warn-t">ห้องนี้ยังไม่มีนักเรียน</div>') +
+      (past.length ? '<div class="hint">เคยสอบออนไลน์ไปแล้ว ' + past.length + ' รอบ ผลล่าสุดของแต่ละคนจะทับคะแนนเดิม</div>' : '');
+  }
+  if (ON.err) h += '<div class="err-t">' + esc(ON.err) + '</div>';
+  h += '</div>';
+  if (ON.sessions !== null && !open) h += '<div class="sheet-ft"><button class="btn" onclick="closeOnline()">ยกเลิก</button><button class="btn primary" id="on-ok" onclick="submitOnline()"' + (ON.busy ? ' disabled' : '') + '>' + (ON.busy ? 'กำลังเปิด…' : 'เปิดห้องสอบ') + '</button></div>';
+  $('on-sheet').innerHTML = h;
+}
+async function submitOnline() {
+  if (ON.busy) return;
+  const d = Math.round(Number($('on-dur').value));
+  if (!(d >= 5 && d <= 300)) { ON.err = 'เวลาสอบต้องอยู่ระหว่าง 5–300 นาที'; ON.dur = d || 45; renderOnline(); return; }
+  ON.dur = d; ON.busy = true; ON.err = ''; renderOnline();
+  const r = await api('openExamSession', { examId: E.examId, courseSectionId: ON.sec, durationMin: d, settings: ON.st });
+  ON.busy = false;
+  if (!r.ok) { ON.err = r.error || 'เปิดห้องสอบไม่สำเร็จ'; renderOnline(); return; }
+  location.href = 'exam-live.html?s=' + enc(r.session.sessionId);
+}
+document.addEventListener('click', e => {
+  const sh = e.target.closest('#on-sheet'); if (!sh) return;
+  const d = e.target.closest('[data-on-dur]'); if (d) { ON.dur = Number(d.dataset.onDur); renderOnline(); return; }
+  const x = e.target.closest('[data-on-exit]'); if (x) { ON.st.exitLimit = Number(x.dataset.onExit); renderOnline(); }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.on) ON.st[t.dataset.on] = t.checked; });
+
 /* ════════ มอบหมายให้ห้อง ════════ */
 const AS = { id: '', rooms: new Set(), cat: '', due: '', busy: false };
 function openAssignFor(id) { AS.id = id; startAssign(); }
@@ -1222,7 +1294,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && E && !$('editor-view').classList.contains('hide')) { e.preventDefault(); manualSave(); return; }
   if (e.key !== 'Escape') return;
   if ($('due-cal').style.display === 'block') return closeCal();
-  ['ov-confirm', 'ov-assign', 'ov-create', 'ov-ans'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
+  ['ov-confirm', 'ov-assign', 'ov-create', 'ov-ans', 'ov-online'].some(id => { const o = $(id); if (o.classList.contains('open')) { o.classList.remove('open'); return true; } });
 });
 </script>
 </body>

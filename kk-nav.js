@@ -88,7 +88,7 @@
 
   var html = '';
   html += '<nav class="kk-topnav" aria-label="เมนูหลัก">' +
-    '<a href="dashboard.html" class="kk-brand"><img src="assets/logo-icon.png?v=3" alt="" width="32" height="26">คุณคาบ</a>' +
+    '<a href="dashboard.html" class="kk-brand"><img src="assets/logo-icon.png?v=4" alt="" width="32" height="26">คุณคาบ</a>' +
     '<div class="kk-links">' + TOP.map(function (x) {
       return '<a href="' + x.href + '" class="kk-link' + (x.k === active ? ' active' : '') + '"' +
         (x.k === active ? ' aria-current="page"' : '') + '>' + svg(x.k) + x.t + '</a>';

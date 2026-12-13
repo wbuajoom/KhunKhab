@@ -26,7 +26,7 @@
 //  Phase 2 (เส้นทางการเรียน)
 //  - OnlineUnits     : หน่วยเรียนของห้อง (ลำดับ, วันเปิด, กำหนดเรียนให้จบ, เผยแพร่/ฉบับร่าง)
 //  - OnlineItems     : รายการในหน่วย (video | reading | link | live | note) ; ลิงก์ของหน่วยที่ยังไม่เปิดไม่ถูกส่งไปเครื่องนักเรียน
-//  - OnlineProgress  : นักเรียนติ๊กว่าเรียนรายการนั้นแล้ว (studentId + itemId)
+//  - OnlineProgress  : ความคืบหน้ารายการ (studentId + itemId) — done = เรียนแล้ว (ติ๊กเอง หรือเปิดเอกสาร/ลิงก์/ข้อความ), openedAt = เวลาที่เปิดดูครั้งแรก (ระบบบันทึกเอง)
 //  Phase 3 (ส่งงาน)
 //  - OnlineSubmissions      : การส่งงานของนักเรียน 1 แถวต่อ (ใบงาน, นักเรียน) สถานะ submitted | returned | graded
 //  - OnlineSubmissionPhotos : รูปงาน (ไฟล์เก็บใน Google Drive โฟลเดอร์ส่วนตัว KhunKhab-OnlineWork) ; ต้องรัน lrnSetupStorage หนึ่งครั้งเพื่ออนุมัติสิทธิ์ Drive
@@ -42,7 +42,7 @@ const LRN_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LRN_ACTIONS = ['getOnlineSection', 'saveOnlineSection', 'decideLearnerRequest', 'removeOnlineLearner',
                      'getOnlineContent', 'saveOnlineUnit', 'deleteOnlineUnit', 'saveOnlineItem', 'deleteOnlineItem', 'reorderOnline', 'getOnlineProgress',
                      'getOnlineWork', 'getOnlineSubmissions', 'getOnlineSubmission', 'getOnlinePhoto', 'gradeOnlineSubmission', 'returnOnlineSubmission'];
-const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout', 'learnerPath', 'learnerMarkItem',
+const LRN_PUBLIC_ACTIONS = ['learnerLogin', 'learnerJoinInfo', 'learnerRequestJoin', 'learnerMe', 'learnerCourse', 'learnerLogout', 'learnerPath', 'learnerMarkItem', 'learnerOpenItems',
                              'learnerWorkList', 'learnerWork', 'learnerUploadPhoto', 'learnerRemovePhoto', 'learnerPhoto', 'learnerSubmitWork'];
 
 const LRN_HEADERS = {
@@ -52,7 +52,7 @@ const LRN_HEADERS = {
   LearnerSessions: ['tokenHash', 'email', 'createdAt', 'expiresAt', 'lastUsedAt', 'revoked', 'device', 'name'],
   OnlineUnits: ['unitId', 'courseSectionId', 'order', 'title', 'description', 'openDate', 'dueDate', 'published', 'createdAt', 'updatedAt'],
   OnlineItems: ['itemId', 'unitId', 'courseSectionId', 'order', 'kind', 'title', 'url', 'note', 'startDate', 'startTime', 'required', 'createdAt', 'updatedAt', 'refId'],
-  OnlineProgress: ['studentId', 'itemId', 'courseSectionId', 'done', 'doneAt', 'updatedAt'],
+  OnlineProgress: ['studentId', 'itemId', 'courseSectionId', 'done', 'doneAt', 'updatedAt', 'openedAt'],
   OnlineSubmissions: ['submissionId', 'assignmentId', 'courseSectionId', 'studentId', 'status', 'submittedAt', 'updatedAt', 'isLate', 'studentNote', 'teacherNote', 'gradedAt'],
   OnlineSubmissionPhotos: ['photoId', 'submissionId', 'studentId', 'assignmentId', 'fileId', 'order', 'bytes', 'createdAt']
 };
@@ -110,6 +110,7 @@ function learnerPublicApi(action, body) {
   if (action === 'learnerLogout')      return lrn_logout_(body);
   if (action === 'learnerPath')        return lrn_path_(body);
   if (action === 'learnerMarkItem')    return lrn_markItem_(body);
+  if (action === 'learnerOpenItems')   return lrn_openItems_(body);
   if (action === 'learnerWorkList')    return lrn_workList_(body);
   if (action === 'learnerWork')        return lrn_work_(body);
   if (action === 'learnerUploadPhoto') return lrn_uploadPhoto_(body);
@@ -657,6 +658,12 @@ function lrn_doneSet_(ss, studentId) {
   lrn_rows_(ss, 'OnlineProgress').forEach(r => { if (r.studentId === studentId && lrn_isTrue_(r.done)) set[r.itemId] = r.doneAt || true; });
   return set;
 }
+// รายการที่ผู้เรียนเปิดดูแล้ว (ระบบบันทึกเอง) — รวมรายการที่ติ๊กเสร็จแล้วด้วย
+function lrn_openedSet_(ss, studentId) {
+  const set = {};
+  lrn_rows_(ss, 'OnlineProgress').forEach(r => { if (r.studentId === studentId && (r.openedAt || lrn_isTrue_(r.done))) set[r.itemId] = true; });
+  return set;
+}
 // คำนวณเส้นทางของผู้เรียนหนึ่งคนในห้องหนึ่ง
 // หน่วยจะ "ล็อก" เมื่อ ยังไม่ถึงวันเปิด (date) หรือ (โหมดเรียนตามลำดับ) หน่วยก่อนหน้ายังเรียนไม่ครบ (prev)
 // ลิงก์/เนื้อหาของหน่วยที่ล็อกไม่ถูกส่งออกไป
@@ -679,7 +686,7 @@ function lrn_pathCompute_(all, courseSectionId, doneSet, sequential) {
     if (!locked) {
       unit.items = its.map(i => ({ itemId: i.itemId, kind: i.kind, title: i.title, url: i.url || '', note: i.note || '',
         startDate: i.startDate || '', startTime: i.startTime || '', required: !lrn_isFalse_(i.required), done: !!doneSet[i.itemId],
-        refId: i.refId || '', work: i.kind === 'worksheet' ? ((all.work && all.work[i.refId]) || null) : null }));
+        opened: !!doneSet[i.itemId] || !!(all.opened && all.opened[i.itemId]), refId: i.refId || '', work: i.kind === 'worksheet' ? ((all.work && all.work[i.refId]) || null) : null }));
     }
     if (its.length > 0) {
       out.unitsTotal++; if (complete) out.unitsDone++;
@@ -714,7 +721,7 @@ function lrn_path_(body) {
 }
 function lrn_pathResponse_(ss, courseSectionId, m) {
   const all = lrn_pathLoad_(ss), st = lrn_studentState_(ss, m.acc.studentId);
-  all.work = st.work;
+  all.work = st.work; all.opened = st.opened;
   const pc = lrn_pathCompute_(all, courseSectionId, st.doneSet, lrn_isTrue_(m.os.sequential));
   const t = lrn_sectionTitle_(ss, courseSectionId);
   pc.ok = true; pc.courseSectionId = courseSectionId; pc.subjectName = t.subjectName; pc.sectionName = t.sectionName; pc.gradeLevel = t.gradeLevel;
@@ -734,7 +741,7 @@ function lrn_markItem_(body) {
     const item = lrn_rows_(ss, 'OnlineItems').filter(i => i.itemId === itemId && i.courseSectionId === courseSectionId)[0];
     if (!item) throw new Error('ไม่พบรายการนี้');
     const st = lrn_studentState_(ss, m.acc.studentId);
-    all.work = st.work;
+    all.work = st.work; all.opened = st.opened;
     if (item.kind === 'worksheet') throw new Error('ใบงานนับว่าเรียนแล้วเมื่อส่งงาน กดปุ่มส่งงานได้เลย');
     const pc = lrn_pathCompute_(all, courseSectionId, st.doneSet, lrn_isTrue_(m.os.sequential));
     const unit = pc.units.filter(u => u.unitId === item.unitId)[0];
@@ -749,7 +756,50 @@ function lrn_markItem_(body) {
     if (row) {
       lrn_setCells_(sh, { row: row, headers: h }, { done: done ? 'true' : 'false', doneAt: done ? now : '', updatedAt: now });
     } else if (done) {
-      sh.appendRow([m.acc.studentId, itemId, courseSectionId, 'true', now, now]);
+      sh.appendRow([m.acc.studentId, itemId, courseSectionId, 'true', now, now, '']);
+    }
+    return lrn_pathResponse_(ss, courseSectionId, m);
+  });
+}
+
+// ระบบบันทึกเองว่านักเรียนเปิดดูรายการ (กดลิงก์ หรือเปิดหน่วยที่มีข้อความ)
+//  - เอกสารอ่าน / ลิงก์ / ข้อความ : นับว่าเรียนแล้วทันทีเมื่อเปิดครั้งแรก
+//  - วิดีโอ / เรียนสด : บันทึกแค่ "เปิดแล้ว" นักเรียนต้องติ๊กเองเมื่อเรียนจบ (ระบบไม่รู้ว่าดูจบหรือไม่)
+//  - ติ๊กออกเอง → ไม่ติ๊กกลับให้ซ้ำอัตโนมัติ (นับเฉพาะการเปิดครั้งแรก)
+const LRN_AUTODONE_KINDS = ['reading', 'link', 'note'];
+function lrn_openItems_(body) {
+  const s = lrn_requireSession_(body);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const courseSectionId = String(body.courseSectionId || '');
+  let ids = Array.isArray(body.itemIds) ? body.itemIds : [body.itemId];
+  ids = ids.map(x => String(x || '')).filter(x => x).slice(0, 30);
+  const m = lrn_memberCheck_(ss, lrn_email_(s.email), courseSectionId);
+  return lrn_lock_(() => {
+    const all = lrn_pathLoad_(ss);
+    const st = lrn_studentState_(ss, m.acc.studentId);
+    all.work = st.work; all.opened = st.opened;
+    const pc = lrn_pathCompute_(all, courseSectionId, st.doneSet, lrn_isTrue_(m.os.sequential));
+    const openUnits = {}; pc.units.forEach(u => { if (!u.locked) openUnits[u.unitId] = true; });
+    const items = lrn_rows_(ss, 'OnlineItems').filter(i => i.courseSectionId === courseSectionId && ids.indexOf(i.itemId) >= 0 && i.kind !== 'worksheet' && openUnits[i.unitId]);
+    if (items.length) {
+      const sh = lrn_sheet_(ss, 'OnlineProgress');
+      const data = sh.getDataRange().getValues();
+      const h = data[0].map(String), iS = h.indexOf('studentId'), iI = h.indexOf('itemId'), iD = h.indexOf('done'), iO = h.indexOf('openedAt');
+      const rowOf = {};
+      for (let i = 1; i < data.length; i++) if (String(data[i][iS]) === m.acc.studentId) rowOf[String(data[i][iI])] = i;
+      const now = lrn_iso_();
+      items.forEach(it => {
+        const auto = LRN_AUTODONE_KINDS.indexOf(it.kind) >= 0;
+        const ri = rowOf[it.itemId];
+        if (ri === undefined) {
+          sh.appendRow([m.acc.studentId, it.itemId, courseSectionId, auto ? 'true' : 'false', auto ? now : '', now, now]);
+        } else if (!data[ri][iO]) {
+          const found = { row: ri + 1, headers: h };
+          const patch = { openedAt: now, updatedAt: now };
+          if (auto && !lrn_isTrue_(data[ri][iD]) && String(data[ri][iD]) === '') { patch.done = 'true'; patch.doneAt = now; }
+          lrn_setCells_(sh, found, patch);
+        }
+      });
     }
     return lrn_pathResponse_(ss, courseSectionId, m);
   });
@@ -937,11 +987,13 @@ function lrn_getProgress_(body, user) {
   const accByStu = {};
   lrn_rows_(ss, 'LearnerAccounts').forEach(a => { if (!lrn_isFalse_(a.active)) accByStu[a.studentId] = a; });
   const learners = sheetToObjects(lrn_csSheet_(ss)).filter(r => r.courseSectionId === courseSectionId && !lrn_isFalse_(r.active) && accByStu[r.studentId]);
-  const prog = lrn_rows_(ss, 'OnlineProgress').filter(r => r.courseSectionId === courseSectionId && lrn_isTrue_(r.done));
-  const doneBy = {}, lastBy = {};
+  const prog = lrn_rows_(ss, 'OnlineProgress').filter(r => r.courseSectionId === courseSectionId);
+  const doneBy = {}, openBy = {}, lastBy = {};
   prog.forEach(r => {
-    (doneBy[r.studentId] = doneBy[r.studentId] || {})[r.itemId] = 1;
-    if (!lastBy[r.studentId] || String(r.updatedAt) > lastBy[r.studentId]) lastBy[r.studentId] = String(r.updatedAt);
+    if (lrn_isTrue_(r.done)) (doneBy[r.studentId] = doneBy[r.studentId] || {})[r.itemId] = 1;
+    if (r.openedAt || lrn_isTrue_(r.done)) (openBy[r.studentId] = openBy[r.studentId] || {})[r.itemId] = 1;
+    const t = String(r.updatedAt || r.openedAt || '');
+    if (t && (!lastBy[r.studentId] || t > lastBy[r.studentId])) lastBy[r.studentId] = t;
   });
   // ใบงานที่แนบในหน่วย: นับว่าเรียนแล้วเมื่อส่งงานหรือมีคะแนน
   const wsItems = lrn_rows_(ss, 'OnlineItems').filter(i => i.courseSectionId === courseSectionId && i.kind === 'worksheet' && i.refId);
@@ -961,7 +1013,7 @@ function lrn_getProgress_(body, user) {
   const nowMs = lrn_now_();
   let sumPct = 0, overdueCells = 0, inactive = 0;
   const rows = learners.map(l => {
-    const stu = stuMap[l.studentId] || {}, a = accByStu[l.studentId], done = doneBy[l.studentId] || {};
+    const stu = stuMap[l.studentId] || {}, a = accByStu[l.studentId], done = doneBy[l.studentId] || {}, opened = openBy[l.studentId] || {};
     let reqAll = 0, reqDone = 0, firstOpen = true;
     const cells = us.map(u => {
       const its = all.items[u.unitId] || [];
@@ -970,11 +1022,12 @@ function lrn_getProgress_(body, user) {
       reqAll += req.length; reqDone += rd;
       const complete = rd === req.length;
       const late = !complete && !!u.dueDate && String(u.dueDate) < today;
+      const op = req.filter(i => done[i.itemId] || opened[i.itemId]).length;
       let st = 'todo';
-      if (complete) st = 'done'; else if (late) st = 'late'; else if (firstOpen) st = 'current';
+      if (complete) st = 'done'; else if (late) st = 'late'; else if (op > 0) st = 'opened'; else if (firstOpen) st = 'current';
       if (!complete) firstOpen = false;
       if (late) overdueCells++;
-      return { unitId: u.unitId, status: st, done: rd, total: req.length };
+      return { unitId: u.unitId, status: st, done: rd, opened: op, total: req.length };
     });
     const percent = reqAll ? Math.round(reqDone / reqAll * 100) : 0;
     const last = [a.lastLoginAt || '', lastBy[l.studentId] || ''].sort().pop();
@@ -1072,7 +1125,7 @@ function lrn_studentState_(ss, studentId) {
   });
   const work = {};
   Object.keys(w.map).forEach(k => { const o = w.map[k]; work[k] = { assignmentId: o.assignmentId, title: o.title, maxScore: o.maxScore, dueDate: o.dueDate, status: o.status, score: o.score, isLate: o.isLate, targets: o._targets }; });
-  return { doneSet: doneSet, work: work, workFull: w.map };
+  return { doneSet: doneSet, work: work, workFull: w.map, opened: lrn_openedSet_(ss, studentId) };
 }
 
 // จำนวนงานที่ยังต้องส่ง (todo + returned) ในห้องนี้

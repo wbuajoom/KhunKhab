@@ -235,6 +235,7 @@ function render(){
   after();
 }
 function after(){
+  if(S.view==='path')autoOpenView();
   if(S.view==='welcome')initGoogle();
   if(S.view==='id'){var f=$('#sid input');if(f&&!S._idFocused){S._idFocused=1;}}
 }
@@ -450,6 +451,32 @@ function tickItem(unitId,itemId){
     render();
   }).catch(function(e){p._busy=false;toast(e.message||'เชื่อมต่อไม่สำเร็จ',true);reloadPath()});
 }
+/* ระบบบันทึกเองว่าเปิดดูรายการไหนแล้ว (ไม่ต้องรอให้นักเรียนติ๊ก) */
+var AUTOK={reading:1,link:1,note:1};
+function sendOpen(ids){
+  var p=S.path;if(!p||!ids.length)return;
+  S._sent=S._sent||{};ids.forEach(function(id){S._sent[id]=1});
+  authApi('learnerOpenItems',{courseSectionId:p.courseSectionId||p.id,itemIds:ids}).then(function(r){
+    if(r.ok&&S.path===p&&!p._busy&&S.view==='path'){r.id=p.courseSectionId||p.id;S.path=r;render()}
+  }).catch(function(){ids.forEach(function(id){delete S._sent[id]})});
+}
+function openedLink(unitId,itemId){
+  var p=S.path;if(!p)return;
+  var u=p.units.filter(function(x){return x.unitId===unitId})[0],it=u&&u.items&&u.items.filter(function(x){return x.itemId===itemId})[0];
+  if(!it||it.opened)return;
+  it.opened=true;if(AUTOK[it.kind])it.done=true;recalcPath(p);
+  sendOpen([itemId]);
+  setTimeout(function(){if(S.view==='path')render()},80);      // รอให้แท็บใหม่เปิดก่อนค่อยวาดหน้าใหม่
+}
+function autoOpenView(){
+  var p=S.path;if(!p||!p.units||p.loading||p._busy)return;
+  S._sent=S._sent||{};var ids=[];
+  p.units.forEach(function(u){
+    if(u.locked||!u.items||!S.expand[u.unitId]||(u.complete&&!S.showDone))return;
+    u.items.forEach(function(i){if(i.kind==='worksheet'||i.kind==='live'||i.opened||S._sent[i.itemId]||safeUrl(i.url))return;ids.push(i.itemId)});
+  });
+  if(ids.length)sendOpen(ids);
+}
 function reloadPath(){
   return authApi('learnerPath',{courseSectionId:S.path.courseSectionId||S.path.id}).then(function(r){if(r.ok){S.path=r;render()}else render()}).catch(function(){render()});
 }
@@ -459,8 +486,10 @@ function itemRow(u,i){
   var sub=KIND[i.kind]||'';
   if(i.kind==='live'&&i.startDate)sub='เรียนสด · '+fmtDateW(i.startDate)+(i.startTime?' '+esc(i.startTime)+' น.':'');
   if(!i.required)sub+=' · ไม่บังคับ';
-  var nm=url?'<a class="nm" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.title)+'</a>':'<span class="nm">'+esc(i.title)+'</span>';
-  var act=i.kind==='live'&&url?'<div class="sb"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--pri);font-weight:600">เข้าห้องเรียนสด</a></div>':'';
+  var oc=' onclick="openedLink(\''+esc(u.unitId)+'\',\''+esc(i.itemId)+'\')"';
+  if(i.opened&&!i.done)sub+=' · เปิดแล้ว ติ๊กเมื่อเรียนจบ';
+  var nm=url?'<a class="nm" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"'+oc+'>'+esc(i.title)+'</a>':'<span class="nm">'+esc(i.title)+'</span>';
+  var act=i.kind==='live'&&url?'<div class="sb"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"'+oc+' style="color:var(--pri);font-weight:600">เข้าห้องเรียนสด</a></div>':'';
   return '<div class="item"><span class="ico">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div class="tx">'+nm+'<div class="sb">'+esc(sub)+'</div>'+act+(i.note?'<div class="nt">'+esc(i.note)+'</div>':'')+'</div>'+
     '<button class="tick'+(i.done?' on':'')+'" role="checkbox" aria-checked="'+(i.done?'true':'false')+'" aria-label="เรียนแล้ว: '+esc(i.title)+'" onclick="tickItem(\''+esc(u.unitId)+'\',\''+esc(i.itemId)+'\')"><i>'+(i.done?ic('<path d="M20 6 9 17l-5-5"/>',16,'#0F172A'):'')+'</i></button></div>';
 }

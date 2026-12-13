@@ -80,7 +80,7 @@ td{padding:12px 8px;border-top:1px solid #F1F5F9;vertical-align:middle}
 .stat.warn{background:#FFFBEB;border-color:#FDE68A}.stat.warn b,.stat.warn span{color:var(--warn)}
 .hm{table-layout:fixed;min-width:0}
 .hc{height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 2px}
-.hc.done{background:var(--mint);color:var(--ink)}.hc.current{background:var(--pri);color:#fff}.hc.late{background:#FEF3C7;border:1.5px solid #FCD34D;color:var(--warn)}.hc.todo{background:#F1F5F9;color:#94A3B8}
+.hc.done{background:var(--mint);color:var(--ink)}.hc.current{background:var(--pri);color:#fff}.hc.late{background:#FEF3C7;border:1.5px solid #FCD34D;color:var(--warn)}.hc.todo{background:#F1F5F9;color:#94A3B8}.hc.opened{background:#ECFDF9;border:1.5px solid var(--mint);color:var(--pri);font-size:12px;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:300;display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media(min-width:640px){.ov{align-items:center;padding:20px}}
 .dlg{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px;display:flex;flex-direction:column;gap:14px}
@@ -471,13 +471,13 @@ function progressHtml(){
   if(!PR.rows.length)return tiles+'<div class="card" style="color:var(--mut);font-size:14px">ยังไม่มีนักเรียนออนไลน์ในห้องนี้</div>';
   if(!PR.units.length)return tiles+'<div class="card" style="color:var(--mut);font-size:14px">ยังไม่มีหน่วยที่เผยแพร่และมีรายการ ไปที่แท็บ "เนื้อหา" เพื่อเพิ่ม</div>';
   var n=PR.units.length;
-  var legend='<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut2)"><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--mint);vertical-align:-1px"></i> เสร็จ</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--pri);vertical-align:-1px"></i> กำลังเรียน</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#FEF3C7;border:1.5px solid #FCD34D;vertical-align:-1px"></i> เลยกำหนด</span></span>';
+  var legend='<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut2)"><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--mint);vertical-align:-1px"></i> เสร็จ</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#ECFDF9;border:1.5px solid var(--mint);vertical-align:-1px"></i> เปิดแล้ว (ยังไม่ครบ) ตัวเลข = เสร็จ/ทั้งหมด</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--pri);vertical-align:-1px"></i> ถึงหน่วยนี้ ยังไม่เปิด</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#FEF3C7;border:1.5px solid #FCD34D;vertical-align:-1px"></i> เลยกำหนด</span></span>';
   var head='<th style="width:150px">ชื่อ</th>'+PR.units.map(function(u,i){return '<th style="text-align:center;padding:8px 2px" title="'+esc(u.title)+'">'+(i+1)+'</th>'}).join('')+'<th style="width:64px;text-align:right">รวม</th><th style="width:150px">เข้าล่าสุด</th>';
   var rows=PR.rows.map(function(r){
     var cells=r.cells.map(function(c,i){
-      var lab={done:'เสร็จ',current:'กำลังเรียน',late:'เลยกำหนด',todo:'ยังไม่เริ่ม'}[c.status];
-      var icn=c.status==='done'?ic('<path d="M20 6 9 17l-5-5"/>',16):c.status==='current'?'<span style="width:8px;height:8px;border-radius:50%;background:#fff"></span>':c.status==='late'?ic('<path d="M12 9v4M12 17h.01"/>',16):'';
-      return '<td style="padding:4px 0"><div class="hc '+c.status+'" role="img" aria-label="หน่วยที่ '+(i+1)+': '+lab+' ('+c.done+'/'+c.total+')" title="'+esc(PR.units[i].title)+' — '+lab+' ('+c.done+'/'+c.total+')">'+icn+'</div></td>';
+      var lab={done:'เสร็จ',opened:'เปิดแล้ว',current:'ถึงหน่วยนี้ ยังไม่เปิด',late:'เลยกำหนด',todo:'ยังไม่เริ่ม'}[c.status];
+      var icn=c.status==='done'?ic('<path d="M20 6 9 17l-5-5"/>',16):c.status==='current'?'<span style="width:8px;height:8px;border-radius:50%;background:#fff"></span>':c.status==='late'?ic('<path d="M12 9v4M12 17h.01"/>',16):c.status==='opened'?c.done+'/'+c.total:'';
+      return '<td style="padding:4px 0"><div class="hc '+c.status+'" role="img" aria-label="หน่วยที่ '+(i+1)+': '+lab+' (เสร็จ '+c.done+' เปิดแล้ว '+c.opened+' จาก '+c.total+')" title="'+esc(PR.units[i].title)+' — '+lab+' (เสร็จ '+c.done+' เปิดแล้ว '+c.opened+' จาก '+c.total+')">'+icn+'</div></td>';
     }).join('');
     var last=r.lastActiveAt?fmtWhen(r.lastActiveAt):'ไม่เคยเข้า';
     return '<tr><td style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.name||r.email)+'</td>'+cells+'<td style="text-align:right;font-weight:700;color:var(--pri)">'+r.percent+'%</td><td style="font-size:13px;white-space:nowrap;'+(r.inactive?'color:#B45309;font-weight:600':'color:var(--mut)')+'">'+(r.inactive&&r.inactiveDays!=null?'ไม่เข้า '+r.inactiveDays+' วัน':last)+'</td></tr>';

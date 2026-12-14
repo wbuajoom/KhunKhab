@@ -50,23 +50,30 @@ button{font-family:inherit}
 @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:1040px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden;display:flex;flex-direction:column}
-.top{display:flex;gap:12px;align-items:center;padding:16px 16px 12px}
+.card.open .chev{transform:rotate(180deg)}
+.top{display:flex;gap:12px;align-items:center;padding:14px 14px 10px 16px;width:100%;background:none;border:none;text-align:left;cursor:pointer;min-height:64px;color:inherit}
+.top:hover .nm{color:var(--teal-700)}
 .cnt{width:48px;height:48px;border-radius:12px;background:var(--teal-50);border:1px solid var(--teal-200);color:var(--teal-700);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1;flex-shrink:0}
 .cnt small{font-size:10px;font-weight:600;margin-top:2px}
-.nm{font-size:16px;font-weight:700;line-height:1.3;word-break:break-word}
+.tt{flex:1;min-width:0}
+.nm{font-size:16px;font-weight:700;line-height:1.3;word-break:break-word;transition:color .15s}
 .cd{font-size:12.5px;color:var(--slate-500);margin-top:2px}
-.rooms{border-top:1px solid var(--slate-100)}
-.room{padding:10px 12px 10px 16px;border-top:1px solid var(--slate-100);display:flex;flex-direction:column;gap:6px}
+.chev{width:20px;height:20px;color:var(--slate-400);flex-shrink:0;transition:transform .18s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
+.rchip{min-height:44px;min-width:56px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:10px;border:1px solid var(--slate-200);background:var(--slate-50);font-size:15px;font-weight:700;color:var(--slate-700);transition:background .15s,border-color .15s,color .15s}
+.rchip:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
+.detail{border-top:1px solid var(--slate-100)}
+.detail[hidden]{display:none}
+.room{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;border-top:1px solid var(--slate-100);min-height:60px}
 .room:first-child{border-top:none}
-.room-main{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:8px}
-.room-main:hover .rn{color:var(--teal-700)}
-.rn{font-size:15px;font-weight:700;background:var(--slate-100);border:1px solid var(--slate-200);border-radius:8px;padding:3px 10px;white-space:nowrap}
-.rs{font-size:13px;color:var(--slate-500);flex:1;min-width:0}
-.arrow{width:18px;height:18px;color:var(--slate-400);flex-shrink:0}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.act{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;border-radius:8px;border:1px solid var(--slate-200);font-size:13px;font-weight:600;color:var(--slate-600);background:#fff}
+.rinfo{flex:1;min-width:0;display:block;border-radius:8px;padding:2px 0}
+.rinfo:hover .rn{color:var(--teal-700)}
+.rn{font-size:15px;font-weight:700;display:block}
+.rs{font-size:12.5px;color:var(--slate-500);display:block;margin-top:1px;line-height:1.4}
+.acts{display:flex;gap:4px;flex-shrink:0}
+.act{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--slate-200);color:var(--slate-600);background:#fff;transition:background .15s,border-color .15s,color .15s}
 .act:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
-.act svg{width:16px;height:16px}
+.act svg{width:18px;height:18px}
 
 .sk{background:linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -102,6 +109,10 @@ const DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const SEL_KEY = 'kk_courses_sem';
 
 let DATA = null, SEM = '';
+const OPEN_KEY = 'kk_courses_open';
+const OPEN = new Set(); try { JSON.parse(sessionStorage.getItem(OPEN_KEY) || '[]').forEach(k => OPEN.add(k)); } catch (e) {}
+const saveOpen = () => { try { sessionStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN])); } catch (e) {} };
+let CUR_KEYS = [];
 
 function myIdentity() {
   const email = (localStorage.getItem('kk_email') || '').toLowerCase();
@@ -173,7 +184,7 @@ function render() {
   secs.forEach(s => {
     const sub = subMap[s.subjectId] || {};
     const key = sub.subjectId || s.subjectId || s.courseSectionId;
-    if (!groups.has(key)) groups.set(key, { code: sub.subjectCode || '', name: sub.subjectName || s.sectionName, rooms: [] });
+    if (!groups.has(key)) groups.set(key, { key: String(key), code: sub.subjectCode || '', name: sub.subjectName || s.sectionName, rooms: [] });
     groups.get(key).rooms.push(s);
   });
   const list = [...groups.values()].sort((a, b) => String(a.code || a.name).localeCompare(String(b.code || b.name), 'th', { numeric: true }));
@@ -183,31 +194,62 @@ function render() {
   if (!list.length) {
     body = emptyBox('ภาคเรียนนี้ยังไม่มีรายวิชา', 'เพิ่มรายวิชาและสร้างกลุ่มเรียนของภาคเรียนนี้ที่หน้าตั้งค่า', setupBtn('ไปตั้งค่ารายวิชา'));
   } else {
-    body = '<div class="grid">' + list.map(g => `
-      <section class="card" aria-label="${esc(g.name)}">
-        <div class="top">
-          <div class="cnt" aria-hidden="true">${g.rooms.length}<small>ห้อง</small></div>
-          <div><div class="nm">${esc(g.name)}</div><div class="cd">${esc(g.code)}${g.code ? ' · ' : ''}${g.rooms.length} กลุ่มเรียน</div></div>
-        </div>
-        <div class="rooms">${g.rooms.map(r => {
+    body = '<div class="grid">' + list.map((g, gi) => {
+      const id = 'g' + gi, isOpen = OPEN.has(sem.semesterId + '|' + (g.key));
+      return `
+      <section class="card${isOpen ? ' open' : ''}" data-key="${esc(g.key)}" aria-label="${esc(g.name)}">
+        <button type="button" class="top" aria-expanded="${isOpen}" aria-controls="${id}" data-toggle>
+          <span class="cnt" aria-hidden="true">${g.rooms.length}<small>ห้อง</small></span>
+          <span class="tt"><span class="nm">${esc(g.name)}</span><span class="cd" style="display:block">${esc(g.code)}${g.code ? ' · ' : ''}${g.rooms.length} กลุ่มเรียน</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.chev}</svg>
+        </button>
+        <div class="chips">${g.rooms.map(r => `<a class="rchip" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">${esc(r.sectionName)}</a>`).join('')}</div>
+        <div class="detail" id="${id}"${isOpen ? '' : ' hidden'}>${g.rooms.map(r => {
           const sch = scheduleText(r.courseSectionId);
           return `<div class="room">
-            <a class="room-main" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">
+            <a class="rinfo" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">
               <span class="rn">${esc(r.sectionName)}</span>
               <span class="rs">${sch ? esc(sch) : 'ยังไม่ได้จัดตารางสอน'}</span>
-              <span class="arrow">${ic('go')}</span>
             </a>
             <div class="acts">
-              <a class="act" href="${esc(secHref(r.courseSectionId, 'attendance'))}">${ic('check', 16)}เช็กชื่อ</a>
-              <a class="act" href="${esc(secHref(r.courseSectionId, 'scores'))}">${ic('score', 16)}คะแนน</a>
-              <a class="act" href="online-setup.html?sectionId=${encodeURIComponent(r.courseSectionId)}">${ic('globe', 16)}ออนไลน์</a>
+              <a class="act" href="${esc(secHref(r.courseSectionId, 'attendance'))}" title="เช็กชื่อ" aria-label="เช็กชื่อ ${esc(r.sectionName)}">${ic('check', 18)}</a>
+              <a class="act" href="${esc(secHref(r.courseSectionId, 'scores'))}" title="คะแนน" aria-label="คะแนน ${esc(r.sectionName)}">${ic('score', 18)}</a>
+              <a class="act" href="online-setup.html?sectionId=${encodeURIComponent(r.courseSectionId)}" title="เรียนออนไลน์" aria-label="เรียนออนไลน์ ${esc(r.sectionName)}">${ic('globe', 18)}</a>
             </div>
           </div>`;
         }).join('')}</div>
-      </section>`).join('') + '</div>';
+      </section>`;
+    }).join('') + '</div>';
   }
-  app.innerHTML = head(sem, true, sems) + body;
+  CUR_KEYS = list.map(g => g.key);
+  app.innerHTML = head(sem, true, sems, list.length) + body;
+  app.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => toggleCard(b.closest('.card'), sem.semesterId));
+  const all = $('#toggle-all'); if (all) all.onclick = () => toggleAll(sem.semesterId);
+  syncAllBtn(sem.semesterId);
   const sel = $('#sem'); if (sel) sel.onchange = () => { SEM = sel.value; try { sessionStorage.setItem(SEL_KEY, SEM); } catch (e) {} render(); $('#sem').focus(); };
+}
+
+function applyCard(card, open) {
+  card.classList.toggle('open', open);
+  card.querySelector('[data-toggle]').setAttribute('aria-expanded', open);
+  card.querySelector('.detail').hidden = !open;
+}
+function syncAllBtn(semId) {
+  const b = $('#toggle-all'); if (!b) return;
+  const allOpen = CUR_KEYS.length > 0 && CUR_KEYS.every(k => OPEN.has(semId + '|' + k));
+  b.textContent = allOpen ? 'ยุบทั้งหมด' : 'กางทั้งหมด';
+}
+function toggleCard(card, semId) {
+  const k = semId + '|' + card.dataset.key, open = !OPEN.has(k);
+  open ? OPEN.add(k) : OPEN.delete(k);
+  saveOpen(); applyCard(card, open); syncAllBtn(semId);
+}
+function toggleAll(semId) {
+  const allOpen = CUR_KEYS.every(k => OPEN.has(semId + '|' + k));
+  CUR_KEYS.forEach(k => allOpen ? OPEN.delete(semId + '|' + k) : OPEN.add(semId + '|' + k));
+  saveOpen();
+  document.querySelectorAll('.card[data-key]').forEach(c => applyCard(c, !allOpen));
+  syncAllBtn(semId);
 }
 
 function semChip(sem) {
@@ -215,12 +257,13 @@ function semChip(sem) {
   if (sem.status === 'upcoming') return '<span class="chip next">กำลังจะมาถึง</span>';
   return '<span class="chip past">ภาคเรียนที่ผ่านมา</span>';
 }
-function head(sem, withTools, sems) {
+function head(sem, withTools, sems, nGroups) {
   const opts = withTools ? (sems || []).map(s => `<option value="${esc(s.semesterId)}"${s.semesterId === sem.semesterId ? ' selected' : ''}>${esc(semLabel(s))}</option>`).join('') : '';
   return `<div class="head">
     <div><h1>รายวิชา</h1><p>${withTools ? semChip(sem) : 'วิชาที่คุณสอนในแต่ละภาคเรียน'}</p></div>
     ${withTools ? `<div class="tools">
       <div class="sel"><label class="sr" for="sem" style="position:absolute;left:-9999px">เลือกภาคเรียน</label><select id="sem">${opts}</select>${ic('chev', 16)}</div>
+      ${nGroups ? '<button type="button" class="btn" id="toggle-all"></button>' : ''}
       <a class="btn" href="setup.html">${ic('gear')}ตั้งค่ารายวิชา</a>
     </div>` : ''}
   </div>`;

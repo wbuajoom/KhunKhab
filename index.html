@@ -10,7 +10,6 @@
 <title>คุณคาบ — เข้าสู่ระบบ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
   :root {
     --bg: #F3F4F6; --surface: #FFFFFF; --surface2: #F9FAFB;
@@ -57,6 +56,12 @@
     color: var(--primary); box-shadow: 0 2px 8px rgba(5,150,105,0.12);
   }
   .btn-google svg { flex-shrink: 0; }
+  .gbtn { display: flex; justify-content: center; min-height: 44px; margin-bottom: 12px; }
+  .gsk { width: 100%; height: 44px; border-radius: 10px;
+    background: linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size: 200% 100%;
+    animation: gshim 1.4s infinite; }
+  @keyframes gshim { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+  @media (prefers-reduced-motion: reduce) { .gsk { animation: none } }
 
   .error-msg {
     margin-top: 12px; padding: 10px 12px; border-radius: 8px;
@@ -77,15 +82,7 @@
   <div class="login-card">
     <div class="login-label">เข้าสู่ระบบ</div>
 
-    <button class="btn-google" onclick="loginGoogle()">
-      <svg width="18" height="18" viewBox="0 0 48 48">
-        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.4 30.2 0 24 0 14.7 0 6.7 5.5 2.7 13.6l7.8 6C12.5 13 17.8 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8C43.6 37.5 46.5 31.5 46.5 24.5z"/>
-        <path fill="#FBBC04" d="M10.5 28.4A14.6 14.6 0 0 1 9.5 24c0-1.5.3-3 .7-4.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.4z"/>
-        <path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.3-7.7 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.4 14.7 48 24 48z"/>
-      </svg>
-      เข้าสู่ระบบด้วย Google
-    </button>
+    <div id="gbtn" class="gbtn" aria-live="polite"><div class="gsk"></div></div>
 
     <div class="error-msg" id="error-msg"></div>
   </div>
@@ -95,7 +92,6 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-lucide.createIcons();
 const CLIENT_ID = '275550795528-l1ea3np27p8qfm0ls7mdc1tba2mct0dt.apps.googleusercontent.com';
 const API_URL   = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 
@@ -118,18 +114,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (_expired) showError('หมดอายุการเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง');
 });
 
-function loginGoogle() {
-  if (!window.google) {
-    showError('Google Sign-In ยังโหลดไม่เสร็จ กรุณารอสักครู่แล้วลองใหม่');
-    return;
+// ใช้ปุ่มมาตรฐานของ Google (renderButton) แทน One Tap (prompt)
+// เพราะ prompt() บน iPhone/Safari มักไม่แสดงอะไรเลย (เคยกดปิดไว้ / บล็อกคุกกี้ข้ามเว็บ / ITP)
+let _gTries = 0;
+function initGoogle() {
+  const host = document.getElementById('gbtn');
+  if (!host) return;
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    if (++_gTries > 40) {     // ~12 วินาที
+      host.innerHTML = '<button class="btn-google" onclick="location.reload()">โหลดปุ่ม Google ไม่สำเร็จ แตะเพื่อลองใหม่</button>';
+      return;
+    }
+    setTimeout(initGoogle, 300); return;
   }
-  google.accounts.id.initialize({
-    client_id: CLIENT_ID,
-    callback: handleCredential,
-    ux_mode: 'popup'
-  });
-  google.accounts.id.prompt();
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: handleCredential, ux_mode: 'popup', auto_select: false });
+  host.innerHTML = '';
+  google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: Math.min(320, host.clientWidth || 320), locale: 'th' });
 }
+document.addEventListener('DOMContentLoaded', initGoogle);
 
 // ถ้า kk-auth.js โหลดไม่สำเร็จ (เครือข่ายสะดุด / แคชเก่า) ให้ลองโหลดซ้ำอีกครั้งก่อนใช้งาน
 function ensureKkAuth() {

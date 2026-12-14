@@ -449,7 +449,7 @@ function renderList() {
   renderChips();
   const list = BOOT.worksheets.filter(w => !FILTER || w.subjectId === FILTER);
   if (!BOOT.subjects.length) {
-    $('list').innerHTML = '<div class="empty card"><b>ยังไม่มีวิชาที่สอนในภาคเรียนนี้</b><p>เพิ่มวิชาและห้องเรียนที่หน้ารายวิชาก่อน แล้วจึงสร้างใบงานได้</p><a class="btn primary" href="setup.html">ไปหน้ารายวิชา</a></div>';
+    $('list').innerHTML = '<div class="empty card"><b>ยังไม่มีวิชาที่สอนในภาคเรียนนี้</b><p>เพิ่มวิชาและห้องเรียนที่หน้าตั้งค่าก่อน แล้วจึงสร้างใบงานได้</p><a class="btn primary" href="setup.html">ไปหน้ารายวิชา</a></div>';
     $('btn-new').disabled = true; return;
   }
   $('btn-new').disabled = false;

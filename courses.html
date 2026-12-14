@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — รายวิชา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="kk-auth.js?v=2"></script>
+<style>
+:root{
+  --teal-50:#f0fdfa;--teal-100:#ccfbf1;--teal-200:#99f6e4;--teal-600:#0d9488;--teal-700:#0f766e;--teal-800:#115e59;
+  --amber-50:#fffbeb;--amber-200:#fde68a;--amber-700:#b45309;
+  --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;--slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;--slate-800:#1e293b;
+  --red-600:#dc2626;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Thai',system-ui,sans-serif;background:var(--slate-50);color:var(--slate-800);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.page{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+@media(min-width:768px){.page{padding:22px 24px 60px}}
+@media(max-width:767px){.page{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px) + 28px)}}
+:focus-visible{outline:2px solid var(--teal-600);outline-offset:2px;border-radius:6px}
+
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.head p{font-size:13px;color:var(--slate-500);margin-top:2px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;min-height:44px;border:1px solid var(--slate-300);border-radius:10px;background:#fff;padding:0 38px 0 14px;font-family:inherit;font-size:14px;font-weight:600;color:var(--slate-700);max-width:78vw}
+.sel svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;pointer-events:none;color:var(--slate-500)}
+.btn{min-height:44px;display:inline-flex;align-items:center;gap:8px;border-radius:10px;border:1px solid var(--slate-300);background:#fff;color:var(--slate-700);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--slate-100)}
+.btn.pri{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.btn.pri:hover{background:var(--teal-800)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.now{background:var(--teal-100);color:var(--teal-800)}
+.chip.past{background:var(--slate-200);color:var(--slate-600)}
+.chip.next{background:var(--amber-50);color:var(--amber-700);border:1px solid var(--amber-200)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1040px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;gap:12px;align-items:center;padding:16px 16px 12px}
+.cnt{width:48px;height:48px;border-radius:12px;background:var(--teal-50);border:1px solid var(--teal-200);color:var(--teal-700);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1;flex-shrink:0}
+.cnt small{font-size:10px;font-weight:600;margin-top:2px}
+.nm{font-size:16px;font-weight:700;line-height:1.3;word-break:break-word}
+.cd{font-size:12.5px;color:var(--slate-500);margin-top:2px}
+.rooms{border-top:1px solid var(--slate-100)}
+.room{padding:10px 12px 10px 16px;border-top:1px solid var(--slate-100);display:flex;flex-direction:column;gap:6px}
+.room:first-child{border-top:none}
+.room-main{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:8px}
+.room-main:hover .rn{color:var(--teal-700)}
+.rn{font-size:15px;font-weight:700;background:var(--slate-100);border:1px solid var(--slate-200);border-radius:8px;padding:3px 10px;white-space:nowrap}
+.rs{font-size:13px;color:var(--slate-500);flex:1;min-width:0}
+.arrow{width:18px;height:18px;color:var(--slate-400);flex-shrink:0}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.act{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;border-radius:8px;border:1px solid var(--slate-200);font-size:13px;font-weight:600;color:var(--slate-600);background:#fff}
+.act:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
+.act svg{width:16px;height:16px}
+
+.sk{background:linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty{background:#fff;border:1px dashed var(--slate-300);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--slate-600);display:flex;flex-direction:column;align-items:center;gap:14px}
+.empty b{font-size:16px;color:var(--slate-800)}
+.empty p{font-size:14px;line-height:1.6;max-width:420px}
+.err{color:var(--red-600)}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<script src="kk-nav.js"></script>
+<main class="page" id="app" aria-live="polite">
+  <div class="head"><div><div class="sk" style="height:28px;width:150px"></div><div class="sk" style="height:14px;width:210px;margin-top:8px"></div></div></div>
+  <div class="grid"><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div></div>
+</main>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const kkTok = () => localStorage.getItem('kk_token') || '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC = {
+  chev:  '<path d="m6 9 6 6 6-6"/>',
+  go:    '<path d="m9 18 6-6-6-6"/>',
+  gear:  '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  check: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  score: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>'
+};
+const ic = (k, n) => `<svg viewBox="0 0 24 24" width="${n||18}" height="${n||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const SEL_KEY = 'kk_courses_sem';
+
+let DATA = null, SEM = '';
+
+function myIdentity() {
+  const email = (localStorage.getItem('kk_email') || '').toLowerCase();
+  const me = (DATA.members || []).find(m => String(m.email || '').toLowerCase() === email);
+  return { email, me };
+}
+// owner เห็นทุกกลุ่ม · ครูทั่วไปเห็นเฉพาะกลุ่มที่ตัวเองสอน · ไม่พบสมาชิก (ระบบเก่า) เห็นทั้งหมดเหมือนที่ setup.html
+function mySectionIds() {
+  const { email, me } = myIdentity();
+  if (!me || me.role === 'owner') return null;
+  const set = new Set();
+  (DATA.teachers || []).forEach(t => { if (t.memberId === me.memberId || String(t.memberId).toLowerCase() === email) set.add(t.courseSectionId); });
+  return set;
+}
+const yearName = id => { const y = (DATA.years || []).find(y => y.academicYearId === id); return y ? (y.yearName || y.name || y.year || '') : ''; };
+const semLabel = s => `ภาคเรียนที่ ${s.semesterNumber || s.semester || '–'}${yearName(s.academicYearId) ? ' / ' + yearName(s.academicYearId) : ''}`;
+const semOrder = (a, b) => {
+  const ya = String(yearName(a.academicYearId)), yb = String(yearName(b.academicYearId));
+  return yb.localeCompare(ya, 'en', { numeric: true }) || String(b.semesterNumber || b.semester).localeCompare(String(a.semesterNumber || a.semester), 'en', { numeric: true });
+};
+
+function scheduleText(sectionId) {
+  const slotMap = {}; (DATA.timeSlots || DATA.slots || []).forEach(s => slotMap[s.timeSlotId || s.slotId] = s);
+  const by = {};
+  (DATA.entries || []).forEach(e => {
+    if (e.courseSectionId !== sectionId || String(e.active) === 'false') return;
+    const d = Number(e.dayOfWeek);
+    const sl = slotMap[e.timeSlotId || e.startSlotId] || {};
+    (by[d] = by[d] || []).push({ order: Number(sl.order) || 0, name: String(sl.name || '').replace(/^คาบ(ที่)?\s*/, '') });
+  });
+  const parts = Object.keys(by).map(Number).sort((a, b) => (a || 7) - (b || 7)).map(d => {
+    const names = by[d].sort((a, b) => a.order - b.order).map(x => x.name).filter(Boolean);
+    return DAYS[d] + (names.length ? ' คาบ ' + names.join(',') : '');
+  });
+  return parts.join(' · ');
+}
+
+function secHref(id, tab) {
+  return 'section.html?sectionId=' + encodeURIComponent(id) + (tab ? '&tab=' + tab : '') + '&from=courses.html';
+}
+
+function pickDefaultSemester() {
+  const sems = (DATA.semesters || []).slice().sort(semOrder);
+  let saved = ''; try { saved = sessionStorage.getItem(SEL_KEY) || ''; } catch (e) {}
+  if (saved && sems.some(s => s.semesterId === saved)) return saved;
+  const active = sems.filter(s => s.status === 'active');
+  const yrActive = new Set((DATA.years || []).filter(y => y.status === 'active').map(y => y.academicYearId));
+  return (active.find(s => yrActive.has(s.academicYearId)) || active[0] || sems[0] || {}).semesterId || '';
+}
+
+function emptyBox(title, text, btn) {
+  return `<div class="empty"><b>${esc(title)}</b><p>${esc(text)}</p>${btn || ''}</div>`;
+}
+const setupBtn = label => `<a class="btn pri" href="setup.html">${ic('gear')}${esc(label)}</a>`;
+
+function render() {
+  const app = $('#app');
+  const sems = (DATA.semesters || []).slice().sort(semOrder);
+  if (!sems.length) {
+    app.innerHTML = head('', false) + emptyBox('ยังไม่ได้ตั้งค่าปีการศึกษาและภาคเรียน', 'ตั้งปีการศึกษา ภาคเรียน และเพิ่มรายวิชาที่ตั้งค่า แล้วกลับมาที่หน้านี้เพื่อเข้าห้องเรียนแต่ละห้อง', setupBtn('เริ่มตั้งค่า'));
+    return;
+  }
+  const sem = sems.find(s => s.semesterId === SEM) || sems[0];
+  const mine = mySectionIds();
+  const subMap = {}; (DATA.subjects || []).forEach(s => subMap[s.subjectId] = s);
+  const secs = (DATA.sections || []).filter(s => s.semesterId === sem.semesterId && s.status === 'active' && (!mine || mine.has(s.courseSectionId)));
+
+  const groups = new Map();
+  secs.forEach(s => {
+    const sub = subMap[s.subjectId] || {};
+    const key = sub.subjectId || s.subjectId || s.courseSectionId;
+    if (!groups.has(key)) groups.set(key, { code: sub.subjectCode || '', name: sub.subjectName || s.sectionName, rooms: [] });
+    groups.get(key).rooms.push(s);
+  });
+  const list = [...groups.values()].sort((a, b) => String(a.code || a.name).localeCompare(String(b.code || b.name), 'th', { numeric: true }));
+  list.forEach(g => g.rooms.sort((a, b) => String(a.sectionName).localeCompare(String(b.sectionName), 'th', { numeric: true })));
+
+  let body;
+  if (!list.length) {
+    body = emptyBox('ภาคเรียนนี้ยังไม่มีรายวิชา', 'เพิ่มรายวิชาและสร้างกลุ่มเรียนของภาคเรียนนี้ที่หน้าตั้งค่า', setupBtn('ไปตั้งค่ารายวิชา'));
+  } else {
+    body = '<div class="grid">' + list.map(g => `
+      <section class="card" aria-label="${esc(g.name)}">
+        <div class="top">
+          <div class="cnt" aria-hidden="true">${g.rooms.length}<small>ห้อง</small></div>
+          <div><div class="nm">${esc(g.name)}</div><div class="cd">${esc(g.code)}${g.code ? ' · ' : ''}${g.rooms.length} กลุ่มเรียน</div></div>
+        </div>
+        <div class="rooms">${g.rooms.map(r => {
+          const sch = scheduleText(r.courseSectionId);
+          return `<div class="room">
+            <a class="room-main" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">
+              <span class="rn">${esc(r.sectionName)}</span>
+              <span class="rs">${sch ? esc(sch) : 'ยังไม่ได้จัดตารางสอน'}</span>
+              <span class="arrow">${ic('go')}</span>
+            </a>
+            <div class="acts">
+              <a class="act" href="${esc(secHref(r.courseSectionId, 'attendance'))}">${ic('check', 16)}เช็กชื่อ</a>
+              <a class="act" href="${esc(secHref(r.courseSectionId, 'scores'))}">${ic('score', 16)}คะแนน</a>
+              <a class="act" href="online-setup.html?sectionId=${encodeURIComponent(r.courseSectionId)}">${ic('globe', 16)}ออนไลน์</a>
+            </div>
+          </div>`;
+        }).join('')}</div>
+      </section>`).join('') + '</div>';
+  }
+  app.innerHTML = head(sem, true, sems) + body;
+  const sel = $('#sem'); if (sel) sel.onchange = () => { SEM = sel.value; try { sessionStorage.setItem(SEL_KEY, SEM); } catch (e) {} render(); $('#sem').focus(); };
+}
+
+function semChip(sem) {
+  if (sem.status === 'active') return '<span class="chip now">ภาคเรียนปัจจุบัน</span>';
+  if (sem.status === 'upcoming') return '<span class="chip next">กำลังจะมาถึง</span>';
+  return '<span class="chip past">ภาคเรียนที่ผ่านมา</span>';
+}
+function head(sem, withTools, sems) {
+  const opts = withTools ? (sems || []).map(s => `<option value="${esc(s.semesterId)}"${s.semesterId === sem.semesterId ? ' selected' : ''}>${esc(semLabel(s))}</option>`).join('') : '';
+  return `<div class="head">
+    <div><h1>รายวิชา</h1><p>${withTools ? semChip(sem) : 'วิชาที่คุณสอนในแต่ละภาคเรียน'}</p></div>
+    ${withTools ? `<div class="tools">
+      <div class="sel"><label class="sr" for="sem" style="position:absolute;left:-9999px">เลือกภาคเรียน</label><select id="sem">${opts}</select>${ic('chev', 16)}</div>
+      <a class="btn" href="setup.html">${ic('gear')}ตั้งค่ารายวิชา</a>
+    </div>` : ''}
+  </div>`;
+}
+
+function showError(msg) {
+  $('#app').innerHTML = head('', false) + `<div class="empty"><b class="err">โหลดข้อมูลไม่สำเร็จ</b><p>${esc(msg)}</p><button class="btn pri" onclick="load()">ลองใหม่</button></div>`;
+}
+
+async function load() {
+  $('#app').innerHTML = '<div class="head"><div><div class="sk" style="height:28px;width:150px"></div><div class="sk" style="height:14px;width:210px;margin-top:8px"></div></div></div><div class="grid"><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div></div>';
+  try {
+    const r = await (await fetch(API_URL + '?' + new URLSearchParams({ action: 'getSetupData', token: kkTok() }))).json();
+    if (!r.ok) { if (r.error === 'Unauthorized') return; return showError(r.error || 'ไม่สามารถอ่านข้อมูลได้'); }
+    DATA = r; SEM = pickDefaultSemester(); render();
+  } catch (e) { showError('เชื่อมต่อไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
+}
+if (!kkTok()) location.href = 'index.html'; else load();
+</script>
+</body>
+</html>

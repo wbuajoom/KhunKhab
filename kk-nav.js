@@ -25,7 +25,7 @@
 
   var TOP = [
     { k: 'today',    href: 'dashboard.html', t: 'วันนี้' },
-    { k: 'courses',  href: 'setup.html',     t: 'รายวิชา' },
+    { k: 'courses',  href: 'courses.html',   t: 'รายวิชา' },
     { k: 'students', href: 'students.html',  t: 'นักเรียน' },
     { k: 'scores',   href: 'scorebook.html', t: 'งาน &amp; คะแนน' },
     { k: 'worksheets', href: 'worksheets.html', t: 'ใบงาน' },
@@ -44,12 +44,12 @@
   var FILE_ACTIVE = {
     'dashboard.html': 'today', 'section.html': 'today',
     'attendance.html': 'today', 'attendance-history.html': 'today',
-    'setup.html': 'courses', 'students.html': 'students',
+    'courses.html': 'courses', 'setup.html': 'settings', 'students.html': 'students',
     'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'worksheet-check.html': 'worksheets', 'exams.html': 'exams', 'grades.html': 'grades'
   };
   var active = (self && self.getAttribute('data-active')) || FILE_ACTIVE[file] || '';
   var bottomActive = file === 'attendance.html' ? 'scan'
-    : (active === 'scores' || active === 'worksheets' || active === 'exams' || active === 'grades') ? 'more' : active;
+    : (active === 'scores' || active === 'worksheets' || active === 'exams' || active === 'grades' || active === 'settings') ? 'more' : active;
 
   var css = [
     ':root{--kk-nav-h:52px;--kk-bnav-h:62px}',
@@ -94,7 +94,7 @@
         (x.k === active ? ' aria-current="page"' : '') + '>' + svg(x.k) + x.t + '</a>';
     }).join('') + '</div>' +
     '<div class="kk-right">' +
-    '<a href="setup.html" class="kk-icon" title="ตั้งค่า" aria-label="ตั้งค่า">' + svg('settings') + '</a>' +
+    '<a href="setup.html" class="kk-icon" title="ตั้งค่า" aria-label="ตั้งค่า"' + (active === 'settings' ? ' aria-current="page" style="color:#0f766e;background:#f0fdfa"' : '') + '>' + svg('settings') + '</a>' +
     '<button type="button" class="kk-icon out" data-kk="logout" title="ออกจากระบบ" aria-label="ออกจากระบบ">' + svg('logout') + '</button>' +
     '</div></nav>';
 
@@ -103,7 +103,7 @@
   }
   html += '<div class="kk-bnav"><nav aria-label="เมนูหลักบนมือถือ">' +
     b('today', 'dashboard.html', 'วันนี้') +
-    b('courses', 'setup.html', 'รายวิชา') +
+    b('courses', 'courses.html', 'รายวิชา') +
     b('scan', 'attendance.html', 'สแกน') +
     b('students', 'students.html', 'นักเรียน') +
     '<button type="button" class="kk-b' + (bottomActive === 'more' ? ' active' : '') + '" data-kk="more" aria-haspopup="true" aria-expanded="false">' + svg('more') + 'เพิ่มเติม</button>' +

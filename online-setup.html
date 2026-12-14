@@ -266,7 +266,7 @@ function removeLearner(studentId){
     toast('นำ '+(name||'นักเรียน')+' ออกจากวิชาออนไลน์แล้ว');return reload();
   }).catch(function(){toast('เชื่อมต่อไม่สำเร็จ',true)});
 }
-function goBack(){location.href=SEC?'section.html?sectionId='+encodeURIComponent(SEC):'setup.html'}
+function goBack(){location.href=SEC?'section.html?sectionId='+encodeURIComponent(SEC):'courses.html'}
 /* ═════════ แท็บ: ลงทะเบียน | เนื้อหา | ความคืบหน้า ═════════ */
 function tabsHtml(){
   var t=[['reg','ลงทะเบียน'],['content','เนื้อหา'],['work','งานที่ส่ง'],['progress','ความคืบหน้า']];
@@ -632,7 +632,7 @@ function pickSection(){
     var sems=r.semesters||[],cur=sems.filter(function(x){return String(x.status||'').toLowerCase()==='active'||String(x.isCurrent||'')==='true'});
     var list=(r.sections||[]);
     if(cur.length){var ids={};cur.forEach(function(x){ids[x.semesterId]=1});var f=list.filter(function(x){return ids[x.semesterId]});if(f.length)list=f}
-    if(!list.length){root.innerHTML=head+'<div class="card empty"><p><b>ยังไม่มีรายวิชา</b><br>สร้างรายวิชาที่หน้า "รายวิชา" ก่อน แล้วกลับมาเปิดเรียนออนไลน์</p><a class="btn" href="setup.html">ไปหน้ารายวิชา</a></div>';return}
+    if(!list.length){root.innerHTML=head+'<div class="card empty"><p><b>ยังไม่มีรายวิชา</b><br>สร้างรายวิชาที่หน้า "ตั้งค่า" ก่อน แล้วกลับมาเปิดเรียนออนไลน์</p><a class="btn" href="setup.html">ไปหน้ารายวิชา</a></div>';return}
     root.innerHTML=head+'<div style="font-size:15px;font-weight:600">เลือกวิชาที่จะเปิดเรียนออนไลน์</div>'+list.map(function(x){
       var sb=subs[x.subjectId]||{};
       return '<a class="card" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:64px" href="online-setup.html?sectionId='+encodeURIComponent(x.courseSectionId)+'"><div style="flex:1;min-width:0"><div style="font-weight:700;word-break:break-word">'+esc((sb.subjectName||'')+' '+(x.sectionName||''))+'</div><div style="font-size:13px;color:var(--mut)">'+esc(sb.subjectCode||'')+'</div></div>'+ic('<path d="m9 18 6-6-6-6"/>',20,'#64748B')+'</a>';

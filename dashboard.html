@@ -1015,7 +1015,7 @@ function renderGroups() {
   const el = document.getElementById('groups');
   if (!secs.length) {
     note.textContent = '';
-    el.innerHTML = `<div class="card" style="grid-column:1/-1"><div class="empty-note"><span>ยังไม่มีกลุ่มเรียน — เพิ่มได้ที่เมนูรายวิชา</span></div></div>`;
+    el.innerHTML = `<div class="card" style="grid-column:1/-1"><div class="empty-note"><span>ยังไม่มีกลุ่มเรียน — เพิ่มได้ที่ <a href="setup.html" style="color:var(--teal-700);font-weight:700">ตั้งค่า</a></span></div></div>`;
     return;
   }
   const byId = {}; (_ov?.groups||[]).forEach(g => byId[g.courseSectionId] = g);

@@ -50,31 +50,15 @@ button{font-family:inherit}
 @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:1040px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden;display:flex;flex-direction:column}
-.card.open .chev{transform:rotate(180deg)}
-.top{display:flex;gap:12px;align-items:center;padding:14px 14px 10px 16px;width:100%;background:none;border:none;text-align:left;cursor:pointer;min-height:64px;color:inherit}
-.top:hover .nm{color:var(--teal-700)}
+.top{display:flex;gap:12px;align-items:center;padding:14px 16px 10px}
 .cnt{width:48px;height:48px;border-radius:12px;background:var(--teal-50);border:1px solid var(--teal-200);color:var(--teal-700);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1;flex-shrink:0}
 .cnt small{font-size:10px;font-weight:600;margin-top:2px}
 .tt{flex:1;min-width:0}
-.nm{font-size:16px;font-weight:700;line-height:1.3;word-break:break-word;transition:color .15s}
+.nm{font-size:16px;font-weight:700;line-height:1.3;word-break:break-word}
 .cd{font-size:12.5px;color:var(--slate-500);margin-top:2px}
-.chev{width:20px;height:20px;color:var(--slate-400);flex-shrink:0;transition:transform .18s}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
 .rchip{min-height:44px;min-width:56px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:10px;border:1px solid var(--slate-200);background:var(--slate-50);font-size:15px;font-weight:700;color:var(--slate-700);transition:background .15s,border-color .15s,color .15s}
 .rchip:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
-.detail{border-top:1px solid var(--slate-100)}
-.detail[hidden]{display:none}
-.room{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;border-top:1px solid var(--slate-100);min-height:60px}
-.room:first-child{border-top:none}
-.rinfo{flex:1;min-width:0;display:block;border-radius:8px;padding:2px 0}
-.rinfo:hover .rn{color:var(--teal-700)}
-.rn{font-size:15px;font-weight:700;display:block}
-.rs{font-size:12.5px;color:var(--slate-500);display:block;margin-top:1px;line-height:1.4}
-.acts{display:flex;gap:4px;flex-shrink:0}
-.act{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--slate-200);color:var(--slate-600);background:#fff;transition:background .15s,border-color .15s,color .15s}
-.act:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
-.act svg{width:18px;height:18px}
-
 .sk{background:linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .empty{background:#fff;border:1px dashed var(--slate-300);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--slate-600);display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -98,21 +82,12 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC = {
   chev:  '<path d="m6 9 6 6 6-6"/>',
-  go:    '<path d="m9 18 6-6-6-6"/>',
   gear:  '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-  check: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
-  score: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>'
 };
 const ic = (k, n) => `<svg viewBox="0 0 24 24" width="${n||18}" height="${n||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const SEL_KEY = 'kk_courses_sem';
 
 let DATA = null, SEM = '';
-const OPEN_KEY = 'kk_courses_open';
-const OPEN = new Set(); try { JSON.parse(sessionStorage.getItem(OPEN_KEY) || '[]').forEach(k => OPEN.add(k)); } catch (e) {}
-const saveOpen = () => { try { sessionStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN])); } catch (e) {} };
-let CUR_KEYS = [];
 
 function myIdentity() {
   const email = (localStorage.getItem('kk_email') || '').toLowerCase();
@@ -134,24 +109,8 @@ const semOrder = (a, b) => {
   return yb.localeCompare(ya, 'en', { numeric: true }) || String(b.semesterNumber || b.semester).localeCompare(String(a.semesterNumber || a.semester), 'en', { numeric: true });
 };
 
-function scheduleText(sectionId) {
-  const slotMap = {}; (DATA.timeSlots || DATA.slots || []).forEach(s => slotMap[s.timeSlotId || s.slotId] = s);
-  const by = {};
-  (DATA.entries || []).forEach(e => {
-    if (e.courseSectionId !== sectionId || String(e.active) === 'false') return;
-    const d = Number(e.dayOfWeek);
-    const sl = slotMap[e.timeSlotId || e.startSlotId] || {};
-    (by[d] = by[d] || []).push({ order: Number(sl.order) || 0, name: String(sl.name || '').replace(/^คาบ(ที่)?\s*/, '') });
-  });
-  const parts = Object.keys(by).map(Number).sort((a, b) => (a || 7) - (b || 7)).map(d => {
-    const names = by[d].sort((a, b) => a.order - b.order).map(x => x.name).filter(Boolean);
-    return DAYS[d] + (names.length ? ' คาบ ' + names.join(',') : '');
-  });
-  return parts.join(' · ');
-}
-
-function secHref(id, tab) {
-  return 'section.html?sectionId=' + encodeURIComponent(id) + (tab ? '&tab=' + tab : '') + '&from=courses.html';
+function secHref(id) {
+  return 'section.html?sectionId=' + encodeURIComponent(id) + '&from=courses.html';
 }
 
 function pickDefaultSemester() {
@@ -194,62 +153,17 @@ function render() {
   if (!list.length) {
     body = emptyBox('ภาคเรียนนี้ยังไม่มีรายวิชา', 'เพิ่มรายวิชาและสร้างกลุ่มเรียนของภาคเรียนนี้ที่หน้าตั้งค่า', setupBtn('ไปตั้งค่ารายวิชา'));
   } else {
-    body = '<div class="grid">' + list.map((g, gi) => {
-      const id = 'g' + gi, isOpen = OPEN.has(sem.semesterId + '|' + (g.key));
-      return `
-      <section class="card${isOpen ? ' open' : ''}" data-key="${esc(g.key)}" aria-label="${esc(g.name)}">
-        <button type="button" class="top" aria-expanded="${isOpen}" aria-controls="${id}" data-toggle>
+    body = '<div class="grid">' + list.map(g => `
+      <section class="card" aria-label="${esc(g.name)}">
+        <div class="top">
           <span class="cnt" aria-hidden="true">${g.rooms.length}<small>ห้อง</small></span>
-          <span class="tt"><span class="nm">${esc(g.name)}</span><span class="cd" style="display:block">${esc(g.code)}${g.code ? ' · ' : ''}${g.rooms.length} กลุ่มเรียน</span></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.chev}</svg>
-        </button>
+          <div class="tt"><div class="nm">${esc(g.name)}</div><div class="cd">${esc(g.code)}${g.code ? ' · ' : ''}${g.rooms.length} กลุ่มเรียน</div></div>
+        </div>
         <div class="chips">${g.rooms.map(r => `<a class="rchip" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">${esc(r.sectionName)}</a>`).join('')}</div>
-        <div class="detail" id="${id}"${isOpen ? '' : ' hidden'}>${g.rooms.map(r => {
-          const sch = scheduleText(r.courseSectionId);
-          return `<div class="room">
-            <a class="rinfo" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">
-              <span class="rn">${esc(r.sectionName)}</span>
-              <span class="rs">${sch ? esc(sch) : 'ยังไม่ได้จัดตารางสอน'}</span>
-            </a>
-            <div class="acts">
-              <a class="act" href="${esc(secHref(r.courseSectionId, 'attendance'))}" title="เช็กชื่อ" aria-label="เช็กชื่อ ${esc(r.sectionName)}">${ic('check', 18)}</a>
-              <a class="act" href="${esc(secHref(r.courseSectionId, 'scores'))}" title="คะแนน" aria-label="คะแนน ${esc(r.sectionName)}">${ic('score', 18)}</a>
-              <a class="act" href="online-setup.html?sectionId=${encodeURIComponent(r.courseSectionId)}" title="เรียนออนไลน์" aria-label="เรียนออนไลน์ ${esc(r.sectionName)}">${ic('globe', 18)}</a>
-            </div>
-          </div>`;
-        }).join('')}</div>
-      </section>`;
-    }).join('') + '</div>';
+      </section>`).join('') + '</div>';
   }
-  CUR_KEYS = list.map(g => g.key);
-  app.innerHTML = head(sem, true, sems, list.length) + body;
-  app.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => toggleCard(b.closest('.card'), sem.semesterId));
-  const all = $('#toggle-all'); if (all) all.onclick = () => toggleAll(sem.semesterId);
-  syncAllBtn(sem.semesterId);
+  app.innerHTML = head(sem, true, sems) + body;
   const sel = $('#sem'); if (sel) sel.onchange = () => { SEM = sel.value; try { sessionStorage.setItem(SEL_KEY, SEM); } catch (e) {} render(); $('#sem').focus(); };
-}
-
-function applyCard(card, open) {
-  card.classList.toggle('open', open);
-  card.querySelector('[data-toggle]').setAttribute('aria-expanded', open);
-  card.querySelector('.detail').hidden = !open;
-}
-function syncAllBtn(semId) {
-  const b = $('#toggle-all'); if (!b) return;
-  const allOpen = CUR_KEYS.length > 0 && CUR_KEYS.every(k => OPEN.has(semId + '|' + k));
-  b.textContent = allOpen ? 'ยุบทั้งหมด' : 'กางทั้งหมด';
-}
-function toggleCard(card, semId) {
-  const k = semId + '|' + card.dataset.key, open = !OPEN.has(k);
-  open ? OPEN.add(k) : OPEN.delete(k);
-  saveOpen(); applyCard(card, open); syncAllBtn(semId);
-}
-function toggleAll(semId) {
-  const allOpen = CUR_KEYS.every(k => OPEN.has(semId + '|' + k));
-  CUR_KEYS.forEach(k => allOpen ? OPEN.delete(semId + '|' + k) : OPEN.add(semId + '|' + k));
-  saveOpen();
-  document.querySelectorAll('.card[data-key]').forEach(c => applyCard(c, !allOpen));
-  syncAllBtn(semId);
 }
 
 function semChip(sem) {
@@ -257,13 +171,12 @@ function semChip(sem) {
   if (sem.status === 'upcoming') return '<span class="chip next">กำลังจะมาถึง</span>';
   return '<span class="chip past">ภาคเรียนที่ผ่านมา</span>';
 }
-function head(sem, withTools, sems, nGroups) {
+function head(sem, withTools, sems) {
   const opts = withTools ? (sems || []).map(s => `<option value="${esc(s.semesterId)}"${s.semesterId === sem.semesterId ? ' selected' : ''}>${esc(semLabel(s))}</option>`).join('') : '';
   return `<div class="head">
     <div><h1>รายวิชา</h1><p>${withTools ? semChip(sem) : 'วิชาที่คุณสอนในแต่ละภาคเรียน'}</p></div>
     ${withTools ? `<div class="tools">
       <div class="sel"><label class="sr" for="sem" style="position:absolute;left:-9999px">เลือกภาคเรียน</label><select id="sem">${opts}</select>${ic('chev', 16)}</div>
-      ${nGroups ? '<button type="button" class="btn" id="toggle-all"></button>' : ''}
       <a class="btn" href="setup.html">${ic('gear')}ตั้งค่ารายวิชา</a>
     </div>` : ''}
   </div>`;

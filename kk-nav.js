@@ -52,7 +52,7 @@
     : (active === 'scores' || active === 'worksheets' || active === 'exams' || active === 'grades' || active === 'settings') ? 'more' : active;
 
   var css = [
-    ':root{--kk-nav-h:52px;--kk-bnav-h:62px}',
+    ':root{--kk-nav-h:52px;--kk-bnav-h:84px}',
     '.kk-topnav,.kk-bnav,.kk-more{font-family:"Noto Sans Thai",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}',
     '.kk-topnav{position:sticky;top:0;z-index:80;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;padding:0 16px;height:var(--kk-nav-h);box-sizing:border-box}',
     '.kk-brand{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:#0f766e;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}',
@@ -67,13 +67,20 @@
     '.kk-icon:hover{background:#f1f5f9;color:#334155}',
     '.kk-icon.out:hover{background:#fee2e2;color:#ef4444}',
     '.kk-icon svg{width:18px;height:18px}',
-    '.kk-bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:80;background:#fff;border-top:1px solid #e2e8f0;padding-bottom:env(safe-area-inset-bottom,0px)}',
-    '.kk-bnav nav{display:flex;justify-content:space-around;align-items:center;min-height:var(--kk-bnav-h);padding:4px 0 6px;box-sizing:border-box}',
-    '.kk-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;font-size:10px;font-weight:600;font-family:inherit;color:#64748b;text-decoration:none;transition:color 150ms ease;border:none;background:none;cursor:pointer}',
-    '.kk-b svg{width:22px;height:22px}',
-    '.kk-b:hover,.kk-b.active{color:#0d9488}',
+    '.kk-bnav{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:80;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #e2e8f0;border-radius:32px;box-shadow:0 10px 30px rgba(15,23,42,.16)}',
+    '.kk-bnav nav{display:flex;justify-content:space-between;align-items:center;gap:2px;height:64px;padding:0 8px;box-sizing:border-box}',
+    '.kk-b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:48px;padding:0 2px;border-radius:24px;font-size:10px;font-weight:600;font-family:inherit;color:#64748b;text-decoration:none;transition:color 150ms ease,background-color 150ms ease;border:none;background:none;cursor:pointer}',
+    '.kk-b svg{width:22px;height:22px;flex:none}',
+    '.kk-b span{display:block;white-space:nowrap;line-height:1.25}',
+    '.kk-b:not(.active):hover{color:#0d9488}',
+    '.kk-b:focus-visible{outline:2px solid #0f766e;outline-offset:2px}',
+    '.kk-b.active{flex:0 0 auto;flex-direction:row;gap:7px;height:44px;padding:0 16px;background:#0f766e;color:#fff;font-size:13px;font-weight:700}',
+    '.kk-b.active span{overflow:hidden;max-width:96px;animation:kk-b-in 220ms ease both}',
+    '@keyframes kk-b-in{from{max-width:0;opacity:0}to{max-width:96px;opacity:1}}',
+    '@media (max-width:359px){.kk-b.active{padding:0 12px;gap:5px;font-size:12px}.kk-bnav{left:8px;right:8px}}',
+    '@media (prefers-reduced-motion:reduce){.kk-b.active span{animation:none}}',
     '.kk-more-bg{display:none;position:fixed;inset:0;z-index:84}',
-    '.kk-more{display:none;position:fixed;right:12px;bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 8px);z-index:85;min-width:190px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 28px rgba(15,23,42,.16);padding:6px}',
+    '.kk-more{display:none;position:fixed;right:12px;bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) - 2px);z-index:85;min-width:190px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.16);padding:6px}',
     '.kk-more.open,.kk-more-bg.open{display:block}',
     '.kk-more a,.kk-more button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;color:#334155;text-decoration:none;border:none;background:none;cursor:pointer;text-align:left}',
     '.kk-more a:hover,.kk-more button:hover{background:#f1f5f9}',
@@ -99,14 +106,14 @@
     '</div></nav>';
 
   function b(k, href, t) {
-    return '<a href="' + href + '" class="kk-b' + (bottomActive === k ? ' active' : '') + '">' + svg(k) + t + '</a>';
+    return '<a href="' + href + '" class="kk-b' + (bottomActive === k ? ' active' : '') + (bottomActive === k ? '" aria-current="page' : '') + '">' + svg(k) + '<span>' + t + '</span></a>';
   }
   html += '<div class="kk-bnav"><nav aria-label="เมนูหลักบนมือถือ">' +
     b('today', 'dashboard.html', 'วันนี้') +
     b('courses', 'courses.html', 'รายวิชา') +
     b('scan', 'attendance.html', 'สแกน') +
     b('students', 'students.html', 'นักเรียน') +
-    '<button type="button" class="kk-b' + (bottomActive === 'more' ? ' active' : '') + '" data-kk="more" aria-haspopup="true" aria-expanded="false">' + svg('more') + 'เพิ่มเติม</button>' +
+    '<button type="button" class="kk-b' + (bottomActive === 'more' ? ' active' : '') + '" data-kk="more" aria-haspopup="true" aria-expanded="false">' + svg('more') + '<span>เพิ่มเติม</span></button>' +
     '</nav></div>';
   html += '<div class="kk-more-bg" data-kk="close"></div>';
   html += '<div class="kk-more" role="menu">' + MORE.map(function (x) {

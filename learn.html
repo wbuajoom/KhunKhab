@@ -108,6 +108,15 @@ a.nm{color:var(--pri)}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
 .lb button{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.15);color:#fff;border:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 textarea.in{width:100%;font-family:inherit;font-size:15px;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;resize:none;min-height:64px;color:var(--ink)}
+.exo{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;text-align:left;border:1.5px solid #CBD5E1;border-radius:10px;background:#fff;padding:10px 12px;margin-top:8px;font-family:inherit;font-size:15px;line-height:1.5;color:var(--ink)}
+.exo b{width:28px;height:28px;border-radius:50%;border:1.5px solid #94A3B8;color:var(--mut2);font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.exo[aria-checked="true"]{border-color:var(--pri);background:var(--soft)}
+.exo[aria-checked="true"] b{background:var(--pri);border-color:var(--pri);color:#fff}
+.exo span{flex:1;min-width:0;word-break:break-word;white-space:pre-wrap}
+.extm{font-size:15px;font-weight:700;color:var(--pri);font-variant-numeric:tabular-nums;padding-right:12px}
+.extm.low{color:var(--err)}
+.exr{border-top:1px solid #F1F5F9;padding:12px 0;font-size:14px;line-height:1.6}
+.exr:first-child{border-top:none}
 </style>
 </head>
 <body>
@@ -120,7 +129,7 @@ var CLIENT_ID='275550795528-l1ea3np27p8qfm0ls7mdc1tba2mct0dt.apps.googleusercont
 var DOMAIN='bp-school.ac.th';
 var TK='kl_token';
 
-var S={token:null,code:'',join:null,me:null,view:'boot',tab:'home',course:null,busy:false,path:null,expand:{},showDone:false,works:null,work:null,photos:[],wnote:'',wfrom:'home',lightbox:'',submitting:false};
+var S={ex:null,token:null,code:'',join:null,me:null,view:'boot',tab:'home',course:null,busy:false,path:null,expand:{},showDone:false,works:null,work:null,photos:[],wnote:'',wfrom:'home',lightbox:'',submitting:false};
 
 /* ───── helpers ───── */
 function $(s){return document.querySelector(s)}
@@ -229,6 +238,7 @@ function render(){
     case 'work':h=vWork();break;
     case 'course':h=vCourse();break;
     case 'path':h=vPath();break;
+    case 'exam':h=vExam();break;
     default:h=vBoot();
   }
   app.innerHTML=h;
@@ -406,8 +416,8 @@ function vAccount(){
 }
 
 /* ───── path (เส้นทางการเรียน) ───── */
-var KIND={video:'วิดีโอ',reading:'อ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ',worksheet:'ใบงาน'};
-var KICON={video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',worksheet:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>'};
+var KIND={video:'วิดีโอ',reading:'อ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ',worksheet:'ใบงาน',exam:'แบบทดสอบ'};
+var KICON={exam:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',worksheet:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>'};
 var TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 function fmtDateW(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));if(!m)return '';var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return TH_D[d.getUTCDay()]+' '+fmtDate(iso)}
 function safeUrl(u){return /^https?:\/\/[^\s]+$/i.test(String(u||''))?u:''}
@@ -473,7 +483,7 @@ function autoOpenView(){
   S._sent=S._sent||{};var ids=[];
   p.units.forEach(function(u){
     if(u.locked||!u.items||!S.expand[u.unitId]||(u.complete&&!S.showDone))return;
-    u.items.forEach(function(i){if(i.kind==='worksheet'||i.kind==='live'||i.opened||S._sent[i.itemId]||safeUrl(i.url))return;ids.push(i.itemId)});
+    u.items.forEach(function(i){if(i.kind==='worksheet'||i.kind==='exam'||i.kind==='live'||i.opened||S._sent[i.itemId]||safeUrl(i.url))return;ids.push(i.itemId)});
   });
   if(ids.length)sendOpen(ids);
 }
@@ -482,6 +492,7 @@ function reloadPath(){
 }
 function itemRow(u,i){
   if(i.kind==='worksheet')return worksheetRow(i);
+  if(i.kind==='exam')return examRow(u,i);
   var url=safeUrl(i.url);
   var sub=KIND[i.kind]||'';
   if(i.kind==='live'&&i.startDate)sub='เรียนสด · '+fmtDateW(i.startDate)+(i.startTime?' '+esc(i.startTime)+' น.':'');
@@ -526,6 +537,146 @@ function vPath(){
   });
   return hdr+'<div class="page">'+summary+html+'<button class="btn ghost" onclick="openCourse(\''+esc(p.courseSectionId)+'\')">ดูคะแนนของฉัน</button></div>';
 }
+
+
+/* ───── แบบทดสอบในหน่วยเรียน ───── */
+var EXLBL={thai:['ก','ข','ค','ง','จ'],abc:['A','B','C','D','E'],num:['1','2','3','4','5']};
+var EXT=null,EXS=null;
+function exCid(){var p=S.path;return p.courseSectionId||p.id}
+function exStop(){clearInterval(EXT);clearTimeout(EXS);EXT=EXS=null}
+function examRow(u,i){
+  var b=i.exam;
+  if(!b||b.missing)return '<div class="item"><span class="ico">'+ic(KICON.exam,20)+'</span><div class="tx"><span class="nm">'+esc(i.title)+'</span><div class="sb">ไม่พบแบบทดสอบนี้ — แจ้งครู</div></div></div>';
+  var sub='แบบทดสอบ · ทำได้ '+b.attempts+' ครั้ง'+(b.timeMin?' · '+b.timeMin+' นาที':'')+(i.required?'':' · ไม่บังคับ');
+  var chips='';
+  if(b.status==='running')chips='<span class="chip wait">กำลังทำอยู่</span>';
+  else if(b.status==='todo')chips='<span class="chip mute">ยังไม่ได้ทำ</span>';
+  else chips='<span class="chip ok">ทำแล้ว '+b.used+' / '+b.attempts+' ครั้ง</span>'+(b.score!=null?' <span class="chip mute">'+fmtNum(b.score)+' / '+fmtNum(b.maxScore)+'</span>':'');
+  var lbl=b.status==='todo'?'ทำแบบทดสอบ':b.status==='running'?'ทำต่อ':b.status==='again'?'ดูผล / ทำอีก':'ดูผล';
+  return '<div class="item"><span class="ico">'+ic(KICON.exam,20)+'</span><div class="tx"><span class="nm">'+esc(i.title)+'</span><div class="sb">'+esc(sub)+'</div><div style="margin-top:4px">'+chips+'</div></div>'+
+    '<button class="wbtn'+(b.status==='todo'||b.status==='running'?' fill':'')+'" onclick="openExam(\''+esc(u.unitId)+'\',\''+esc(i.itemId)+'\')">'+lbl+'</button></div>';
+}
+function openExam(unitId,itemId){
+  var p=S.path,u=p&&p.units.filter(function(x){return x.unitId===unitId})[0],it=u&&u.items.filter(function(x){return x.itemId===itemId})[0];
+  if(!it||!it.exam)return;
+  var b=it.exam;exStop();
+  S.ex={itemId:itemId,unitId:unitId,title:it.title,brief:b,mode:'loading',confirm:false,busy:false};S.view='exam';render();window.scrollTo(0,0);
+  if(b.status==='running')return exStart();
+  if(b.status==='done')return exResult();
+  S.ex.mode='intro';render();
+}
+function exFail(e){S.ex.busy=false;toast((e&&e.message)||'เชื่อมต่อไม่สำเร็จ',true);if(S.ex.mode==='loading'){S.ex.mode=S.ex.res?'done':'intro'}render()}
+function exBody(x){return Object.assign({courseSectionId:exCid(),itemId:S.ex.itemId},x||{})}
+function exStart(){
+  S.ex.mode='loading';S.ex.busy=true;render();
+  authApi('learnerExamStart',exBody()).then(function(r){
+    S.ex.busy=false;
+    if(!r.ok){toast(r.error||'เริ่มทำแบบทดสอบไม่ได้',true);return exClose()}
+    if(r.mode==='run')return exSetup(r);
+    S.ex.res=r;S.ex.mode='done';render();reloadPathQuiet();
+  }).catch(exFail);
+}
+function exResult(){
+  authApi('learnerExamResult',exBody()).then(function(r){
+    if(!r.ok){toast(r.error||'โหลดผลไม่สำเร็จ',true);return exClose()}
+    S.ex.res=r;S.ex.mode=r.mode==='done'?'done':'intro';render();
+  }).catch(function(e){toast((e&&e.message)||'เชื่อมต่อไม่สำเร็จ',true);exClose()});
+}
+function exSetup(r){
+  var ans=String(r.saved||'').split('');while(ans.length<r.itemCount)ans.push('_');
+  S.ex.run=r;S.ex.ans=ans;S.ex.dirty=false;S.ex.confirm=false;S.ex.mode='run';
+  S.ex.endAtLocal=r.endAt?Date.now()+(Date.parse(r.endAt)-Date.parse(r.serverNow)):0;
+  render();window.scrollTo(0,0);
+  clearInterval(EXT);
+  if(S.ex.endAtLocal){EXT=setInterval(exTick,1000);exTick()}
+}
+function exTick(){
+  var x=S.ex;if(!x||x.mode!=='run'||S.view!=='exam'){exStop();return}
+  var left=Math.max(0,Math.round((x.endAtLocal-Date.now())/1000)),el=$('#extm');
+  if(el){el.textContent=Math.floor(left/60)+':'+('0'+(left%60)).slice(-2);el.className='extm'+(left<=60?' low':'')}
+  if(left<=0&&!x.auto){x.auto=true;toast('หมดเวลา กำลังส่งคำตอบ');exSubmit()}
+}
+function exPick(orig,o){
+  var x=S.ex;if(!x||x.mode!=='run'||x.busy)return;
+  var ch=String.fromCharCode(97+o);x.ans[orig]=x.ans[orig]===ch?'_':ch;x.dirty=true;x.confirm=false;
+  var q=document.getElementById('exq'+orig);
+  if(q)Array.prototype.forEach.call(q.querySelectorAll('.exo'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-o')===o&&x.ans[orig]===ch))});
+  var f=$('#exfoot');if(f)f.innerHTML=exFootHtml();
+  clearTimeout(EXS);EXS=setTimeout(exSaveNow,1500);
+}
+function exSaveNow(){
+  var x=S.ex;if(!x||x.mode!=='run'||!x.dirty||x.busy)return Promise.resolve();
+  x.dirty=false;
+  return authApi('learnerExamSave',exBody({attemptId:x.run.attemptId,answers:x.ans.join('')})).then(function(r){
+    if(r.ok&&r.finished&&S.ex===x&&x.mode==='run'){toast('หมดเวลา ระบบส่งคำตอบที่บันทึกไว้แล้ว');exStop();exResult()}
+    else if(!r.ok){x.dirty=true}
+  }).catch(function(){x.dirty=true});
+}
+function exUnanswered(){var x=S.ex,n=0;x.run.questions.forEach(function(q){if(x.ans[q.orig]==='_')n++});return n}
+function exFootHtml(){
+  var x=S.ex,tot=x.run.questions.length,un=exUnanswered(),dn=tot-un;
+  var h='<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut2)"><span>ตอบแล้ว '+dn+' จาก '+tot+' ข้อ</span><span>ครั้งที่ '+x.run.attemptNo+' / '+x.run.attempts+'</span></div><div class="prog"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div>';
+  if(x.confirm)h+='<div class="banner warn">'+ic(I.info,16)+'<span>ยังไม่ได้ตอบ '+un+' ข้อ ข้อที่ว่างจะไม่ได้คะแนน ส่งเลยไหม</span></div><div style="display:flex;gap:8px"><button class="btn plain" style="flex:1" onclick="exConfirm(false)">ตอบต่อ</button><button class="btn" style="flex:1" onclick="exSubmit()">ส่งเลย</button></div>';
+  else h+='<button class="btn" '+(x.busy?'disabled':'')+' onclick="exAskSubmit()">'+(x.busy?'กำลังส่ง...':'ส่งคำตอบ')+'</button>';
+  return h;
+}
+function exConfirm(v){S.ex.confirm=v;var f=$('#exfoot');if(f)f.innerHTML=exFootHtml()}
+function exAskSubmit(){if(exUnanswered()>0)exConfirm(true);else exSubmit()}
+function exSubmit(){
+  var x=S.ex;if(!x||x.mode!=='run'||x.busy)return;
+  x.busy=true;x.confirm=false;clearTimeout(EXS);var f=$('#exfoot');if(f)f.innerHTML=exFootHtml();
+  authApi('learnerExamSubmit',exBody({attemptId:x.run.attemptId,answers:x.ans.join('')})).then(function(r){
+    x.busy=false;
+    if(!r.ok){toast(r.error||'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง',true);x.auto=false;if(f=$('#exfoot'))f.innerHTML=exFootHtml();return}
+    exStop();x.res=r;x.mode='done';render();window.scrollTo(0,0);reloadPathQuiet();
+  }).catch(function(e){x.busy=false;x.auto=false;toast((e&&e.message)||'เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง',true);if(f=$('#exfoot'))f.innerHTML=exFootHtml()});
+}
+function reloadPathQuiet(){
+  if(!S.path)return;
+  authApi('learnerPath',{courseSectionId:exCid()}).then(function(r){if(r.ok){r.id=exCid();S.path=r;if(S.view==='path')render()}}).catch(function(){});
+}
+function exClose(){
+  var x=S.ex,was=x&&x.mode==='run'&&x.dirty;
+  if(was)exSaveNow();
+  exStop();S.view='path';S.ex=null;render();window.scrollTo(0,0);reloadPathQuiet();
+}
+function exBar(t){return '<div class="bar back"><button class="iconbtn" aria-label="กลับ" onclick="exClose()">'+ic(I.back,22)+'</button><span class="t">'+esc(t)+'</span>'+(S.ex&&S.ex.mode==='run'&&S.ex.run.timeMin?'<span class="extm" id="extm" role="timer" aria-label="เวลาที่เหลือ"></span>':'')+'</div>'}
+function vExam(){
+  var x=S.ex;if(!x)return '';
+  if(x.mode==='loading')return exBar('แบบทดสอบ')+'<div class="page"><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></div>';
+  if(x.mode==='intro'){
+    var b=x.brief,r=x.res,again=b.used>0;
+    var rows='<div class="row" style="justify-content:space-between;min-height:36px"><span style="color:var(--mut2)">จำนวนครั้งที่ทำได้</span><b>'+b.attempts+' ครั้ง</b></div>'+
+      '<div class="row" style="justify-content:space-between;min-height:36px"><span style="color:var(--mut2)">เวลาทำต่อครั้ง</span><b>'+(b.timeMin?b.timeMin+' นาที':'ไม่จำกัด')+'</b></div>'+
+      (again?'<div class="row" style="justify-content:space-between;min-height:36px"><span style="color:var(--mut2)">ทำไปแล้ว</span><b>'+b.used+' ครั้ง (เหลือ '+b.left+')</b></div>':'');
+    var warn=b.timeMin?'<div class="banner warn">'+ic(I.clock,16)+'<span>เวลาเริ่มนับเมื่อกด "เริ่มทำ" และเดินต่อแม้ออกจากหน้านี้ เมื่อหมดเวลาระบบจะส่งคำตอบที่บันทึกไว้ให้เอง</span></div>':'<div class="banner info">'+ic(I.info,16)+'<span>ตอบแล้วระบบบันทึกให้อัตโนมัติ ออกไปแล้วกลับมาทำต่อได้</span></div>';
+    return exBar('แบบทดสอบ')+'<div class="page"><div class="card" style="display:flex;flex-direction:column;gap:4px"><div style="font-size:18px;font-weight:700;line-height:1.4;word-break:break-word">'+esc(x.title)+'</div>'+rows+'</div>'+warn+
+      '<button class="btn" '+(x.busy?'disabled':'')+' onclick="exStart()">'+(again?'เริ่มทำอีกครั้ง':'เริ่มทำ')+'</button>'+(again?'<button class="btn ghost" onclick="exResult()">ดูผลครั้งล่าสุด</button>':'')+'</div>';
+  }
+  if(x.mode==='done'){
+    var r=x.res,lb=EXLBL[r.labelStyle]||EXLBL.thai,card;
+    if(r.showScore&&r.score!=null)card='<div class="card" style="border-color:#99F6E4;background:var(--soft)"><div style="font-size:13px;color:#115E59">ส่งแล้ว · ทำครั้งที่ '+r.used+' จาก '+r.attempts+'</div><div style="font-size:34px;font-weight:700;color:var(--pri);line-height:1.2">'+fmtNum(r.score)+' <span style="font-size:17px;font-weight:500;color:var(--mut)">/ '+fmtNum(r.maxScore)+' คะแนน</span></div><div style="font-size:14px;color:var(--mut2)">ตอบถูก '+r.correct+' จาก '+r.total+' ข้อ</div></div>';
+    else card='<div class="card" style="border-color:#99F6E4;background:var(--soft)"><div style="font-size:16px;font-weight:700;color:#115E59">ส่งแล้ว</div><div style="font-size:14px;color:var(--mut2);line-height:1.6">ครูตั้งค่าไม่แสดงคะแนนในหน้านี้ · ทำครั้งที่ '+r.used+' จาก '+r.attempts+'</div></div>';
+    var forced=r.forced?'<div class="banner warn">'+ic(I.clock,16)+'<span>หมดเวลา ระบบส่งคำตอบที่บันทึกไว้ให้อัตโนมัติ</span></div>':'';
+    var rv=r.review?'<div class="card" style="padding:4px 16px"><div style="font-size:15px;font-weight:700;padding:12px 0 4px">เฉลย</div>'+r.review.map(function(q){
+      var mine=q.chosen>=0?lb[q.chosen]+'. '+esc(q.options[q.chosen]):'ไม่ได้ตอบ';
+      var key=q.key.map(function(k){return lb[k]+'. '+esc(q.options[k])}).join(' / ');
+      return '<div class="exr"><div style="font-weight:600;white-space:pre-wrap;word-break:break-word">'+q.n+'. '+esc(q.text)+'</div><div style="color:'+(q.ok?'#047857':'var(--err)')+'">คำตอบของคุณ: '+mine+(q.ok?' (ถูก)':' (ผิด)')+'</div>'+(q.ok?'':'<div style="color:var(--mut2)">เฉลย: '+key+'</div>')+'</div>';
+    }).join('')+'</div>':'';
+    var retry=r.canRetry?'<button class="btn" onclick="S.ex.brief.used=S.ex.res.used;S.ex.brief.left=S.ex.res.left;S.ex.mode=\'intro\';render()">ทำอีกครั้ง (เหลือ '+r.left+' ครั้ง)</button>':'';
+    return exBar('ผลแบบทดสอบ')+'<div class="page"><div style="font-size:16px;font-weight:700;word-break:break-word">'+esc(x.title)+'</div>'+card+forced+retry+rv+'<button class="btn ghost" onclick="exClose()">กลับไปเส้นทางการเรียน</button></div>';
+  }
+  var r=x.run,lb2=EXLBL[r.labelStyle]||EXLBL.thai;
+  var ins=r.instructions?'<div class="card" style="font-size:14px;line-height:1.6;color:var(--mut2);white-space:pre-wrap;word-break:break-word">'+esc(r.instructions)+'</div>':'';
+  var qs=r.questions.map(function(q,qi){
+    return '<div class="q" id="exq'+q.orig+'"><div style="font-weight:600;white-space:pre-wrap;word-break:break-word">'+(qi+1)+'. '+esc(q.text)+'</div><div role="radiogroup" aria-label="ข้อ '+(qi+1)+'">'+q.options.map(function(o,oi){
+      var on=x.ans[q.orig]===String.fromCharCode(97+o.orig);
+      return '<button type="button" class="exo" role="radio" aria-checked="'+on+'" data-o="'+o.orig+'" onclick="exPick('+q.orig+','+o.orig+')"><b>'+lb2[oi]+'</b><span>'+esc(o.text)+'</span></button>';
+    }).join('')+'</div></div>';
+  }).join('');
+  return exBar(r.title)+'<div class="page">'+ins+'<div class="card" style="padding:4px 16px">'+qs+'</div></div><div class="foot" id="exfoot">'+exFootHtml()+'</div>';
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&S.view==='exam')exSaveNow()});
 
 /* ───── งานของฉัน / ส่งงาน (Phase 3) ───── */
 var PK=0,UPQ=Promise.resolve();

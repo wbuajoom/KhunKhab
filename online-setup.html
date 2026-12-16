@@ -288,8 +288,8 @@ function loadProgress(){
 }
 
 /* ── เนื้อหา ── */
-var KIND={video:'วิดีโอ',reading:'เอกสารอ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ',worksheet:'ใบงาน'};
-var KICON={video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',worksheet:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>'};
+var KIND={video:'วิดีโอ',reading:'เอกสารอ่าน',link:'ลิงก์',live:'เรียนสด',note:'ข้อความ',worksheet:'ใบงาน',exam:'แบบทดสอบ'};
+var KICON={video:'<polygon points="6 4 20 12 6 20 6 4"/>',reading:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',live:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',note:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',worksheet:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>',exam:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>'};
 var TH_MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 function dShort(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_M[+m[2]-1]:''}
 function dLong(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_MF[+m[2]-1]+' '+(+m[1]+543):''}
@@ -308,8 +308,11 @@ function contentHtml(){
       var meta=KIND[i.kind]||'';
       if(i.kind==='live')meta+=' · '+dShort(i.startDate)+' '+esc(i.startTime)+' น.';
       if(i.kind==='worksheet'){var wa=W&&W.assignments.filter(function(a){return a.assignmentId===i.refId})[0];if(wa)meta+=(wa.dueDate?' · กำหนดส่ง '+dShort(wa.dueDate):' · ไม่กำหนดวันส่ง');else if(W)meta+=' · ไม่พบใบงานในห้องนี้'}
+      if(i.kind==='exam'){var ea=C.exams&&C.exams.filter(function(a){return a.assignmentId===i.refId})[0],cf=i.config||{};
+        meta+=' · ทำได้ '+(cf.attempts||1)+' ครั้ง · '+(cf.timeMin?cf.timeMin+' นาที':'ไม่จำกัดเวลา');
+        if(ea){if(!ea.countScore)meta+=' · ไม่นับคะแนน';if(ea.ready)meta+=' · ยังไม่พร้อม: '+ea.ready}else meta+=' · ไม่พบข้อสอบที่มอบหมายให้ห้องนี้'}
       if(!i.required)meta+=' · ไม่บังคับ';
-      return '<div class="it"><span style="color:var(--mut2);display:flex">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;word-break:break-word">'+esc(i.title)+'</div><div style="font-size:12.5px;color:var(--mut);word-break:break-all">'+esc(meta)+(i.url?' · '+esc(i.url):'')+'</div></div>'+
+      return '<div class="it"<span style="color:var(--mut2);display:flex">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;word-break:break-word">'+esc(i.title)+'</div><div style="font-size:12.5px;color:var(--mut);word-break:break-all">'+esc(meta)+(i.url?' · '+esc(i.url):'')+'</div></div>'+
         '<button class="ib" aria-label="เลื่อนขึ้น" '+(ii===0?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',-1)">'+ic(AR.up)+'</button><button class="ib" aria-label="เลื่อนลง" '+(ii===u.items.length-1?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',1)">'+ic(AR.down)+'</button>'+
         '<button class="ib" aria-label="แก้ไขรายการ" onclick="editItem(\''+esc(u.unitId)+'\',\''+esc(i.itemId)+'\')">'+ic(AR.edit)+'</button><button class="ib del" aria-label="ลบรายการ" onclick="delItem(\''+esc(i.itemId)+'\')">'+ic(AR.trash)+'</button></div>';
     }).join('');
@@ -417,7 +420,7 @@ var F={};
 function editItem(unitId,itemId){
   var u=C.units.filter(function(x){return x.unitId===unitId})[0];
   var it=itemId?u.items.filter(function(x){return x.itemId===itemId})[0]:null;
-  F=it?{unitId:unitId,itemId:itemId,kind:it.kind,title:it.title,url:it.url,note:it.note,startTime:it.startTime,required:it.required,refId:it.refId||''}:{unitId:unitId,kind:'video',title:'',url:'',note:'',startTime:'09:00',required:true,refId:''};
+  F=it?{unitId:unitId,itemId:itemId,kind:it.kind,title:it.title,url:it.url,note:it.note,startTime:it.startTime,required:it.required,refId:it.refId||'',cfg:Object.assign({attempts:1,timeMin:0,showScore:true,showKey:false},it.config||{})}:{unitId:unitId,kind:'video',title:'',url:'',note:'',startTime:'09:00',required:true,refId:'',cfg:{attempts:1,timeMin:0,showScore:true,showKey:false}};
   DV={sd:it?it.startDate:''};
   itemForm();
 }
@@ -425,19 +428,34 @@ function readItemForm(){
   if(!$('#it'))return;
   if(F.title!==$('#it').value)F.titleAuto=false;
   F.title=$('#it').value;if($('#iu'))F.url=$('#iu').value;if($('#in'))F.note=$('#in').value;if($('#itm'))F.startTime=$('#itm').value;F.required=$('#ir').checked;
+  if($('#xa')){F.cfg={attempts:Number($('#xa').value),timeMin:Number($('#xt').value),showScore:$('#xs').checked,showKey:$('#xk').checked}}
 }
 function pickKind(k){readItemForm();F.kind=k;if(k==='worksheet'&&!W)loadWork();itemForm()}
+function pickEx(id){readItemForm();var a=C.exams&&C.exams.filter(function(x){return x.assignmentId===id})[0];if(!a||a.ready)return;F.refId=id;if(!F.title||F.titleAuto){F.title=a.title;F.titleAuto=true}itemForm()}
 function pickWs(id){readItemForm();F.refId=id;var a=W&&W.assignments.filter(function(x){return x.assignmentId===id})[0];if(a&&(!F.title||F.titleAuto)){F.title=a.title;F.titleAuto=true}itemForm()}
 function itemForm(){
   var k=F.kind,ks=Object.keys(KIND);
   var seg='<div class="seg" role="group" aria-label="ชนิดรายการ">'+ks.map(function(x){return '<button type="button" aria-pressed="'+(x===k)+'" onclick="pickKind(\''+x+'\')">'+ic(KICON[x],16)+KIND[x]+'</button>'}).join('')+'</div>';
-  var urlLbl={worksheet:null,video:'ลิงก์วิดีโอ (YouTube, Google Drive ฯลฯ)',reading:'ลิงก์เอกสาร (Google Docs, PDF ฯลฯ)',link:'ลิงก์',live:'ลิงก์ห้องเรียนสด (Google Meet ฯลฯ ไม่บังคับ)'}[k];
+  var urlLbl={exam:null,worksheet:null,video:'ลิงก์วิดีโอ (YouTube, Google Drive ฯลฯ)',reading:'ลิงก์เอกสาร (Google Docs, PDF ฯลฯ)',link:'ลิงก์',live:'ลิงก์ห้องเรียนสด (Google Meet ฯลฯ ไม่บังคับ)'}[k];
   var h='<h3>'+(F.itemId?'แก้ไขรายการ':'เพิ่มรายการ')+'</h3><div class="fld">ชนิด'+seg+'</div>'+
-   '<label class="fld">ชื่อรายการ<input class="inp" id="it" maxlength="160" value="'+esc(F.title)+'" placeholder="'+({worksheet:'เว้นว่างเพื่อใช้ชื่อใบงาน',video:'เช่น วิดีโอ: แรงลัพธ์',reading:'เช่น สรุปกฎของนิวตัน',link:'เช่น แบบฝึกหัดออนไลน์',live:'เช่น เรียนสดบทที่ 3',note:'เช่น ข้อควรระวัง'}[k])+'"></label>';
+   '<label class="fld">ชื่อรายการ<input class="inp" id="it" maxlength="160" value="'+esc(F.title)+'" placeholder="'+({exam:'เว้นว่างเพื่อใช้ชื่อข้อสอบ',worksheet:'เว้นว่างเพื่อใช้ชื่อใบงาน',video:'เช่น วิดีโอ: แรงลัพธ์',reading:'เช่น สรุปกฎของนิวตัน',link:'เช่น แบบฝึกหัดออนไลน์',live:'เช่น เรียนสดบทที่ 3',note:'เช่น ข้อควรระวัง'}[k])+'"></label>';
   if(k==='worksheet'){
     if(!W)h+='<div class="sk" style="height:96px"></div>';
     else if(!W.assignments.length)h+='<div class="card" style="padding:14px 16px;font-size:14px;line-height:1.6;color:var(--mut2)">ยังไม่มีใบงานที่มอบหมายให้ห้องนี้<br>ไปที่หน้า "ใบงาน" เลือกใบงานแล้วกดมอบหมายให้ห้องนี้ก่อน แล้วกลับมาแนบที่นี่</div>';
     else h+='<div class="fld">เลือกใบงาน<div role="radiogroup" aria-label="ใบงาน" style="display:flex;flex-direction:column;gap:6px">'+W.assignments.map(function(a){var on=F.refId===a.assignmentId;return '<button type="button" role="radio" aria-checked="'+on+'" onclick="pickWs(\''+esc(a.assignmentId)+'\')" style="min-height:52px;text-align:left;border:1.5px solid '+(on?'var(--pri)':'#CBD5E1')+';background:'+(on?'var(--soft)':'#fff')+';border-radius:10px;padding:8px 14px;font-family:inherit"><span style="display:block;font-size:14px;font-weight:600;color:var(--ink)">'+esc(a.title)+'</span><span style="display:block;font-size:12.5px;color:var(--mut);font-weight:400">'+fmtN(a.maxScore)+' คะแนน · '+(a.dueDate?'กำหนดส่ง '+dShort(a.dueDate):'ไม่กำหนดวันส่ง')+'</span></button>'}).join('')+'</div></div>';
+  }
+  if(k==='exam'){
+    var EL=C.exams||[];
+    if(!EL.length)h+='<div class="card" style="padding:14px 16px;font-size:14px;line-height:1.6;color:var(--mut2)">ยังไม่มีข้อสอบที่มอบหมายให้ห้องนี้<br>ไปที่หน้า "ข้อสอบ" เลือกข้อสอบแล้วกดมอบหมายให้ห้องนี้ก่อน (ถ้าใช้เป็นแบบทดสอบก่อนเรียน ปิดสวิตช์ "นับเข้าคะแนน" ตอนมอบหมาย) แล้วกลับมาแนบที่นี่</div>';
+    else{
+      h+='<div class="fld">เลือกข้อสอบ<div role="radiogroup" aria-label="ข้อสอบ" style="display:flex;flex-direction:column;gap:6px">'+EL.map(function(a){var on=F.refId===a.assignmentId,bad=!!a.ready;return '<button type="button" role="radio" aria-checked="'+on+'" '+(bad?'aria-disabled="true" ':'')+'onclick="pickEx(\''+esc(a.assignmentId)+'\')" style="min-height:52px;text-align:left;border:1.5px solid '+(on?'var(--pri)':'#CBD5E1')+';background:'+(on?'var(--soft)':bad?'#F8FAFC':'#fff')+';border-radius:10px;padding:8px 14px;font-family:inherit;'+(bad?'opacity:.75':'')+'"><span style="display:block;font-size:14px;font-weight:600;color:var(--ink)">'+esc(a.title)+'</span><span style="display:block;font-size:12.5px;color:var(--mut);font-weight:400">'+fmtN(a.maxScore)+' คะแนน'+(a.countScore?'':' · ไม่นับคะแนน')+(bad?' · ยังใช้ไม่ได้: '+esc(a.ready):'')+'</span></button>'}).join('')+'</div></div>';
+      var cf=F.cfg||{},opt=function(v,l,cur){return '<option value="'+v+'"'+(Number(cur)===v?' selected':'')+'>'+l+'</option>'};
+      h+='<div style="display:flex;gap:12px;flex-wrap:wrap"><label class="fld" style="flex:1;min-width:150px">ทำได้กี่ครั้ง<select class="inp" id="xa">'+[1,2,3,4,5].map(function(n){return opt(n,n+' ครั้ง',cf.attempts)}).join('')+'</select></label>'+
+        '<label class="fld" style="flex:1;min-width:150px">เวลาทำต่อครั้ง<select class="inp" id="xt">'+opt(0,'ไม่จำกัดเวลา',cf.timeMin)+[10,15,20,30,45,60,90,120].map(function(n){return opt(n,n+' นาที',cf.timeMin)}).join('')+'</select></label></div>'+
+        '<label class="chk"><input type="checkbox" id="xs" '+(cf.showScore?'checked':'')+'>แสดงคะแนนให้นักเรียนเห็นหลังส่ง</label>'+
+        '<label class="chk"><input type="checkbox" id="xk" '+(cf.showKey?'checked':'')+'>แสดงเฉลยหลังทำครบทุกครั้ง</label>'+
+        '<div style="font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:-4px">นักเรียนทำเองในหน้าเรียนได้เลย ไม่ต้องใช้รหัสเข้าห้อง ส่งแล้วถือว่าเรียนรายการนี้แล้วไม่ว่าคะแนนเท่าใด · คะแนนที่บันทึกเป็นของครั้งล่าสุด · ถ้าตั้ง "ไม่นับคะแนน" ที่ข้อสอบ คะแนนจะไม่รวมในเกรด</div>';
+    }
   }
   if(urlLbl)h+='<label class="fld">'+urlLbl+'<input class="inp" id="iu" inputmode="url" maxlength="500" value="'+esc(F.url)+'" placeholder="https://"></label>';
   if(k==='live')h+='<div style="display:flex;gap:12px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:200px">วันที่เรียนสด'+dateBtn('sd',DV.sd,'วันที่เรียนสด')+'</div><label class="fld" style="width:130px">เวลา<input class="inp" id="itm" inputmode="numeric" maxlength="5" value="'+esc(F.startTime||'')+'" placeholder="09:30"></label></div>';
@@ -452,9 +470,10 @@ function saveItem(){
   readItemForm();
   var k=F.kind;
   if(k==='worksheet'&&!F.refId){mErr('กรุณาเลือกใบงาน');return}
-  if(k!=='worksheet'&&!F.title.trim()){mErr('กรุณาใส่ชื่อรายการ');return}
+  if(k==='exam'&&!F.refId){mErr('กรุณาเลือกข้อสอบ');return}
+  if(k!=='worksheet'&&k!=='exam'&&!F.title.trim()){mErr('กรุณาใส่ชื่อรายการ');return}
   var b=$('#isv');b.disabled=true;b.textContent='กำลังบันทึก...';
-  api('saveOnlineItem',{unitId:F.unitId,itemId:F.itemId||undefined,kind:k,title:F.title,refId:k==='worksheet'?F.refId:undefined,url:(k==='note'||k==='worksheet')?'':F.url,note:F.note,startDate:k==='live'?(DV.sd||''):'',startTime:k==='live'?F.startTime:'',required:F.required}).then(function(r){
+  api('saveOnlineItem',{unitId:F.unitId,itemId:F.itemId||undefined,kind:k,title:F.title,refId:(k==='worksheet'||k==='exam')?F.refId:undefined,config:k==='exam'?F.cfg:undefined,url:(k==='note'||k==='worksheet'||k==='exam')?'':F.url,note:F.note,startDate:k==='live'?(DV.sd||''):'',startTime:k==='live'?F.startTime:'',required:F.required}).then(function(r){
     if(!r.ok){b.disabled=false;b.textContent='บันทึก';mErr(r.error||'บันทึกไม่สำเร็จ');return}
     closeModal();toast(F.itemId?'บันทึกรายการแล้ว':'เพิ่มรายการแล้ว');loadContent();
   }).catch(function(){b.disabled=false;b.textContent='บันทึก';mErr('เชื่อมต่อไม่สำเร็จ')});

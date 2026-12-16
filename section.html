@@ -128,6 +128,21 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 .assign-select{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
 .assign-sel-btn{padding:5px 12px;border-radius:999px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;font-size:12px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text-muted);transition:all .15s;white-space:nowrap}
 .assign-sel-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.assign-sel-btn.edit{border-style:dashed;display:inline-flex;align-items:center;gap:5px}
+.assign-sel-btn.edit i{width:13px;height:13px}
+.nc-tag{display:inline-block;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:#e2e8f0;color:#475569;vertical-align:middle;margin-left:4px}
+.assign-sel-btn.active .nc-tag{background:rgba(255,255,255,.25);color:#fff}
+.score-table th.nc{background:#f1f5f9;color:#64748b}
+.sw{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .tr{flex:none;width:38px;height:22px;border-radius:999px;background:#cbd5e1;position:relative;transition:background .15s;margin-top:1px}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw input:checked + .tr{background:var(--primary)}
+.sw input:checked + .tr::after{transform:translateX(16px)}
+.sw input:focus-visible + .tr{outline:2px solid var(--primary);outline-offset:2px}
+.sw b{display:block;font-size:13px;font-weight:700;color:var(--text)}
+.sw small{display:block;font-size:12px;color:var(--text-muted);margin-top:2px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.sw .tr,.sw .tr::after{transition:none}}
 
 /* ── Students list ── */
 .stu-table{width:100%;border-collapse:collapse}
@@ -525,6 +540,11 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           <input type="hidden" id="new-assign-due">
         </div>
       </div>
+      <label class="sw">
+        <input type="checkbox" id="new-assign-count" checked>
+        <span class="tr"></span>
+        <span><b>นับเข้าคะแนน</b><small>ปิดไว้ถ้าไม่คิดคะแนน เช่น แบบทดสอบก่อนเรียน — ยังบันทึกคะแนนได้ แต่ไม่รวมในผลรวมและเกรด</small></span>
+      </label>
       <div id="assign-modal-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
     </div>
     <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
@@ -532,6 +552,49 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       <button class="btn btn-primary" id="assign-modal-submit" onclick="submitAddAssign()">
         <i data-lucide="plus"></i> เพิ่มงาน
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: แก้ไขงาน ═══ -->
+<div id="modal-edit-assign" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeEditAssign()">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:16px;font-weight:700">แก้ไขงาน</span>
+      <button onclick="closeEditAssign()" aria-label="ปิด" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">ชื่องาน</label>
+        <input id="ea-title" type="text" oninput="eaTouch()"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">คะแนนเต็ม</label>
+        <input id="ea-max" type="number" min="1" max="10000" oninput="eaTouch()"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none">
+        <div id="ea-linked-note" style="display:none;font-size:12px;color:var(--text-muted);margin-top:5px">งานนี้มาจากใบงาน/ข้อสอบ — แก้ชื่อและคะแนนเต็มได้ที่ต้นทาง</div>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px">หมวดคะแนน</label>
+        <select id="ea-cat" onchange="eaTouch()"
+          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none;background:#fff"></select>
+      </div>
+      <label class="sw">
+        <input type="checkbox" id="ea-count" onchange="eaTouch()">
+        <span class="tr"></span>
+        <span><b>นับเข้าคะแนน</b><small>ปิดไว้ถ้าไม่คิดคะแนน เช่น แบบทดสอบก่อนเรียน — คะแนนที่บันทึกยังอยู่ แต่ไม่รวมในผลรวมและเกรด</small></span>
+      </label>
+      <label id="ea-all-wrap" style="display:none;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="ea-all" onchange="eaTouch()" style="margin-top:3px;accent-color:var(--primary)">
+        <span>ใช้ค่านี้กับทุกห้องที่มอบหมายงานนี้ <span style="color:var(--text-muted)">(ห้องอื่นของวิชานี้ที่คุณสอน)</span></span>
+      </label>
+      <div id="ea-warn" style="display:none;padding:10px 12px;background:var(--amber-100);border-radius:8px;color:var(--amber-700);font-size:13px;line-height:1.5"></div>
+      <div id="ea-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeEditAssign()">ยกเลิก</button>
+      <button class="btn btn-primary" id="ea-submit" onclick="saveEditAssign()">บันทึก</button>
     </div>
   </div>
 </div>
@@ -831,9 +894,13 @@ async function loadScores() {
   lucide.createIcons();
 }
 
+// งานที่ countScore === false = ไม่นับเข้าผลรวม/เกรด (ค่าว่าง/ไม่มีฟิลด์ = นับ)
+function isCounted(a) { return !a || a.countScore !== false; }
+function countedList(list) { return (list||[]).filter(isCounted); }
+
 function buildStudentTotals() {
   const students    = _scoreData?.students||[];
-  const assignments = _scoreData?.assignments||[];
+  const assignments = countedList(_scoreData?.assignments);
   const scoreMap    = _scoreData?.scoreMap||{};
   const totalMax    = assignments.reduce((s,a)=>s+Number(a.maxScore||0),0);
   _allStudents = students.map(s => {
@@ -974,8 +1041,9 @@ function renderOverviewCards() {
       if(missing>0&&scored===0){cls='none';lbl='ยังไม่ตรวจ';}
       else if(missing>0){cls='pending';lbl=`รอ ${missing} คน`;}
       return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
-        <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}</div>${cat.name?`<div style="font-size:11px;color:var(--text-muted)">${esc(cat.name)}</div>`:''}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}${isCounted(a)?'':'<span class="nc-tag">ไม่นับคะแนน</span>'}</div>${cat.name?`<div style="font-size:11px;color:var(--text-muted)">${esc(cat.name)}</div>`:''}</div>
         <div style="font-size:12px;color:var(--text-dim)">/${a.maxScore}</div>
+        <button onclick="openEditAssign('${a.assignmentId}')" aria-label="แก้ไขงาน ${esc(a.title)}" title="แก้ไขงาน" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:6px;border-radius:8px;display:inline-flex"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
         <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;
           background:${cls==='done'?'var(--teal-100)':cls==='pending'?'var(--amber-100)':'var(--red-100)'};
           color:${cls==='done'?'var(--teal-700)':cls==='pending'?'var(--amber-700)':'var(--red-600)'}">${lbl}</span>
@@ -987,7 +1055,7 @@ function renderOverviewCards() {
   if (!_allStudents.length) {
     document.getElementById('top-stu-body').innerHTML='<div class="empty-state"><p>ยังไม่มีข้อมูล</p></div>'; return;
   }
-  const totalMax = (assignments||[]).reduce((s,a)=>s+Number(a.maxScore||0),0);
+  const totalMax = countedList(assignments).reduce((s,a)=>s+Number(a.maxScore||0),0);
   const sorted   = [..._allStudents].sort((a,b)=>b.total-a.total);
   document.getElementById('top-stu-body').innerHTML = sorted.slice(0,5).map((s,i)=>{
     const pct = totalMax>0 ? Math.round(s.total/totalMax*100) : 0;
@@ -1204,8 +1272,9 @@ function renderScorePane() {
   selEl.innerHTML =
     `<button class="assign-sel-btn ${_scoreAssign==='__all__'?'active':''}" onclick="setScoreAssign('__all__')">ทั้งหมด</button>`+
     assignments.map(a=>`<button class="assign-sel-btn ${_scoreAssign===a.assignmentId?'active':''}" onclick="setScoreAssign('${a.assignmentId}')">
-      ${esc(a.title)} <span style="opacity:.6">/${a.maxScore}</span>
-    </button>`).join('');
+      ${esc(a.title)} <span style="opacity:.6">/${a.maxScore}</span>${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'}
+    </button>`).join('')+
+    (_scoreAssign!=='__all__'?`<button class="assign-sel-btn edit" onclick="openEditAssign('${_scoreAssign}')"><i data-lucide="pencil"></i>แก้ไขงานนี้</button>`:'');
 
   renderScoreTable();
 }
@@ -1219,12 +1288,13 @@ function renderScoreTable() {
   const scoreMap    = _scoreData.scoreMap||{};
 
   const showA = _scoreAssign==='__all__' ? assignments : assignments.filter(a=>a.assignmentId===_scoreAssign);
-  const totalMax = showA.reduce((s,a)=>s+Number(a.maxScore||0),0);
+  const showC = countedList(showA);
+  const totalMax = showC.reduce((s,a)=>s+Number(a.maxScore||0),0);
 
   document.getElementById('score-thead').innerHTML = `<tr>
     <th class="left">เลขที่</th>
     <th class="left">ชื่อ-สกุล</th>
-    ${showA.map(a=>`<th>${esc(a.title)}<br><span style="font-weight:400;opacity:.6">/${a.maxScore}</span></th>`).join('')}
+    ${showA.map(a=>`<th class="${isCounted(a)?'':'nc'}">${esc(a.title)}<br><span style="font-weight:400;opacity:.6">/${a.maxScore}</span>${isCounted(a)?'':'<br><span class="nc-tag" style="margin:2px 0 0">ไม่นับ</span>'}</th>`).join('')}
     ${showA.length>1?`<th>รวม<br><span style="font-weight:400;opacity:.6">/${totalMax}</span></th>`:''}
   </tr>`;
 
@@ -1242,7 +1312,7 @@ function renderScoreTable() {
       </td>`;
     });
 
-    const total = showA.reduce((sum,a)=>{
+    const total = showC.reduce((sum,a)=>{
       const key=a.assignmentId+'_'+s.studentId;
       const v = _dirtyScores[key]!==undefined ? _dirtyScores[key] : scoreMap[key];
       return sum+(v!==undefined&&v!==''&&v!==null?Number(v):0);
@@ -1333,7 +1403,7 @@ function renderCatCard() {
 // ════════════════════════════════════════════════════════
 function renderStudentPane() {
   if (!_scoreData) return;
-  const assignments = _scoreData.assignments||[];
+  const assignments = countedList(_scoreData.assignments);
   const totalMax    = assignments.reduce((s,a)=>s+Number(a.maxScore||0),0);
   document.getElementById('stu-count-badge').textContent = _allStudents.length+' คน';
   renderStudentRows(_allStudents, totalMax);
@@ -1355,7 +1425,7 @@ function renderStudentRows(list, totalMax) {
 }
 
 function filterStudents(q) {
-  const assignments = (_scoreData?.assignments)||[];
+  const assignments = countedList(_scoreData?.assignments);
   const totalMax    = assignments.reduce((s,a)=>s+Number(a.maxScore||0),0);
   if (!q.trim()) { renderStudentRows(_allStudents, totalMax); return; }
   const kw = q.trim().toLowerCase();
@@ -1428,7 +1498,7 @@ function renderChartStatusDonut() {
 function renderChartScoreDist() {
   if (!_scoreData) return;
   destroyChart('scoreDist');
-  const assignments = _scoreData.assignments||[];
+  const assignments = countedList(_scoreData.assignments);
   const scoreMap    = _scoreData.scoreMap||{};
   const students    = _scoreData.students||[];
   const totalMax    = assignments.reduce((s,a)=>s+Number(a.maxScore||0),0);
@@ -1494,7 +1564,7 @@ function renderChartAvgAssign() {
 function renderChartStuScore() {
   if (!_scoreData||!_allStudents.length) return;
   destroyChart('stuScore');
-  const assignments = _scoreData.assignments||[];
+  const assignments = countedList(_scoreData.assignments);
   const totalMax    = assignments.reduce((s,a)=>s+Number(a.maxScore||0),0);
   if (!totalMax) return;
 
@@ -1649,6 +1719,7 @@ function openAddAssignModal() {
   document.getElementById('new-assign-max').value   = '';
   document.getElementById('new-assign-type').value  = 'worksheet';
   clearDuePicker(); // reset custom calendar
+  document.getElementById('new-assign-count').checked = true;
   document.getElementById('assign-modal-err').style.display = 'none';
 
   const m = document.getElementById('modal-assign');
@@ -1682,6 +1753,7 @@ async function submitAddAssign() {
     scoreCategoryId: catId || '',
     dueDate: due || '',
     targetSections: [_sectionId],
+    countScore: document.getElementById('new-assign-count').checked,
   });
 
   btn.disabled = false;
@@ -1693,6 +1765,78 @@ async function submitAddAssign() {
   showToast(`เพิ่มงาน "${title}" แล้ว`, 'ok');
   closeAssignModal();
   await loadScores(); // reload
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL: แก้ไขงาน (หมวด / นับ-ไม่นับคะแนน / ชื่อและคะแนนเต็มของงานที่สร้างเอง)
+// ════════════════════════════════════════════════════════
+let _editAsgId = null, _editConfirm = false;
+function asgIsLinked(a) { return a && (a.type==='worksheet' || a.type==='exam'); }
+function asgScoredCount(a) {
+  const sm = _scoreData?.scoreMap||{};
+  return (_scoreData?.students||[]).filter(s => { const v = sm[a.assignmentId+'_'+s.studentId]; return v!==undefined && v!=='' && v!==null; }).length;
+}
+function openEditAssign(id) {
+  const a = (_scoreData?.assignments||[]).find(x => x.assignmentId===id);
+  if (!a) return;
+  _editAsgId = id; _editConfirm = false;
+  const linked = asgIsLinked(a);
+  const t = document.getElementById('ea-title'), m = document.getElementById('ea-max');
+  t.value = a.title; m.value = a.maxScore; t.disabled = m.disabled = linked;
+  document.getElementById('ea-linked-note').style.display = linked ? '' : 'none';
+  document.getElementById('ea-cat').innerHTML = '<option value="">— ไม่ระบุ —</option>' +
+    (_scoreData?.categories||[]).map(c => `<option value="${c.categoryId}"${c.categoryId===a.scoreCategoryId?' selected':''}>${esc(c.name)} (${c.weight}%)</option>`).join('');
+  document.getElementById('ea-count').checked = isCounted(a);
+  document.getElementById('ea-all').checked = false;
+  document.getElementById('ea-all-wrap').style.display = linked ? 'flex' : 'none';
+  document.getElementById('ea-warn').style.display = 'none';
+  document.getElementById('ea-err').style.display = 'none';
+  document.getElementById('ea-submit').textContent = 'บันทึก';
+  document.getElementById('modal-edit-assign').style.display = 'flex';
+  lucide.createIcons();
+}
+function closeEditAssign() { document.getElementById('modal-edit-assign').style.display = 'none'; _editAsgId = null; }
+function eaTouch() {                                        // แก้ค่าหลังเห็นคำเตือนแล้ว = ต้องยืนยันใหม่
+  _editConfirm = false;
+  document.getElementById('ea-warn').style.display = 'none';
+  document.getElementById('ea-submit').textContent = 'บันทึก';
+}
+async function saveEditAssign() {
+  const a = (_scoreData?.assignments||[]).find(x => x.assignmentId===_editAsgId);
+  if (!a) return;
+  const errEl = document.getElementById('ea-err'); errEl.style.display = 'none';
+  const linked = asgIsLinked(a);
+  const body = { assignmentId: a.assignmentId };
+  if (!linked) {
+    const title = document.getElementById('ea-title').value.trim(), max = Number(document.getElementById('ea-max').value);
+    if (!title) { errEl.textContent = 'กรุณาระบุชื่องาน'; errEl.style.display = ''; return; }
+    if (!(max > 0)) { errEl.textContent = 'กรุณาระบุคะแนนเต็ม'; errEl.style.display = ''; return; }
+    if (title !== a.title) body.title = title;
+    if (max !== Number(a.maxScore)) body.maxScore = max;
+  }
+  const cat = document.getElementById('ea-cat').value;
+  if (cat !== (a.scoreCategoryId||'')) body.scoreCategoryId = cat;
+  const cnt = document.getElementById('ea-count').checked, all = document.getElementById('ea-all').checked && linked;
+  const countChanged = cnt !== isCounted(a);
+  if (countChanged || all) { body.countScore = cnt; if (all) body.allRooms = true; }
+  if (Object.keys(body).length === 1) { closeEditAssign(); return; }
+
+  const n = asgScoredCount(a);
+  if ((countChanged || all) && n > 0 && !_editConfirm) {      // เปลี่ยนนับ/ไม่นับหลังมีคะแนนแล้ว → ผลรวมและเกรดเปลี่ยน ต้องยืนยันก่อน
+    const w = document.getElementById('ea-warn');
+    w.textContent = `มีนักเรียน ${n} คนที่มีคะแนนในงานนี้ ` + (cnt ? 'ผลรวมและเกรดจะรวมงานนี้เพิ่มทันที' : 'ผลรวมและเกรดจะไม่รวมงานนี้ทันที') +
+      (all ? ' (รวมห้องอื่นที่เลือกไว้ด้วย)' : '');
+    w.style.display = ''; _editConfirm = true;
+    document.getElementById('ea-submit').textContent = 'ยืนยันและบันทึก';
+    return;
+  }
+  const btn = document.getElementById('ea-submit'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  const r = await callAPI('updateAssignment', body);
+  btn.disabled = false; btn.textContent = _editConfirm ? 'ยืนยันและบันทึก' : 'บันทึก';
+  if (!r.ok) { errEl.textContent = r.error || 'บันทึกไม่ได้'; errEl.style.display = ''; return; }
+  showToast(r.updated && r.updated.length > 1 ? `บันทึกแล้ว (${r.updated.length} ห้อง)` : 'บันทึกแล้ว', 'ok');
+  closeEditAssign();
+  await loadScores();
 }
 
 // ════════════════════════════════════════════════════════

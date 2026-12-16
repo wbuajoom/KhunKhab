@@ -355,8 +355,9 @@ function ws_assign_(body, user) {
   });
 
   const asgSheet = getOrCreateSheet(ss, 'Assignments', WS_HEADERS.Assignments);
-  const head = asgSheet.getRange(1, 1, 1, asgSheet.getLastColumn()).getValues()[0].map(String);
+  const head = gr_ensureCountCol_(asgSheet);
   if (head.indexOf('worksheetId') < 0) throw new Error('ยังไม่ได้รัน migrateWorksheetSchema ใน Apps Script');
+  const countScore = !(body.countScore === false || String(body.countScore).toLowerCase() === 'false');
 
   const existing = sheetToObjects(asgSheet).filter(a => a.worksheetId === body.worksheetId);
   const already = new Set(existing.map(a => a.courseSectionId));
@@ -379,6 +380,7 @@ function ws_assign_(body, user) {
     row.assignmentId = assignmentId; row.courseSectionId = s.courseSectionId; row.scoreCategoryId = catId;
     row.title = ws_cell_(f.obj.title); row.maxScore = total; row.type = 'worksheet'; row.dueDate = dueDate;
     row.createdAt = now; row.targetSections = JSON.stringify([s.courseSectionId]); row.worksheetId = body.worksheetId;
+    if (!countScore) row.countScore = false;
     rows.push(head.map(h => row[h] === undefined ? '' : row[h]));
     created.push({ assignmentId: assignmentId, courseSectionId: s.courseSectionId, sectionName: s.sectionName });
   });

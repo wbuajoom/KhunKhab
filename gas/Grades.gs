@@ -15,7 +15,7 @@
 //  - GPA รวม = Σ(เกรด × หน่วยกิต) / Σหน่วยกิต เฉพาะวิชาเกรดที่มีผลเกรดแล้ว (ไม่รวม ร, มส, ผ/มผ)
 
 const GR_TZ = 'Asia/Bangkok';
-const GR_ACTIONS = ['getGradeReport', 'getSubjectGradeStats', 'getStudentGradeBook', 'saveGradeOverride', 'saveSectionGradeSettings', 'saveSubjectGrading'];
+const GR_ACTIONS = ['getGradeReport', 'getSubjectGradeStats', 'getStudentGradeBook', 'saveGradeOverride', 'saveSectionGradeSettings', 'saveSubjectGrading', 'updateAssignment'];
 const GR_DEFAULT_SCHEME = [
   { minScore: 80, gp: 4 }, { minScore: 75, gp: 3.5 }, { minScore: 70, gp: 3 }, { minScore: 65, gp: 2.5 },
   { minScore: 60, gp: 2 }, { minScore: 55, gp: 1.5 }, { minScore: 50, gp: 1 }, { minScore: 0, gp: 0 }
@@ -114,7 +114,107 @@ function gradesApi(action, body, user) {
   if (action === 'saveGradeOverride')        return gr_saveOverride_(body, user);
   if (action === 'saveSectionGradeSettings') return gr_saveSettings_(body, user);
   if (action === 'saveSubjectGrading')       return gr_saveSubjectGrading_(body, user);
+  if (action === 'updateAssignment')         return gr_updateAssignment_(body, user);
   throw new Error('Unknown grades action: ' + action);
+}
+
+// ════════════════════════════════════════════════════════
+// ASSIGNMENT — คอลัมน์ countScore และการแก้งานที่มอบหมายแล้ว
+//  countScore: ค่าว่าง/TRUE = นับเข้าคะแนน (งานเดิมทั้งหมด) ; FALSE = ไม่นับ (ยังเก็บคะแนนไว้ แต่ไม่รวมในผลรวม/เกรด)
+//  คอลัมน์นี้เพิ่มเองอัตโนมัติเมื่อใช้งานครั้งแรก หรือรัน migrateCountScore ครั้งเดียวจาก Apps Script editor ก็ได้
+// ════════════════════════════════════════════════════════
+function migrateCountScore() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const head = gr_ensureCountCol_(getOrCreateSheet(ss, 'Assignments', GR_HEADERS.Assignments));
+  const log = ['Assignments: ' + head.length + ' คอลัมน์ (มี countScore แล้ว)'];
+  Logger.log(log.join('\n'));
+  return log;
+}
+
+// คืนหัวคอลัมน์ของ Assignments (เพิ่ม countScore ต่อท้ายถ้ายังไม่มี ไม่แตะข้อมูลเดิม)
+function gr_ensureCountCol_(sheet) {
+  const lc = sheet.getLastColumn();
+  const head = sheet.getRange(1, 1, 1, lc).getValues()[0].map(String);
+  if (head.indexOf('countScore') < 0) {
+    if (sheet.getMaxColumns() < lc + 1) sheet.insertColumnsAfter(sheet.getMaxColumns(), 1);
+    sheet.getRange(1, lc + 1).setValue('countScore');
+    head.push('countScore');
+  }
+  return head;
+}
+
+// updateAssignment  body: { assignmentId, countScore?, scoreCategoryId?, dueDate?, title?, maxScore?, allRooms? }
+//  - allRooms (ใช้กับ countScore เท่านั้น): ใช้ค่าเดียวกันกับงานของใบงาน/ข้อสอบเดียวกันในทุกห้องที่ครูมีสิทธิ์
+//  - งานที่มาจากใบงาน/ข้อสอบ แก้ชื่อและคะแนนเต็มที่นี่ไม่ได้ (ต้องแก้ที่ต้นทาง)
+function gr_updateAssignment_(body, user) {
+  const id = String(body.assignmentId || '');
+  if (!id) throw new Error('ต้องระบุ assignmentId');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Assignments');
+  if (!sheet) throw new Error('ไม่พบชีต Assignments');
+  const teachers = sheetToObjects(getOrCreateSheet(ss, 'CourseTeachers', GR_HEADERS.CourseTeachers));
+  return ex_lock_(function () {
+    const head = gr_ensureCountCol_(sheet);
+    const data = sheet.getDataRange().getValues();
+    const col = n => head.indexOf(n);
+    const idC = col('assignmentId'), secC = col('courseSectionId');
+    let ri = -1;
+    for (let i = 1; i < data.length; i++) if (String(data[i][idC]) === id) { ri = i; break; }
+    if (ri < 0) throw new Error('ไม่พบงาน');
+    const row = data[ri];
+    if (!userHasAccessToSection(teachers, String(row[secC]), user)) throw new Error('ไม่มีสิทธิ์');
+    const wsC = col('worksheetId'), exC = col('examId');
+    const linked = (wsC >= 0 && String(row[wsC] || '') !== '') || (exC >= 0 && String(row[exC] || '') !== '');
+
+    const sets = {};                                                          // ชื่อคอลัมน์ → ค่าใหม่ (ของแถวนี้)
+    if (body.title !== undefined || body.maxScore !== undefined) {
+      if (linked) throw new Error('งานนี้มาจากใบงาน/ข้อสอบ — แก้ชื่อและคะแนนเต็มที่ใบงาน/ข้อสอบ');
+      if (body.title !== undefined) {
+        const t = String(body.title).trim();
+        if (!t) throw new Error('กรุณาใส่ชื่องาน');
+        sets.title = t.slice(0, 200);
+      }
+      if (body.maxScore !== undefined) {
+        const m = Number(body.maxScore);
+        if (!(m > 0) || m > 10000) throw new Error('คะแนนเต็มไม่ถูกต้อง');
+        sets.maxScore = m;
+      }
+    }
+    if (body.dueDate !== undefined) {
+      const d = String(body.dueDate || '');
+      if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error('วันที่ไม่ถูกต้อง');
+      sets.dueDate = d;
+    }
+    if (body.scoreCategoryId !== undefined) {
+      const cid = String(body.scoreCategoryId || '');
+      if (cid) {
+        const ok = sheetToObjects(getOrCreateSheet(ss, 'ScoreCategories', GR_HEADERS.ScoreCategories))
+          .some(c => c.categoryId === cid && c.courseSectionId === String(row[secC]));
+        if (!ok) throw new Error('ไม่พบหมวดคะแนนนี้ในห้องนี้');
+      }
+      sets.scoreCategoryId = cid;
+    }
+    const hasCount = body.countScore !== undefined;
+    const count = hasCount ? !(body.countScore === false || String(body.countScore).toLowerCase() === 'false') : null;
+    if (!Object.keys(sets).length && !hasCount) throw new Error('ไม่มีข้อมูลที่จะแก้');
+
+    const updated = [];
+    const apply = (rowIdx, vals) => {
+      Object.keys(vals).forEach(k => { if (col(k) >= 0) sheet.getRange(rowIdx + 1, col(k) + 1).setValue(vals[k]); });
+    };
+    if (Object.keys(sets).length) { apply(ri, sets); updated.push(id); }
+    if (hasCount) {
+      const targets = [ri];
+      if (body.allRooms && linked) {
+        const refC = (wsC >= 0 && String(row[wsC] || '') !== '') ? wsC : exC, ref = String(row[refC]);
+        for (let i = 1; i < data.length; i++) {
+          if (i !== ri && String(data[i][refC]) === ref && userHasAccessToSection(teachers, String(data[i][secC]), user)) targets.push(i);
+        }
+      }
+      targets.forEach(i => { apply(i, { countScore: count }); if (updated.indexOf(String(data[i][idC])) < 0) updated.push(String(data[i][idC])); });
+    }
+    return { ok: true, updated: updated, countScore: count };
+  });
 }
 
 // ════════════════════════════════════════════════════════
@@ -160,6 +260,7 @@ function gr_index_(L, sectionIds) {
   });
   I.asg = {};
   L.rd('Assignments').forEach(a => {
+    if (!gr_on_(a.countScore)) return;                                        // งานที่ตั้งเป็น "ไม่นับคะแนน" ไม่เข้าการคำนวณ (ค่าว่าง = นับ)
     parseTargetSections(a.targetSections, a.courseSectionId).forEach(sid => {
       if (ids.has(sid)) (I.asg[sid] = I.asg[sid] || []).push(a);
     });

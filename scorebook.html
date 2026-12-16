@@ -188,6 +188,26 @@
   .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
   .assign-tab.active + .btn-del-assign { border-color: var(--primary); background: #d1fae5; color: #065f46; }
   .assign-tab.active + .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+  .btn-edit-assign {
+    padding: 7px 8px; border: 1.5px solid var(--border2); border-left: none; border-radius: 0;
+    background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all .15s; display: flex; align-items: center;
+  }
+  .btn-edit-assign:hover { background: #ecfdf5; color: var(--primary); }
+  .assign-tab.active + .btn-edit-assign { border-color: var(--primary); background: #d1fae5; color: #065f46; }
+  .btn-edit-assign + .btn-del-assign { border-left: none; }
+  .nc-tag { display: inline-block; font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: #e2e8f0; color: #475569; vertical-align: middle; margin-left: 4px; }
+  .assign-tab.active .nc-tag { background: rgba(255,255,255,.25); color: #fff; }
+  .sw { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1.5px solid var(--border2); border-radius: 10px; cursor: pointer; position: relative; margin-bottom: 14px; }
+  .sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .sw .tr { flex: none; width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .15s; margin-top: 1px; }
+  .sw .tr::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .sw input:checked + .tr { background: var(--primary); }
+  .sw input:checked + .tr::after { transform: translateX(16px); }
+  .sw input:focus-visible + .tr { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .sw b { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
+  .sw small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.45; }
+  .warn-box { padding: 10px 12px; background: #FEF3C7; border-radius: 8px; color: #92400E; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+  @media (prefers-reduced-motion: reduce) { .sw .tr, .sw .tr::after { transition: none; } }
   /* section checkboxes in modal */
   .section-checks { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; padding: 4px 0; }
   .section-check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
@@ -420,6 +440,11 @@
       <label>คะแนนเต็ม</label>
       <input type="number" id="new-assign-max" value="10" min="1">
     </div>
+    <label class="sw">
+      <input type="checkbox" id="new-assign-count" checked>
+      <span class="tr"></span>
+      <span><b>นับเข้าคะแนน</b><small>ปิดไว้ถ้าไม่คิดคะแนน เช่น แบบทดสอบก่อนเรียน — ยังบันทึกคะแนนได้ แต่ไม่รวมในผลรวมและเกรด</small></span>
+    </label>
     <div class="modal-field" id="assign-sections-field" style="display:none">
       <label>ให้งานกับห้องเรียน <span style="font-weight:400;color:var(--text-dim)">(เลือกได้หลายห้อง)</span></label>
       <div class="section-checks" id="assign-section-checks"></div>
@@ -427,6 +452,40 @@
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-add-assign')">ยกเลิก</button>
       <button class="btn btn-primary" onclick="createAssignment()"><i data-lucide="plus"></i>เพิ่มงาน</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: แก้ไขงาน -->
+<div class="modal-bg" id="modal-edit-assign">
+  <div class="modal">
+    <div class="modal-title">แก้ไขงาน</div>
+    <div class="modal-sub" id="ea-sub"></div>
+    <div class="modal-field">
+      <label>ชื่องาน</label>
+      <input type="text" id="ea-title" oninput="eaTouch()">
+    </div>
+    <div class="modal-field">
+      <label>คะแนนเต็ม</label>
+      <input type="number" id="ea-max" min="1" oninput="eaTouch()">
+    </div>
+    <div class="modal-field">
+      <label>หมวดคะแนน</label>
+      <select id="ea-cat" onchange="eaTouch()"></select>
+    </div>
+    <label class="sw">
+      <input type="checkbox" id="ea-count" onchange="eaTouch()">
+      <span class="tr"></span>
+      <span><b>นับเข้าคะแนน</b><small>ปิดไว้ถ้าไม่คิดคะแนน เช่น แบบทดสอบก่อนเรียน — ยังบันทึกคะแนนได้ แต่ไม่รวมในผลรวมและเกรด</small></span>
+    </label>
+    <label id="ea-all-wrap" class="section-check-item" style="display:none;margin-bottom:14px">
+      <input type="checkbox" id="ea-all" onchange="eaTouch()">
+      <span>ใช้ค่านี้กับทุกห้องที่มอบหมายงานนี้</span>
+    </label>
+    <div class="warn-box" id="ea-warn" style="display:none"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-assign')">ยกเลิก</button>
+      <button class="btn btn-primary" id="ea-submit" onclick="saveEditAssign()">บันทึก</button>
     </div>
   </div>
 </div>
@@ -640,7 +699,7 @@ function renderTabs() {
   const assignments = scoreData.assignments || [];
   const area = document.getElementById('assign-tabs');
   if (!assignments.length) { area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน — กด "+ เพิ่มงาน"</span>'; currentAssignId = null; return; }
-  if (!currentAssignId || !assignments.find(a => a.assignmentId === currentAssignId)) currentAssignId = assignments[0].assignmentId;
+  if (!currentAssignId || (currentAssignId !== '__all__' && !assignments.find(a => a.assignmentId === currentAssignId))) currentAssignId = assignments[0].assignmentId;
   const isAll = currentAssignId === '__all__';
   // Build sibling badge helper
   const currentSectionId = document.getElementById('section-select').value;
@@ -651,7 +710,9 @@ function renderTabs() {
       const badge = isMulti ? `<span class="multi-sec-badge">${a.targetSections.length} ห้อง</span>` : '';
       return `<div class="assign-tab-wrap">
         <button class="assign-tab ${a.assignmentId===currentAssignId&&!isAll?'active':''}" onclick="switchTab('${a.assignmentId}')">
-          ${a.title}${badge} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
+          ${a.title}${badge}${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
+        </button><button class="btn-edit-assign" title="แก้ไขงานนี้" onclick="openEditAssign('${a.assignmentId}')" aria-label="แก้ไขงาน">
+          <i data-lucide="pencil" style="width:12px;height:12px"></i>
         </button><button class="btn-del-assign" title="ลบงานนี้" onclick="confirmDeleteAssignment('${a.assignmentId}','${a.title.replace(/'/g,'\\\'')}')" aria-label="ลบ">
           <i data-lucide="trash-2" style="width:12px;height:12px"></i>
         </button></div>`;
@@ -720,7 +781,7 @@ function renderAllScoresTable(students, assignments, scores) {
         <thead><tr>
           <th style="width:40px">#</th>
           <th>ชื่อ</th>
-          ${assignments.map(a => `<th class="th-center" title="${a.title}">${a.title.length>8?a.title.substring(0,7)+'…':a.title}<br><small style="font-weight:400;color:var(--text-dim)">/${a.maxScore}</small></th>`).join('')}
+          ${assignments.map(a => `<th class="th-center" title="${a.title}">${a.title.length>8?a.title.substring(0,7)+'…':a.title}<br><small style="font-weight:400;color:var(--text-dim)">/${a.maxScore}</small>${isCounted(a)?'':'<br><span class="nc-tag" style="margin:2px 0 0">ไม่นับ</span>'}</th>`).join('')}
           ${hasScheme ? `<th class="th-center" style="border-left:2px solid var(--border2)">รวม%</th><th class="th-center">เกรด</th>` : ''}
         </tr></thead>
         <tbody>` +
@@ -731,7 +792,7 @@ function renderAllScoresTable(students, assignments, scores) {
         // คำนวณคะแนนรวมตาม weight ของแต่ละ category
         let weightedSum = 0, weightedTotal = 0;
         categories.forEach(cat => {
-          const catAssigns = assignments.filter(a => a.scoreCategoryId === cat.categoryId);
+          const catAssigns = assignments.filter(a => isCounted(a) && a.scoreCategoryId === cat.categoryId);
           if (!catAssigns.length) return;
           const rawSum = catAssigns.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
           const rawMax = catAssigns.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
@@ -871,8 +932,12 @@ function openAddAssignModal() {
     checksContainer.innerHTML = '';
   }
 
+  document.getElementById('new-assign-count').checked = true;
   document.getElementById('modal-add-assign').classList.add('open');
 }
+
+// งานที่ countScore === false = ไม่นับเข้าผลรวม/เกรด (ค่าว่าง/ไม่มีฟิลด์ = นับ)
+function isCounted(a) { return !a || a.countScore !== false; }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -889,13 +954,76 @@ async function createAssignment() {
     if (cb.value && !targetSections.includes(cb.value)) targetSections.push(cb.value);
   });
 
-  const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId, targetSections });
+  const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId, targetSections, countScore: document.getElementById('new-assign-count').checked });
   if (!r.ok) { showToast(r.error||'เพิ่มงานไม่ได้', 'err'); return; }
   closeModal('modal-add-assign');
   const secLabel = targetSections.length > 1 ? ` (${targetSections.length} ห้อง)` : '';
   showToast(`เพิ่มงาน "${title}"${secLabel} แล้ว`, 'ok');
   await loadScorebook();
   currentAssignId = r.assignmentId;
+  renderTabs(); renderScoreTable();
+}
+
+// ── Edit Assignment ───────────────────────────────────────────
+let _editAsgId = null, _editConfirm = false;
+function asgIsLinked(a) { return a && (a.type === 'worksheet' || a.type === 'exam'); }
+function openEditAssign(id) {
+  const a = (scoreData?.assignments || []).find(x => x.assignmentId === id);
+  if (!a) return;
+  _editAsgId = id; _editConfirm = false;
+  const linked = asgIsLinked(a);
+  document.getElementById('ea-sub').textContent = linked ? 'งานนี้มาจากใบงาน/ข้อสอบ — แก้ชื่อและคะแนนเต็มได้ที่ต้นทาง' : 'แก้ชื่อ คะแนนเต็ม หมวด หรือเลือกว่านับเข้าคะแนนหรือไม่';
+  const t = document.getElementById('ea-title'), m = document.getElementById('ea-max');
+  t.value = a.title; m.value = a.maxScore; t.disabled = m.disabled = linked;
+  document.getElementById('ea-cat').innerHTML = '<option value="">— ไม่ระบุหมวด —</option>' +
+    (scoreData.categories || []).map(c => `<option value="${c.categoryId}"${c.categoryId === a.scoreCategoryId ? ' selected' : ''}>${c.name} (${c.weight}%)</option>`).join('');
+  document.getElementById('ea-count').checked = isCounted(a);
+  document.getElementById('ea-all').checked = false;
+  document.getElementById('ea-all-wrap').style.display = linked ? 'flex' : 'none';
+  document.getElementById('ea-warn').style.display = 'none';
+  document.getElementById('ea-submit').textContent = 'บันทึก';
+  document.getElementById('modal-edit-assign').classList.add('open');
+}
+function eaTouch() {                                         // แก้ค่าหลังเห็นคำเตือนแล้ว = ต้องยืนยันใหม่
+  _editConfirm = false;
+  document.getElementById('ea-warn').style.display = 'none';
+  document.getElementById('ea-submit').textContent = 'บันทึก';
+}
+async function saveEditAssign() {
+  const a = (scoreData?.assignments || []).find(x => x.assignmentId === _editAsgId);
+  if (!a) return;
+  const linked = asgIsLinked(a);
+  const body = { assignmentId: a.assignmentId };
+  if (!linked) {
+    const title = document.getElementById('ea-title').value.trim(), max = Number(document.getElementById('ea-max').value);
+    if (!title) { showToast('ต้องระบุชื่องาน', 'err'); return; }
+    if (!(max > 0)) { showToast('ต้องระบุคะแนนเต็ม', 'err'); return; }
+    if (title !== a.title) body.title = title;
+    if (max !== Number(a.maxScore)) body.maxScore = max;
+  }
+  const cat = document.getElementById('ea-cat').value;
+  if (cat !== (a.scoreCategoryId || '')) body.scoreCategoryId = cat;
+  const cnt = document.getElementById('ea-count').checked, all = document.getElementById('ea-all').checked && linked;
+  const countChanged = cnt !== isCounted(a);
+  if (countChanged || all) { body.countScore = cnt; if (all) body.allRooms = true; }
+  if (Object.keys(body).length === 1) { closeModal('modal-edit-assign'); return; }
+
+  const sc = scoreData.scores || {};
+  const n = (scoreData.students || []).filter(s => { const v = sc[a.assignmentId + '_' + s.studentId]; return v !== undefined && v !== null && v !== ''; }).length;
+  if ((countChanged || all) && n > 0 && !_editConfirm) {      // เปลี่ยนนับ/ไม่นับหลังมีคะแนนแล้ว → ผลรวมและเกรดเปลี่ยน ต้องยืนยันก่อน
+    const w = document.getElementById('ea-warn');
+    w.textContent = `มีนักเรียน ${n} คนที่มีคะแนนในงานนี้ ` + (cnt ? 'ผลรวมและเกรดจะรวมงานนี้เพิ่มทันที' : 'ผลรวมและเกรดจะไม่รวมงานนี้ทันที') + (all ? ' (รวมห้องอื่นที่เลือกไว้ด้วย)' : '');
+    w.style.display = ''; _editConfirm = true;
+    document.getElementById('ea-submit').textContent = 'ยืนยันและบันทึก';
+    return;
+  }
+  const btn = document.getElementById('ea-submit'); btn.disabled = true;
+  const r = await callAPI('updateAssignment', body);
+  btn.disabled = false;
+  if (!r.ok) { showToast(r.error || 'บันทึกไม่ได้', 'err'); return; }
+  closeModal('modal-edit-assign');
+  showToast(r.updated && r.updated.length > 1 ? `บันทึกแล้ว (${r.updated.length} ห้อง)` : 'บันทึกแล้ว', 'ok');
+  await loadScorebook();
   renderTabs(); renderScoreTable();
 }
 
@@ -1027,7 +1155,7 @@ function renderReport() {
     if (hasScheme) {
       let weightedSum = 0, weightedTotal = 0;
       categories.forEach(cat => {
-        const catAssigns = assignments.filter(a => a.scoreCategoryId === cat.categoryId);
+        const catAssigns = assignments.filter(a => isCounted(a) && a.scoreCategoryId === cat.categoryId);
         if (!catAssigns.length) { catScores[cat.categoryId] = null; return; }
         const rawSum = catAssigns.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
         const rawMax = catAssigns.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
@@ -1043,8 +1171,9 @@ function renderReport() {
       }
     } else {
       // ไม่มีหมวด: รวมคะแนนดิบทั้งหมด
-      const rawSum = assignments.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
-      const rawMax = assignments.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
+      const cnt = assignments.filter(isCounted);
+      const rawSum = cnt.reduce((sm,a) => { const v = getScore(scores, a.assignmentId, s.studentId); return sm + (v===null?0:v); }, 0);
+      const rawMax = cnt.reduce((sm,a) => sm + Number(a.maxScore||0), 0);
       if (rawMax) { totalPct = (rawSum/rawMax*100).toFixed(1); gradeInfo = calcGrade(Number(totalPct), scheme); }
     }
     return { ...s, catScores, totalPct, gradeInfo };
@@ -1090,7 +1219,7 @@ function renderReport() {
           <th>#</th>
           <th>ชื่อ-สกุล</th>
           ${hasScheme ? categories.map(c => `<th class="th-center">${c.name}<br><small style="font-weight:400;color:var(--text-dim)">${c.weight}%</small></th>`).join('') : ''}
-          ${!hasScheme ? assignments.map(a=>`<th class="th-center">${a.title}<br><small>/${a.maxScore}</small></th>`).join('') : ''}
+          ${!hasScheme ? assignments.filter(isCounted).map(a=>`<th class="th-center">${a.title}<br><small>/${a.maxScore}</small></th>`).join('') : ''}
           <th class="th-center" style="border-left:2px solid var(--border2)">รวม%</th>
           <th class="th-center">เกรด</th>
           <th class="th-center">เกรดพอยต์</th>
@@ -1120,7 +1249,7 @@ function exportCSV() {
   const BOM = '﻿';
   const headers = ['เลขที่','ชื่อ','นามสกุล'];
   if (hasScheme) categories.forEach(c => headers.push(`${c.name}(${c.weight}%)`));
-  else assignments.forEach(a => headers.push(`${a.title}/${a.maxScore}`));
+  else assignments.filter(isCounted).forEach(a => headers.push(`${a.title}/${a.maxScore}`));
   headers.push('รวม(%)','เกรด','เกรดพอยต์');
 
   const rows = stuResults.map(s => {

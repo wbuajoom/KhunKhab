@@ -116,6 +116,16 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .meta .wide{grid-column:1/-1}
 .total-chip{background:var(--teal-50);color:var(--teal-700);font-weight:700;font-size:13px;border-radius:20px;padding:4px 12px;white-space:nowrap}
 .hint{font-size:12px;color:var(--slate-500)}
+.sw{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1.5px solid var(--slate-200);border-radius:var(--r-md);cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .tr{flex:none;width:38px;height:22px;border-radius:999px;background:var(--slate-300);position:relative;transition:background var(--tr);margin-top:1px}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform var(--tr);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw input:checked + .tr{background:var(--teal-700)}
+.sw input:checked + .tr::after{transform:translateX(16px)}
+.sw input:focus-visible + .tr{outline:2px solid var(--teal-700);outline-offset:2px}
+.sw b{display:block;font-size:13px;font-weight:700;color:var(--slate-800)}
+.sw small{display:block;font-size:12px;color:var(--slate-500);margin-top:2px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.sw .tr,.sw .tr::after{transition:none}}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
 .blk{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-md);padding:8px 10px 8px 12px;display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;min-height:48px;transition:border-color var(--tr)}
@@ -959,7 +969,7 @@ async function runPrint() {
 window.addEventListener('afterprint', () => { document.body.classList.remove('pb'); $('print-batch').innerHTML = ''; });
 
 /* ════════ มอบหมายให้ห้อง ════════ */
-const AS = { id: '', rooms: new Set(), cat: '', due: '', busy: false };
+const AS = { id: '', rooms: new Set(), cat: '', due: '', count: true, busy: false };
 function openAssignFor(id) { AS.id = id; startAssign(); }
 async function openAssign() {
   if (!W) return;
@@ -969,7 +979,7 @@ async function openAssign() {
 function startAssign() {
   const m = metaOf(AS.id); if (!m) return;
   if (!(m.totalScore > 0)) { toast('ใบงานนี้ยังไม่มีคะแนนรวม — ใส่คะแนนในแต่ละข้อก่อน', { err:true }); return; }
-  AS.rooms = new Set(); AS.due = ''; AS.busy = false;
+  AS.rooms = new Set(); AS.due = ''; AS.count = true; AS.busy = false;
   const secs = BOOT.sections.filter(s => s.subjectId === m.subjectId);
   const done = new Set(m.assigned.map(a => a.courseSectionId));
   secs.forEach(s => { if (!done.has(s.courseSectionId) && secs.length === 1) AS.rooms.add(s.courseSectionId); });
@@ -994,9 +1004,10 @@ function renderAssign() {
       return '<button type="button" class="room" aria-pressed="' + on + '"' + (d ? ' disabled' : '') + ' onclick="toggleRoom(\'' + esc(s.courseSectionId) + '\')"><span class="bx">' + (on ? IC.chk : '') + '</span><span>' + esc(s.sectionName) + '<small>' + (d ? 'มอบแล้ว' : s.studentCount + ' คน') + '</small></span></button>';
     }).join('') + '</div>' +
     (secs.length > 1 && secs.some(s => !done.has(s.courseSectionId)) ? '<span class="row" style="gap:12px"><button type="button" class="btn sm" onclick="allRooms(true)">เลือกทั้งหมด</button><button type="button" class="btn sm" onclick="allRooms(false)">ล้างที่เลือก</button></span>' : '') + '</div>' +
-    '<label class="lbl">หมวดคะแนน<select class="inp" onchange="AS.cat=this.value;renderAssign()"><option value="">ไม่ระบุหมวด</option>' + names.map(n => '<option value="' + esc(n) + '"' + (n === AS.cat ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' +
+    '<label class="sw"><input type="checkbox"' + (AS.count ? ' checked' : '') + ' onchange="AS.count=this.checked;renderAssign()"><span class="tr"></span><span><b>นับเข้าคะแนน</b><small>' + (AS.count ? 'คะแนนของงานนี้รวมในผลรวมและเกรดของห้อง' : 'ไม่รวมในผลรวมและเกรด เหมาะกับแบบทดสอบก่อนเรียน — ยังบันทึกคะแนนได้') + '</small></span></label>' +
+    (AS.count ? (    '<label class="lbl">หมวดคะแนน<select class="inp" onchange="AS.cat=this.value;renderAssign()"><option value="">ไม่ระบุหมวด</option>' + names.map(n => '<option value="' + esc(n) + '"' + (n === AS.cat ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' +
     (lacking.length ? '<div class="warn-t">ห้อง ' + lacking.map(s => esc(s.sectionName)).join(', ') + ' ยังไม่มีหมวด “' + esc(AS.cat) + '” งานของห้องนี้จะอยู่ในกลุ่ม “ไม่ระบุหมวด” จนกว่าจะเพิ่มหมวดในสมุดคะแนน</div>' : '') +
-    (!names.length ? '<div class="hint">ยังไม่มีหมวดคะแนนในวิชานี้ เพิ่มได้ที่หน้างาน &amp; คะแนน</div>' : '') +
+    (!names.length ? '<div class="hint">ยังไม่มีหมวดคะแนนในวิชานี้ เพิ่มได้ที่หน้างาน &amp; คะแนน</div>' : '')) : '') +
     '<div class="lbl">กำหนดส่ง<button type="button" class="pick" id="due-btn" onclick="toggleCal(event)"><span id="due-show" style="' + (AS.due ? '' : 'color:var(--slate-500)') + '">' + (AS.due ? thDateLong(AS.due) : 'ไม่ระบุ') + '</span>' + IC.caret + '</button></div>' +
     '<div class="lbl">รูปแบบ<div class="mode"><button type="button" aria-pressed="true">ทำเดี่ยว<small>คะแนนรายคน</small></button><button type="button" disabled>ทำเป็นกลุ่ม<small>เร็ว ๆ นี้</small></button></div></div>' +
     '<div class="hint" id="as-sum">' + (picked.length ? 'จะสร้างงาน “' + esc(m.title) + '” ให้ ' + picked.length + ' ห้อง (' + picked.map(s => esc(s.sectionName)).join(', ') + ') · ' + pc + ' คน' : 'เลือกห้องอย่างน้อย 1 ห้อง') + '</div>' +
@@ -1013,7 +1024,7 @@ function closeAssign() { closeCal(); $('ov-assign').classList.remove('open'); }
 async function submitAssign() {
   if (AS.busy || !AS.rooms.size) return; AS.busy = true;
   const btn = $('as-ok'); btn.disabled = true; btn.textContent = 'กำลังมอบหมาย…';
-  const r = await api('assignWorksheet', { worksheetId: AS.id, courseSectionIds: Array.from(AS.rooms), categoryName: AS.cat, dueDate: AS.due });
+  const r = await api('assignWorksheet', { worksheetId: AS.id, courseSectionIds: Array.from(AS.rooms), categoryName: AS.count ? AS.cat : '', dueDate: AS.due, countScore: AS.count });
   AS.busy = false;
   if (!r.ok) { renderAssign(); const e = $('as-err'); e.textContent = r.error || 'มอบหมายไม่สำเร็จ'; e.classList.remove('hide'); return; }
   const m = metaOf(AS.id);

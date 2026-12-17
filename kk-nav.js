@@ -42,7 +42,7 @@
 
   var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var FILE_ACTIVE = {
-    'dashboard.html': 'today', 'section.html': 'today', 'picker.html': 'today', 'groups.html': 'today',
+    'dashboard.html': 'today', 'section.html': 'today', 'picker.html': 'today', 'groups.html': 'today', 'group-score.html': 'today',
     'attendance.html': 'today', 'attendance-history.html': 'today',
     'courses.html': 'courses', 'setup.html': 'settings', 'students.html': 'students',
     'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'worksheet-check.html': 'worksheets', 'exams.html': 'exams', 'grades.html': 'grades'

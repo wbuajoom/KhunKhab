@@ -209,7 +209,7 @@ body.pj .gm{gap:0}
   <!-- กระดาน -->
   <div id="boardwrap" class="hide">
     <div class="card nopj" style="margin-bottom:12px">
-      <div class="ch"><h2 id="b-title">ผลการจัดกลุ่ม</h2><button class="lnk" id="b-reroll" onclick="generate(true)">สุ่มใหม่</button></div>
+      <div class="ch"><h2 id="b-title">ผลการจัดกลุ่ม</h2><button class="lnk hide" id="b-score" onclick="goScore(BOARD.setId)">ให้คะแนนกลุ่ม</button><button class="lnk" id="b-reroll" onclick="generate(true)">สุ่มใหม่</button></div>
       <div class="hint" id="b-meta"></div>
       <div id="b-note"></div>
       <div class="row" style="margin-top:12px">
@@ -402,7 +402,7 @@ async function doGenerate(reroll) {
     setId: reroll && old ? old.setId : '', kind: r.kind, name: reroll && old ? old.name : '',
     groups: r.groups.map(g => ({ groupNo: g.groupNo, name: g.name, tier: g.tier || '' })),
     members: {}, tray: [], locked: reroll && old ? old.locked : {}, pct: r.metric ? r.metric.byId : null,
-    noData: r.metric ? r.metric.noData : [], metricLabel: r.metric ? r.metric.label : '', dirty: true, note: reroll && old ? old.note : ''
+    noData: r.metric ? r.metric.noData : [], metricLabel: r.metric ? r.metric.label : '', dirty: true, note: reroll && old ? old.note : '', scored: reroll && old ? old.scored : 0, sig: reroll && old ? old.sig : ''
   };
   r.groups.forEach(g => { nb.members[g.groupNo] = g.members.slice(); });
   if (keepName) nb.groups.forEach(g => { const o = old.groups.find(x => x.groupNo === g.groupNo); if (o && o.custom) { g.name = o.name; g.custom = true; } });
@@ -430,11 +430,14 @@ function groupLabel(g, i) { return (isPJ() && BOARD.kind === 'ability') ? 'ก�
 function showBoard(scroll) {
   $('boardwrap').classList.remove('hide'); $('btn-pj').disabled = false;
   $('b-title').textContent = BOARD.kind === 'ability' ? 'ผลการจัดกลุ่มเก่ง กลาง อ่อน' : 'ผลการสุ่มแบ่งทีม';
-  $('b-reroll').classList.toggle('hide', false);
+  $('b-reroll').classList.toggle('hide', false); syncScoreBtn();
   $('s-name').value = BOARD.name || $('s-name').value;
   renderBoard(); renderSets();
   if (scroll) setTimeout(() => $('boardwrap').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 30);
 }
+function syncScoreBtn() { $('b-score').classList.toggle('hide', !(BOARD && BOARD.setId && BOARD.kind === 'team' && !BOARD.dirty)); }
+function goScore(id) { location.href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(id); }
+function sig() { return JSON.stringify(BOARD.groups.map(g => (BOARD.members[g.groupNo] || []).slice().sort())); }
 function avg(ids) {
   if (!BOARD.pct) return null;
   const v = ids.map(id => BOARD.pct[id]).filter(x => x != null);
@@ -473,7 +476,7 @@ function renderBoard() {
   if (BOARD.noData && BOARD.noData.length && BOARD.kind === 'ability') note = '<div class="note" style="margin-top:10px"><span>' + BOARD.noData.length + ' คนยังไม่มีคะแนนในเกณฑ์นี้ จัดไว้กลุ่มกลางก่อน แตะชื่อเพื่อย้ายได้</span></div>';
   else if (BOARD.noData && BOARD.noData.length && CFG.mix) note = '<div class="note" style="margin-top:10px"><span>' + BOARD.noData.length + ' คนยังไม่มีคะแนน ระบบนับเป็นระดับเฉลี่ยตอนคละทีม</span></div>';
   $('b-note').innerHTML = note;
-  renderSelbar();
+  renderSelbar(); syncScoreBtn();
 }
 function locOf(id) {
   for (const g of BOARD.groups) if ((BOARD.members[g.groupNo] || []).indexOf(id) >= 0) return g.groupNo;
@@ -522,7 +525,7 @@ $('board').addEventListener('click', e => {
 $('board').addEventListener('input', e => {
   const t = e.target.closest('[data-act=rename]'); if (!t) return;
   const g = BOARD.groups.find(x => x.groupNo === Number(t.dataset.g)); if (!g) return;
-  g.name = t.value; g.custom = true; BOARD.dirty = true;
+  g.name = t.value; g.custom = true; BOARD.dirty = true; syncScoreBtn();
 });
 
 /* ───────── บันทึก / ชุดที่บันทึกไว้ ───────── */
@@ -534,12 +537,19 @@ async function saveSet() {
   if (emptyName) { toast('กลุ่มที่ ' + emptyName.groupNo + ' ยังไม่มีชื่อ', true); return; }
   const groups = BOARD.groups.map(g => ({ groupNo: g.groupNo, name: g.name.trim(), tier: g.tier || '', members: (BOARD.members[g.groupNo] || []).slice() }));
   const config = { mode: CFG.mode, by: CFG.by, n: CFG.n, mix: CFG.mix, metric: BOARD.metricLabel || '' };
+  if (BOARD.setId && BOARD.scored > 0 && BOARD.sig && BOARD.sig !== sig()) {
+    kkConfirm({ title: 'ชุดนี้ให้คะแนนกลุ่มไว้แล้ว', msg: 'คุณย้ายสมาชิกหลังให้คะแนนไปแล้ว ' + BOARD.scored + ' งาน คะแนนที่ให้ไปแล้วจะไม่เปลี่ยน คนที่ย้ายเข้าต้องไปกด "ให้คะแนนกลุ่ม" เพื่อรับคะแนนของกลุ่มใหม่', okText: 'บันทึกการย้าย', busyText: 'กำลังบันทึก…' }, async () => { await doSave(name, groups, config); return true; });
+    return;
+  }
+  await doSave(name, groups, config);
+}
+async function doSave(name, groups, config) {
   busy = true; const done = kkBtn($('b-save'), 'กำลังบันทึก…');
   const r = await callAPI('saveGroupSet', { setId: BOARD.setId || undefined, courseSectionId: SID, name, kind: BOARD.kind, groups, config });
   busy = false; done();
   if (!r.ok) { toast(r.error || 'บันทึกไม่สำเร็จ', true); return; }
-  BOARD.setId = r.setId; BOARD.name = name; BOARD.dirty = false;
-  const now = new Date().toISOString(), rec = { setId: r.setId, name, kind: BOARD.kind, note: '', createdAt: now, updatedAt: now, groupCount: groups.length, memberCount: groups.reduce((a, g) => a + g.members.length, 0) };
+  BOARD.setId = r.setId; BOARD.name = name; BOARD.dirty = false; BOARD.sig = sig(); syncScoreBtn();
+  const now = new Date().toISOString(), rec = { setId: r.setId, name, kind: BOARD.kind, note: '', createdAt: now, updatedAt: now, groupCount: groups.length, memberCount: groups.reduce((a, g) => a + g.members.length, 0), scoredCount: BOARD.scored || 0 };
   const ix = SETS.findIndex(s => s.setId === r.setId);
   if (ix >= 0) { rec.createdAt = SETS[ix].createdAt; SETS.splice(ix, 1); }
   SETS.unshift(rec);
@@ -551,12 +561,12 @@ function renderSets() {
     const d = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
     const cur = BOARD && BOARD.setId === s.setId;
     return '<div class="set' + (cur ? ' cur' : '') + '"><button class="info" data-open="' + esc(s.setId) + '"><span class="nm">' + esc(s.name) + '</span><span class="mt"><span class="tag' + (s.kind === 'ability' ? ' ab' : '') + '">' + (s.kind === 'ability' ? 'เก่ง กลาง อ่อน' : 'ทีม') + '</span>' + s.groupCount + ' กลุ่ม · ' + s.memberCount + ' คน' + (d ? ' · ' + esc(d) : '') + '</span></button>' +
-      '<button class="iconbtn" style="border:none" data-del="' + esc(s.setId) + '" aria-label="ลบชุด ' + esc(s.name) + '" title="ลบ"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>';
+      (s.kind === 'team' ? '<button class="lnk" data-score="' + esc(s.setId) + '" aria-label="ให้คะแนนกลุ่ม ' + esc(s.name) + '">ให้คะแนน' + (s.scoredCount ? ' (' + s.scoredCount + ')' : '') + '</button>' : '') + '<button class="iconbtn" style="border:none" data-del="' + esc(s.setId) + '" aria-label="ลบชุด ' + esc(s.name) + '" title="ลบ"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>';
   }).join('') : '<div class="hint" style="padding:6px 2px">ยังไม่มีชุดกลุ่มที่บันทึกไว้ จัดกลุ่มด้านบนแล้วกดบันทึก</div>';
 }
 $('sets').addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
-  if (o) openSet(o.dataset.open); else if (d) delSet(d.dataset.del);
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'), sc = e.target.closest('[data-score]');
+  if (sc) goScore(sc.dataset.score); else if (o) openSet(o.dataset.open); else if (d) delSet(d.dataset.del);
 });
 async function openSet(id) {
   if (busy) return;
@@ -573,19 +583,20 @@ async function loadSet(id) {
   busy = false; done();
   if (!r.ok) { toast(r.error || 'เปิดชุดกลุ่มไม่สำเร็จ', true); return; }
   setStudentsKeepStatus(r.students);
-  BOARD = { setId: r.set.setId, kind: r.set.kind, name: r.set.name, groups: r.groups.map(g => ({ groupNo: g.groupNo, name: g.name, tier: g.tier || '', custom: true })), members: {}, tray: (r.unassigned || []).slice(), locked: {}, pct: null, noData: [], metricLabel: '', dirty: false };
+  BOARD = { setId: r.set.setId, kind: r.set.kind, name: r.set.name, groups: r.groups.map(g => ({ groupNo: g.groupNo, name: g.name, tier: g.tier || '', custom: true })), members: {}, tray: (r.unassigned || []).slice(), locked: {}, pct: null, noData: [], metricLabel: '', dirty: false, scored: r.scoredCount || 0 };
   r.groups.forEach(g => { BOARD.members[g.groupNo] = g.members.slice(); });
+  BOARD.sig = sig();
   $('s-name').value = r.set.name; SEL = null;
   showBoard(true);
   if (r.removedCount) toast(r.removedCount + ' คนในชุดนี้ถูกนำออกจากห้องแล้ว');
 }
 function delSet(id) {
   const s = SETS.find(x => x.setId === id); if (!s) return;
-  kkConfirm({ title: 'ลบชุดกลุ่ม', msg: 'ลบ "' + s.name + '" ใช่ไหม ลบแล้วกู้คืนไม่ได้', okText: 'ลบ', busyText: 'กำลังลบ…', danger: true }, async () => {
+  kkConfirm({ title: 'ลบชุดกลุ่ม', msg: 'ลบ "' + s.name + '" ใช่ไหม ลบแล้วกู้คืนไม่ได้' + (s.scoredCount ? ' คะแนนที่ให้ไปแล้ว ' + s.scoredCount + ' งานจะยังอยู่ในสมุดคะแนน แต่ระบบจะจำไม่ได้ว่าให้ตามกลุ่มไหน' : ''), okText: 'ลบ', busyText: 'กำลังลบ…', danger: true }, async () => {
     const r = await callAPI('deleteGroupSet', { setId: id });
     if (!r.ok) { toast(r.error || 'ลบไม่สำเร็จ', true); return false; }
     SETS = SETS.filter(x => x.setId !== id);
-    if (BOARD && BOARD.setId === id) { BOARD.setId = ''; BOARD.dirty = true; }
+    if (BOARD && BOARD.setId === id) { BOARD.setId = ''; BOARD.dirty = true; syncScoreBtn(); }
     renderSets(); syncCfgUI(); toast('ลบชุดกลุ่มแล้ว'); return true;
   });
 }

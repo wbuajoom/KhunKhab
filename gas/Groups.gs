@@ -14,10 +14,12 @@
 //  - ระดับ (เก่ง/กลาง/อ่อน) คิดจากคะแนน: รวมทุกงานที่ "นับเข้าคะแนน" หรืองาน/ข้อสอบชิ้นเดียว (เช่น แบบทดสอบก่อนเรียน)
 //    นักเรียนที่ยังไม่มีคะแนนในเกณฑ์ที่เลือกจะถูกจัดเป็น "กลาง" และมีธง noData ให้ครูเห็น
 
-const GRP_ACTIONS = ['getGroupSets', 'getGroupSet', 'previewGroups', 'saveGroupSet', 'deleteGroupSet'];
+const GRP_ACTIONS = ['getGroupSets', 'getGroupSet', 'previewGroups', 'saveGroupSet', 'deleteGroupSet', 'getGroupScoring', 'saveGroupScores'];
 const GRP_HEADERS = {
   StudentGroupSets: ['setId', 'courseSectionId', 'name', 'kind', 'note', 'config', 'createdBy', 'createdAt', 'updatedAt'],
-  StudentGroupMembers: ['setId', 'groupNo', 'groupName', 'tier', 'studentId', 'sortOrder']
+  StudentGroupMembers: ['setId', 'groupNo', 'groupName', 'tier', 'studentId', 'sortOrder'],
+  // คะแนนกลุ่ม: 1 แถวต่อ (ชุด, งาน, กลุ่ม) — adjust = JSON {studentId: คะแนนที่ปรับรายคน}, memberIds = JSON สมาชิกตอนบันทึก
+  StudentGroupScores: ['setId', 'assignmentId', 'groupNo', 'groupScore', 'adjust', 'memberIds', 'updatedAt', 'updatedBy']
 };
 const GRP_MAX_SETS = 50;        // ต่อกลุ่มเรียน
 const GRP_MAX_GROUPS = 40;
@@ -30,6 +32,8 @@ function groupsApi(action, body, user) {
   if (action === 'previewGroups') return grp_preview_(body, user);
   if (action === 'saveGroupSet')  return grp_withLock_(function () { return grp_save_(body, user); });
   if (action === 'deleteGroupSet') return grp_withLock_(function () { return grp_delete_(body, user); });
+  if (action === 'getGroupScoring') return grp_getScoring_(body, user);
+  if (action === 'saveGroupScores') return grp_withLock_(function () { return grp_saveScores_(body, user); });
   throw new Error('Unknown action: ' + action);
 }
 
@@ -381,8 +385,9 @@ function grp_getSets_(body, user) {
     const o = ids[m.setId]; if (!o) return;
     o.groups[m.groupNo] = 1; if (m.studentId) o.members++;
   });
+  const scoredBy = grp_scoredCount_(ss);
   const list = sets.map(function (s) {
-    return { setId: s.setId, name: s.name, kind: s.kind, note: s.note, createdAt: s.createdAt, updatedAt: s.updatedAt || s.createdAt, groupCount: Object.keys(ids[s.setId].groups).length, memberCount: ids[s.setId].members };
+    return { setId: s.setId, name: s.name, kind: s.kind, note: s.note, createdAt: s.createdAt, updatedAt: s.updatedAt || s.createdAt, groupCount: Object.keys(ids[s.setId].groups).length, memberCount: ids[s.setId].members, scoredCount: scoredBy[s.setId] || 0 };
   }).sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
   return { ok: true, sets: list };
 }
@@ -409,7 +414,8 @@ function grp_getSet_(body, user) {
     set: { setId: set.setId, courseSectionId: set.courseSectionId, name: set.name, kind: set.kind, note: set.note, config: config, createdAt: set.createdAt, updatedAt: set.updatedAt },
     groups: groups, students: roster,
     unassigned: roster.filter(function (s) { return !placed[s.studentId]; }).map(function (s) { return s.studentId; }),
-    removedCount: removed
+    removedCount: removed,
+    scoredCount: grp_scoredCount_(ss)[set.setId] || 0
   };
 }
 function grp_delete_(body, user) {
@@ -419,6 +425,132 @@ function grp_delete_(body, user) {
   if (!found) throw new Error('ไม่พบชุดกลุ่มนี้');
   grp_assert_(ss, found.obj.courseSectionId, user);
   grp_deleteWhere_(grp_sheet_(ss, 'StudentGroupMembers'), function (m) { return m.setId === found.obj.setId; });
+  // ลบเฉพาะบันทึกการให้คะแนนกลุ่ม คะแนนที่กระจายลงสมุดคะแนนแล้วยังอยู่ (ไม่แตะ Scores)
+  grp_deleteWhere_(grp_sheet_(ss, 'StudentGroupScores'), function (m) { return m.setId === found.obj.setId; });
   sets.deleteRow(found.row);
   return { ok: true };
+}
+
+// ─── ให้คะแนนงานกลุ่ม (กรอกครั้งเดียว กระจายให้ทุกคนในกลุ่ม) ─────────────
+// getGroupScoring  { setId, assignmentId? } → ชุด/กลุ่ม/สมาชิก + รายการงานที่เคยให้คะแนนกลุ่มของชุดนี้
+//                                          + (ถ้าระบุงาน) saved {groupNo:{groupScore,adjust,memberIds}} และ scores {studentId: คะแนนในสมุดตอนนี้}
+// saveGroupScores  { setId, assignmentId, groups:[{groupNo, score, adjust:{studentId: คะแนนรายคน}}] }
+//   - score ว่าง = ข้ามกลุ่มนั้น (ไม่แตะคะแนนเดิม)
+//   - สมาชิกทุกคนได้ score ของกลุ่ม ยกเว้นคนที่อยู่ใน adjust (คะแนนรายคนที่ครูปรับ)
+//   - เขียนผ่าน saveScoresBatch เดิม จึงไปอยู่ในสมุดคะแนน/ผลการเรียนตามปกติ
+//   - คนที่เคยอยู่กลุ่มนี้แต่ย้ายออกแล้ว ไม่ถูกแตะ (คะแนนเดิมคงอยู่) — คืนรายชื่อใน leftBehind ให้ครูตรวจ
+function grp_scoredCount_(ss) {
+  const seen = {}, out = {};
+  grp_rows_(ss, 'StudentGroupScores').forEach(function (r) {
+    const k = r.setId + '|' + r.assignmentId;
+    if (seen[k]) return; seen[k] = 1; out[r.setId] = (out[r.setId] || 0) + 1;
+  });
+  return out;
+}
+function grp_asgOf_(ss, secId, assignmentId) {
+  const asg = sheetToObjects(ss.getSheetByName('Assignments') ||
+    getOrCreateSheet(ss, 'Assignments', ['assignmentId', 'courseSectionId', 'scoreCategoryId', 'title', 'maxScore', 'type', 'dueDate', 'createdAt', 'targetSections']));
+  const a = asg.filter(function (x) { return x.assignmentId === assignmentId; })[0];
+  if (!a) throw new Error('ไม่พบงานนี้');
+  if (a.courseSectionId !== secId && parseTargetSections(a.targetSections, a.courseSectionId).indexOf(secId) < 0) throw new Error('งานนี้ไม่ได้อยู่ในห้องนี้');
+  return a;
+}
+function grp_score_(v, max, label) {
+  const n = Number(v);
+  if (v === '' || v === null || !isFinite(n)) throw new Error(label + ' ต้องเป็นตัวเลข');
+  if (n < 0 || n > max) throw new Error(label + ' ต้องอยู่ระหว่าง 0 ถึง ' + max);
+  return Math.round(n * 100) / 100;
+}
+function grp_json_(v, fallback) { try { const o = JSON.parse(v); return o == null ? fallback : o; } catch (e) { return fallback; } }
+function grp_getScoring_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const base = grp_getSet_({ setId: body.setId }, user);          // ตรวจสิทธิ์ + โหลดชุดให้แล้ว
+  if (base.set.kind !== 'team') throw new Error('ให้คะแนนกลุ่มได้เฉพาะชุดทีม');
+  const recs = grp_rows_(ss, 'StudentGroupScores').filter(function (r) { return r.setId === base.set.setId; });
+  const asgAll = sheetToObjects(ss.getSheetByName('Assignments') || getOrCreateSheet(ss, 'Assignments', ['assignmentId', 'courseSectionId', 'scoreCategoryId', 'title', 'maxScore', 'type', 'dueDate', 'createdAt', 'targetSections']));
+  const byA = {}; asgAll.forEach(function (a) { byA[a.assignmentId] = a; });
+  const seen = {}, scored = [];
+  recs.forEach(function (r) {
+    const a = byA[r.assignmentId]; if (!a) return;                 // งานถูกลบไปแล้ว
+    const o = seen[r.assignmentId] || (seen[r.assignmentId] = { assignmentId: r.assignmentId, title: a.title, maxScore: Number(a.maxScore) || 0, groupCount: 0, updatedAt: '' });
+    o.groupCount++; if (String(r.updatedAt) > o.updatedAt) o.updatedAt = String(r.updatedAt);
+  });
+  Object.keys(seen).forEach(function (k) { scored.push(seen[k]); });
+  scored.sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+  const out = { ok: true, set: base.set, groups: base.groups, students: base.students, unassigned: base.unassigned, scored: scored };
+  if (body.assignmentId) {
+    const a = grp_asgOf_(ss, base.set.courseSectionId, body.assignmentId);
+    out.assignment = { assignmentId: a.assignmentId, title: a.title, maxScore: Number(a.maxScore) || 0 };
+    out.saved = {};
+    recs.filter(function (r) { return r.assignmentId === a.assignmentId; }).forEach(function (r) {
+      out.saved[r.groupNo] = { groupScore: Number(r.groupScore), adjust: grp_json_(r.adjust, {}), memberIds: grp_json_(r.memberIds, []), updatedAt: r.updatedAt };
+    });
+    const mine = {}; base.groups.forEach(function (g) { g.members.forEach(function (id) { mine[id] = 1; }); });
+    Object.keys(out.saved).forEach(function (k) { (out.saved[k].memberIds || []).forEach(function (id) { mine[id] = 1; }); });
+    out.scores = {};
+    sheetToObjects(ss.getSheetByName('Scores') || getOrCreateSheet(ss, 'Scores', ['scoreId', 'assignmentId', 'studentId', 'score', 'updatedAt', 'updatedBy']))
+      .forEach(function (r) {
+        if (r.assignmentId !== a.assignmentId || !mine[r.studentId]) return;
+        out.scores[r.studentId] = (r.score === '' || r.score == null) ? null : Number(r.score);
+      });
+  }
+  return out;
+}
+function grp_saveScores_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const set = grp_rows_(ss, 'StudentGroupSets').filter(function (r) { return r.setId === String(body.setId || ''); })[0];
+  if (!set) throw new Error('ไม่พบชุดกลุ่มนี้');
+  grp_assert_(ss, set.courseSectionId, user);
+  if (set.kind !== 'team') throw new Error('ให้คะแนนกลุ่มได้เฉพาะชุดทีม');
+  const a = grp_asgOf_(ss, set.courseSectionId, String(body.assignmentId || ''));
+  const max = Number(a.maxScore) || 0;
+  if (!(max > 0)) throw new Error('งานนี้ไม่มีคะแนนเต็ม');
+  if (!Array.isArray(body.groups) || !body.groups.length) throw new Error('ไม่มีคะแนนให้บันทึก');
+  const roster = grp_roster_(ss, set.courseSectionId), inRoster = {};
+  roster.forEach(function (s) { inRoster[s.studentId] = 1; });
+  const byG = {};
+  grp_rows_(ss, 'StudentGroupMembers').filter(function (m) { return m.setId === set.setId; }).forEach(function (m) {
+    const g = byG[m.groupNo] || (byG[m.groupNo] = []);
+    if (m.studentId && inRoster[m.studentId]) g.push(m.studentId);
+  });
+  const updates = [], recs = [], seenNo = {};
+  body.groups.forEach(function (g) {
+    const no = Math.floor(Number(g.groupNo));
+    if (!byG[no]) throw new Error('ไม่พบกลุ่มที่ ' + no);
+    if (seenNo[no]) throw new Error('ส่งกลุ่มที่ ' + no + ' ซ้ำ');
+    seenNo[no] = 1;
+    if (g.score === '' || g.score === null || g.score === undefined) return;       // ข้าม
+    const gs = grp_score_(g.score, max, 'คะแนนกลุ่มที่ ' + no);
+    const mem = byG[no], adj = {};
+    Object.keys(g.adjust || {}).forEach(function (sid) {
+      if (g.adjust[sid] === '' || g.adjust[sid] === null) return;
+      if (mem.indexOf(sid) < 0) throw new Error('มีคนที่ไม่ได้อยู่ในกลุ่มที่ ' + no);
+      const v = grp_score_(g.adjust[sid], max, 'คะแนนรายคน');
+      if (v !== gs) adj[sid] = v;
+    });
+    mem.forEach(function (sid) { updates.push({ assignmentId: a.assignmentId, studentId: sid, score: Object.prototype.hasOwnProperty.call(adj, sid) ? adj[sid] : gs }); });
+    recs.push({ no: no, gs: gs, adj: adj, mem: mem });
+  });
+  if (!recs.length) throw new Error('ยังไม่ได้กรอกคะแนนของกลุ่มใดเลย');
+  const sheet = grp_sheet_(ss, 'StudentGroupScores');
+  const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  const data = sheet.getDataRange().getValues();
+  const rowOf = {};
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][h.indexOf('setId')] === set.setId && data[i][h.indexOf('assignmentId')] === a.assignmentId) rowOf[data[i][h.indexOf('groupNo')]] = i + 1;
+  }
+  const now = new Date().toISOString(), leftBehind = [], toAppend = [];
+  recs.forEach(function (r) {
+    const prevRow = rowOf[r.no];
+    if (prevRow) {
+      const old = grp_json_(data[prevRow - 1][h.indexOf('memberIds')], []);
+      old.forEach(function (sid) { if (r.mem.indexOf(sid) < 0 && leftBehind.indexOf(sid) < 0) leftBehind.push(sid); });
+    }
+    const rec = { setId: set.setId, assignmentId: a.assignmentId, groupNo: r.no, groupScore: r.gs, adjust: JSON.stringify(r.adj), memberIds: JSON.stringify(r.mem), updatedAt: now, updatedBy: user.memberId || user.email || '' };
+    const row = h.map(function (k) { return rec[k] === undefined ? '' : rec[k]; });
+    if (prevRow) sheet.getRange(prevRow, 1, 1, h.length).setValues([row]); else toAppend.push(row);
+  });
+  if (toAppend.length) sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, h.length).setValues(toAppend);
+  saveScoresBatch({ updates: updates }, user);                                     // กระจายลงสมุดคะแนนเดิม
+  return { ok: true, groups: recs.length, students: updates.length, leftBehind: leftBehind };
 }

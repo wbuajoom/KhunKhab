@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — ให้คะแนนกลุ่ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F6; --border:#E5E7EB; --border2:#CBD5E1;
+  --primary:#0D9488; --primary-d:#0F766E; --primary-l:#F0FDFA; --mint:#14C4B8;
+  --text:#0F172A; --muted:#475569; --dim:#64748B;
+  --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 100px)}
+button,input,select{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:18px;font-weight:700;line-height:1.3}
+.ttl p{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.lbl:first-child{margin-top:0}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+.fld{height:44px;border:1px solid var(--border2);border-radius:10px;padding:0 12px;font-size:14.5px;background:#fff;color:var(--text);min-width:0;width:100%}
+.fld.num{width:84px;text-align:center;font-weight:700;font-size:16px}
+.fld.bad{border-color:var(--red);background:var(--red-l)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#0D9488}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}
+.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600;font-size:15px}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.lnk{border:none;background:none;color:var(--primary-d);font-size:13.5px;font-weight:600;min-height:44px;padding:0 10px;border-radius:8px}
+.lnk:hover{background:var(--primary-l)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;color:#78350F}
+.note.info{background:var(--primary-l);color:#115E59}
+.note a{color:inherit;font-weight:700}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.newa{margin-top:12px;border:1px dashed var(--primary);background:var(--primary-l);border-radius:12px;padding:12px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.bar{width:140px;height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.g{background:#fff;border:1px solid var(--border);border-radius:12px;border-top:5px solid var(--gc,#0D9488);overflow:hidden}
+.g.dirty{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.gh{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;flex-wrap:wrap}
+.gh .gt{flex:1;min-width:90px;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh .cnt{font-size:12.5px;color:var(--dim)}
+.gs{display:flex;align-items:center;gap:8px;padding:0 12px 10px}
+.gs .of{font-size:14px;color:var(--muted);white-space:nowrap}
+.gs .full{min-height:44px;padding:0 12px;border:1.5px solid var(--border2);background:#fff;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.gs .full:hover{border-color:var(--primary);color:var(--primary-d)}
+.gs .tg{margin-left:auto;min-height:44px;padding:0 10px;border:none;background:none;color:var(--primary-d);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:4px;border-radius:8px}
+.gs .tg:hover{background:var(--primary-l)}
+.gs .tg svg{transition:transform .15s}.gs .tg[aria-expanded=true] svg{transform:rotate(180deg)}
+.mem{border-top:1px solid var(--border);padding:6px 12px 8px}
+.mrow{display:flex;align-items:center;gap:8px;min-height:48px}
+.mrow .n{font-size:12px;color:var(--dim);min-width:22px}
+.mrow .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.mrow .fld.num{width:72px}
+.mrow.adj .fld{border-color:var(--amber);background:var(--amber-l)}
+.mrow:not(.adj) .rs{display:none}
+.mrow .rs{min-height:44px;min-width:44px;border:none;background:none;color:var(--amber);font-size:12.5px;font-weight:700;border-radius:8px}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--amber-l);color:var(--amber);white-space:nowrap}
+.tag.ok{background:#DCFCE7;color:#166534}
+.gnote{padding:0 12px 10px;font-size:12.5px;color:var(--amber);line-height:1.5}
+.savebar{position:fixed;left:0;right:0;bottom:var(--kk-bnav-h,0px);z-index:120;background:#fff;border-top:1px solid var(--border2);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.savebar span{font-size:13.5px;color:var(--muted)}
+.savebar .btn{min-width:220px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 92px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:300;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}.toast.err{background:var(--red)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.gs .tg svg{transition:none}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับไปจัดกลุ่ม" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="ttl"><h1>ให้คะแนนกลุ่ม</h1><p id="sub">กำลังโหลด…</p></div>
+  </div>
+  <div id="msg"></div>
+
+  <div class="card" id="pick">
+    <div id="pick-sk"><div class="sk" style="height:44px;margin-bottom:12px"></div><div class="sk" style="height:44px"></div></div>
+    <div id="pick-body" class="hide">
+      <label class="lbl" for="sel-set">ชุดทีม</label>
+      <select class="fld" id="sel-set" onchange="onSet(this.value)"></select>
+      <label class="lbl" for="sel-asg">งานที่จะให้คะแนน</label>
+      <select class="fld" id="sel-asg" onchange="onAsg(this.value)" disabled></select>
+      <div class="newa hide" id="newa">
+        <label class="lbl" for="na-t" style="margin-top:0">ชื่องาน</label>
+        <input class="fld" id="na-t" maxlength="80" placeholder="เช่น โครงงานกลุ่ม บทที่ 3">
+        <div class="row" style="margin-top:10px">
+          <div><label class="lbl" for="na-m" style="margin-top:0">คะแนนเต็ม</label><input class="fld num" id="na-m" type="number" inputmode="decimal" min="1" value="10"></div>
+          <div style="flex:1;min-width:160px"><label class="lbl" for="na-c" style="margin-top:0">หมวดคะแนน</label><select class="fld" id="na-c"></select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="na-count" checked><span>นับเข้าคะแนนรวม</span></label>
+        <div class="row" style="margin-top:6px"><button class="btn" id="na-go" onclick="createAsg()">สร้างงาน</button><button class="btn ghost" onclick="cancelNew()">ยกเลิก</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scoring" class="hide">
+    <div class="card">
+      <div class="prog"><span id="prog-t"></span><span class="bar" aria-hidden="true"><i id="prog-b" style="width:0"></i></span></div>
+      <div class="hint">กรอกคะแนนครั้งเดียว ทุกคนในกลุ่มจะได้เท่ากัน กด "รายคน" ถ้าต้องการปรับเฉพาะบางคน เช่น คนที่ไม่ได้ช่วยงาน กลุ่มที่เว้นว่างไว้จะไม่ถูกแตะ</div>
+      <div id="s-note"></div>
+    </div>
+    <div class="grid" id="grid" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="savebar hide" id="savebar">
+  <span id="sb-t"></span>
+  <button class="btn" id="b-save" onclick="save()" disabled>บันทึกคะแนนกลุ่ม</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = new URLSearchParams(location.search);
+const SID = P.get('sectionId') || '', SETQ = P.get('setId') || '';
+const COLORS = ['#0D9488','#2563EB','#D97706','#7C3AED','#DB2777','#65A30D','#0891B2','#DC2626'];
+
+let SETS = [], ASG = [], CATS = [], BYID = {}, SC = null, busy = false, LOADED = false;
+let CUR = { setId: '', asgId: '' };
+
+async function callAPI(action, extra) {
+  const token = localStorage.getItem('kk_token') || '';
+  if (!token) { location.href = 'index.html'; return { ok: false }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action, token }, extra || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่สำเร็จ' }; }
+}
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+const nick = s => ((s.nickname || '').trim() || s.firstName || '-');
+const num = v => (v === '' || v == null) ? null : Number(v);
+const fmt = v => v == null ? '' : String(Math.round(v * 100) / 100);
+
+async function init() {
+  if (!SID) { $('msg').innerHTML = '<div class="note">ไม่พบห้องเรียน เปิดหน้านี้จากหน้าจัดกลุ่ม</div>'; $('pick').classList.add('hide'); return; }
+  $('sub').textContent = sectionLabel() || 'ห้องเรียน';
+  const [ls, sb] = await Promise.all([callAPI('getGroupSets', { courseSectionId: SID }), callAPI('getScorebook', { courseSectionId: SID })]);
+  if (!ls.ok || !sb.ok) {
+    $('msg').innerHTML = '<div class="note"><span>' + esc((ls.ok ? sb.error : ls.error) || 'โหลดข้อมูลไม่สำเร็จ') + '</span><button class="lnk" onclick="location.reload()">ลองใหม่</button></div>';
+    $('pick').classList.add('hide'); return;
+  }
+  SETS = (ls.sets || []).filter(s => s.kind === 'team');
+  ASG = (sb.assignments || []).slice(); CATS = (sb.categories || []).slice();
+  LOADED = true;
+  $('pick-sk').classList.add('hide'); $('pick-body').classList.remove('hide');
+  if (!SETS.length) {
+    $('pick').classList.add('hide');
+    $('msg').innerHTML = '<div class="note info"><span>ยังไม่มีชุดทีมที่บันทึกไว้ ' + '<a href="groups.html?sectionId=' + encodeURIComponent(SID) + '">ไปสุ่มแบ่งทีมก่อน</a></span></div>';
+    return;
+  }
+  CUR.setId = SETS.some(s => s.setId === SETQ) ? SETQ : SETS[0].setId;
+  fillSets(); fillCats(); fillAsg();
+}
+function fillSets() {
+  $('sel-set').innerHTML = SETS.map(s => '<option value="' + esc(s.setId) + '">' + esc(s.name) + ' (' + s.groupCount + ' ทีม)</option>').join('');
+  $('sel-set').value = CUR.setId;
+}
+function fillCats() {
+  $('na-c').innerHTML = '<option value="">ไม่ระบุหมวด</option>' + CATS.map(c => '<option value="' + esc(c.categoryId) + '">' + esc(c.name) + '</option>').join('');
+}
+function fillAsg(scoredList) {
+  const scored = {}; (scoredList || []).forEach(a => { scored[a.assignmentId] = 1; });
+  $('sel-asg').disabled = false;
+  $('sel-asg').innerHTML = '<option value="">เลือกงาน…</option>' +
+    ASG.map(a => '<option value="' + esc(a.assignmentId) + '">' + esc(a.title) + ' (เต็ม ' + esc(a.maxScore) + ')' + (scored[a.assignmentId] ? ' · ให้คะแนนกลุ่มแล้ว' : '') + '</option>').join('') +
+    '<option value="__new">+ สร้างงานใหม่</option>';
+  $('sel-asg').value = ASG.some(a => a.assignmentId === CUR.asgId) ? CUR.asgId : '';
+}
+async function onSet(id) {
+  if (!(await guard())) { $('sel-set').value = CUR.setId; return; }
+  CUR.setId = id; CUR.asgId = ''; SC = null; $('scoring').classList.add('hide'); $('savebar').classList.add('hide');
+  $('newa').classList.add('hide');
+  fillAsg(); loadScored();
+}
+function guard() {
+  return new Promise(res => {
+    if (!SC || !dirtyGroups().length) return res(true);
+    kkConfirm({ title: 'ทิ้งคะแนนที่ยังไม่บันทึก', msg: 'คะแนนกลุ่มที่กรอกไว้ยังไม่ได้บันทึก ถ้าเปลี่ยนจะหายไป', okText: 'เปลี่ยน', busyText: 'กำลังเปลี่ยน…' }, async () => { res(true); return true; });
+    // ปิดหน้าต่างด้วยปุ่มยกเลิก = ไม่เปลี่ยน
+    const t = setInterval(() => { if (!document.querySelector('[role=alertdialog]')) { clearInterval(t); res(false); } }, 150);
+  });
+}
+async function loadScored() {
+  const r = await callAPI('getGroupScoring', { setId: CUR.setId });
+  if (r.ok) fillAsg(r.scored);
+}
+async function onAsg(v) {
+  if (v === '__new') { $('newa').classList.remove('hide'); $('sel-asg').value = ''; setTimeout(() => $('na-t').focus(), 30); return; }
+  $('newa').classList.add('hide');
+  if (!(await guard())) { $('sel-asg').value = CUR.asgId; return; }
+  CUR.asgId = v; SC = null; $('scoring').classList.add('hide'); $('savebar').classList.add('hide');
+  if (v) openScoring();
+}
+function cancelNew() { $('newa').classList.add('hide'); }
+async function createAsg() {
+  if (busy) return;
+  const title = $('na-t').value.trim(), max = Number($('na-m').value);
+  if (!title) { toast('กรุณาใส่ชื่องาน', true); $('na-t').focus(); return; }
+  if (!(max > 0)) { toast('คะแนนเต็มต้องมากกว่า 0', true); return; }
+  busy = true; const done = kkBtn($('na-go'), 'กำลังสร้างงาน…');
+  const r = await callAPI('createAssignment', { courseSectionId: SID, title, maxScore: max, type: 'general', scoreCategoryId: $('na-c').value, targetSections: [SID], countScore: $('na-count').checked });
+  busy = false; done();
+  if (!r.ok) { toast(r.error || 'สร้างงานไม่สำเร็จ', true); return; }
+  ASG.push({ assignmentId: r.assignmentId, title: r.title || title, maxScore: r.maxScore || max, scoreCategoryId: r.scoreCategoryId || '', countScore: r.countScore !== false });
+  CUR.asgId = r.assignmentId; $('na-t').value = ''; $('newa').classList.add('hide');
+  fillAsg(); toast('สร้างงานแล้ว'); openScoring();
+}
+
+/* ───────── กระดานคะแนน ───────── */
+async function openScoring() {
+  $('scoring').classList.remove('hide');
+  $('grid').innerHTML = '<div class="sk" style="height:170px"></div><div class="sk" style="height:170px"></div>';
+  $('s-note').innerHTML = ''; $('savebar').classList.add('hide');
+  const setId = CUR.setId, asgId = CUR.asgId;
+  const r = await callAPI('getGroupScoring', { setId, assignmentId: asgId });
+  if (setId !== CUR.setId || asgId !== CUR.asgId) return;           // ผู้ใช้เปลี่ยนไปแล้ว
+  if (!r.ok) { $('scoring').classList.add('hide'); toast(r.error || 'โหลดไม่สำเร็จ', true); return; }
+  BYID = {}; (r.students || []).forEach(s => { BYID[s.studentId] = s; });
+  const max = r.assignment.maxScore;
+  SC = { max: max, asg: r.assignment, scores: r.scores || {}, unassigned: r.unassigned || [],
+    groups: r.groups.map((g, i) => {
+      const sv = r.saved[g.groupNo] || null;
+      const adj = sv ? Object.assign({}, sv.adjust) : {};
+      const was = sv ? sv.memberIds : [];
+      const movedIn = sv ? g.members.filter(id => was.indexOf(id) < 0) : [];
+      const left = sv ? was.filter(id => g.members.indexOf(id) < 0 && BYID[id]) : [];
+      return { groupNo: g.groupNo, name: g.name, members: g.members.slice(), score: sv ? fmt(sv.groupScore) : '', adj: adj, open: false, saved: !!sv, movedIn: movedIn, left: left, dirty: movedIn.length > 0 };
+    }) };
+  renderBoard();
+}
+function eff(g, id) { return Object.prototype.hasOwnProperty.call(g.adj, id) ? g.adj[id] : num(g.score); }
+function dirtyGroups() { return SC ? SC.groups.filter(g => g.dirty && g.score !== '') : []; }
+function renderBoard() {
+  if (!SC) return;
+  $('grid').innerHTML = SC.groups.map((g, i) => groupHTML(g, i)).join('');
+  const un = SC.unassigned.filter(id => BYID[id]);
+  $('s-note').innerHTML = un.length ? '<div class="note" style="margin-top:10px"><span>ยังไม่มีกลุ่ม ' + un.length + ' คน (' + esc(un.slice(0, 6).map(id => nick(BYID[id])).join(', ')) + (un.length > 6 ? ' …' : '') + ') จะไม่ได้รับคะแนนกลุ่ม</span></div>' : '';
+  updateBar();
+}
+function groupHTML(g, i) {
+  const col = COLORS[i % COLORS.length], sc = g.score;
+  const mem = g.members.map(id => {
+    const s = BYID[id]; if (!s) return '';
+    const adj = Object.prototype.hasOwnProperty.call(g.adj, id), v = eff(g, id), book = SC.scores[id];
+    const isNew = g.movedIn.indexOf(id) >= 0;
+    return '<div class="mrow' + (adj ? ' adj' : '') + '" data-row="' + esc(id) + '"><span class="n">' + esc(s.studentNumber || '') + '</span><span class="t">' + esc(nick(s)) + (isNew ? ' <span class="tag">ย้ายเข้า</span>' : '') + '</span>' +
+      '<button class="rs" data-act="reset" data-g="' + g.groupNo + '" data-s="' + esc(id) + '" aria-label="คืนเป็นคะแนนกลุ่ม ' + esc(nick(s)) + '">คืนค่า</button>' +
+      '<input class="fld num" type="number" inputmode="decimal" step="0.5" min="0" max="' + SC.max + '" data-act="m" data-g="' + g.groupNo + '" data-s="' + esc(id) + '" value="' + esc(fmt(v)) + '" aria-label="คะแนนของ ' + esc(nick(s)) + '"' + (book != null && !g.saved ? ' title="ในสมุดคะแนนตอนนี้ ' + esc(fmt(book)) + '"' : '') + '></div>';
+  }).join('');
+  const left = g.left.length ? '<div class="gnote">ย้ายออกแล้ว: ' + esc(g.left.map(id => nick(BYID[id])).join(', ')) + ' (คะแนนเดิมของคนเหล่านี้ยังอยู่ในสมุดคะแนน ไม่ถูกแก้)</div>' : '';
+  return '<section class="g' + (g.dirty && sc !== '' ? ' dirty' : '') + '" style="--gc:' + col + '" data-gcard="' + g.groupNo + '"><div class="gh"><div class="gt">' + esc(g.name) + '</div><span class="cnt">' + g.members.length + ' คน</span>' + (g.saved && !g.dirty ? '<span class="tag ok">บันทึกแล้ว</span>' : '') + '</div>' +
+    '<div class="gs"><input class="fld num" type="number" inputmode="decimal" step="0.5" min="0" max="' + SC.max + '" data-act="g" data-g="' + g.groupNo + '" value="' + esc(sc) + '" placeholder="-" aria-label="คะแนนกลุ่ม ' + esc(g.name) + '"><span class="of">/ ' + esc(SC.max) + '</span><button class="full" data-act="full" data-g="' + g.groupNo + '">เต็ม</button>' +
+    '<button class="tg" data-act="tg" data-g="' + g.groupNo + '" aria-expanded="' + g.open + '">รายคน <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>' +
+    (g.movedIn.length ? '<div class="gnote">มีคนย้ายเข้ามาหลังบันทึก กดบันทึกอีกครั้งเพื่อให้ได้คะแนนกลุ่มนี้</div>' : '') + left +
+    '<div class="mem' + (g.open ? '' : ' hide') + '">' + (mem || '<div class="hint" style="padding:8px 0">ยังไม่มีสมาชิก</div>') + '</div></section>';
+}
+const gOf = no => SC.groups.find(g => g.groupNo === Number(no));
+function bad(v) { return v !== '' && !(Number(v) >= 0 && Number(v) <= SC.max); }
+$('grid').addEventListener('input', e => {
+  const t = e.target.closest('[data-act]'); if (!t || !SC) return;
+  const g = gOf(t.dataset.g); if (!g) return;
+  if (t.dataset.act === 'g') {
+    g.score = t.value; g.dirty = true; t.classList.toggle('bad', bad(t.value));
+    // ช่องรายคนที่ไม่ได้ปรับ ตามคะแนนกลุ่มทันที
+    t.closest('.g').querySelectorAll('input[data-act=m]').forEach(inp => { if (!Object.prototype.hasOwnProperty.call(g.adj, inp.dataset.s)) inp.value = g.score; });
+    t.closest('.g').classList.toggle('dirty', g.score !== '');
+  } else if (t.dataset.act === 'm') {
+    const sid = t.dataset.s; g.dirty = true; t.classList.toggle('bad', bad(t.value));
+    if (t.value === '' || Number(t.value) === num(g.score)) { delete g.adj[sid]; } else g.adj[sid] = t.value;
+    const row = t.closest('.mrow'); row.classList.toggle('adj', Object.prototype.hasOwnProperty.call(g.adj, sid));
+    t.closest('.g').classList.toggle('dirty', g.score !== '');
+  }
+  updateBar();
+});
+$('grid').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || !SC) return;
+  const act = t.dataset.act; if (act === 'g' || act === 'm') return;
+  const g = gOf(t.dataset.g); if (!g) return;
+  if (act === 'full') { g.score = fmt(SC.max); g.dirty = true; refreshGroup(g, 'full'); }
+  else if (act === 'tg') { g.open = !g.open; refreshGroup(g, 'tg'); }
+  else if (act === 'reset') { delete g.adj[t.dataset.s]; g.dirty = true; refreshGroup(g); }
+  updateBar();
+});
+function refreshGroup(g, focusAct) {
+  const el = document.querySelector('[data-gcard="' + g.groupNo + '"]'); if (!el) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = groupHTML(g, SC.groups.indexOf(g));
+  el.replaceWith(tmp.firstChild);
+  if (focusAct) { const n = document.querySelector('[data-gcard="' + g.groupNo + '"] [data-act="' + focusAct + '"]'); if (n) n.focus(); }
+  updateBar();
+}
+function invalid() {
+  const out = [];
+  SC.groups.forEach(g => {
+    if (g.dirty && g.score !== '' && bad(g.score)) out.push(g.name);
+    Object.keys(g.adj).forEach(id => { if (g.dirty && g.score !== '' && bad(g.adj[id])) out.push(g.name); });
+  });
+  return out;
+}
+function updateBar() {
+  if (!SC) return;
+  const filled = SC.groups.filter(g => g.score !== '').length, n = SC.groups.length;
+  $('prog-t').textContent = 'กรอกคะแนนแล้ว ' + filled + ' จาก ' + n + ' กลุ่ม';
+  $('prog-b').style.width = (n ? Math.round(filled / n * 100) : 0) + '%';
+  const dg = dirtyGroups(), people = dg.reduce((a, g) => a + g.members.length, 0);
+  $('savebar').classList.toggle('hide', false);
+  $('sb-t').textContent = dg.length ? 'รอบันทึก ' + dg.length + ' กลุ่ม · ' + people + ' คน' : 'ยังไม่มีการเปลี่ยนแปลง';
+  $('b-save').disabled = !dg.length || busy;
+}
+async function save() {
+  if (!SC || busy) return;
+  const dg = dirtyGroups(); if (!dg.length) return;
+  if (invalid().length) { toast('คะแนนต้องอยู่ระหว่าง 0 ถึง ' + SC.max + ' ตรวจช่องที่เป็นสีแดง', true); return; }
+  // เตือนเมื่อจะเขียนทับคะแนนที่มีอยู่ในสมุดคะแนนของกลุ่มที่ยังไม่เคยให้คะแนนกลุ่ม
+  let over = 0;
+  dg.filter(g => !g.saved).forEach(g => g.members.forEach(id => { const b = SC.scores[id]; if (b != null && b !== eff(g, id)) over++; }));
+  const run = async () => {
+    const body = { setId: CUR.setId, assignmentId: CUR.asgId, groups: dg.map(g => ({ groupNo: g.groupNo, score: Number(g.score), adjust: Object.keys(g.adj).reduce((o, id) => { o[id] = Number(g.adj[id]); return o; }, {}) })) };
+    busy = true; $('b-save').disabled = true; const done = kkBtn($('b-save'), 'กำลังบันทึก…');
+    const r = await callAPI('saveGroupScores', body);
+    busy = false; done();
+    if (!r.ok) { toast(r.error || 'บันทึกไม่สำเร็จ', true); updateBar(); return false; }
+    dg.forEach(g => {
+      g.members.forEach(id => { SC.scores[id] = eff(g, id); });
+      g.saved = true; g.dirty = false; g.movedIn = []; g.left = g.left.filter(id => (r.leftBehind || []).indexOf(id) >= 0);
+    });
+    renderBoard();
+    toast('บันทึกคะแนนแล้ว ' + r.groups + ' กลุ่ม ' + r.students + ' คน');
+    loadScored();
+    return true;
+  };
+  if (over) kkConfirm({ title: 'เขียนทับคะแนนเดิม', msg: over + ' คนมีคะแนนงานนี้อยู่ในสมุดคะแนนแล้ว การบันทึกจะเขียนทับด้วยคะแนนกลุ่ม', okText: 'บันทึกทับ', busyText: 'กำลังบันทึก…' }, run);
+  else await run();
+}
+window.addEventListener('beforeunload', e => { if (SC && dirtyGroups().length) { e.preventDefault(); e.returnValue = ''; } });
+function goBack() { location.href = 'groups.html?sectionId=' + encodeURIComponent(SID); }
+let toastT;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2800); }
+
+init();
+</script>
+</body>
+</html>

@@ -490,7 +490,7 @@ body.manual .prog{display:none}
     .tl span{display:block;font-size:25px;color:var(--slate-600);margin-top:6px;line-height:1.4}
   </style>
   <div class="tl">
-    <div class="c"><i><svg class="ic"><use href="#i-grid"/></svg></i><b>ภาพรวม</b><span>สรุปสถิติห้อง ปุ่มลัด เช็กชื่อ แก้คะแนน ดูสถิติ</span></div>
+    <div class="c"><i><svg class="ic"><use href="#i-grid"/></svg></i><b>ภาพรวม</b><span>สรุปสถิติห้อง ปุ่มลัด เช็กชื่อ แก้คะแนน สุ่มชื่อ จัดกลุ่ม</span></div>
     <div class="c"><i><svg class="ic"><use href="#i-usercheck"/></svg></i><b>เช็กชื่อ</b><span>เลือกวันที่ แตะสถานะ บันทึกครั้งเดียว</span></div>
     <div class="c"><i><svg class="ic"><use href="#i-book"/></svg></i><b>คะแนน</b><span>สมุดคะแนนแก้ได้ในตาราง เพิ่มงานและหมวด</span></div>
     <div class="c"><i><svg class="ic"><use href="#i-users"/></svg></i><b>นักเรียน</b><span>รายชื่อพร้อมคะแนนรวมของแต่ละคน</span></div>
@@ -614,8 +614,90 @@ body.manual .prog{display:none}
 <p class="xnote"><b>นักเรียน.</b> นักเรียนหนึ่งคนมีตัวตนคงที่ ส่วนห้องเรียนรายปีเก็บแยกเป็นการลงทะเบียน จึงไม่ทับประวัติเมื่อขึ้นปีใหม่ ชื่อและรหัสในภาพเป็นข้อมูลสมมติ</p>
 </article>
 
-<!-- ═══════════ 12 ใบงาน ═══════════ -->
-<article class="item" id="s12" data-title="ใบงาน">
+<!-- ═══════════ 12 สุ่มชื่อและจัดกลุ่ม ═══════════ -->
+<article class="item" id="s12" data-title="สุ่มชื่อและจัดกลุ่ม">
+<div class="frame"><section class="slide">
+  <div class="hd"><span class="tag"><i data-i="users"></i>ครู · จัดกลุ่ม</span>
+  <h2>สุ่มชื่อ สุ่มแบ่งทีม และจัดกลุ่มเก่ง กลาง อ่อน</h2></div>
+  <div class="cols" style="--lc:700px">
+    <div>
+      <ol class="steps">
+        <li><b>สุ่มชื่อระหว่างสอน</b><span>ปุ่ม “สุ่มรายชื่อ” ในหน้ากลุ่มเรียน ไม่ซ้ำคนเดิมจนครบทุกคน ข้ามคนที่ขาดหรือลา มีโหมดฉายหน้าจอ</span></li>
+        <li><b>สุ่มแบ่งทีม</b><span>กำหนดจำนวนทีมหรือคนต่อทีม ล็อกคนไว้ทีมเดิมได้ เลี่ยงคู่ที่เคยอยู่ทีมเดียวกัน หรือคละระดับให้สมดุล</span></li>
+        <li><b>เก่ง กลาง อ่อน</b><span>แบ่งจากคะแนนรวม หรือจากแบบทดสอบก่อนเรียน คนที่ยังไม่มีคะแนนอยู่กลุ่มกลาง</span></li>
+        <li><b>ปรับด้วยมือ แล้วบันทึกเป็นชุด</b><span>แตะชื่อเพื่อสลับหรือย้ายกลุ่ม ตั้งชื่อชุด แล้วเปิดกลับมาใช้ได้ทุกเมื่อ</span></li>
+      </ol>
+    </div>
+    <div>
+    <div class="scr">
+      <div class="nav" data-a="today"></div>
+      <div class="bd">
+        <div class="row"><h4>จัดกลุ่มนักเรียน · ม.1/1</h4><div class="sp1"></div><div class="tabs"><span class="on">สุ่มแบ่งทีม</span><span>เก่ง กลาง อ่อน</span></div></div>
+        <div class="row" style="margin:14px 0 14px"><span class="chip g">12 คน · 3 ทีม · ทีมละ 4 คน</span><div class="sp1"></div><div class="btn"><i data-i="play"></i>สุ่มใหม่</div><div class="btn p"><i data-i="check"></i>บันทึกชุดกลุ่ม</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          <div class="c" style="padding:0;overflow:hidden;border-top:8px solid #0d9488"><div class="row" style="padding:12px 18px 8px"><b style="font-size:26px">ทีม 1</b><span class="sp1"></span><span class="sub">4 คน</span></div><div style="padding:0 18px 6px"><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ก</span><b style="font-weight:600">ก้อง</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ฟ</span><b style="font-weight:600">ฟ้า</b><span class="sp1"></span><svg class="ic" style="color:var(--teal-700)"><use href="#i-lock"/></svg></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ม</span><b style="font-weight:600">มะลิ</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">เ</span><b style="font-weight:600">เมฆ</b></div></div></div><div class="c" style="padding:0;overflow:hidden;border-top:8px solid #2563eb"><div class="row" style="padding:12px 18px 8px"><b style="font-size:26px">ทีม 2</b><span class="sp1"></span><span class="sub">4 คน</span></div><div style="padding:0 18px 6px"><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ป</span><b style="font-weight:600">ปัน</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">น</span><b style="font-weight:600">นุ่น</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ต</span><b style="font-weight:600">ต้นกล้า</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ใ</span><b style="font-weight:600">ใบเตย</b></div></div></div><div class="c" style="padding:0;overflow:hidden;border-top:8px solid #d97706"><div class="row" style="padding:12px 18px 8px"><b style="font-size:26px">ทีม 3</b><span class="sp1"></span><span class="sub">4 คน</span></div><div style="padding:0 18px 6px"><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">พ</span><b style="font-weight:600">พิมพ์</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ภ</span><b style="font-weight:600">ภูมิ</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">แ</span><b style="font-weight:600">แพรว</b></div><div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><span class="av" style="width:36px;height:36px;font-size:17px">ไ</span><b style="font-weight:600">ไข่</b></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="note warn" style="margin-top:20px;font-size:24px;padding:14px 22px"><i data-i="lock"></i><div>ระดับเก่ง กลาง อ่อน <b>ครูเห็นเท่านั้น</b> โหมดฉายหน้าจอจะแสดงเป็น กลุ่ม A B C ไม่มีคำว่าเก่งหรืออ่อน</div></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>คุณคาบ</b> · ครบทุกเรื่องในคาบเดียว</span><span class="pn"></span></div>
+</section></div>
+<p class="xnote"><b>จัดกลุ่ม.</b> เข้าจากปุ่ม “สุ่มรายชื่อ” และ “จัดกลุ่ม” ในหน้ากลุ่มเรียน หรือปุ่ม “สุ่มชื่อ” ในหน้า “วันนี้” สถิติของการสุ่มชื่อเก็บในเครื่องที่ใช้ ส่วนชุดกลุ่มที่บันทึกไว้เก็บใน Google Sheets ของครู เลือกเฉพาะคนที่มาวันนี้ได้เมื่อเช็กชื่อแล้ว ชื่อในภาพเป็นข้อมูลสมมติ</p>
+</article>
+
+<!-- ═══════════ 13 ให้คะแนนกลุ่มและลำดับนำเสนอ ═══════════ -->
+<article class="item" id="s13" data-title="ให้คะแนนกลุ่มและลำดับนำเสนอ">
+<div class="frame"><section class="slide alt">
+  <div class="hd"><span class="tag"><i data-i="award"></i>ครู · งานกลุ่ม</span>
+  <h2>ให้คะแนนงานกลุ่มครั้งเดียว และสุ่มลำดับนำเสนอ</h2></div>
+  <div class="cols" style="--lc:700px">
+    <div>
+      <ol class="steps">
+        <li><b>เลือกชุดทีมและงาน</b><span>เลือกงานที่มีอยู่ หรือสร้างงานใหม่ในหน้าเดียวกัน</span></li>
+        <li><b>กรอกคะแนนกลุ่ม</b><span>ทุกคนในกลุ่มได้เท่ากัน ปุ่ม “เต็ม” ใส่คะแนนเต็มให้ทั้งกลุ่ม คะแนนไปอยู่ในสมุดคะแนนปกติ</span></li>
+        <li><b>ปรับรายคนเมื่อจำเป็น</b><span>กด “รายคน” แล้วแก้เฉพาะบางคน เช่น คนที่ไม่ได้ช่วยงาน</span></li>
+        <li><b>สุ่มลำดับและจับเวลา</b><span>กำหนดเวลานำเสนอและถามตอบ เตือนเมื่อเหลือ 1 นาที ฉายตัวเลขใหญ่บนจอได้</span></li>
+      </ol>
+    </div>
+    <div>
+    <div class="scr">
+      <div class="nav" data-a="today"></div>
+      <div class="bd">
+        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start">
+          <div>
+            <div class="row"><h4>ให้คะแนนกลุ่ม</h4><div class="sp1"></div><span class="chip g">โครงงาน · เต็ม 10</span></div>
+            <div class="c" style="margin-top:14px;padding:0;overflow:hidden;border-top:8px solid #0d9488">
+              <div class="row" style="padding:12px 18px"><b style="font-size:26px">ทีม 1</b><span class="sp1"></span><span class="chip" style="font-size:24px;font-weight:700;color:var(--slate-900)">9 / 10</span></div>
+              <div style="padding:0 18px 8px">
+                <div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><b style="font-weight:600">ก้อง</b><span class="sp1"></span><span class="chip">9</span></div>
+                <div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><b style="font-weight:600">ฟ้า</b><span class="sp1"></span><span class="chip">9</span></div>
+                <div class="row" style="padding:8px 0;border-top:2px solid var(--slate-100)"><b style="font-weight:600">มะลิ</b><span class="sp1"></span><span class="chip a">4 · ปรับ</span></div>
+              </div>
+            </div>
+            <div class="c" style="margin-top:12px;padding:0;overflow:hidden;border-top:8px solid #2563eb"><div class="row" style="padding:12px 18px"><b style="font-size:26px">ทีม 2</b><span class="sp1"></span><span class="chip" style="font-size:24px;font-weight:700;color:var(--slate-900)">10 / 10</span></div></div>
+          </div>
+          <div style="background:var(--teal-900);color:#fff;border-radius:22px;padding:22px 24px;text-align:center">
+            <span class="chip" style="background:rgba(255,255,255,.14);color:#ccfbf1">ทีมที่ 2 จาก 4</span>
+            <div style="font-size:40px;font-weight:700;margin-top:10px">ทีมเมฆ</div>
+            <div style="font-size:20px;color:#99f6e4;margin-top:2px">ช่วงนำเสนอ</div>
+            <div style="font-size:110px;font-weight:700;line-height:1.1;margin:8px 0;font-variant-numeric:tabular-nums">3:42</div>
+            <div class="row" style="justify-content:center;gap:12px"><span class="btn" style="background:transparent;color:#fff;border-color:#2dd4bf">หยุดเวลา</span><span class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">+1 นาที</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:20px;font-size:24px;padding:14px 22px"><i data-i="info"></i><div>ย้ายสมาชิกหลังให้คะแนนแล้ว <b>คะแนนเดิมไม่ถูกแก้</b> ระบบเตือนก่อนบันทึก และคนที่ย้ายเข้าต้องกดบันทึกคะแนนกลุ่มอีกครั้ง</div></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>คุณคาบ</b> · ครบทุกเรื่องในคาบเดียว</span><span class="pn"></span></div>
+</section></div>
+<p class="xnote"><b>งานกลุ่ม.</b> เข้าจากปุ่ม “ให้คะแนน” ข้างชุดทีมที่บันทึกไว้ในหน้า “จัดกลุ่ม” กลุ่มที่เว้นคะแนนไว้จะไม่ถูกแตะ ถ้าบางคนมีคะแนนงานนั้นอยู่แล้ว ระบบถามก่อนเขียนทับ ตัวจับเวลาเก็บความคืบหน้าไว้ในเครื่องที่ใช้ ตัวเลขและชื่อในภาพเป็นข้อมูลตัวอย่าง</p>
+</article>
+
+<!-- ═══════════ 14 ใบงาน ═══════════ -->
+<article class="item" id="s14" data-title="ใบงาน">
 <div class="frame"><section class="slide">
   <div class="hd"><span class="tag"><i data-i="file"></i>ครู · ใบงาน</span>
   <h2>ใบงาน: สร้าง มอบหมาย พิมพ์ แล้วตรวจด้วยกล้อง</h2></div>
@@ -643,8 +725,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ใบงาน.</b> เมนู “ใบงาน” (ในเมนูเพิ่มเติมบนมือถือ) ฉบับเฉลยสำหรับครูไม่มี QR เฉลยของใบงานไม่ถูกส่งไปยังเครื่องนักเรียน ตอนตรวจ ถ้ากล้องใช้ไม่ได้ ให้พิมพ์เลขที่นักเรียนแล้วกรอกคะแนนแทนได้</p>
 </article>
 
-<!-- ═══════════ 13 ข้อสอบ ═══════════ -->
-<article class="item" id="s13" data-title="ข้อสอบ">
+<!-- ═══════════ 15 ข้อสอบ ═══════════ -->
+<article class="item" id="s15" data-title="ข้อสอบ">
 <div class="frame"><section class="slide alt">
   <div class="hd"><span class="tag"><i data-i="clip"></i>ครู · ข้อสอบ</span>
   <h2>ข้อสอบปรนัย: ตั้งเฉลย พิมพ์ และมอบหมายให้ห้อง</h2></div>
@@ -681,8 +763,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ข้อสอบ.</b> หน้าเฉลยซ่อนไว้ก่อนเสมอ กดแสดงจึงเห็น แล้วซ่อนกลับเองเมื่อไม่ได้ใช้งาน 3 นาที สลับแอป หรือออกจากข้อสอบ เพราะครูอาจลืมว่ายังฉายจอระหว่างสอบ ตอนนี้กระดาษคำตอบ “พิมพ์” ได้แล้ว แต่ยังไม่มีการอ่านภาพกระดาษคำตอบอัตโนมัติ ให้กรอกผลรายคนในแท็บผลสอบหรือใช้สอบออนไลน์แทน</p>
 </article>
 
-<!-- ═══════════ 14 สอบออนไลน์ (ครู) ═══════════ -->
-<article class="item" id="s14" data-title="สอบออนไลน์: ฝั่งครู">
+<!-- ═══════════ 16 สอบออนไลน์ (ครู) ═══════════ -->
+<article class="item" id="s16" data-title="สอบออนไลน์: ฝั่งครู">
 <div class="frame"><section class="slide">
   <div class="hd"><span class="tag"><i data-i="monitor"></i>ครู · สอบออนไลน์</span>
   <h2>เปิดห้องสอบและดูนักเรียนแบบสด</h2></div>
@@ -719,8 +801,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>จอควบคุมห้องสอบ.</b> ค่าเริ่มต้นต่อรอบ: สลับลำดับข้อและตัวเลือกต่อคน เปิด · ย้อนกลับได้ เปิด · แสดงคะแนนหลังส่ง เปิด · ออกจากหน้าสอบครั้งที่ 2 บังคับส่ง ครูปรับได้ก่อนเปิดห้อง ปุ่มบนจอสด: เพิ่มเวลา, ให้เข้าใหม่ (เปลี่ยนเครื่อง), ปิดรอบสอบ สอบออนไลน์ใช้ข้อสอบชุด A เสมอ</p>
 </article>
 
-<!-- ═══════════ 15 สอบออนไลน์ (นักเรียน) ═══════════ -->
-<article class="item" id="s15" data-title="สอบออนไลน์: ฝั่งนักเรียน">
+<!-- ═══════════ 17 สอบออนไลน์ (นักเรียน) ═══════════ -->
+<article class="item" id="s17" data-title="สอบออนไลน์: ฝั่งนักเรียน">
 <div class="frame"><section class="slide alt">
   <div class="hd"><span class="tag stu"><i data-i="phone"></i>นักเรียน · สอบออนไลน์</span>
   <h2>ขั้นตอนของนักเรียนในห้องสอบ</h2></div>
@@ -759,8 +841,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>กติกาในห้องสอบ.</b> เว็บล็อกมือถือไม่ได้เต็มที่ จึงใช้ 2 ชั้น: นักเรียนล็อกเครื่องเอง และระบบตรวจจับการออกจากหน้าสอบ เมื่อออกจากหน้า หน้าสอบจะถูกบัง ระบบนับครั้งและแจ้งครู ครั้งที่ 2 (ค่าเริ่มต้น) ระบบบังคับส่ง คำตอบที่ทำไว้ไม่หาย เฉลยไม่เคยอยู่บนเครื่องนักเรียน ระบบตรวจที่เซิร์ฟเวอร์</p>
 </article>
 
-<!-- ═══════════ 16 ผลการเรียน ═══════════ -->
-<article class="item" id="s16" data-title="ผลการเรียน">
+<!-- ═══════════ 18 ผลการเรียน ═══════════ -->
+<article class="item" id="s18" data-title="ผลการเรียน">
 <div class="frame"><section class="slide">
   <div class="hd"><span class="tag"><i data-i="award"></i>ครู · ผลการเรียน</span>
   <h2>ผลการเรียน: ดูแนวโน้มระหว่างเทอม แล้วตัดเกรด</h2></div>
@@ -796,8 +878,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ผลการเรียน.</b> ตัวเลขในภาพเป็นข้อมูลตัวอย่าง เกณฑ์เกรดตั้งไว้ในหน้าสมุดคะแนนของแต่ละห้อง ก่อนตัดเกรดจริงควรเปิดโหมด “ตัดเกรด” เพื่อดูว่ามีงานที่ยังไม่กรอกหรือไม่ ถ้าหน้าขึ้นว่าโหลดไม่ได้หลังมีการอัปเดตระบบ ให้โหลดหน้าใหม่หรือแจ้งผู้ดูแลให้ตรวจเวอร์ชันของระบบหลังบ้าน</p>
 </article>
 
-<!-- ═══════════ 17 เรียนออนไลน์ (ครู) ═══════════ -->
-<article class="item" id="s17" data-title="เรียนออนไลน์: ฝั่งครู">
+<!-- ═══════════ 19 เรียนออนไลน์ (ครู) ═══════════ -->
+<article class="item" id="s19" data-title="เรียนออนไลน์: ฝั่งครู">
 <div class="frame"><section class="slide alt">
   <div class="hd"><span class="tag"><i data-i="monitor"></i>ครู · เรียนออนไลน์</span>
   <h2>เรียนออนไลน์ 4 แท็บ ตั้งแต่ลงทะเบียนจนดูความคืบหน้า</h2></div>
@@ -831,8 +913,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ฝั่งครู.</b> เข้าจากการ์ดวิชา แล้วเลือกเรียนออนไลน์ของห้องนั้น ระบบบันทึกให้เองเมื่อนักเรียนเปิดเอกสารอ่าน ลิงก์ หรือข้อความ จึงนับเป็นเสร็จทันที ส่วนวิดีโอและเรียนสด นักเรียนติ๊กเองเมื่อเรียนจบ หน่วยถัดไปปลดล็อกเมื่อเสร็จหน่วยก่อน เปอร์เซ็นต์นับเฉพาะรายการที่เสร็จจริง คะแนนของนักเรียนออนไลน์อยู่ในสมุดคะแนนห้องเดียวกับนักเรียนปกติ ชื่อในภาพเป็นข้อมูลสมมติ</p>
 </article>
 
-<!-- ═══════════ 18 เรียนออนไลน์ (นักเรียน) ═══════════ -->
-<article class="item" id="s18" data-title="เรียนออนไลน์: ฝั่งนักเรียน">
+<!-- ═══════════ 20 เรียนออนไลน์ (นักเรียน) ═══════════ -->
+<article class="item" id="s20" data-title="เรียนออนไลน์: ฝั่งนักเรียน">
 <div class="frame"><section class="slide">
   <div class="hd"><span class="tag stu"><i data-i="phone"></i>นักเรียน · เรียนออนไลน์</span>
   <h2>เข้าเรียน เรียนทีละหน่วย และส่งงานเป็นรูป</h2></div>
@@ -874,8 +956,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ฝั่งนักเรียน.</b> นักเรียนเขียนงานลงสมุดหรือใบงานแล้วถ่ายรูปส่ง ระบบย่อรูปบนเครื่องก่อนส่ง (ไฟล์ JPEG, ไม่เกิน 5 รูป) หน่วยที่ยังล็อกอยู่เปิดไม่ได้จนกว่าจะเรียนหน่วยก่อนหน้าครบ ถ้าครู “ส่งกลับให้แก้” จะมีข้อความบอกสิ่งที่ต้องแก้ แล้วส่งใหม่ได้</p>
 </article>
 
-<!-- ═══════════ 19 ปลอดภัยและข้อควรทราบ ═══════════ -->
-<article class="item" id="s19" data-title="ความปลอดภัยและข้อควรทราบ">
+<!-- ═══════════ 21 ปลอดภัยและข้อควรทราบ ═══════════ -->
+<article class="item" id="s21" data-title="ความปลอดภัยและข้อควรทราบ">
 <div class="frame"><section class="slide alt">
   <div class="hd"><span class="tag both"><i data-i="shield"></i>ภาพรวม</span>
   <h2>ปกป้องข้อมูลอย่างไร และข้อควรทราบก่อนใช้จริง</h2></div>
@@ -910,8 +992,8 @@ body.manual .prog{display:none}
 <p class="xnote"><b>ข้อมูลและความเป็นส่วนตัว.</b> ไม่ใช้บริการ AI ภายนอกและไม่ใช้ฐานข้อมูลภายนอก ข้อมูลทั้งหมดอยู่ใน Google Sheets/Drive ที่ครูเป็นเจ้าของ รูปงานของนักเรียนเก็บในโฟลเดอร์ KhunKhab-OnlineWork บน Drive ของครู นักเรียนไม่เห็นข้อมูลของนักเรียนคนอื่น</p>
 </article>
 
-<!-- ═══════════ 20 ปิดท้าย ═══════════ -->
-<article class="item" id="s20" data-title="เริ่มใช้งานและปัญหาที่พบบ่อย">
+<!-- ═══════════ 22 ปิดท้าย ═══════════ -->
+<article class="item" id="s22" data-title="เริ่มใช้งานและปัญหาที่พบบ่อย">
 <div class="frame"><section class="slide dark">
   <div style="position:absolute;left:112px;top:150px;width:760px">
     <span class="tag" style="background:rgba(255,255,255,.14);color:#fff"><i data-i="play"></i>เริ่มวันนี้</span>

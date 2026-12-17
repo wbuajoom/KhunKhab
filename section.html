@@ -239,6 +239,162 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   .att-save-bar,.score-save-bar{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px))}
   .toast-wrap{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 14px)}
 }
+
+/* ══════════════════════════════════════════════════════════
+   โครงใหม่ (ทุกขนาดจอ): แถวเช็กชื่อ / วันที่ / แท็กเสริม
+   ══════════════════════════════════════════════════════════ */
+.sec-head{display:contents}
+.head-tools{display:none}
+.sub-code{display:none}
+.d-only{display:none}
+.att-wrap{display:block}
+.att-sum{display:none}
+.att-bar{display:block}
+.att-ctrl{display:flex;gap:8px;align-items:center}
+#att-check-card{overflow:clip}
+.att-grid{display:block}
+.att-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.att-row:last-child{border-bottom:none}
+.att-row:hover{background:var(--slate-50)}
+.att-no{flex:none;width:28px;font-size:12px;font-weight:700;color:var(--text-muted)}
+.att-nm{flex:1 1 90px;min-width:0;font-size:13px}
+.date-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);font-size:13px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text);cursor:pointer;transition:border-color .15s}
+.date-btn:hover{border-color:var(--primary)}
+.date-btn svg,.date-btn i{width:14px;height:14px;color:var(--primary);flex:none}
+.date-btn .dd{color:var(--text-dim);width:13px;height:13px}
+.att-hist-row.sel{background:var(--primary-light)}
+.att-dl-state.done{color:var(--teal-700)}
+#att-check-card .card-title{white-space:nowrap}
+@media(max-width:1023px){.date-btn .dd{display:none}}
+
+/* ══════════════════════════════════════════════════════════
+   มุมมองคอม (≥1024px) — ใช้พื้นที่เต็มจอ
+   ══════════════════════════════════════════════════════════ */
+@media(min-width:1024px){
+  :root{--sec-head-h:56px}
+  .d-only{display:table-cell}
+
+  /* หัวหน้าจอ: ชื่อวิชา + แท็บ + เครื่องมือ รวมเป็นแถวเดียว */
+  .sec-head{display:flex;align-items:stretch;gap:8px;position:sticky;top:var(--kk-nav-h,52px);z-index:90;height:var(--sec-head-h);background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05);padding:0 20px 0 10px}
+  .topbar{position:static;height:auto;flex:none;min-width:200px;max-width:320px;padding:0 14px 0 0;border:none;box-shadow:none;background:none}
+  .sub-code{display:inline}
+  .page-tabs{position:static;flex:1;min-width:0;padding:0;border:none;background:none;align-items:stretch}
+  .page-tab{padding:0 16px;font-size:13.5px}
+  .head-tools{display:flex;align-items:center;gap:6px;flex:none}
+  .ht-btn{height:36px;padding:0 11px;border:1.5px solid var(--border2);border-radius:9px;background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text);cursor:pointer;transition:all .15s}
+  .ht-btn i{width:15px;height:15px;flex:none}
+  .ht-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+
+  .container{max-width:1680px;padding:20px 28px 48px}
+  .card{margin-bottom:0}
+  .container>.card,.att-main>.card{margin-bottom:0}
+
+  /* ── ภาพรวม ── */
+  .ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+  .ov .sec-banner,.ov .quick-actions{display:none}
+  .ov .stats-grid{grid-column:1/-1;grid-row:1;margin:0}
+  .ov .stat-card{padding:16px 18px}
+  .ov .stat-num{font-size:26px}
+  .ov .stat-label{font-size:12px}
+  .ov .ov-asg{grid-column:1/8;grid-row:2}
+  .ov .ov-att{grid-column:8/13;grid-row:2}
+  .ov .ov-top{grid-column:1/5;grid-row:3}
+  .ov #overview-charts{display:contents}
+  .ov .ov-c1{grid-column:5/10;grid-row:3}
+  .ov .ov-c2{grid-column:10/13;grid-row:3}
+  .ov .chart-card{display:flex;flex-direction:column;min-width:0}
+  .ov .chart-wrap{height:240px;flex:none}
+  .ov .ov-asg .card-body,.ov .ov-att .card-body{max-height:268px;overflow:auto}
+  .ov .ov-row{padding:8px 16px !important}
+  .ov .ov-row-main{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .ov .ov-row-sc{display:flex;align-items:baseline;gap:8px}
+
+  /* ── เช็กชื่อ ── */
+  .att-wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+  .att-main{min-width:0}
+  .att-stu{grid-column:1/-1}
+  .att-side{position:sticky;top:calc(var(--kk-nav-h,52px) + var(--sec-head-h) + 16px);display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--kk-nav-h,52px) - var(--sec-head-h) - 32px)}
+  .att-side .att-hist{display:flex;flex-direction:column;min-height:0;flex:1}
+  .att-side .att-hist .card-body{overflow:auto;min-height:0}
+  .att-sum{display:block;flex:none}
+  .att-sum .att-sum-of{font-size:12px;color:var(--text-muted)}
+  .att-sum .att-sum-of b{color:var(--primary);font-size:15px}
+  .att-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 16px}
+  .att-tile{border-radius:10px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .att-tile b{font-size:24px;font-weight:800;line-height:1.1}
+  .att-tile span{font-size:11px;font-weight:700}
+  .t-present{background:#D1FAE5;color:#065f46}
+  .t-absent{background:var(--red-100);color:var(--red-600)}
+  .t-late{background:var(--amber-100);color:var(--amber-700)}
+  .t-leave{background:var(--blue-100);color:var(--blue-600)}
+  .att-unset{display:flex;gap:8px;align-items:flex-start;margin:0 16px 14px;padding:9px 11px;border-radius:9px;background:var(--amber-100);color:var(--amber-700);font-size:12px;line-height:1.45}
+  .att-unset i{width:14px;height:14px;flex:none;margin-top:2px}
+
+  .att-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;position:sticky;top:calc(var(--kk-nav-h,52px) + var(--sec-head-h));z-index:20;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .att-bar .card-header,.att-bar .att-ctrl,.att-bar .att-check-toolbar{display:contents}
+  .att-bar .card-header-left{order:1}
+  .att-bar .date-btn{order:2}
+  .att-bar .att-date-info{order:3;flex:1;min-width:120px}
+  .att-bar .bulk-btns{order:4}
+  .att-bar #att-save-btn{order:5}
+  .att-dl-date{display:none}
+  .att-dl-state{font-weight:600;color:var(--text-muted)}
+  .att-dl-state.done{color:var(--teal-700)}
+  .bulk-btn{padding:7px 12px;font-size:12px}
+  #att-count-bar{display:none !important}
+
+  .att-grid{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows,15),auto)}
+  .att-row{padding:7px 14px;gap:12px}
+  .att-row.col2{border-left:1px solid var(--border)}
+  .att-row:last-child{border-bottom:1px solid var(--border)}
+  .att-grid .att-row:nth-child(var(--rows,15)),.att-grid .att-row:last-child{border-bottom:none}
+  .att-nm{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+  .status-btns{flex:none;flex-wrap:nowrap;gap:5px}
+  .status-btn{padding:5px 13px;font-size:12px}
+
+  /* ── คะแนน ── */
+  .sc-layout{display:flex;flex-direction:column;gap:12px}
+  .sc-layout #cat-card{order:-1;display:flex;align-items:center;gap:6px}
+  .sc-layout #cat-card[style*="none"]{display:none}
+  .sc-layout #cat-card .card-header{border:none;padding:10px 6px 10px 16px;flex:none}
+  .sc-layout #cat-body{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:0 16px}
+  .sc-layout #cat-body .cat-row{border:none;padding:4px 0;min-width:190px;flex:none}
+  .sc-layout #cat-body>div:not(.cat-row){flex:none;border-radius:8px}
+  .score-table-wrap{max-height:calc(100vh - var(--kk-nav-h,52px) - var(--sec-head-h) - 270px);min-height:320px;overflow:auto}
+  .score-table th{position:sticky;top:0;z-index:3}
+  .score-table th:nth-child(1),.score-table td:nth-child(1){position:sticky;left:0;z-index:2;background:var(--surface);min-width:56px}
+  .score-table th:nth-child(2),.score-table td:nth-child(2){position:sticky;left:56px;z-index:2;background:var(--surface);min-width:190px;box-shadow:1px 0 0 var(--border)}
+  .score-table th:nth-child(1),.score-table th:nth-child(2){z-index:4;background:var(--surface2)}
+  .score-table tr:hover td:nth-child(1),.score-table tr:hover td:nth-child(2){background:var(--slate-50)}
+  .score-table th{min-width:84px}
+  .score-table td{padding:6px 10px}
+
+  /* ── นักเรียน ── */
+  #pane-students .stu-table td,#pane-students .stu-table th{padding-left:16px;padding-right:16px}
+
+  /* ── สถิติ ── */
+  .st-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+  .st-grid .st-pair{display:contents}
+  .st-grid .st-gap{display:none}
+  .st-grid .st-att{grid-column:1/9;grid-row:1}
+  .st-grid .st-donut{grid-column:9/13;grid-row:1}
+  .st-grid .st-dist{grid-column:1/6;grid-row:2}
+  .st-grid .st-avg{grid-column:6/13;grid-row:2}
+  .st-grid .st-stu{grid-column:1/-1;grid-row:3}
+  .st-grid .chart-wrap,.st-grid .chart-wrap.tall{height:290px}
+  .st-grid .st-stu .chart-wrap{height:max(220px, calc(var(--stu-count,20)*18px))}
+}
+@media(min-width:1024px) and (max-width:1279px){
+  .ht-lbl{display:none}
+  .ht-btn{padding:0 10px}
+  .topbar{min-width:170px}
+  /* จอแคบกว่า 1280: รายชื่อ 2 คอลัมน์เต็มความกว้าง แผงสรุป+ประวัติอยู่ถัดลงมา */
+  .att-wrap{grid-template-columns:minmax(0,1fr)}
+  .att-side{position:static;max-height:none;flex-direction:row;align-items:stretch}
+  .att-side .att-sum{flex:0 0 380px}
+  .att-side .att-hist{flex:1;min-width:0}
+  .att-side .att-hist .card-body{max-height:230px}
+}
 </style>
 <script src="kk-auth.js"></script>
 </head>
@@ -246,12 +402,13 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 <script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
+<header class="sec-head">
 <!-- Topbar -->
 <div class="topbar">
-  <button class="btn-back" onclick="goBack()"><i data-lucide="arrow-left"></i></button>
+  <button class="btn-back" onclick="goBack()" aria-label="ย้อนกลับ"><i data-lucide="arrow-left"></i></button>
   <div class="topbar-info">
     <div class="topbar-title" id="topbar-title">...</div>
-    <div class="topbar-sub"   id="topbar-sub"></div>
+    <div class="topbar-sub"><span class="sub-code" id="topbar-code"></span><span id="topbar-sub"></span></div>
   </div>
 </div>
 
@@ -264,9 +421,18 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   <button class="page-tab"        id="tab-stats"       onclick="switchTab('stats')"><i data-lucide="bar-chart-2"></i> สถิติ</button>
 </div>
 
+<!-- เครื่องมือประจำห้อง (เฉพาะจอคอม — มือถืออยู่ในปุ่มลัดของแท็บภาพรวม) -->
+<nav class="head-tools" aria-label="เครื่องมือประจำห้อง">
+  <button class="ht-btn" onclick="location.href='picker.html?sectionId='+encodeURIComponent(_sectionId)" title="สุ่มรายชื่อ"><i data-lucide="shuffle"></i><span class="ht-lbl">สุ่มรายชื่อ</span></button>
+  <button class="ht-btn" onclick="location.href='groups.html?sectionId='+encodeURIComponent(_sectionId)" title="จัดกลุ่ม"><i data-lucide="users-round"></i><span class="ht-lbl">จัดกลุ่ม</span></button>
+  <button class="ht-btn" onclick="location.href='grades.html?sectionId='+encodeURIComponent(_sectionId)" title="ผลการเรียน"><i data-lucide="award"></i><span class="ht-lbl">ผลการเรียน</span></button>
+  <button class="ht-btn" onclick="location.href='online-setup.html?sectionId='+encodeURIComponent(_sectionId)" title="เรียนออนไลน์"><i data-lucide="globe"></i><span class="ht-lbl">เรียนออนไลน์</span></button>
+</nav>
+</header>
+
 <!-- ═══════════════ OVERVIEW ═══════════════ -->
 <div class="pane active" id="pane-overview">
-  <div class="container">
+  <div class="container ov">
     <div class="sec-banner">
       <div class="sec-banner-icon"><i data-lucide="book"></i></div>
       <div>
@@ -295,18 +461,18 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
     <!-- Mini charts row -->
     <div class="chart-grid" id="overview-charts" style="display:none">
-      <div class="chart-card">
+      <div class="chart-card ov-c1">
         <div class="chart-title">การเข้าเรียน (5 ครั้งล่าสุด)</div>
         <div class="chart-wrap"><canvas id="chart-att-mini"></canvas></div>
       </div>
-      <div class="chart-card">
+      <div class="chart-card ov-c2">
         <div class="chart-title">สัดส่วนสถานะ</div>
         <div class="chart-wrap"><canvas id="chart-status-mini"></canvas></div>
       </div>
     </div>
 
     <!-- Recent attendance -->
-    <div class="card">
+    <div class="card ov-att">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="calendar" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -322,7 +488,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
     </div>
 
     <!-- Assignment overview -->
-    <div class="card">
+    <div class="card ov-asg">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="clipboard-list" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -337,7 +503,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
     </div>
 
     <!-- Top students -->
-    <div class="card">
+    <div class="card ov-top">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="award" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -356,49 +522,70 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 <!-- ═══════════════ ATTENDANCE ═══════════════ -->
 <div class="pane" id="pane-attendance">
-  <div class="container">
+  <div class="container att-wrap">
+    <div class="att-main">
     <!-- Date picker + mode toggle -->
     <div class="card" id="att-check-card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <i data-lucide="user-check" style="width:16px;height:16px;color:var(--primary)"></i>
-          <span class="card-title">เช็กชื่อ</span>
+      <div class="att-bar">
+        <div class="card-header">
+          <div class="card-header-left">
+            <i data-lucide="user-check" style="width:16px;height:16px;color:var(--primary)"></i>
+            <span class="card-title">เช็กชื่อ</span>
+          </div>
+          <div class="att-ctrl">
+            <button type="button" class="date-btn" id="att-date-btn" onclick="toggleAttPicker()" aria-label="เลือกวันที่เช็กชื่อ">
+              <i data-lucide="calendar"></i><span id="att-date-text">—</span><i data-lucide="chevron-down" class="dd"></i>
+            </button>
+            <button class="btn btn-primary" id="att-save-btn" onclick="saveAttendance()" style="display:none">
+              <i data-lucide="save"></i> บันทึก
+            </button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input type="date" id="att-date-pick" onchange="onDateChange(this.value)"
-            style="padding:5px 8px;border:1.5px solid var(--border2);border-radius:7px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;outline:none;cursor:pointer">
-          <button class="btn btn-primary" id="att-save-btn" onclick="saveAttendance()" style="display:none">
-            <i data-lucide="save"></i> บันทึก
-          </button>
+
+        <!-- Bulk action bar -->
+        <div class="att-check-toolbar" id="att-toolbar" style="display:none">
+          <div class="att-date-info" id="att-date-label">—</div>
+          <div class="bulk-btns">
+            <button class="bulk-btn" onclick="bulkSet('present')">✓ มาทั้งหมด</button>
+            <button class="bulk-btn" onclick="bulkSet('absent')">✗ ขาดทั้งหมด</button>
+          </div>
         </div>
       </div>
 
-      <!-- Bulk action bar -->
-      <div class="att-check-toolbar" id="att-toolbar" style="display:none">
-        <div class="att-date-info" id="att-date-label">—</div>
-        <div class="bulk-btns">
-          <button class="bulk-btn" onclick="bulkSet('present')">✓ มาทั้งหมด</button>
-          <button class="bulk-btn" onclick="bulkSet('absent')">✗ ขาดทั้งหมด</button>
-        </div>
-      </div>
-
-      <!-- Roster table -->
+      <!-- Roster -->
       <div id="att-roster-wrap">
         <div class="empty-state" id="att-roster-hint"><i data-lucide="calendar"></i><p>กำลังโหลดรายชื่อ...</p></div>
       </div>
 
       <!-- Summary counts (shown when roster loaded) -->
       <div id="att-count-bar" style="display:none;padding:10px 16px;background:var(--surface2);border-top:1px solid var(--border);font-size:12px;gap:14px;flex-wrap:wrap">
-        <span>มา: <strong id="cnt-present" style="color:var(--primary)">0</strong></span>
-        <span>ขาด: <strong id="cnt-absent" style="color:var(--error)">0</strong></span>
-        <span>ลา: <strong id="cnt-leave" style="color:var(--info)">0</strong></span>
-        <span>สาย: <strong id="cnt-late" style="color:var(--amber-500)">0</strong></span>
-        <span style="color:var(--text-dim)">ทั้งหมด: <strong id="cnt-total">0</strong></span>
+        <span>มา: <strong id="cnt-present" data-cnt="present" style="color:var(--primary)">0</strong></span>
+        <span>ขาด: <strong id="cnt-absent" data-cnt="absent" style="color:var(--error)">0</strong></span>
+        <span>ลา: <strong id="cnt-leave" data-cnt="leave" style="color:var(--info)">0</strong></span>
+        <span>สาย: <strong id="cnt-late" data-cnt="late" style="color:var(--amber-500)">0</strong></span>
+        <span style="color:var(--text-dim)">ทั้งหมด: <strong id="cnt-total" data-cnt="total">0</strong></span>
       </div>
+    </div>
+    </div>
+
+    <div class="att-side">
+    <!-- สรุปวันนี้ (เฉพาะจอคอม) -->
+    <div class="card att-sum" id="att-sum">
+      <div class="card-header">
+        <div class="card-header-left"><i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--primary)"></i><span class="card-title">สรุปคาบนี้</span></div>
+        <span class="att-sum-of"><b data-cnt="present">0</b> / <span data-cnt="total">0</span> มา</span>
+      </div>
+      <div class="att-tiles">
+        <div class="att-tile t-present"><b data-cnt="present">0</b><span>มา</span></div>
+        <div class="att-tile t-absent"><b data-cnt="absent">0</b><span>ขาด</span></div>
+        <div class="att-tile t-late"><b data-cnt="late">0</b><span>สาย</span></div>
+        <div class="att-tile t-leave"><b data-cnt="leave">0</b><span>ลา</span></div>
+      </div>
+      <div class="att-unset" id="att-unset" style="display:none"><i data-lucide="info"></i><span>ยังไม่ได้เลือก <b data-cnt="unset">0</b> คน — ถ้าบันทึกตอนนี้จะนับเป็น “มา”</span></div>
     </div>
 
     <!-- Attendance history -->
-    <div class="card">
+    <div class="card att-hist">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="calendar" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -408,9 +595,10 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       </div>
       <div class="card-body no-pad" id="att-hist-body"><div style="padding:16px;color:var(--text-dim);font-size:13px">กำลังโหลด...</div></div>
     </div>
+    </div>
 
     <!-- Per-student summary -->
-    <div class="card" id="att-stu-card" style="display:none">
+    <div class="card att-stu" id="att-stu-card" style="display:none">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="users" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -434,8 +622,8 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 <!-- ═══════════════ SCORES ═══════════════ -->
 <div class="pane" id="pane-scores">
-  <div class="container">
-    <div class="card">
+  <div class="container sc-layout">
+    <div class="card sc-main">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="book-open" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -650,7 +838,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       </div>
       <div style="overflow-x:auto">
         <table class="stu-table">
-          <thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>ชื่อเล่น</th><th style="text-align:right">คะแนนรวม</th></tr></thead>
+          <thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>ชื่อเล่น</th><th class="d-only">เข้าเรียน</th><th class="d-only">สัดส่วนคะแนน</th><th style="text-align:right">คะแนนรวม</th></tr></thead>
           <tbody id="stu-tbody"></tbody>
         </table>
       </div>
@@ -660,9 +848,9 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 <!-- ═══════════════ STATS ═══════════════ -->
 <div class="pane" id="pane-stats">
-  <div class="container">
+  <div class="container st-grid">
     <!-- Attendance rate per session -->
-    <div class="card">
+    <div class="card st-att">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="calendar" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -675,20 +863,20 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
     </div>
 
     <!-- Status donut + score dist side by side -->
-    <div class="chart-grid">
-      <div class="card" style="margin:0">
+    <div class="chart-grid st-pair">
+      <div class="card st-donut" style="margin:0">
         <div class="card-header"><div class="card-header-left"><i data-lucide="pie-chart" style="width:16px;height:16px;color:var(--primary)"></i><span class="card-title">สัดส่วนสถานะรวม</span></div></div>
         <div class="card-body"><div class="chart-wrap"><canvas id="chart-status-donut"></canvas></div></div>
       </div>
-      <div class="card" style="margin:0">
+      <div class="card st-dist" style="margin:0">
         <div class="card-header"><div class="card-header-left"><i data-lucide="bar-chart-2" style="width:16px;height:16px;color:var(--primary)"></i><span class="card-title">การกระจายคะแนนรวม</span></div></div>
         <div class="card-body"><div class="chart-wrap"><canvas id="chart-score-dist"></canvas></div></div>
       </div>
     </div>
-    <div style="height:14px"></div>
+    <div class="st-gap" style="height:14px"></div>
 
     <!-- Avg score per assignment -->
-    <div class="card">
+    <div class="card st-avg">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="trending-up" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -701,7 +889,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
     </div>
 
     <!-- Per-student total bar -->
-    <div class="card">
+    <div class="card st-stu">
       <div class="card-header">
         <div class="card-header-left">
           <i data-lucide="users" style="width:16px;height:16px;color:var(--primary)"></i>
@@ -736,7 +924,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   </div>
   <div id="cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px 8px;gap:2px"></div>
   <div style="padding:8px 10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-    <button type="button" onclick="clearDuePicker()" style="font-size:11px;color:var(--text-muted);background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">ล้างค่า</button>
+    <button type="button" id="cal-clear" onclick="clearDuePicker()" style="font-size:11px;color:var(--text-muted);background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">ล้างค่า</button>
     <button type="button" onclick="setDueToday()"    style="font-size:11px;color:var(--primary);font-weight:700;background:none;border:none;cursor:pointer;font-family:'Noto Sans Thai',sans-serif">วันนี้</button>
   </div>
 </div>
@@ -829,6 +1017,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (info) {
     document.getElementById('topbar-title').textContent = info.subjectName||info.sectionName;
     document.getElementById('topbar-sub').textContent   = info.sectionName||'';
+    document.getElementById('topbar-code').textContent  = info.subjectCode ? info.subjectCode+' · ' : '';
     document.getElementById('banner-name').textContent  = info.subjectName||info.sectionName;
     document.getElementById('banner-sub').textContent   = [info.subjectCode,info.sectionName].filter(Boolean).join(' · ');
     document.title = `คุณคาบ — ${info.subjectName||info.sectionName}`;
@@ -836,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Set today's date on the date picker
   const today = todayISO();
-  document.getElementById('att-date-pick').value = today;
+  setAttDate(today);
   _attDateISO = today;
 
   lucide.createIcons();
@@ -847,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // รองรับลิงก์จากหน้าแรก: ?tab=attendance&date=YYYY-MM-DD
   const qDate = /^\d{4}-\d{2}-\d{2}$/.test(PARAMS.get('date') || '') ? PARAMS.get('date') : today;
   const qTab  = PARAMS.get('tab');
-  if (qDate !== today) document.getElementById('att-date-pick').value = qDate;
+  if (qDate !== today) setAttDate(qDate);
   _attDateISO = qDate;
   if (['overview','attendance','scores','students','stats'].includes(qTab)) switchTab(qTab);
   // Pre-load roster so attendance tab is ready immediately
@@ -927,6 +1116,7 @@ async function loadAttendance() {
   renderAttOverviewMini();
   renderAttHistory();
   renderAttStudentSummary();
+  if (_scoreData) renderStudentPane();
   lucide.createIcons();
 }
 
@@ -1043,8 +1233,8 @@ function renderOverviewCards() {
       let cls='done', lbl=`ตรวจแล้ว ${scored}/${students.length}`;
       if(missing>0&&scored===0){cls='none';lbl='ยังไม่ตรวจ';}
       else if(missing>0){cls='pending';lbl=`รอ ${missing} คน`;}
-      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
-        <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}${isCounted(a)?'':'<span class="nc-tag">ไม่นับคะแนน</span>'}</div>${cat.name?`<div style="font-size:11px;color:var(--text-muted)">${esc(cat.name)}</div>`:''}</div>
+      return `<div class="ov-row" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+        <div class="ov-row-main" style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}${isCounted(a)?'':'<span class="nc-tag">ไม่นับคะแนน</span>'}</div>${cat.name?`<div style="font-size:11px;color:var(--text-muted)">${esc(cat.name)}</div>`:''}</div>
         <div style="font-size:12px;color:var(--text-dim)">/${a.maxScore}</div>
         <button onclick="openEditAssign('${a.assignmentId}')" aria-label="แก้ไขงาน ${esc(a.title)}" title="แก้ไขงาน" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:6px;border-radius:8px;display:inline-flex"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
         <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;
@@ -1062,11 +1252,11 @@ function renderOverviewCards() {
   const sorted   = [..._allStudents].sort((a,b)=>b.total-a.total);
   document.getElementById('top-stu-body').innerHTML = sorted.slice(0,5).map((s,i)=>{
     const pct = totalMax>0 ? Math.round(s.total/totalMax*100) : 0;
-    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+    return `<div class="ov-row" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
       <div style="font-size:14px;font-weight:800;min-width:22px;color:${i===0?'#F59E0B':i<3?'var(--text-muted)':'var(--border2)'}">${i+1}</div>
-      <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(s.firstName)} ${esc(s.lastName)}</div>
+      <div class="ov-row-main" style="flex:1"><div style="font-size:13px;font-weight:600">${esc(s.firstName)} ${esc(s.lastName)}</div>
         <div style="font-size:11px;color:var(--text-muted)">เลขที่ ${esc(s.studentNumber)}</div></div>
-      <div style="text-align:right"><div style="font-size:15px;font-weight:800;color:var(--primary)">${s.total}</div>
+      <div class="ov-row-sc" style="text-align:right"><div style="font-size:15px;font-weight:800;color:var(--primary)">${s.total}</div>
         <div style="font-size:11px;color:var(--text-muted)">${pct}%</div></div>
     </div>`;
   }).join('');
@@ -1077,6 +1267,7 @@ function renderOverviewCards() {
 // ════════════════════════════════════════════════════════
 async function onDateChange(iso) {
   _attDateISO   = iso;
+  setAttDate(iso);
   _attChanges   = {};
   _attRoster    = null;
   _attRosterDate= '';
@@ -1106,7 +1297,7 @@ async function onDateChange(iso) {
   document.getElementById('att-toolbar').style.display='';
   document.getElementById('att-count-bar').style.display='flex';
   document.getElementById('att-save-btn').style.display='';
-  document.getElementById('att-date-label').textContent = thDate(iso) + (r.sessionId ? ' (เช็กแล้ว — แก้ได้)' : ' (ยังไม่ได้เช็ก)');
+  document.getElementById('att-date-label').innerHTML = `<span class="att-dl-date">${thDate(iso)}</span> <span class="att-dl-state ${r.sessionId?'done':''}">${r.sessionId ? '(เช็กแล้ว — แก้ได้)' : '(ยังไม่ได้เช็ก)'}</span>`;
   updateCountBar();
 }
 
@@ -1120,30 +1311,28 @@ function renderAttRoster() {
     return;
   }
 
-  const rows = _attRoster.map(s => {
+  const half = Math.ceil(_attRoster.length/2);
+  const rows = _attRoster.map((s,i) => {
     const cur = _attChanges[s.studentId] || '';
     const btn = (st, lbl) =>
       `<button class="status-btn ${st}${cur===st?' active':''}" onclick="setStatus('${s.studentId}','${st}',this)">${lbl}</button>`;
-    return `<tr>
-      <td class="stu-num">${esc(s.studentNumber)}</td>
-      <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
-      <td><div class="status-btns">
+    return `<div class="att-row${i>=half?' col2':''}">
+      <span class="att-no">${esc(s.studentNumber)}</span>
+      <span class="att-nm"><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</span>
+      <div class="status-btns">
         ${btn('present','มา')}${btn('absent','ขาด')}${btn('late','สาย')}${btn('leave','ลา')}
-      </div></td>
-    </tr>`;
+      </div>
+    </div>`;
   }).join('');
 
   document.getElementById('att-roster-wrap').innerHTML =
-    `<div style="overflow-x:auto"><table class="att-roster-table">
-      <thead><tr><th style="width:52px">เลขที่</th><th>ชื่อ-สกุล</th><th>สถานะ</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`;
+    `<div class="att-grid" style="--rows:${half}">${rows}</div>`;
 }
 
 function setStatus(studentId, status, btn) {
   _attChanges[studentId] = status;
   // Update active class in this row
-  const row = btn.closest('tr');
+  const row = btn.closest('.att-row');
   row.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   updateCountBar();
@@ -1158,11 +1347,12 @@ function bulkSet(status) {
 
 function updateCountBar() {
   const vals = Object.values(_attChanges);
-  document.getElementById('cnt-present').textContent = vals.filter(v=>v==='present').length;
-  document.getElementById('cnt-absent').textContent  = vals.filter(v=>v==='absent').length;
-  document.getElementById('cnt-leave').textContent   = vals.filter(v=>v==='leave').length;
-  document.getElementById('cnt-late').textContent    = vals.filter(v=>v==='late').length;
-  document.getElementById('cnt-total').textContent   = (_attRoster||[]).length;
+  const total = (_attRoster||[]).length;
+  const n = k => vals.filter(v=>v===k).length;
+  const c = { present:n('present'), absent:n('absent'), leave:n('leave'), late:n('late'), total, unset:Math.max(0,total-vals.length) };
+  document.querySelectorAll('[data-cnt]').forEach(el => { el.textContent = c[el.dataset.cnt]; });
+  const un = document.getElementById('att-unset');
+  if (un) un.style.display = (_attRoster && c.unset>0) ? '' : 'none';
 }
 
 async function saveAttendance() {
@@ -1182,7 +1372,7 @@ async function saveAttendance() {
   if (!r.ok) { showToast('บันทึกไม่ได้: '+(r.error||''),'err'); return; }
   showToast(`บันทึกการเช็กชื่อ ${records.length} คน แล้ว`,'ok');
   _attSessionId = r.sessionId;
-  document.getElementById('att-date-label').textContent = thDate(_attDateISO)+' (เช็กแล้ว ✓)';
+  document.getElementById('att-date-label').innerHTML = `<span class="att-dl-date">${thDate(_attDateISO)}</span> <span class="att-dl-state done">(เช็กแล้ว ✓)</span>`;
   await loadAttendance(); // refresh history
 }
 
@@ -1210,7 +1400,7 @@ function renderAttHistory() {
     const p   = records.filter(r=>r.sessionId===s.sessionId&&r.status==='present').length;
     const pct = Math.round(p/total*100);
     const cls = pctClass(pct);
-    return `<div class="att-hist-row" onclick="document.getElementById('att-date-pick').value='${s.date}';onDateChange('${s.date}')">
+    return `<div class="att-hist-row${s.date===_attDateISO?' sel':''}" data-date="${s.date}" onclick="onDateChange('${s.date}')">
       <div class="att-hist-date">${thDate(s.date)}</div>
       <div class="mini-bar"><div class="mini-fill ${cls}" style="width:${pct}%"></div></div>
       <div class="att-pct-text ${cls}">${pct}%</div>
@@ -1412,6 +1602,16 @@ function renderStudentPane() {
   renderStudentRows(_allStudents, totalMax);
 }
 
+// เปอร์เซ็นต์การมาเรียนรายคน (ใช้ในตารางนักเรียน เฉพาะจอคอม)
+function attCell(studentId) {
+  const sessions = _attData?.sessions||[];
+  if (!sessions.length) return '<span style="color:var(--text-dim);font-size:12px">—</span>';
+  const ids = new Set(sessions.map(x=>x.sessionId));
+  let p=0; (_attData.records||[]).forEach(r=>{ if(r.studentId===studentId&&r.status==='present'&&ids.has(r.sessionId)) p++; });
+  const pct = Math.round(p/sessions.length*100);
+  return `<span class="att-pct-text ${pctClass(pct)}" style="min-width:0">${pct}%</span> <span style="font-size:11px;color:var(--text-dim)">${p}/${sessions.length} ครั้ง</span>`;
+}
+
 function renderStudentRows(list, totalMax) {
   document.getElementById('stu-tbody').innerHTML = list.map(s=>{
     const cls = totalMax>0&&s.total>0 ? pillClass(s.total,totalMax) : 'empty';
@@ -1422,6 +1622,8 @@ function renderStudentRows(list, totalMax) {
       <td class="stu-num">${esc(s.studentNumber)}</td>
       <td><span class="stu-name">${esc(s.firstName)}</span> ${esc(s.lastName)}</td>
       <td style="color:var(--text-muted)">${esc(s.nickname||'')}</td>
+      <td class="d-only">${attCell(s.studentId)}</td>
+      <td class="d-only">${totalMax>0?`<div class="mini-bar" style="min-width:120px"><div class="mini-fill ${cls==='low'?'low':cls==='mid'?'mid':''}" style="width:${Math.min(100,Math.round(s.total/totalMax*100))}%"></div></div>`:''}</td>
       <td style="text-align:right">${display}</td>
     </tr>`;
   }).join('');
@@ -1597,18 +1799,34 @@ function renderChartStuScore() {
 // CUSTOM DUE-DATE PICKER (no native date input)
 // ════════════════════════════════════════════════════════
 let _calYear = 0, _calMonth = 0, _calSelected = '';
+let _calTarget = 'due', _calTrigger = 'due-picker-btn';   // 'due' = กำหนดส่งงาน, 'att' = วันที่เช็กชื่อ
+function calCurrent() { return _calTarget==='att' ? _attDateISO : _calSelected; }
+function thDateLong(iso) {
+  if (!iso) return '—';
+  const [y,m,d] = iso.split('-').map(Number);
+  return `${d} ${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]} ${y+543}`;
+}
+function setAttDate(iso) {
+  const t = document.getElementById('att-date-text'); if (t) t.textContent = thDateLong(iso);
+  document.querySelectorAll('#att-hist-body .att-hist-row').forEach(el => el.classList.toggle('sel', el.dataset.date===iso));
+}
 
 const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
   'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
-function toggleDuePicker() {
+function toggleDuePicker() { toggleCal('due','due-picker-btn'); }
+function toggleAttPicker() { toggleCal('att','att-date-btn'); }
+function toggleCal(target, trigId) {
   const cal = document.getElementById('due-cal');
-  if (cal.style.display !== 'none') { closeDueCal(); return; }
+  if (cal.style.display !== 'none') { const same = _calTrigger===trigId; closeDueCal(); if (same) return; }
+  _calTarget = target; _calTrigger = trigId;
+  document.getElementById('cal-clear').style.visibility = target==='att' ? 'hidden' : '';
 
   // init month view
   const now = new Date();
-  if (_calSelected) {
-    const [y,m] = _calSelected.split('-').map(Number);
+  const cur = calCurrent();
+  if (cur) {
+    const [y,m] = cur.split('-').map(Number);
     _calYear = y; _calMonth = m - 1;
   } else {
     _calYear = now.getFullYear(); _calMonth = now.getMonth();
@@ -1616,7 +1834,7 @@ function toggleDuePicker() {
   renderCal();
 
   // position fixed relative to trigger button
-  const btn  = document.getElementById('due-picker-btn');
+  const btn  = document.getElementById(trigId);
   const rect = btn.getBoundingClientRect();
   const calW = 280;
   const vw   = window.innerWidth;
@@ -1649,8 +1867,8 @@ function closeDueCal() {
 
 function closeDueCalOutside(e) {
   const cal  = document.getElementById('due-cal');
-  const btn  = document.getElementById('due-picker-btn');
-  if (cal.contains(e.target) || btn.contains(e.target)) return; // click inside — keep open
+  const btn  = document.getElementById(_calTrigger);
+  if (cal.contains(e.target) || (btn && btn.contains(e.target))) return; // click inside — keep open
   closeDueCal();
 }
 
@@ -1672,7 +1890,7 @@ function renderCal() {
   for (let i = 0; i < first; i++) html += '<div></div>';
   for (let d = 1; d <= days; d++) {
     const iso = `${_calYear}-${String(_calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isSelected = iso === _calSelected;
+    const isSelected = iso === calCurrent();
     const isToday    = iso === today;
     html += `<button type="button" onclick="pickDueDay('${iso}')"
       style="padding:5px 2px;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:${isSelected||isToday?'800':'500'};
@@ -1685,6 +1903,7 @@ function renderCal() {
 }
 
 function pickDueDay(iso) {
+  if (_calTarget==='att') { closeDueCal(); setAttDate(iso); onDateChange(iso); return; }
   _calSelected = iso;
   document.getElementById('new-assign-due').value = iso;
   // display in Thai format

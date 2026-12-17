@@ -342,6 +342,7 @@
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
 <div class="topbar">
@@ -457,6 +458,16 @@
 </div>
 
 <!-- Modal: แก้ไขงาน -->
+<div class="modal-bg" id="modal-del-assign">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="da-title">
+    <div class="modal-title" id="da-title">ลบงาน</div>
+    <div class="modal-sub" id="da-msg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="da-cancel" onclick="closeModal('modal-del-assign')">ยกเลิก</button>
+      <button class="btn" id="da-ok" style="background:var(--error);color:#fff" onclick="doDeleteAssignment()">ลบงาน</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="modal-edit-assign">
   <div class="modal">
     <div class="modal-title">แก้ไขงาน</div>
@@ -1028,13 +1039,29 @@ async function saveEditAssign() {
 }
 
 // ── Delete Assignment ─────────────────────────────────────────
-async function confirmDeleteAssignment(assignmentId, title) {
-  if (!confirm(`ลบงาน "${title}" ?\n\nคะแนนทั้งหมดของงานนี้จะหายไปด้วย`)) return;
+let _delAssign = null;
+function confirmDeleteAssignment(assignmentId, title) {
+  _delAssign = { id: assignmentId, title };
+  document.getElementById('da-msg').textContent = `ลบงาน "${title}" ? คะแนนทั้งหมดของงานนี้จะหายไปด้วย และกู้คืนไม่ได้`;
+  document.getElementById('modal-del-assign').classList.add('open');
+}
+async function doDeleteAssignment() {
+  if (!_delAssign) return;
+  const { id: assignmentId, title } = _delAssign;
+  const ok = document.getElementById('da-ok'), cancel = document.getElementById('da-cancel');
+  if (ok.classList.contains('kk-btnbusy')) return;
+  const restore = kkBtn(ok, 'กำลังลบ…'); cancel.disabled = true;
   const r = await callAPI('deleteAssignment', { assignmentId });
+  restore(); cancel.disabled = false;
   if (!r.ok) { showToast(r.error||'ลบไม่ได้', 'err'); return; }
+  closeModal('modal-del-assign'); _delAssign = null;
+  // ลบในหน้าจอทันที ไม่ต้องโหลดสมุดคะแนนใหม่ทั้งชุด
+  scoreData.assignments = (scoreData.assignments || []).filter(a => a.assignmentId !== assignmentId);
+  Object.keys(scoreData.scores || {}).forEach(k => { if (k.indexOf(assignmentId + "_") === 0) delete scoreData.scores[k]; });
+  Object.keys(dirtyScores).forEach(k => { if (k.indexOf(assignmentId + '_') === 0) delete dirtyScores[k]; });
+  updateDirtyUI();
   showToast(`ลบงาน "${title}" แล้ว`, 'ok');
   if (currentAssignId === assignmentId) currentAssignId = null;
-  await loadScorebook();
   renderTabs(); renderScoreTable();
 }
 
@@ -1086,13 +1113,16 @@ async function saveCategory() {
   renderCategories();
 }
 
-async function deleteCategory(categoryId) {
-  if (!confirm('ลบหมวดนี้?')) return;
-  const r = await callAPI('deleteScoreCategory', { categoryId });
-  if (!r.ok) { showToast(r.error||'ลบไม่ได้', 'err'); return; }
-  showToast('ลบหมวดแล้ว', 'ok');
-  await loadScorebook();
-  renderCategories();
+function deleteCategory(categoryId) {
+  kkConfirm({ title: 'ลบหมวดคะแนน', msg: 'ลบหมวดนี้?', okText: 'ลบหมวด', busyText: 'กำลังลบ…' }, async () => {
+    const r = await callAPI('deleteScoreCategory', { categoryId });
+    if (!r.ok) { showToast(r.error||'ลบไม่ได้', 'err'); return false; }
+    scoreData.categories = (scoreData.categories || []).filter(c => (c.categoryId || c.scoreCategoryId) !== categoryId);
+    showToast('ลบหมวดแล้ว', 'ok');
+    renderCategories();
+    loadScorebook().then(() => renderCategories());   // ซิงก์ข้อมูลจริงเบื้องหลัง
+    return true;
+  });
 }
 
 // ── Grade Scheme tab ──────────────────────────────────────────

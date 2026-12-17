@@ -169,6 +169,7 @@
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
 <div class="topbar">
@@ -835,14 +836,15 @@ async function addSchedule() {
 }
 
 /* ── DELETE ── */
-async function delItem(type, id) {
+function delItem(type, id) {
   const labels = { year:'ปีการศึกษา', semester:'ภาคเรียน', subject:'รายวิชา', section:'กลุ่มเรียน', slot:'คาบ', schedule:'ตารางสอน' };
-  if (!confirm(`ยืนยันลบ ${labels[type]||type}?`)) return;
   const actions = { year:'delAcademicYear', semester:'delSemester', subject:'delSubject', section:'delCourseSection', slot:'delTimeSlot', schedule:'delScheduleEntry' };
   const idKeys = { year:'yearId', semester:'semesterId', subject:'subjectId', section:'courseSectionId', slot:'slotId', schedule:'scheduleId' };
-  const r = await callAPI(actions[type], { [idKeys[type]]: id });
-  if (!r.ok) { showToast(r.error||'ลบไม่ได้','err'); return; }
-  showToast('ลบแล้ว','ok'); await loadData(true);
+  kkConfirm({ title: 'ลบ' + (labels[type]||type), msg: 'ยืนยันลบ' + (labels[type]||type) + ' ?', okText: 'ลบ', busyText: 'กำลังลบ…' }, async () => {
+    const r = await callAPI(actions[type], { [idKeys[type]]: id });
+    if (!r.ok) { showToast(r.error||'ลบไม่ได้','err'); return false; }
+    showToast('ลบแล้ว','ok'); loadData(true); return true;
+  });
 }
 
 /* ── SELECT POPULATION ── */

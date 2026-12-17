@@ -286,6 +286,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
 <!-- ══════════ รายการข้อสอบ ══════════ -->
@@ -595,8 +596,11 @@ function renderDelete() {
 function setWipe(v) { DEL.wipe = v; renderDelete(); }
 function closeConfirm() { $('ov-confirm').classList.remove('open'); }
 async function confirmDelete() {
-  const id = DEL.id, wipe = DEL.wipe; const ok = $('cf-ok'); ok.disabled = true;
+  const id = DEL.id, wipe = DEL.wipe; const ok = $('cf-ok'); if (ok.disabled && ok.classList.contains('kk-btnbusy')) return;
+  const restore = kkBtn(ok, wipe ? 'กำลังลบข้อสอบและคะแนน…' : 'กำลังลบข้อสอบ…');
+  const cancel = document.querySelector('#ov-confirm .sheet-ft button:not(#cf-ok)'); if (cancel) cancel.disabled = true;
   const r = await api('deleteExam', { examId: id, removeScores: wipe });
+  restore(); if (cancel) cancel.disabled = false;
   if (!r.ok) { DEL.err = r.error || 'ลบไม่ได้'; renderDelete(); return; }
   closeConfirm();
   BOOT.exams = BOOT.exams.filter(x => x.examId !== id); renderList(); toast(wipe ? 'ลบข้อสอบและคะแนนแล้ว' : 'ลบข้อสอบแล้ว');
@@ -1158,9 +1162,9 @@ function recalcRoom() {
 async function delAns() {
   const b = $('an-del');
   if (!ANS.confirmDel) { ANS.confirmDel = true; b.textContent = 'กดอีกครั้งเพื่อยืนยันลบ'; return; }
-  b.disabled = true;
+  const restore = kkBtn(b, 'กำลังลบ…');
   const r = await api('deleteExamResponse', { examId: E.examId, studentId: ANS.sid });
-  if (!r.ok) { b.disabled = false; const el = $('an-err'); el.textContent = r.error || 'ลบไม่ได้'; el.classList.remove('hide'); return; }
+  if (!r.ok) { restore(); b.textContent = 'กดอีกครั้งเพื่อยืนยันลบ'; const el = $('an-err'); el.textContent = r.error || 'ลบไม่ได้'; el.classList.remove('hide'); return; }
   const st = RES.data.students.find(x => x.studentId === ANS.sid); if (st) st.response = null;
   recalcRoom(); ANA.data = null; closeAns(); renderResults(); toast('ลบคำตอบแล้ว');
 }

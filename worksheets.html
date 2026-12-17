@@ -281,6 +281,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
 <!-- ══════════ รายการใบงาน ══════════ -->
@@ -500,9 +501,15 @@ function askDelete(id) {
 function closeConfirm() { $('ov-confirm').classList.remove('open'); }
 async function confirmDelete() {
   const id = _delId; closeConfirm();
-  const r = await api('deleteWorksheet', { worksheetId: id });
-  if (!r.ok) { toast(r.error || 'ลบไม่ได้', { err:true }); return; }
-  BOOT.worksheets = BOOT.worksheets.filter(w => w.worksheetId !== id); renderList(); toast('ลบใบงานแล้ว');
+  // ลบแบบ optimistic: ใบงานหายจากรายการทันที ถ้าเซิร์ฟเวอร์ปฏิเสธจะคืนกลับที่เดิม
+  const idx = BOOT.worksheets.findIndex(w => w.worksheetId === id); if (idx < 0) return;
+  const w = BOOT.worksheets[idx];
+  BOOT.worksheets.splice(idx, 1); renderList();
+  const undo = (msg) => { BOOT.worksheets.splice(Math.min(idx, BOOT.worksheets.length), 0, w); renderList(); toast(msg, { err:true }); };
+  let r;
+  try { r = await api('deleteWorksheet', { worksheetId: id }); } catch (e) { r = { ok:false, error:'เชื่อมต่อไม่สำเร็จ' }; }
+  if (!r || !r.ok) { undo((r && r.error) || 'ลบไม่ได้ ใบงานถูกคืนกลับมาแล้ว'); return; }
+  toast('ลบใบงานแล้ว');
 }
 
 /* ════════ สร้างใบงาน ════════ */

@@ -234,6 +234,7 @@
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js"></script>
 
 <div class="topbar">
@@ -539,11 +540,12 @@ function updateBulkLabel() {
   document.getElementById('bulk-label').textContent = `เลือก ${selectedQRIds.size} คน`;
 }
 
-async function removeFromSection(courseStudentId) {
-  if (!confirm('ยืนยันนำออกจากกลุ่มเรียน?')) return;
-  const r = await callAPI('removeFromSection', { courseStudentId });
-  if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด','err'); return; }
-  showToast('นำออกแล้ว','ok'); loadSectionStudents();
+function removeFromSection(courseStudentId) {
+  kkConfirm({ title: 'นำออกจากกลุ่มเรียน', msg: 'ยืนยันนำนักเรียนคนนี้ออกจากกลุ่มเรียน?', okText: 'นำออก', busyText: 'กำลังนำออก…' }, async () => {
+    const r = await callAPI('removeFromSection', { courseStudentId });
+    if (!r.ok) { showToast(r.error||'เกิดข้อผิดพลาด','err'); return false; }
+    showToast('นำออกแล้ว','ok'); loadSectionStudents(); return true;
+  });
 }
 
 function renderAllStudents(students) {

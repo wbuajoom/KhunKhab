@@ -130,6 +130,7 @@ button.stat{text-align:left;font-family:inherit;cursor:pointer}
 <script src="kk-auth.js"></script>
 </head>
 <body>
+<script src="kk-busy.js"></script>
 <script src="kk-nav.js" data-active="courses"></script>
 <div class="wrap" id="root"></div>
 <div id="toast" class="toast hide" role="status"></div>
@@ -137,7 +138,7 @@ button.stat{text-align:left;font-family:inherit;cursor:pointer}
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
 var SEC=new URLSearchParams(location.search).get('sectionId')||'';
-var D=null, busy={}, confirmOff=false, confirmRegen=false, TAB='reg', C=null, PR=null, W=null, WA='', WS=null, RV=null;
+var PEND={}, D=null, busy={}, confirmOff=false, confirmRegen=false, TAB='reg', C=null, PR=null, W=null, WA='', WS=null, RV=null;
 
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -185,10 +186,10 @@ function render(){
   var pr=p.map(function(x){
     var m=x.nameMatch?'<span class="ok-t">'+ic(I.chk,16,'#047857')+esc(x.registeredName)+'</span>':'<span class="bad-t">'+ic(I.warn,16,'#B45309')+'ชื่อไม่ตรง: '+esc(x.registeredName||'-')+'</span>';
     return '<tr><td><div style="font-weight:600">'+esc(x.googleName||'-')+'</div><div class="mail">'+esc(x.email)+'</div></td><td style="font-variant-numeric:tabular-nums">'+esc(x.schoolStudentId)+'</td><td>'+m+'</td><td class="mail">'+fmtWhen(x.createdAt)+'</td>'+
-      '<td class="tright"><button class="btn line sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'reject\')">ปฏิเสธ</button> <button class="btn sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'approve\')">อนุมัติ</button></td></tr>';
+      '<td class="tright"><button class="btn line sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'reject\')">'+(busy[x.requestId]==='reject'?'กำลังปฏิเสธ…':'ปฏิเสธ')+'</button> <button class="btn sm" '+(busy[x.requestId]?'disabled':'')+' onclick="decide(\''+esc(x.requestId)+'\',\'approve\')">'+(busy[x.requestId]==='approve'?'กำลังอนุมัติ…':'อนุมัติ')+'</button></td></tr>';
   }).join('');
   var lr=L.map(function(x){
-    return '<tr><td style="font-weight:600">'+esc(x.name||'-')+'<div class="mail" style="font-weight:400">'+esc(x.email)+'</div></td><td style="font-variant-numeric:tabular-nums;color:var(--mut2)">'+esc(x.schoolStudentId)+'</td><td class="mail">'+(x.lastLoginAt?fmtWhen(x.lastLoginAt):'ยังไม่เคยเข้า')+'</td><td class="tright"><button class="btn red sm" onclick="removeLearner(\''+esc(x.studentId)+'\')">นำออก</button></td></tr>';
+    return '<tr><td style="font-weight:600">'+esc(x.name||'-')+'<div class="mail" style="font-weight:400">'+esc(x.email)+'</div></td><td style="font-variant-numeric:tabular-nums;color:var(--mut2)">'+esc(x.schoolStudentId)+'</td><td class="mail">'+(x.lastLoginAt?fmtWhen(x.lastLoginAt):'ยังไม่เคยเข้า')+'</td><td class="tright"><button class="btn red sm" '+(PEND[x.studentId]?'disabled':'')+' onclick="removeLearner(\''+esc(x.studentId)+'\')">'+(PEND[x.studentId]?'กำลังนำออก…':'นำออก')+'</button></td></tr>';
   }).join('');
   var dom=(D.domains||[]).map(function(d){return '@'+d}).join(', ');
   var regHtml=
@@ -252,7 +253,7 @@ function copyLink(){
 }
 function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 function decide(id,dec){
-  busy[id]=1;render();
+  busy[id]=dec;render();
   api('decideLearnerRequest',{requestId:id,decision:dec}).then(function(r){
     delete busy[id];
     if(!r.ok){toast(r.error||'ดำเนินการไม่สำเร็จ',true);return reload()}
@@ -261,10 +262,14 @@ function decide(id,dec){
 }
 function removeLearner(studentId){
   var l=(D.learners||[]).filter(function(x){return x.studentId===studentId})[0],name=l?l.name:'';
+  if(PEND[studentId])return;
+  PEND[studentId]=1;render();
   api('removeOnlineLearner',{courseSectionId:SEC,studentId:studentId}).then(function(r){
-    if(!r.ok){toast(r.error||'นำออกไม่สำเร็จ',true);return}
-    toast('นำ '+(name||'นักเรียน')+' ออกจากวิชาออนไลน์แล้ว');return reload();
-  }).catch(function(){toast('เชื่อมต่อไม่สำเร็จ',true)});
+    delete PEND[studentId];
+    if(!r.ok){toast(r.error||'นำออกไม่สำเร็จ',true);render();return}
+    D.learners=(D.learners||[]).filter(function(x){return x.studentId!==studentId});render();
+    toast('นำ '+(name||'นักเรียน')+' ออกจากวิชาออนไลน์แล้ว');reload();
+  }).catch(function(){delete PEND[studentId];toast('เชื่อมต่อไม่สำเร็จ',true);render()});
 }
 function goBack(){location.href=SEC?'section.html?sectionId='+encodeURIComponent(SEC):'courses.html'}
 /* ═════════ แท็บ: ลงทะเบียน | เนื้อหา | ความคืบหน้า ═════════ */
@@ -294,6 +299,7 @@ var TH_MF=['มกราคม','กุมภาพันธ์','มีนา�
 function dShort(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_M[+m[2]-1]:''}
 function dLong(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?(+m[3])+' '+TH_MF[+m[2]-1]+' '+(+m[1]+543):''}
 var AR={up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'};
+function pa(id){return PEND[id]?' data-kk-pend="กำลังลบ…" aria-busy="true"':''}
 function contentHtml(){
   if(!C)return '<div class="sk" style="height:120px"></div><div class="sk" style="height:200px"></div>';
   var seq='<label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><button class="sw" role="switch" aria-checked="'+(!!C.sequential)+'" aria-label="ให้เรียนตามลำดับหน่วย" onclick="toggleSeq()"></button><span>เรียนตามลำดับหน่วย<br><span style="font-weight:400;font-size:12.5px;color:var(--mut)">ต้องเรียนหน่วยก่อนหน้าครบจึงเปิดหน่วยถัดไป</span></span></label>';
@@ -312,11 +318,11 @@ function contentHtml(){
         meta+=' · ทำได้ '+(cf.attempts||1)+' ครั้ง · '+(cf.timeMin?cf.timeMin+' นาที':'ไม่จำกัดเวลา');
         if(ea){if(!ea.countScore)meta+=' · ไม่นับคะแนน';if(ea.ready)meta+=' · ยังไม่พร้อม: '+ea.ready}else meta+=' · ไม่พบข้อสอบที่มอบหมายให้ห้องนี้'}
       if(!i.required)meta+=' · ไม่บังคับ';
-      return '<div class="it"<span style="color:var(--mut2);display:flex">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;word-break:break-word">'+esc(i.title)+'</div><div style="font-size:12.5px;color:var(--mut);word-break:break-all">'+esc(meta)+(i.url?' · '+esc(i.url):'')+'</div></div>'+
+      return '<div class="it"'+pa(i.itemId)+'><span style="color:var(--mut2);display:flex">'+ic(KICON[i.kind]||KICON.link,20)+'</span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;word-break:break-word">'+esc(i.title)+'</div><div style="font-size:12.5px;color:var(--mut);word-break:break-all">'+esc(meta)+(i.url?' · '+esc(i.url):'')+'</div></div>'+
         '<button class="ib" aria-label="เลื่อนขึ้น" '+(ii===0?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',-1)">'+ic(AR.up)+'</button><button class="ib" aria-label="เลื่อนลง" '+(ii===u.items.length-1?'disabled':'')+' onclick="move(\'item\',\''+esc(i.itemId)+'\',1)">'+ic(AR.down)+'</button>'+
         '<button class="ib" aria-label="แก้ไขรายการ" onclick="editItem(\''+esc(u.unitId)+'\',\''+esc(i.itemId)+'\')">'+ic(AR.edit)+'</button><button class="ib del" aria-label="ลบรายการ" onclick="delItem(\''+esc(i.itemId)+'\')">'+ic(AR.trash)+'</button></div>';
     }).join('');
-    return '<div class="unit'+(u.published?'':' draft')+'"><div class="uh"><span class="nb">'+(ui+1)+'</span><div style="flex:1;min-width:160px"><div style="font-size:16px;font-weight:700;word-break:break-word">'+esc(u.title)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">'+chips+'</div></div>'+
+    return '<div class="unit'+(u.published?'':' draft')+'"'+pa(u.unitId)+'><div class="uh"><span class="nb">'+(ui+1)+'</span><div style="flex:1;min-width:160px"><div style="font-size:16px;font-weight:700;word-break:break-word">'+esc(u.title)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">'+chips+'</div></div>'+
       '<button class="ib" aria-label="เลื่อนหน่วยขึ้น" '+(ui===0?'disabled':'')+' onclick="move(\'unit\',\''+esc(u.unitId)+'\',-1)">'+ic(AR.up)+'</button><button class="ib" aria-label="เลื่อนหน่วยลง" '+(ui===C.units.length-1?'disabled':'')+' onclick="move(\'unit\',\''+esc(u.unitId)+'\',1)">'+ic(AR.down)+'</button>'+
       '<button class="ib" aria-label="แก้ไขหน่วย" onclick="editUnit(\''+esc(u.unitId)+'\')">'+ic(AR.edit)+'</button><button class="ib del" aria-label="ลบหน่วย" onclick="delUnit(\''+esc(u.unitId)+'\')">'+ic(AR.trash)+'</button></div>'+
       (u.description?'<div style="padding:0 16px 10px;font-size:13px;color:var(--mut2);line-height:1.55;white-space:pre-wrap">'+esc(u.description)+'</div>':'')+items+
@@ -399,20 +405,25 @@ function saveUnit(id){
     closeModal();toast(id?'บันทึกหน่วยแล้ว':'เพิ่มหน่วยแล้ว');loadContent();
   }).catch(function(){b.disabled=false;b.textContent='บันทึก';mErr('เชื่อมต่อไม่สำเร็จ')});
 }
+function dropLocal(id){C.units=C.units.filter(function(u){return u.unitId!==id});C.units.forEach(function(u){u.items=u.items.filter(function(i){return i.itemId!==id})})}
 function delUnit(id){
   var u=C.units.filter(function(x){return x.unitId===id})[0],title=u?u.title:'';
-  askConfirm('ลบหน่วย "'+title+'" พร้อมรายการทั้งหมดในหน่วย?','ลบหน่วย',function(){doDel('deleteOnlineUnit',{unitId:id},'ลบหน่วยแล้ว')});
+  askConfirm('ลบหน่วย "'+title+'" พร้อมรายการทั้งหมดในหน่วย?','ลบหน่วย',function(){doDel('deleteOnlineUnit',{unitId:id},'ลบหน่วยแล้ว',id)});
 }
 function delItem(id){
   var title='';C.units.forEach(function(u){u.items.forEach(function(i){if(i.itemId===id)title=i.title})});
-  askConfirm('ลบรายการ "'+title+'"?','ลบรายการ',function(){doDel('deleteOnlineItem',{itemId:id},'ลบรายการแล้ว')});
+  askConfirm('ลบรายการ "'+title+'"?','ลบรายการ',function(){doDel('deleteOnlineItem',{itemId:id},'ลบรายการแล้ว',id)});
 }
-function doDel(action,body,okMsg){
+function doDel(action,body,okMsg,id){
+  if(PEND[id])return;
+  PEND[id]=1;render();                                   // แถวจางลงทันที + "กำลังลบ…"
   api(action,body).then(function(r){
-    if(r.ok){toast(okMsg);loadContent();return}
-    if(r.needsConfirm){askConfirm(r.error,'ลบทั้งที่มีความคืบหน้า',function(){body.force=true;doDel(action,body,okMsg)});return}
+    delete PEND[id];
+    if(r.ok){dropLocal(id);render();toast(okMsg);return}
+    render();
+    if(r.needsConfirm){askConfirm(r.error,'ลบทั้งที่มีความคืบหน้า',function(){body.force=true;doDel(action,body,okMsg,id)});return}
     toast(r.error||'ลบไม่สำเร็จ',true);
-  }).catch(function(){toast('เชื่อมต่อไม่สำเร็จ',true)});
+  }).catch(function(){delete PEND[id];render();toast('เชื่อมต่อไม่สำเร็จ',true)});
 }
 
 /* ── ฟอร์มรายการ ── */

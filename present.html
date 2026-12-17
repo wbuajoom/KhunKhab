@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — ลำดับนำเสนอ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F6; --border:#E5E7EB; --border2:#CBD5E1;
+  --primary:#0D9488; --primary-d:#0F766E; --primary-l:#F0FDFA; --mint:#14C4B8;
+  --text:#0F172A; --muted:#475569; --dim:#64748B;
+  --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button,input,select{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.iconbtn[aria-pressed=true]{background:var(--primary-l);border-color:var(--primary);color:var(--primary-d)}
+.iconbtn:disabled{opacity:.4;cursor:default}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:18px;font-weight:700;line-height:1.3}
+.ttl p{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{font-size:15px;font-weight:700;flex:1;min-width:120px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.lbl:first-child{margin-top:0}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+.fld{height:44px;border:1px solid var(--border2);border-radius:10px;padding:0 12px;font-size:14.5px;background:#fff;color:var(--text);min-width:0;width:100%}
+.row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:#fff}
+.stepper button{width:44px;height:44px;border:none;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.stepper button:hover{background:var(--primary-l);color:var(--primary-d)}
+.stepper input{width:54px;height:44px;border:none;border-left:1px solid var(--border2);border-right:1px solid var(--border2);text-align:center;font-size:17px;font-weight:700;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#0D9488}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}
+.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600;font-size:15px}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d);background:#fff}
+.btn.block{width:100%}
+.lnk{border:none;background:none;color:var(--primary-d);font-size:13.5px;font-weight:600;min-height:44px;padding:0 10px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center}
+.lnk:hover{background:var(--primary-l)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;color:#78350F}
+.note.info{background:var(--primary-l);color:#115E59}
+.note a{color:inherit;font-weight:700}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* เวที */
+.stage{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.stage .pos{font-size:14px;font-weight:600;color:var(--primary-d);background:var(--primary-l);border-radius:999px;padding:3px 14px}
+.stage .tn{font-size:clamp(30px,8vw,56px);font-weight:700;line-height:1.2;word-break:break-word}
+.stage .mm{font-size:clamp(15px,3.2vw,22px);color:var(--muted);line-height:1.6;max-width:760px}
+.stage .ph{font-size:15px;font-weight:600;color:var(--muted)}
+.clock{font-family:'Work Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:clamp(64px,22vw,140px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.clock.warn{color:var(--amber)}
+.clock.over{color:var(--red)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:520px}
+.ctl .go{flex:1 1 100%;min-height:60px;font-size:20px;border-radius:14px}
+.ctl .sm{flex:1 1 calc(50% - 8px);min-height:48px;border-radius:12px;border:1.5px solid var(--border2);background:#fff;color:var(--text);font-size:15px;font-weight:600}
+.ctl .sm:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.ctl .sm:disabled{opacity:.45;cursor:default}
+.ctl .nx{flex:1 1 100%;min-height:52px;border-radius:12px;border:1.5px solid var(--primary);background:var(--primary-l);color:var(--primary-d);font-size:16px;font-weight:700}
+.next{font-size:14px;color:var(--dim)}
+.next b{color:var(--text)}
+.done-box{padding:18px 8px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.done-box h3{font-size:22px}
+/* คิว */
+.q{display:flex;flex-direction:column;gap:8px}
+.qi{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px 12px;border:1.5px solid var(--border2);border-radius:12px;background:#fff;text-align:left;width:100%;color:var(--text)}
+.qi:hover{border-color:var(--primary)}
+.qi .no{width:32px;height:32px;border-radius:50%;background:#F1F5F9;color:var(--muted);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qi .bd{flex:1;min-width:0}
+.qi .nm{font-size:15.5px;font-weight:700;display:block}
+.qi .ms{font-size:12.5px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.qi.cur{border-color:var(--primary);background:var(--primary-l)}
+.qi.cur .no{background:var(--primary);color:#fff}
+.qi.cur .st{background:var(--primary);color:#fff}
+.qi.dn{background:#F8FAFC;color:var(--dim)}
+.qi.dn .no{background:#DCFCE7;color:#166534}
+.qi.dn .st{background:#DCFCE7;color:#166534}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:300;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}.toast.err{background:var(--red)}
+.hide{display:none!important}
+
+/* โหมดฉาย */
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more,body.pj .nopj{display:none!important}
+body.pj .wrap{max-width:none;min-height:100vh;padding:20px;justify-content:center}
+body.pj .head{position:fixed;top:12px;right:12px;z-index:50}
+body.pj .head .ttl,body.pj .head .back{display:none}
+body.pj .stage{background:transparent;border:none;color:#fff;min-height:80vh;justify-content:center;gap:clamp(8px,2vh,18px)}
+body.pj .stage .pos{background:rgba(255,255,255,.14);color:#CCFBF1;font-size:clamp(16px,2.4vw,26px)}
+body.pj .stage .tn{font-size:clamp(36px,min(7vw,11vh),110px)}
+body.pj .stage .mm{color:#CBD5E1;font-size:clamp(16px,min(2.6vw,4vh),38px);max-width:1200px}
+body.pj .stage .ph{color:#94A3B8;font-size:clamp(18px,2.4vw,32px)}
+body.pj .clock{font-size:clamp(80px,min(26vw,28vh),400px)}
+body.pj .toast{display:none}
+body.pj .clock.warn{color:#FBBF24}
+body.pj .clock.over{color:#F87171}
+body.pj .next{color:#94A3B8;font-size:clamp(16px,2vw,28px)}
+body.pj .next b{color:#fff}
+body.pj .ctl{max-width:720px}
+body.pj .ctl .sm,body.pj .ctl .nx{background:transparent;color:#fff;border-color:#475569}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn back" aria-label="กลับไปจัดกลุ่ม" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="ttl"><h1>ลำดับนำเสนอ</h1><p id="sub">กำลังโหลด…</p></div>
+    <button class="iconbtn" id="btn-snd" aria-pressed="true" aria-label="เสียงเตือน" title="เสียงเตือน" onclick="toggleSound()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+    </button>
+    <button class="iconbtn" id="btn-pj" aria-pressed="false" aria-label="โหมดฉายหน้าจอ" title="โหมดฉายหน้าจอ" onclick="togglePJ()" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+  </div>
+  <div id="msg" class="nopj"></div>
+
+  <div class="card nopj" id="cfg">
+    <div id="cfg-sk"><div class="sk" style="height:44px;margin-bottom:12px"></div><div class="sk" style="height:44px"></div></div>
+    <div id="cfg-body" class="hide">
+      <label class="lbl" for="sel-set">ชุดทีม</label>
+      <select class="fld" id="sel-set" onchange="onSet(this.value)"></select>
+      <div class="row" style="margin-top:12px">
+        <div><span class="lbl" style="margin-top:0">เวลานำเสนอ (นาที)</span>
+          <div class="stepper"><button aria-label="ลดเวลานำเสนอ" onclick="stepT('pres',-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="t-pres" type="number" inputmode="numeric" min="1" max="60" value="5" aria-label="เวลานำเสนอ นาที" onchange="setT('pres',this.value)"><button aria-label="เพิ่มเวลานำเสนอ" onclick="stepT('pres',1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div></div>
+        <div><span class="lbl" style="margin-top:0">เวลาถามตอบ (นาที)</span>
+          <div class="stepper"><button aria-label="ลดเวลาถามตอบ" onclick="stepT('qa',-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><input id="t-qa" type="number" inputmode="numeric" min="0" max="30" value="2" aria-label="เวลาถามตอบ นาที" onchange="setT('qa',this.value)"><button aria-label="เพิ่มเวลาถามตอบ" onclick="stepT('qa',1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div></div>
+      </div>
+      <div class="hint" style="margin-top:6px">ถามตอบใส่ 0 ถ้าไม่ต้องการ</div>
+      <div style="margin-top:12px"><button class="btn block" id="b-draw" onclick="draw()">สุ่มลำดับนำเสนอ</button></div>
+    </div>
+  </div>
+
+  <div id="stagewrap" class="hide">
+    <div class="stage" id="stage"></div>
+  </div>
+
+  <div class="card nopj hide" id="qcard">
+    <div class="ch"><h2>ลำดับ</h2><a class="lnk" id="a-score" href="#">ให้คะแนนกลุ่ม</a><button class="lnk" onclick="redraw()">สุ่มใหม่</button></div>
+    <div class="q" id="q"></div>
+    <div class="hint" style="margin-top:8px">แตะแถวเพื่อข้ามไปทีมนั้น</div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = new URLSearchParams(location.search);
+const SID = P.get('sectionId') || '', SETQ = P.get('setId') || '';
+const CKEY = 'kk_pres_cfg_' + SID;
+
+let SETS = [], GR = [], BYID = {}, ST = null, CFG = loadCfg(), CURSET = '';
+let tick = null, fired = {}, audio = null, wake = null, drawing = false;
+
+function loadCfg() {
+  const d = { pres: 5, qa: 2, sound: true };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) { return d; }
+}
+function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(CFG)); } catch (e) {} }
+function saveST() { if (!ST || !CURSET) return; try { localStorage.setItem('kk_pres_' + CURSET, JSON.stringify(ST)); } catch (e) {} }
+function loadST(setId) {
+  try { const o = JSON.parse(localStorage.getItem('kk_pres_' + setId) || 'null'); if (o && Array.isArray(o.order)) return o; } catch (e) {}
+  return null;
+}
+async function callAPI(action, extra) {
+  const token = localStorage.getItem('kk_token') || '';
+  if (!token) { location.href = 'index.html'; return { ok: false }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action, token }, extra || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่สำเร็จ' }; }
+}
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+const nick = s => ((s.nickname || '').trim() || s.firstName || '-');
+const fmtT = sec => { const neg = sec < 0, a = Math.abs(sec); return (neg ? '-' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); };
+function rnd(n) { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+/* ───────── เริ่มต้น ───────── */
+async function init() {
+  if (!SID) { $('msg').innerHTML = '<div class="note">ไม่พบห้องเรียน เปิดหน้านี้จากหน้าจัดกลุ่ม</div>'; $('cfg').classList.add('hide'); return; }
+  $('sub').textContent = sectionLabel() || 'ห้องเรียน';
+  $('t-pres').value = CFG.pres; $('t-qa').value = CFG.qa; $('btn-snd').setAttribute('aria-pressed', CFG.sound);
+  const r = await callAPI('getGroupSets', { courseSectionId: SID });
+  if (!r.ok) { $('msg').innerHTML = '<div class="note"><span>' + esc(r.error || 'โหลดไม่สำเร็จ') + '</span><button class="lnk" onclick="location.reload()">ลองใหม่</button></div>'; $('cfg').classList.add('hide'); return; }
+  SETS = (r.sets || []).filter(s => s.kind === 'team');
+  if (!SETS.length) { $('cfg').classList.add('hide'); $('msg').innerHTML = '<div class="note info"><span>ยังไม่มีชุดทีมที่บันทึกไว้ <a href="groups.html?sectionId=' + encodeURIComponent(SID) + '">ไปสุ่มแบ่งทีมก่อน</a></span></div>'; return; }
+  $('cfg-sk').classList.add('hide'); $('cfg-body').classList.remove('hide');
+  $('sel-set').innerHTML = SETS.map(s => '<option value="' + esc(s.setId) + '">' + esc(s.name) + ' (' + s.groupCount + ' ทีม)</option>').join('');
+  const first = SETS.some(s => s.setId === SETQ) ? SETQ : SETS[0].setId;
+  $('sel-set').value = first; await onSet(first);
+}
+async function onSet(id) {
+  stopTimer(); CURSET = id; ST = null;
+  $('stagewrap').classList.add('hide'); $('qcard').classList.add('hide'); $('btn-pj').disabled = true;
+  $('b-draw').disabled = true; $('b-draw').textContent = 'กำลังโหลดทีม…';
+  const r = await callAPI('getGroupSet', { setId: id });
+  if (id !== CURSET) return;
+  $('b-draw').textContent = 'สุ่มลำดับนำเสนอ';
+  if (!r.ok) { toast(r.error || 'โหลดชุดทีมไม่สำเร็จ', true); return; }
+  GR = (r.groups || []).filter(g => g.members.length); BYID = {}; (r.students || []).forEach(s => { BYID[s.studentId] = s; });
+  $('b-draw').disabled = GR.length < 2;
+  if (GR.length < 2) { toast('ต้องมีอย่างน้อย 2 ทีมที่มีสมาชิก', true); return; }
+  const saved = loadST(id);
+  if (saved) {
+    const have = {}; GR.forEach(g => { have[g.groupNo] = 1; });
+    let order = saved.order.filter(n => have[n]);
+    GR.forEach(g => { if (order.indexOf(g.groupNo) < 0) order.push(g.groupNo); });   // ทีมที่เพิ่มใหม่ต่อท้าย
+    ST = Object.assign({ idx: 0, done: {}, phase: 'pres', rem: CFG.pres * 60, running: false, endAt: 0 }, saved, { order: order });
+    ST.idx = Math.max(0, Math.min(order.length - 1, ST.idx));
+    if (ST.running && ST.endAt) ST.rem = Math.ceil((ST.endAt - Date.now()) / 1000);
+    ST.running = false; ST.endAt = 0;                              // เปิดหน้าใหม่ = หยุดไว้ก่อน ไม่ให้เสียงดังเอง
+    fired = { w: ST.rem <= 60, e: ST.rem <= 0 };
+    showAll();
+  }
+}
+
+/* ───────── สุ่มลำดับ ───────── */
+function redraw() {
+  if (ST && Object.keys(ST.done).length) {
+    kkConfirm({ title: 'สุ่มลำดับใหม่', msg: 'มีทีมที่นำเสนอไปแล้ว ถ้าสุ่มใหม่ ลำดับและความคืบหน้าจะเริ่มต้นใหม่', okText: 'สุ่มใหม่', busyText: 'กำลังสุ่ม…' }, async () => { draw(); return true; });
+  } else draw();
+}
+function draw() {
+  if (drawing || GR.length < 2) return;
+  stopTimer(); drawing = true;
+  const final = shuffle(GR.map(g => g.groupNo));
+  const finish = () => {
+    drawing = false;
+    ST = { order: final, idx: 0, done: {}, phase: 'pres', rem: CFG.pres * 60, running: false, endAt: 0 };
+    fired = {}; saveST(); showAll(); toast('สุ่มลำดับแล้ว');
+    $('live').textContent = 'ทีมแรกคือ ' + gname(final[0]);
+  };
+  $('stagewrap').classList.remove('hide'); $('b-draw').disabled = true;
+  if (reduced()) { $('b-draw').disabled = false; finish(); return; }
+  const st = $('stage'); let i = 0; const steps = 14 + rnd(4);
+  const t = () => {
+    if (i >= steps) { $('b-draw').disabled = false; finish(); return; }
+    const g = GR[rnd(GR.length)];
+    st.innerHTML = '<div class="pos">กำลังสุ่มลำดับ…</div><div class="tn" style="color:var(--dim)">' + esc(g.name) + '</div>'; i++;
+    setTimeout(t, 50 + Math.pow(i / steps, 3) * 220);
+  };
+  t();
+}
+const gOf = no => GR.find(g => g.groupNo === no);
+const gname = no => (gOf(no) || {}).name || '-';
+const membersOf = g => g.members.map(id => BYID[id] ? nick(BYID[id]) : '').filter(Boolean);
+
+/* ───────── จับเวลา ───────── */
+function remaining() { return ST.running ? Math.ceil((ST.endAt - Date.now()) / 1000) : ST.rem; }
+function phaseSecs(ph) { return (ph === 'qa' ? CFG.qa : CFG.pres) * 60; }
+function startTimer() {
+  if (ST.running) return;
+  if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (audio && audio.state === 'suspended') audio.resume();
+  if (ST.rem <= 60) fired.w = true; if (ST.rem <= 0) fired.e = true;
+  ST.endAt = Date.now() + ST.rem * 1000; ST.running = true;
+  clearInterval(tick); tick = setInterval(onTick, 250);
+  keepAwake(true); saveST(); renderStage();
+}
+function pauseTimer() {
+  if (!ST.running) return;
+  ST.rem = remaining(); ST.running = false; ST.endAt = 0; clearInterval(tick); keepAwake(false); saveST(); renderStage();
+}
+function stopTimer() { if (ST && ST.running) { ST.rem = remaining(); ST.running = false; ST.endAt = 0; saveST(); } clearInterval(tick); keepAwake(false); }
+function toggleTimer() { if (!ST) return; ST.running ? pauseTimer() : startTimer(); }
+function onTick() {
+  if (!ST || !ST.running) return;
+  const r = remaining();
+  if (r <= 60 && r > 0 && !fired.w && phaseSecs(ST.phase) > 60) { fired.w = true; beep(1); $('live').textContent = 'เหลือ 1 นาที'; }
+  if (r <= 0 && !fired.e) { fired.e = true; fired.w = true; beep(3); $('live').textContent = 'หมดเวลา'; }
+  paintClock(r);
+}
+function paintClock(r) {
+  const c = $('clk'); if (!c) return;
+  c.textContent = fmtT(r); c.className = 'clock' + (r <= 0 ? ' over' : (r <= 60 && phaseSecs(ST.phase) > 60 ? ' warn' : ''));
+}
+function beep(n) {
+  if (!CFG.sound || !audio) return;
+  try {
+    for (let i = 0; i < n; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.28;
+      o.type = 'sine'; o.frequency.value = n === 1 ? 660 : 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.start(t); o.stop(t + 0.22);
+    }
+  } catch (e) {}
+}
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ST && ST.running) { keepAwake(true); onTick(); } });
+
+function resetPhase(ph) { ST.phase = ph; ST.rem = phaseSecs(ph); ST.running = false; ST.endAt = 0; fired = {}; clearInterval(tick); keepAwake(false); }
+function goQA() { if (!ST || CFG.qa <= 0) return; resetPhase('qa'); saveST(); renderStage(); }
+function addMin() { if (!ST) return; if (ST.running) ST.endAt += 60000; else ST.rem += 60; fired = { w: false, e: false }; saveST(); renderStage(); }
+function resetTime() { if (!ST) return; resetPhase(ST.phase); saveST(); renderStage(); }
+function nextTeam() {
+  if (!ST) return;
+  const cur = ST.order[ST.idx]; ST.done[cur] = 1;
+  const nxt = ST.order.findIndex((n, i) => i > ST.idx && !ST.done[n]);
+  const any = ST.order.findIndex(n => !ST.done[n]);
+  ST.idx = nxt >= 0 ? nxt : (any >= 0 ? any : ST.idx);
+  resetPhase('pres'); saveST(); showAll();
+  if (!allDone()) $('live').textContent = 'ทีมต่อไปคือ ' + gname(ST.order[ST.idx]);
+}
+function prevTeam() {
+  if (!ST || ST.idx <= 0) return;
+  ST.idx--; delete ST.done[ST.order[ST.idx]]; resetPhase('pres'); saveST(); showAll();
+}
+function undoDone() { if (!ST) return; delete ST.done[ST.order[ST.idx]]; resetPhase('pres'); saveST(); showAll(); }
+function jump(i) { if (!ST || i === ST.idx) return; ST.idx = i; delete ST.done[ST.order[i]]; resetPhase('pres'); saveST(); showAll(); }
+const allDone = () => ST && ST.order.every(n => ST.done[n]);
+
+/* ───────── แสดงผล ───────── */
+function showAll() {
+  if (!ST) return;
+  $('stagewrap').classList.remove('hide'); $('qcard').classList.remove('hide'); $('btn-pj').disabled = false;
+  $('a-score').href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(CURSET);
+  renderStage(); renderQueue();
+}
+function renderStage() {
+  if (!ST) return;
+  const st = $('stage');
+  if (allDone()) {
+    st.innerHTML = '<div class="done-box"><h3>นำเสนอครบทุกทีมแล้ว</h3><div class="hint" style="color:inherit;opacity:.8">ให้คะแนนงานกลุ่มต่อได้เลย</div><a class="btn nopj" href="' + esc($('a-score').href) + '">ให้คะแนนกลุ่ม</a><button class="btn ghost nopj" onclick="undoDone()">ย้อนกลับทีมสุดท้าย</button></div>';
+    return;
+  }
+  const no = ST.order[ST.idx], g = gOf(no), r = remaining(), left = ST.order.filter((n, i) => i > ST.idx && !ST.done[n]);
+  const nextName = left.length ? gname(left[0]) : '';
+  st.innerHTML =
+    '<div class="pos">ทีมที่ ' + (ST.idx + 1) + ' จาก ' + ST.order.length + '</div>' +
+    '<div class="tn">' + esc(g ? g.name : '-') + '</div>' +
+    '<div class="mm">' + esc(g ? membersOf(g).join(' · ') : '') + '</div>' +
+    '<div class="ph" id="ph">' + (ST.phase === 'qa' ? 'ช่วงถามตอบ' : 'ช่วงนำเสนอ') + '</div>' +
+    '<div class="clock" id="clk" role="timer" aria-label="เวลาที่เหลือ">' + fmtT(r) + '</div>' +
+    '<div class="ctl"><button class="btn go" id="b-go" onclick="toggleTimer()">' + (ST.running ? 'หยุดเวลา' : (ST.rem === phaseSecs(ST.phase) ? 'เริ่มจับเวลา' : 'เริ่มต่อ')) + '</button>' +
+    '<button class="sm" onclick="addMin()">+1 นาที</button><button class="sm" onclick="resetTime()">เริ่มเวลาใหม่</button>' +
+    (ST.phase === 'pres' && CFG.qa > 0 ? '<button class="nx" onclick="goQA()">ไปช่วงถามตอบ (' + CFG.qa + ' นาที)</button>' : '') +
+    '<button class="sm" onclick="prevTeam()"' + (ST.idx <= 0 ? ' disabled' : '') + '>ทีมก่อนหน้า</button><button class="sm" onclick="nextTeam()">' + (left.length ? 'ทีมถัดไป' : 'จบการนำเสนอ') + '</button></div>' +
+    '<div class="next">' + (nextName ? 'ทีมต่อไป: <b>' + esc(nextName) + '</b>' : 'นี่คือทีมสุดท้าย') + '</div>';
+  paintClock(r);
+}
+function renderQueue() {
+  if (!ST) return;
+  $('q').innerHTML = ST.order.map((n, i) => {
+    const g = gOf(n); if (!g) return '';
+    const done = !!ST.done[n], cur = i === ST.idx && !allDone();
+    return '<button class="qi' + (cur ? ' cur' : done ? ' dn' : '') + '" data-i="' + i + '" aria-label="ลำดับที่ ' + (i + 1) + ' ' + esc(g.name) + (cur ? ' ทีมปัจจุบัน' : done ? ' นำเสนอแล้ว' : '') + '"><span class="no">' + (i + 1) + '</span><span class="bd"><span class="nm">' + esc(g.name) + '</span><span class="ms">' + esc(membersOf(g).join(', ')) + '</span></span>' +
+      (cur ? '<span class="st">กำลังนำเสนอ</span>' : done ? '<span class="st">เสร็จแล้ว</span>' : '') + '</button>';
+  }).join('');
+}
+$('q').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) jump(Number(b.dataset.i)); });
+
+/* ───────── ตั้งค่า / โหมดฉาย ───────── */
+function setT(k, v) {
+  v = Math.floor(Number(v)); const min = k === 'pres' ? 1 : 0, max = k === 'pres' ? 60 : 30;
+  const before = phaseSecs(k);
+  v = isFinite(v) ? Math.max(min, Math.min(max, v)) : min; CFG[k] = v; $('t-' + k).value = v; saveCfg();
+  // ปรับเวลาของช่วงปัจจุบันให้ตรงกัน ถ้ายังไม่เริ่มนับ
+  if (ST && !ST.running && ST.phase === k && ST.rem === before) { ST.rem = phaseSecs(k); saveST(); renderStage(); }
+}
+function stepT(k, d) { setT(k, (Number($('t-' + k).value) || 0) + d); }
+function toggleSound() { CFG.sound = !CFG.sound; saveCfg(); $('btn-snd').setAttribute('aria-pressed', CFG.sound); toast(CFG.sound ? 'เปิดเสียงเตือน' : 'ปิดเสียงเตือน'); }
+function togglePJ(force) {
+  if (!ST) return;
+  const on = typeof force === 'boolean' ? force : !document.body.classList.contains('pj');
+  document.body.classList.toggle('pj', on); $('btn-pj').setAttribute('aria-pressed', on);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('pj')) { togglePJ(false); return; }
+  if (e.target.closest('input,select,textarea,[role=alertdialog]')) return;
+  if (e.key === ' ' && ST && !e.target.closest('button,a')) { e.preventDefault(); toggleTimer(); }
+});
+window.addEventListener('pagehide', () => { if (ST && ST.running) { ST.rem = remaining(); ST.running = false; ST.endAt = 0; saveST(); } });
+function goBack() { location.href = SID ? 'groups.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; }
+let toastT;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+
+init();
+</script>
+</body>
+</html>

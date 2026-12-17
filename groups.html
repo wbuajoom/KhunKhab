@@ -209,7 +209,7 @@ body.pj .gm{gap:0}
   <!-- กระดาน -->
   <div id="boardwrap" class="hide">
     <div class="card nopj" style="margin-bottom:12px">
-      <div class="ch"><h2 id="b-title">ผลการจัดกลุ่ม</h2><button class="lnk hide" id="b-score" onclick="goScore(BOARD.setId)">ให้คะแนนกลุ่ม</button><button class="lnk" id="b-reroll" onclick="generate(true)">สุ่มใหม่</button></div>
+      <div class="ch"><h2 id="b-title">ผลการจัดกลุ่ม</h2><button class="lnk hide" id="b-pres" onclick="goPres(BOARD.setId)">ลำดับนำเสนอ</button><button class="lnk hide" id="b-score" onclick="goScore(BOARD.setId)">ให้คะแนนกลุ่ม</button><button class="lnk" id="b-reroll" onclick="generate(true)">สุ่มใหม่</button></div>
       <div class="hint" id="b-meta"></div>
       <div id="b-note"></div>
       <div class="row" style="margin-top:12px">
@@ -435,7 +435,8 @@ function showBoard(scroll) {
   renderBoard(); renderSets();
   if (scroll) setTimeout(() => $('boardwrap').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 30);
 }
-function syncScoreBtn() { $('b-score').classList.toggle('hide', !(BOARD && BOARD.setId && BOARD.kind === 'team' && !BOARD.dirty)); }
+function syncScoreBtn() { const h = !(BOARD && BOARD.setId && BOARD.kind === 'team' && !BOARD.dirty); $('b-score').classList.toggle('hide', h); $('b-pres').classList.toggle('hide', h); }
+function goPres(id) { location.href = 'present.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(id); }
 function goScore(id) { location.href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(id); }
 function sig() { return JSON.stringify(BOARD.groups.map(g => (BOARD.members[g.groupNo] || []).slice().sort())); }
 function avg(ids) {

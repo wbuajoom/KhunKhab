@@ -687,6 +687,7 @@ function renderHero() {
     const secClick  = secId ? `navSec('${esc(secId)}')` : '';
     actions = `<div class="hero-actions">
       <button class="hero-btn hero-btn-primary" onclick="${attClick}">เช็กชื่อ</button>
+      ${current && secId ? `<button class="hero-btn hero-btn-ghost" onclick="location.href='picker.html?sectionId=${encodeURIComponent(secId)}'">สุ่มชื่อ</button>` : ''}
       ${secId ? `<button class="hero-btn hero-btn-ghost" onclick="${secClick}">ห้องเรียน</button>` : ''}
     </div>`;
   }

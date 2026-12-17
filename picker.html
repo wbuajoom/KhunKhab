@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — สุ่มรายชื่อ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F6; --surface:#fff; --border:#E5E7EB; --border2:#CBD5E1;
+  --primary:#0D9488; --primary-d:#0F766E; --primary-l:#F0FDFA; --mint:#14C4B8;
+  --text:#0F172A; --muted:#475569; --dim:#64748B;
+  --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.iconbtn[aria-pressed=true]{background:var(--primary-l);border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:18px;font-weight:700;line-height:1.3}
+.ttl p{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* เวที: ชื่อที่ถูกสุ่ม */
+.stage{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;position:relative}
+.stage .rd{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.bar{width:140px;height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:3px;transition:width .25s}
+.pick{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%}
+.pick .no{font-size:15px;font-weight:600;color:var(--primary-d);background:var(--primary-l);border-radius:999px;padding:3px 14px}
+.pick .nm{font-size:clamp(40px,13vw,92px);font-weight:700;line-height:1.15;word-break:break-word;letter-spacing:-.01em}
+.pick .fn{font-size:clamp(16px,3.4vw,24px);color:var(--muted);word-break:break-word}
+.pick.empty .nm{font-size:clamp(22px,6vw,32px);color:var(--dim);font-weight:600}
+.pick.spin .nm{color:var(--dim)}
+.pick.done .nm{animation:pop .28s ease-out}
+@keyframes pop{0%{transform:scale(.94)}100%{transform:scale(1)}}
+.go{width:100%;max-width:420px;min-height:60px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.go:hover{background:var(--primary-d)}
+.go:disabled{background:#94A3B8;cursor:default}
+.sub{display:flex;gap:8px;width:100%;max-width:420px}
+.sub button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--border2);background:#fff;color:var(--text);font-size:15px;font-weight:600}
+.sub button:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.sub button:disabled{opacity:.45;cursor:default}
+.hint{font-size:12.5px;color:var(--dim)}
+
+/* ผู้ที่ยังไม่ได้เช็กชื่อ / แจ้งเตือน */
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;color:#78350F}
+.note a{color:inherit;font-weight:700}
+.note.info{background:var(--primary-l);color:#115E59}
+
+/* รายชื่อ */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{font-size:15px;font-weight:700;flex:1;min-width:120px}
+.lnk{border:none;background:none;color:var(--primary-d);font-size:13.5px;font-weight:600;min-height:44px;padding:0 6px;border-radius:8px}
+.lnk:hover{background:var(--primary-l)}
+.lnk.red{color:var(--red)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--border2);background:#fff;text-align:left;font-size:14.5px;color:var(--text);position:relative}
+.chip .n{font-size:12px;color:var(--dim);min-width:22px}
+.chip .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.chip .c{font-size:11.5px;font-weight:700;color:var(--primary-d);background:var(--primary-l);border-radius:999px;padding:1px 7px}
+.chip.picked{background:#F1F5F9;color:var(--dim);border-style:dashed}
+.chip.off{background:#FAFAFA;color:#94A3B8;text-decoration:line-through;border-color:var(--border)}
+.chip.never{box-shadow:inset 4px 0 0 var(--amber)}
+.chip.cur{border-color:var(--primary);background:var(--primary-l);color:var(--primary-d);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;border:1.5px solid var(--border2);display:inline-block}
+.legend i.nv{border-color:var(--border2);box-shadow:inset 3px 0 0 var(--amber)}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:#fff;min-height:44px;padding:0 14px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--primary-l);color:var(--primary-d)}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:300;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.toast.err{background:var(--red)}
+
+/* โหมดฉาย: เหลือแต่เวที */
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more,body.pj .head .ttl p,body.pj .rest,body.pj .note{display:none!important}
+body.pj .wrap{max-width:none;min-height:100vh;justify-content:center;padding:20px}
+body.pj .stage{background:transparent;border:none;color:#fff;min-height:70vh;justify-content:center}
+body.pj .pick .no{background:rgba(255,255,255,.14);color:#CCFBF1;font-size:clamp(18px,3vw,28px)}
+body.pj .pick .nm{font-size:clamp(56px,14vw,200px)}
+body.pj .pick .fn{color:#CBD5E1;font-size:clamp(20px,4vw,44px)}
+body.pj .pick.empty .nm,body.pj .pick.spin .nm{color:#94A3B8}
+body.pj .stage .rd{color:#94A3B8}
+body.pj .bar{background:#334155}
+body.pj .go{max-width:560px}
+body.pj .head{position:fixed;top:12px;right:12px;z-index:50}
+body.pj .head .ttl{display:none}
+body.pj .head .iconbtn.back{display:none}
+@media (prefers-reduced-motion:reduce){.pick.done .nm{animation:none}.sk{animation:none}}
+@media (max-width:420px){.chips{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn back" id="btn-back" aria-label="กลับไปห้องเรียน" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="ttl"><h1>สุ่มรายชื่อ</h1><p id="sub">กำลังโหลด…</p></div>
+    <button class="iconbtn" id="btn-nick" aria-pressed="true" aria-label="แสดงชื่อเล่นก่อน" title="แสดงชื่อเล่นก่อน" onclick="toggleNick()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+    <button class="iconbtn" id="btn-pj" aria-pressed="false" aria-label="โหมดฉายหน้าจอ" title="โหมดฉายหน้าจอ" onclick="togglePJ()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+  </div>
+
+  <div id="msg"></div>
+
+  <div class="stage" id="stage" aria-live="off">
+    <div class="rd" id="rd"><div class="sk" style="width:200px;height:16px"></div></div>
+    <div class="pick empty" id="pick"><div class="sk" style="width:70%;height:64px"></div></div>
+    <button class="go" id="go" disabled onclick="draw()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+      <span id="go-t">สุ่มคนต่อไป</span>
+    </button>
+    <div class="sub" id="sub-btns">
+      <button id="b-skip" disabled onclick="skip()">ข้าม</button>
+      <button id="b-away" disabled onclick="away()">ไม่อยู่วันนี้</button>
+    </div>
+    <div class="hint" id="hint">กดปุ่ม หรือกด Space / Enter ก็สุ่มได้</div>
+  </div>
+
+  <div class="rest" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="ch">
+        <h2 id="pool-h">รายชื่อ</h2>
+        <div class="seg" role="group" aria-label="กรองรายชื่อ">
+          <button id="f-all" aria-pressed="true" onclick="setFilter('all')">ทั้งหมด</button>
+          <button id="f-never" aria-pressed="false" onclick="setFilter('never')">ยังไม่เคยถูกเรียก</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div><div class="sk" style="height:48px"></div></div>
+      <div class="legend">
+        <span><i></i>รอสุ่ม</span>
+        <span><i style="border-style:dashed;background:#F1F5F9"></i>ถูกเรียกแล้วรอบนี้</span>
+        <span><i style="background:#FAFAFA"></i>ไม่อยู่ / ไม่สุ่ม</span>
+        <span><i class="nv"></i>ยังไม่เคยถูกเรียก</span>
+      </div>
+      <div class="hint" style="margin-top:8px">แตะชื่อเพื่อเปิด/ปิดการสุ่มคนนั้นเฉพาะวันนี้ · สถิติเก็บไว้ในเครื่องนี้</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+        <button class="lnk" id="b-undo" onclick="undo()" disabled>ย้อนการสุ่มล่าสุด</button>
+        <button class="lnk" onclick="newRound()">เริ่มรอบใหม่</button>
+        <button class="lnk red" onclick="clearStats()">ล้างสถิติ</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID = new URLSearchParams(location.search).get('sectionId') || '';
+const KEY = 'kk_pick_' + SID;
+
+let STU = [], BYID = {}, STATUS = {}, ATT = false, LOADED = false;
+let ST = load();        // { round:[ids], counts:{id:n}, hist:[{id,prevRound}], man:{date:'',v:{id:bool}}, nick:true }
+let drawing = false, curId = null, filter = 'all', spinT = null;
+
+/* ───────── เก็บสถานะในเครื่อง ───────── */
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function load() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  return { round: o.round || [], counts: o.counts || {}, hist: o.hist || [], man: o.man || { date: '', v: {} }, nick: o.nick !== false, last: o.last || null };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+
+/* ───────── ข้อมูล ───────── */
+async function callAPI(action, extra) {
+  const token = localStorage.getItem('kk_token') || '';
+  if (!token) { location.href = 'index.html'; return { ok: false }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action, token }, extra || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่สำเร็จ' }; }
+}
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+async function init() {
+  if (!SID) { $('msg').innerHTML = '<div class="note">ไม่พบห้องเรียน เปิดหน้านี้จากหน้าห้องเรียนหรือหน้าวันนี้</div>'; return; }
+  $('sub').textContent = sectionLabel() || 'ห้องเรียน';
+  const r = await callAPI('getAttendanceRoster', { courseSectionId: SID, date: todayISO() });
+  if (!r.ok) {
+    $('rd').textContent = '';
+    $('pick').className = 'pick empty'; $('pick').innerHTML = '<div class="nm">โหลดรายชื่อไม่ได้</div>';
+    $('chips').innerHTML = '';
+    $('msg').innerHTML = '<div class="note"><span>' + esc(r.error || 'โหลดไม่สำเร็จ') + '</span><button class="lnk" onclick="location.reload()">ลองใหม่</button></div>';
+    return;
+  }
+  STU = (r.students || r.roster || []).filter(s => s.studentId);
+  BYID = {}; STATUS = {}; STU.forEach(s => { BYID[s.studentId] = s; if (s.status) STATUS[s.studentId] = s.status; });
+  ATT = !!r.sessionId;
+  LOADED = true;
+  // ล้างข้อมูลของคนที่ไม่อยู่ในห้องแล้ว
+  ST.round = ST.round.filter(id => BYID[id]);
+  if (ST.man.date !== todayISO()) ST.man = { date: todayISO(), v: {} };
+  if (ST.last && !BYID[ST.last]) ST.last = null;
+  save(); draw0();
+}
+
+/* ───────── สิทธิ์การถูกสุ่ม ───────── */
+function eligible(id) {
+  if (Object.prototype.hasOwnProperty.call(ST.man.v, id)) return ST.man.v[id];
+  const s = STATUS[id]; return !(s === 'absent' || s === 'leave');
+}
+function eligibleList() { return STU.filter(s => eligible(s.studentId)); }
+function poolList() { return eligibleList().filter(s => ST.round.indexOf(s.studentId) < 0); }
+
+/* ───────── แสดงผล ───────── */
+function primary(s) { const nick = (s.nickname || '').trim(); return ST.nick && nick ? nick : (s.firstName || nick || '-'); }
+function fullName(s) { return [s.prefix, s.firstName, s.lastName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); }
+function showPick(s, cls) {
+  const p = $('pick'); p.className = 'pick ' + (cls || '');
+  if (!s) { p.innerHTML = ''; return; }
+  const nick = (s.nickname || '').trim(), main = primary(s);
+  const second = (ST.nick && nick) ? fullName(s) : (nick ? 'ชื่อเล่น ' + nick : '');
+  p.innerHTML = (s.studentNumber ? '<div class="no">เลขที่ ' + esc(s.studentNumber) + '</div>' : '') + '<div class="nm">' + esc(main) + '</div>' + (second && cls !== 'spin' ? '<div class="fn">' + esc(second) + '</div>' : '');
+}
+function render() {
+  const el = eligibleList(), total = el.length, done = ST.round.filter(id => eligible(id)).length;
+  $('rd').innerHTML = total
+    ? '<span>รอบนี้ถูกเรียกแล้ว <b>' + done + '</b> จาก ' + total + ' คน</span><span class="bar" aria-hidden="true"><i style="width:' + Math.round(done / total * 100) + '%"></i></span>'
+    : '<span>ไม่มีนักเรียนที่พร้อมให้สุ่ม</span>';
+  const never = STU.filter(s => !ST.counts[s.studentId]).length;
+  $('pool-h').textContent = 'รายชื่อ ' + STU.length + ' คน' + (never ? ' · ยังไม่เคยถูกเรียก ' + never : '');
+  $('go').disabled = !total || drawing;
+  $('b-skip').disabled = $('b-away').disabled = !curId || drawing;
+  $('b-undo').disabled = !ST.hist.length || drawing;
+  const anyCalled = Object.keys(ST.counts).length > 0;
+  let list = STU;
+  if (filter === 'never') list = STU.filter(s => !ST.counts[s.studentId]);
+  $('chips').innerHTML = list.length ? list.map(s => {
+    const id = s.studentId, off = !eligible(id), pk = ST.round.indexOf(id) >= 0, c = ST.counts[id] || 0;
+    const cls = ['chip', off ? 'off' : pk ? 'picked' : '', (!c && anyCalled) ? 'never' : '', id === curId ? 'cur' : ''].join(' ').replace(/\s+/g, ' ').trim();
+    return '<button class="' + cls + '" onclick="toggleElig(\'' + esc(id) + '\')" aria-pressed="' + (!off) + '" aria-label="' + esc(primary(s)) + (off ? ' ไม่สุ่มวันนี้' : pk ? ' ถูกเรียกแล้วรอบนี้' : ' รอสุ่ม') + (c ? ' ถูกเรียก ' + c + ' ครั้ง' : ' ยังไม่เคยถูกเรียก') + '"><span class="n">' + esc(s.studentNumber || '') + '</span><span class="t">' + esc(primary(s)) + '</span>' + (c ? '<span class="c">' + c + '</span>' : '') + '</button>';
+  }).join('') : '<div class="hint" style="grid-column:1/-1;padding:8px 2px">ทุกคนถูกเรียกอย่างน้อยหนึ่งครั้งแล้ว</div>';
+  $('f-all').setAttribute('aria-pressed', filter === 'all'); $('f-never').setAttribute('aria-pressed', filter === 'never');
+  $('btn-nick').setAttribute('aria-pressed', ST.nick);
+  // แจ้งเตือนสถานะเช็กชื่อ
+  $('msg').innerHTML = (!ATT && STU.length) ? '<div class="note info"><span>วันนี้ยังไม่ได้เช็กชื่อ ระบบจึงสุ่มจากทุกคน · <a href="section.html?sectionId=' + encodeURIComponent(SID) + '&tab=attendance&date=' + todayISO() + '">ไปเช็กชื่อ</a></span></div>' : '';
+}
+function draw0() {
+  if (!STU.length) { showPick(null, 'empty'); $('pick').innerHTML = '<div class="nm">ยังไม่มีนักเรียนในห้องนี้</div>'; $('go').disabled = true; $('rd').textContent = ''; $('chips').innerHTML = ''; return; }
+  const s = ST.last && BYID[ST.last];
+  if (s && ST.hist.length) { curId = s.studentId; showPick(s, 'done'); }
+  else { curId = null; $('pick').className = 'pick empty'; $('pick').innerHTML = '<div class="nm">พร้อมสุ่มแล้ว</div>'; }
+  render();
+}
+
+/* ───────── สุ่ม ───────── */
+function rnd(n) {
+  if (n <= 1) return 0;
+  const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+  do { crypto.getRandomValues(a); } while (a[0] >= lim);
+  return a[0] % n;
+}
+function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function draw(avoidId) {
+  if (drawing || !LOADED) return;
+  let pool = poolList(), newRoundNow = false;
+  if (!pool.length) {
+    if (!eligibleList().length) { toast('ไม่มีนักเรียนที่พร้อมให้สุ่ม', true); return; }
+    pool = eligibleList(); newRoundNow = true;
+  }
+  let cand = pool.filter(s => s.studentId !== avoidId && !(newRoundNow && pool.length > 1 && s.studentId === ST.last));
+  if (!cand.length) cand = pool;
+  const pickS = cand[rnd(cand.length)];
+  drawing = true; $('go').disabled = true; $('b-skip').disabled = $('b-away').disabled = $('b-undo').disabled = true;
+  const finish = () => {
+    drawing = false;
+    const prevRound = ST.round.slice();
+    if (newRoundNow) { ST.round = []; toast('ครบทุกคนแล้ว เริ่มรอบใหม่'); }
+    ST.round.push(pickS.studentId);
+    ST.counts[pickS.studentId] = (ST.counts[pickS.studentId] || 0) + 1;
+    ST.hist.push({ id: pickS.studentId, prevRound: prevRound }); if (ST.hist.length > 40) ST.hist.shift();
+    ST.last = pickS.studentId; curId = pickS.studentId; save();
+    showPick(pickS, 'done'); $('go-t').textContent = 'สุ่มคนต่อไป'; render();
+    $('stage').setAttribute('aria-live', 'polite'); $('hint').textContent = primary(pickS) + (pickS.studentNumber ? ' เลขที่ ' + pickS.studentNumber : '');
+    setTimeout(() => { $('stage').setAttribute('aria-live', 'off'); $('hint').textContent = 'กดปุ่ม หรือกด Space / Enter ก็สุ่มได้'; }, 1500);
+  };
+  if (reduced()) { finish(); return; }
+  // เลื่อนชื่อวนเร็ว ๆ แล้วค่อยช้าลงจนหยุดที่คนที่สุ่มได้
+  const names = pool.length > 1 ? pool : STU, steps = 16 + rnd(5); let i = 0;
+  const tick = () => {
+    if (i >= steps) { finish(); return; }
+    showPick(names[rnd(names.length)], 'spin'); i++;
+    spinT = setTimeout(tick, 45 + Math.pow(i / steps, 3) * 220);
+  };
+  tick();
+}
+function undoCore() {
+  const h = ST.hist.pop(); if (!h) return null;
+  ST.round = h.prevRound.filter(id => BYID[id]);
+  ST.counts[h.id] = Math.max(0, (ST.counts[h.id] || 0) - 1); if (!ST.counts[h.id]) delete ST.counts[h.id];
+  const p = ST.hist[ST.hist.length - 1]; ST.last = p ? p.id : null;
+  return h.id;
+}
+function undo() {
+  if (drawing || !ST.hist.length) return;
+  undoCore(); save(); draw0(); toast('ย้อนการสุ่มล่าสุดแล้ว');
+}
+function skip() { if (drawing || !curId) return; const id = undoCore(); save(); curId = null; draw(id); }
+function away() {
+  if (drawing || !curId) return;
+  const id = undoCore(); ST.man.v[id] = false; save(); curId = null; toast(primary(BYID[id]) + ' ไม่อยู่วันนี้ ระบบจะไม่สุ่มคนนี้'); draw(id);
+}
+function toggleElig(id) {
+  if (drawing) return;
+  ST.man.v[id] = !eligible(id); save(); render();
+}
+function newRound() { if (drawing) return; ST.round = []; save(); render(); toast('เริ่มรอบใหม่ ทุกคนกลับมารอสุ่ม'); }
+function clearStats() {
+  kkConfirm({ title: 'ล้างสถิติการสุ่ม', msg: 'ล้างจำนวนครั้งที่แต่ละคนถูกเรียกและเริ่มรอบใหม่ใช่ไหม ข้อมูลนี้เก็บเฉพาะในเครื่องนี้ ล้างแล้วกู้คืนไม่ได้', okText: 'ล้างสถิติ', busyText: 'กำลังล้าง…' }, async () => {
+    ST.round = []; ST.counts = {}; ST.hist = []; ST.last = null; save(); curId = null; draw0(); toast('ล้างสถิติแล้ว'); return true;
+  });
+}
+function setFilter(f) { filter = f; render(); }
+function toggleNick() { ST.nick = !ST.nick; save(); const s = curId && BYID[curId]; if (s) showPick(s, 'done'); render(); }
+
+/* ───────── โหมดฉาย / ปุ่มลัด / อื่น ๆ ───────── */
+function togglePJ(force) {
+  const on = typeof force === 'boolean' ? force : !document.body.classList.contains('pj');
+  document.body.classList.toggle('pj', on); $('btn-pj').setAttribute('aria-pressed', on);
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('pj')) { togglePJ(false); return; }
+  if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a,input,[role=alertdialog]')) { e.preventDefault(); draw(); }
+});
+function goBack() { history.length > 1 && document.referrer ? history.back() : (location.href = SID ? 'section.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'); }
+let toastT;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+
+init();
+</script>
+</body>
+</html>

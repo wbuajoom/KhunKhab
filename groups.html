@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — จัดกลุ่มนักเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F6; --surface:#fff; --border:#E5E7EB; --border2:#CBD5E1;
+  --primary:#0D9488; --primary-d:#0F766E; --primary-l:#F0FDFA; --mint:#14C4B8;
+  --text:#0F172A; --muted:#475569; --dim:#64748B;
+  --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 90px)}
+button,input,select{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.iconbtn[aria-pressed=true]{background:var(--primary-l);border-color:var(--primary);color:var(--primary-d)}
+.iconbtn:disabled{opacity:.4;cursor:default}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:18px;font-weight:700;line-height:1.3}
+.ttl p{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{font-size:15px;font-weight:700;flex:1;min-width:120px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.lbl:first-child{margin-top:0}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;max-width:100%}
+.seg button{border:none;background:#fff;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--border2)}
+.seg button[aria-pressed=true]{background:var(--primary-l);color:var(--primary-d)}
+.seg.full{display:flex;width:100%}.seg.full button{flex:1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:#fff}
+.stepper button{width:44px;height:44px;border:none;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.stepper button:hover{background:var(--primary-l);color:var(--primary-d)}
+.stepper input{width:56px;height:44px;border:none;border-left:1px solid var(--border2);border-right:1px solid var(--border2);text-align:center;font-size:17px;font-weight:700;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.fld{height:44px;border:1px solid var(--border2);border-radius:10px;padding:0 12px;font-size:14.5px;background:#fff;color:var(--text);min-width:0}
+.fld.sm{width:76px;text-align:center;font-weight:600}
+select.fld{max-width:100%}
+.chk{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;font-size:14.5px;line-height:1.45;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:1px;accent-color:#0D9488;flex-shrink:0}
+.chk small{display:block;font-size:12.5px;color:var(--dim)}
+.sub-opt{margin-left:32px;margin-top:-2px;margin-bottom:6px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}
+.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600;font-size:15px}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d);background:#fff}
+.btn.block{width:100%}
+.lnk{border:none;background:none;color:var(--primary-d);font-size:13.5px;font-weight:600;min-height:44px;padding:0 8px;border-radius:8px}
+.lnk:hover{background:var(--primary-l)}
+.lnk.red{color:var(--red)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;color:#78350F}
+.note.info{background:var(--primary-l);color:#115E59}
+.note a{color:inherit;font-weight:700}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* กระดานกลุ่ม */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+.grp{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;border-top:5px solid var(--gc,#0D9488)}
+.grp.tray{border-top-color:#94A3B8;background:#F8FAFC;border-style:dashed;border-top-style:solid}
+.gh{display:flex;align-items:center;gap:8px;padding:8px 10px 6px}
+.gh input.gname{flex:1;min-width:0;height:44px;border:1px solid transparent;border-radius:8px;padding:0 8px;font-size:15.5px;font-weight:700;background:transparent;color:var(--text)}
+.gh input.gname:hover{border-color:var(--border2)}
+.gh input.gname:focus{border-color:var(--primary);background:#fff}
+.gh .gt{flex:1;min-width:0;font-size:15.5px;font-weight:700;padding:0 8px}
+.gh .cnt{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.gh .avg{font-size:12px;font-weight:700;color:var(--primary-d);background:var(--primary-l);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.gm{display:flex;flex-direction:column;gap:6px;padding:4px 10px 10px}
+.mv{margin:0 10px 10px;min-height:44px;border:1.5px dashed var(--primary);background:var(--primary-l);color:var(--primary-d);border-radius:10px;font-size:14px;font-weight:700;width:calc(100% - 20px)}
+.mem{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--border2);background:#fff;text-align:left;font-size:14.5px;color:var(--text);width:100%}
+.mem:hover{border-color:var(--primary)}
+.mem .n{font-size:12px;color:var(--dim);min-width:22px}
+.mem .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.mem .p{font-size:11.5px;font-weight:700;color:var(--muted);background:#F1F5F9;border-radius:999px;padding:1px 7px}
+.mem .p.nd{color:var(--amber);background:var(--amber-l)}
+.mem .lk{color:var(--primary-d);display:flex}
+.mem.sel{border-color:var(--primary);background:var(--primary-l);box-shadow:0 0 0 2px var(--primary)}
+.mem.swap{border-style:dashed}
+.empty-g{font-size:13px;color:var(--dim);padding:6px 4px 2px}
+.selbar{position:fixed;left:0;right:0;bottom:var(--kk-bnav-h,0px);z-index:120;background:#0F172A;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;transform:translateY(120%);visibility:hidden;transition:transform .18s,visibility 0s .18s}
+.selbar.on{transform:none;visibility:visible;transition:transform .18s}
+.selbar b{font-weight:700}
+.selbar button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid #475569;background:transparent;color:#fff;font-size:14.5px;font-weight:600}
+.selbar button:hover{border-color:#14C4B8;color:#99F6E4}
+.selbar .go{background:var(--mint);border-color:var(--mint);color:#042F2E}
+.sets{display:flex;flex-direction:column;gap:8px}
+.set{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 14px;background:#fff}
+.set.cur{border-color:var(--primary);background:var(--primary-l)}
+.set .info{flex:1;min-width:0;padding:6px 0;text-align:left;border:none;background:none;color:var(--text)}
+.set .nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.set .mt{font-size:12.5px;color:var(--dim)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:#E0F2F1;color:#115E59}
+.tag.ab{background:#EDE9FE;color:#5B21B6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:300;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+body.hasel .toast{bottom:calc(var(--kk-bnav-h,0px) + 96px)}
+.toast.err{background:var(--red)}
+.hide{display:none!important}
+
+/* โหมดฉาย */
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more,body.pj .selbar,body.pj .nopj{display:none!important}
+body.pj .wrap{max-width:none;padding:68px 20px 20px}
+body.pj .toast{display:none}
+body.pj .head .ttl,body.pj .head .iconbtn.back{display:none}
+body.pj .head{position:fixed;top:12px;right:12px;z-index:50;gap:8px}
+body.pj .board{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:8px}
+body.pj .grp{background:#1E293B;border-color:#334155;border-top:8px solid var(--gc,#14C4B8);color:#fff}
+body.pj .gh .gt{font-size:clamp(22px,2.6vw,38px)}
+body.pj .gh .cnt{font-size:16px;color:#94A3B8}
+body.pj .mem{background:transparent;border:none;border-bottom:1px solid #334155;border-radius:0;color:#fff;font-size:clamp(20px,2.4vw,34px);min-height:56px;cursor:default}
+body.pj .mem .n{color:#94A3B8;font-size:clamp(13px,1.3vw,18px);min-width:34px}
+body.pj .gm{gap:0}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.selbar{transition:none}}
+@media (max-width:520px){.board{grid-template-columns:1fr}.seg button{padding:0 10px;font-size:13.5px}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn back" aria-label="กลับไปห้องเรียน" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="ttl"><h1>จัดกลุ่มนักเรียน</h1><p id="sub">กำลังโหลด…</p></div>
+    <button class="iconbtn" id="btn-nick" aria-pressed="true" aria-label="แสดงชื่อเล่นก่อน" title="แสดงชื่อเล่นก่อน" onclick="toggleNick()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+    <button class="iconbtn" id="btn-pj" aria-pressed="false" aria-label="โหมดฉายหน้าจอ" title="โหมดฉายหน้าจอ" onclick="togglePJ()" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+  </div>
+
+  <div id="msg" class="nopj"></div>
+
+  <!-- ตั้งค่า -->
+  <div class="card nopj" id="cfg">
+    <div class="ch"><h2>จัดกลุ่มใหม่</h2></div>
+    <div class="seg full" role="group" aria-label="วิธีจัดกลุ่ม">
+      <button id="m-team" aria-pressed="true" onclick="setMode('team')">สุ่มแบ่งทีม</button>
+      <button id="m-ab" aria-pressed="false" onclick="setMode('ability')">เก่ง กลาง อ่อน</button>
+    </div>
+
+    <div id="cfg-team">
+      <span class="lbl">แบ่งโดย</span>
+      <div class="row">
+        <div class="seg" role="group" aria-label="แบ่งตาม">
+          <button id="by-count" aria-pressed="true" onclick="setBy('count')">จำนวนทีม</button>
+          <button id="by-size" aria-pressed="false" onclick="setBy('size')">จำนวนคนต่อทีม</button>
+        </div>
+        <div class="stepper">
+          <button aria-label="ลดลง" onclick="stepN(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input id="n" type="number" inputmode="numeric" min="2" max="40" value="4" aria-label="จำนวน" onchange="setN(this.value)">
+          <button aria-label="เพิ่มขึ้น" onclick="stepN(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="hint" id="n-hint" style="margin-top:6px"></div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="c-mix" onchange="setMix(this.checked)"><span>คละระดับให้ทุกทีมสมดุล<small>ในทีมจะมีทั้งเก่งและอ่อน ใช้คะแนนที่เลือกด้านล่าง</small></span></label>
+      <div id="mix-opt" class="sub-opt hide">
+        <span class="lbl" style="margin-top:0">วัดระดับจาก</span>
+        <select class="fld" id="metric-t" onchange="setMetric(this.value)" aria-label="วัดระดับจาก"></select>
+      </div>
+      <label class="chk" id="row-avoid"><input type="checkbox" id="c-avoid" onchange="setAvoid(this.checked)"><span>ไม่ให้อยู่ทีมเดิมกับชุดก่อนหน้า<small>เลี่ยงการจับคู่ซ้ำกับชุดที่บันทึกไว้</small></span></label>
+      <div id="avoid-opt" class="sub-opt hide">
+        <select class="fld" id="avoid-set" onchange="CFG.avoidSet=this.value;saveCfg()" aria-label="ชุดที่ต้องการเลี่ยง"></select>
+      </div>
+    </div>
+
+    <div id="cfg-ab" class="hide">
+      <span class="lbl">วัดระดับจาก</span>
+      <select class="fld" id="metric-a" onchange="setMetric(this.value)" aria-label="วัดระดับจาก"></select>
+      <div class="hint" id="metric-hint" style="margin-top:6px">ใช้เปอร์เซ็นต์ของคะแนนที่ได้ต่อคะแนนเต็ม นักเรียนที่ยังไม่มีคะแนนจะอยู่กลุ่มกลาง</div>
+      <span class="lbl">แบ่งระดับแบบ</span>
+      <div class="seg full" role="group" aria-label="วิธีแบ่งระดับ">
+        <button id="t-thirds" aria-pressed="true" onclick="setTier('thirds')">เท่า ๆ กัน 3 ส่วน</button>
+        <button id="t-cut" aria-pressed="false" onclick="setTier('cutoff')">ตามเกณฑ์ %</button>
+      </div>
+      <div class="row hide" id="cut-row" style="margin-top:10px">
+        <span style="font-size:14px">เก่ง ตั้งแต่</span><input class="fld sm" id="hi" type="number" inputmode="numeric" min="0" max="100" value="70" onchange="setCut()" aria-label="เกณฑ์เก่ง เปอร์เซ็นต์">
+        <span style="font-size:14px">% · อ่อน ต่ำกว่า</span><input class="fld sm" id="lo" type="number" inputmode="numeric" min="0" max="100" value="50" onchange="setCut()" aria-label="เกณฑ์อ่อน เปอร์เซ็นต์"><span style="font-size:14px">%</span>
+      </div>
+      <div class="note info" style="margin-top:12px"><span>ระดับนี้ครูเห็นเท่านั้น ในโหมดฉายหน้าจอจะแสดงเป็น กลุ่ม A B C ไม่มีคำว่าเก่งหรืออ่อน</span></div>
+    </div>
+
+    <label class="chk hide" id="row-present" style="margin-top:6px"><input type="checkbox" id="c-present" onchange="setPresent(this.checked)"><span>เฉพาะคนที่มาวันนี้<small id="present-hint"></small></span></label>
+
+    <div style="margin-top:14px"><button class="btn block" id="b-gen" onclick="generate(false)" disabled>จัดกลุ่ม</button></div>
+  </div>
+
+  <!-- กระดาน -->
+  <div id="boardwrap" class="hide">
+    <div class="card nopj" style="margin-bottom:12px">
+      <div class="ch"><h2 id="b-title">ผลการจัดกลุ่ม</h2><button class="lnk" id="b-reroll" onclick="generate(true)">สุ่มใหม่</button></div>
+      <div class="hint" id="b-meta"></div>
+      <div id="b-note"></div>
+      <div class="row" style="margin-top:12px">
+        <input class="fld" id="s-name" maxlength="60" placeholder="ชื่อชุดกลุ่ม เช่น ทีมโครงงาน บทที่ 3" aria-label="ชื่อชุดกลุ่ม" style="flex:1;min-width:200px" oninput="BOARD.dirty=true">
+        <button class="btn" id="b-save" onclick="saveSet()">บันทึกชุดกลุ่ม</button>
+      </div>
+      <div class="hint" style="margin-top:8px">แตะชื่อนักเรียนเพื่อสลับหรือย้ายกลุ่ม · ล็อกคนไว้ก่อนสุ่มใหม่ได้ คนที่ล็อกจะอยู่กลุ่มเดิม</div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <!-- ชุดที่บันทึกไว้ -->
+  <div class="card nopj" id="setscard">
+    <div class="ch"><h2>ชุดที่บันทึกไว้</h2></div>
+    <div class="sets" id="sets"><div class="sk" style="height:56px"></div><div class="sk" style="height:56px"></div></div>
+  </div>
+</div>
+
+<div class="selbar" id="selbar" role="region" aria-label="จัดการนักเรียนที่เลือก">
+  <span id="sel-t"></span>
+  <button class="go" id="sel-lock" onclick="toggleLock()">ล็อกไว้กลุ่มนี้</button>
+  <button onclick="selClear()">ยกเลิก</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID = new URLSearchParams(location.search).get('sectionId') || '';
+const CKEY = 'kk_grp_cfg_' + SID;
+const COLORS = ['#0D9488','#2563EB','#D97706','#7C3AED','#DB2777','#65A30D','#0891B2','#DC2626'];
+
+let STU = [], BYID = {}, STATUS = {}, ATT = false, LOADED = false;
+let SETS = [], ASG = [], ASG_LOADED = false;
+let BOARD = null;      // { setId, kind, groups:[{groupNo,name,tier}], members:{gNo:[ids]}, tray:[ids], locked:{id:1}, pct:{id:n|null}, noData:[], metricLabel, dirty }
+let SEL = null, busy = false;
+let CFG = loadCfg();
+
+function loadCfg() {
+  const d = { mode: 'team', by: 'count', n: 4, mix: false, avoid: false, avoidSet: '', present: false, metric: 'total', tier: 'thirds', hi: 70, lo: 50, nick: true };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) { return d; }
+}
+function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(CFG)); } catch (e) {} }
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+async function callAPI(action, extra) {
+  const token = localStorage.getItem('kk_token') || '';
+  if (!token) { location.href = 'index.html'; return { ok: false }; }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action, token }, extra || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่สำเร็จ' }; }
+}
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+
+/* ───────── เริ่มต้น ───────── */
+async function init() {
+  if (!SID) { $('msg').innerHTML = '<div class="note">ไม่พบห้องเรียน เปิดหน้านี้จากหน้าห้องเรียน</div>'; $('sets').innerHTML = ''; return; }
+  $('sub').textContent = sectionLabel() || 'ห้องเรียน';
+  syncCfgUI();
+  const [ro, ls] = await Promise.all([callAPI('getAttendanceRoster', { courseSectionId: SID, date: todayISO() }), callAPI('getGroupSets', { courseSectionId: SID })]);
+  if (!ro.ok) {
+    $('msg').innerHTML = '<div class="note"><span>' + esc(ro.error || 'โหลดรายชื่อไม่สำเร็จ') + '</span><button class="lnk" onclick="location.reload()">ลองใหม่</button></div>';
+    $('sets').innerHTML = ''; return;
+  }
+  setStudents(ro.students || ro.roster || []);
+  ATT = !!ro.sessionId;
+  LOADED = true;
+  SETS = ls.ok ? (ls.sets || []) : [];
+  if (!ls.ok) toast(ls.error || 'โหลดชุดกลุ่มไม่สำเร็จ', true);
+  if (!STU.length) { $('msg').innerHTML = '<div class="note">ยังไม่มีนักเรียนในห้องนี้</div>'; }
+  $('b-gen').disabled = STU.length < 2;
+  renderSets(); syncCfgUI(); updateHint();
+}
+function setStudents(list) {
+  STU = (list || []).filter(s => s.studentId);
+  BYID = {}; STATUS = {};
+  STU.forEach(s => { BYID[s.studentId] = s; if (s.status) STATUS[s.studentId] = s.status; });
+}
+function presentIds() { return STU.filter(s => !(STATUS[s.studentId] === 'absent' || STATUS[s.studentId] === 'leave')).map(s => s.studentId); }
+async function loadAsg() {
+  if (ASG_LOADED) return;
+  ASG_LOADED = true;
+  const r = await callAPI('getScorebook', { courseSectionId: SID });
+  if (r.ok) ASG = (r.assignments || []).slice(); else ASG_LOADED = false;
+  fillMetric();
+}
+
+/* ───────── ตั้งค่า ───────── */
+function syncCfgUI() {
+  $('m-team').setAttribute('aria-pressed', CFG.mode === 'team'); $('m-ab').setAttribute('aria-pressed', CFG.mode === 'ability');
+  $('cfg-team').classList.toggle('hide', CFG.mode !== 'team'); $('cfg-ab').classList.toggle('hide', CFG.mode !== 'ability');
+  $('by-count').setAttribute('aria-pressed', CFG.by === 'count'); $('by-size').setAttribute('aria-pressed', CFG.by === 'size');
+  $('n').value = CFG.n; $('c-mix').checked = !!CFG.mix; $('mix-opt').classList.toggle('hide', !CFG.mix);
+  const teamSets = SETS.filter(s => s.kind === 'team');
+  $('row-avoid').classList.toggle('hide', !teamSets.length);
+  $('c-avoid').checked = !!CFG.avoid && teamSets.length > 0; $('avoid-opt').classList.toggle('hide', !($('c-avoid').checked));
+  $('avoid-set').innerHTML = teamSets.map(s => '<option value="' + esc(s.setId) + '">' + esc(s.name) + '</option>').join('');
+  if (teamSets.some(s => s.setId === CFG.avoidSet)) $('avoid-set').value = CFG.avoidSet; else if (teamSets.length) CFG.avoidSet = teamSets[0].setId;
+  $('t-thirds').setAttribute('aria-pressed', CFG.tier === 'thirds'); $('t-cut').setAttribute('aria-pressed', CFG.tier === 'cutoff');
+  $('cut-row').classList.toggle('hide', CFG.tier !== 'cutoff'); $('hi').value = CFG.hi; $('lo').value = CFG.lo;
+  const hasAtt = ATT && LOADED && STU.some(s => !eligPresent(s.studentId));
+  $('row-present').classList.toggle('hide', !hasAtt);
+  $('c-present').checked = !!CFG.present && hasAtt;
+  if (hasAtt) $('present-hint').textContent = 'มา ' + presentIds().length + ' จาก ' + STU.length + ' คน ส่วนที่เหลืออยู่ในกลุ่ม "ยังไม่มีกลุ่ม"';
+  fillMetric();
+  if (!$('b-gen').classList.contains('kk-btnbusy')) $('b-gen').textContent = CFG.mode === 'ability' ? 'จัดกลุ่มเก่ง กลาง อ่อน' : 'สุ่มแบ่งทีม';
+  $('btn-nick').setAttribute('aria-pressed', CFG.nick !== false);
+}
+function eligPresent(id) { const s = STATUS[id]; return !(s === 'absent' || s === 'leave'); }
+function fillMetric() {
+  const need = CFG.mode === 'ability' || CFG.mix;
+  if (need) loadAsg();
+  const opts = ['<option value="total">คะแนนรวมทุกงานที่นับเข้าคะแนน</option>'].concat(ASG.map(a =>
+    '<option value="a:' + esc(a.assignmentId) + '">' + esc(a.title) + (a.countScore === false ? ' (ไม่นับคะแนน)' : '') + '</option>')).join('');
+  ['metric-t', 'metric-a'].forEach(id => { const el = $(id); el.innerHTML = opts; el.value = ASG.some(a => 'a:' + a.assignmentId === CFG.metric) || CFG.metric === 'total' ? CFG.metric : 'total'; });
+}
+function setMode(m) { CFG.mode = m; saveCfg(); syncCfgUI(); updateHint(); }
+function setBy(b) { CFG.by = b; CFG.n = b === 'count' ? 4 : 5; saveCfg(); syncCfgUI(); updateHint(); }
+function setN(v) { v = Math.max(2, Math.min(40, Math.floor(Number(v) || 2))); CFG.n = v; $('n').value = v; saveCfg(); updateHint(); }
+function stepN(d) { setN((Number($('n').value) || CFG.n) + d); }
+function setMix(v) { CFG.mix = v; saveCfg(); syncCfgUI(); }
+function setAvoid(v) { CFG.avoid = v; saveCfg(); syncCfgUI(); }
+function setPresent(v) { CFG.present = v; saveCfg(); updateHint(); }
+function setMetric(v) { CFG.metric = v; saveCfg(); fillMetric(); }
+function setTier(t) { CFG.tier = t; saveCfg(); syncCfgUI(); }
+function setCut() {
+  let hi = Math.max(0, Math.min(100, Number($('hi').value) || 0)), lo = Math.max(0, Math.min(100, Number($('lo').value) || 0));
+  if (lo > hi) lo = hi;
+  CFG.hi = hi; CFG.lo = lo; $('hi').value = hi; $('lo').value = lo; saveCfg();
+}
+function updateHint() {
+  if (CFG.mode !== 'team' || !LOADED) { $('n-hint').textContent = ''; return; }
+  const total = (CFG.present && ATT) ? presentIds().length : STU.length;
+  if (total < 2) { $('n-hint').textContent = ''; return; }
+  const k = CFG.by === 'count' ? CFG.n : Math.ceil(total / CFG.n);
+  const lo = Math.floor(total / k), hi = Math.ceil(total / k);
+  $('n-hint').textContent = k > total ? 'จำนวนทีมมากกว่าจำนวนนักเรียน' : total + ' คน แบ่งเป็น ' + k + ' ทีม ทีมละ ' + (lo === hi ? lo : lo + '–' + hi) + ' คน';
+}
+
+/* ───────── จัดกลุ่ม ───────── */
+function metricObj() { return CFG.metric.indexOf('a:') === 0 ? { type: 'assignment', assignmentId: CFG.metric.slice(2) } : { type: 'total' }; }
+function buildReq(reroll) {
+  const p = { courseSectionId: SID, mode: CFG.mode };
+  if (CFG.mode === 'team') {
+    if (CFG.by === 'count') p.teamCount = CFG.n; else p.teamSize = CFG.n;
+    if (CFG.mix) { p.mix = 'ability'; p.metric = metricObj(); }
+    if (CFG.avoid && CFG.avoidSet) p.avoidSetId = CFG.avoidSet;
+    if (reroll && BOARD) {
+      const locked = [];
+      BOARD.groups.forEach(g => (BOARD.members[g.groupNo] || []).forEach(id => { if (BOARD.locked[id]) locked.push({ studentId: id, groupNo: g.groupNo }); }));
+      if (locked.length) p.locked = locked;
+    }
+  } else {
+    p.metric = metricObj(); p.tiers = { method: CFG.tier, high: CFG.hi, low: CFG.lo };
+  }
+  if (CFG.present && ATT) p.studentIds = presentIds();
+  if (CFG.mode === 'team' && !CFG.mix) p.withMetric = false;
+  return p;
+}
+async function generate(reroll) {
+  if (busy || !LOADED) return;
+  if (!reroll && BOARD && BOARD.dirty) {
+    kkConfirm({ title: 'ทิ้งกลุ่มที่ยังไม่บันทึก', msg: 'กลุ่มที่แสดงอยู่ยังไม่ได้บันทึก ถ้าจัดกลุ่มใหม่จะหายไป', okText: 'จัดกลุ่มใหม่', busyText: 'กำลังจัด…' }, async () => { await doGenerate(false); return true; });
+    return;
+  }
+  await doGenerate(reroll);
+}
+async function doGenerate(reroll) {
+  if (reroll && BOARD && BOARD.kind !== CFG.mode) reroll = false;
+  const req = buildReq(reroll);
+  const btn = reroll ? $('b-reroll') : $('b-gen');
+  busy = true; const done = kkBtn(btn, 'กำลังจัดกลุ่ม…');
+  const r = await callAPI('previewGroups', req);
+  busy = false; done();
+  if (!r.ok) { toast(r.error || 'จัดกลุ่มไม่สำเร็จ', true); return; }
+  setStudentsKeepStatus(r.students);
+  const old = BOARD, keepName = reroll && old && old.kind === 'team';
+  const nb = {
+    setId: reroll && old ? old.setId : '', kind: r.kind, name: reroll && old ? old.name : '',
+    groups: r.groups.map(g => ({ groupNo: g.groupNo, name: g.name, tier: g.tier || '' })),
+    members: {}, tray: [], locked: reroll && old ? old.locked : {}, pct: r.metric ? r.metric.byId : null,
+    noData: r.metric ? r.metric.noData : [], metricLabel: r.metric ? r.metric.label : '', dirty: true, note: reroll && old ? old.note : ''
+  };
+  r.groups.forEach(g => { nb.members[g.groupNo] = g.members.slice(); });
+  if (keepName) nb.groups.forEach(g => { const o = old.groups.find(x => x.groupNo === g.groupNo); if (o && o.custom) { g.name = o.name; g.custom = true; } });
+  const placed = {}; r.groups.forEach(g => g.members.forEach(id => { placed[id] = 1; }));
+  nb.tray = r.students.filter(s => !placed[s.studentId]).map(s => s.studentId);
+  if (!reroll) { nb.locked = {}; $('s-name').value = defaultName(r.kind); }
+  BOARD = nb; SEL = null;
+  showBoard(!reroll);
+  toast(reroll ? 'สุ่มใหม่แล้ว' : 'จัดกลุ่มแล้ว ตรวจดูแล้วกดบันทึก');
+}
+function setStudentsKeepStatus(list) {
+  const st = Object.assign({}, STATUS);
+  setStudents(list.map(s => Object.assign({}, s, { status: s.status || st[s.studentId] || '' })));
+  STATUS = st;
+}
+function defaultName(kind) {
+  const d = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+  return (kind === 'ability' ? 'เก่ง กลาง อ่อน ' : 'ทีม ') + d;
+}
+
+/* ───────── กระดาน ───────── */
+function primary(s) { const nick = (s.nickname || '').trim(); return CFG.nick !== false && nick ? nick : (s.firstName || nick || '-'); }
+function isPJ() { return document.body.classList.contains('pj'); }
+function groupLabel(g, i) { return (isPJ() && BOARD.kind === 'ability') ? 'กลุ่ม ' + 'ABC'.charAt(i) : g.name; }
+function showBoard(scroll) {
+  $('boardwrap').classList.remove('hide'); $('btn-pj').disabled = false;
+  $('b-title').textContent = BOARD.kind === 'ability' ? 'ผลการจัดกลุ่มเก่ง กลาง อ่อน' : 'ผลการสุ่มแบ่งทีม';
+  $('b-reroll').classList.toggle('hide', false);
+  $('s-name').value = BOARD.name || $('s-name').value;
+  renderBoard(); renderSets();
+  if (scroll) setTimeout(() => $('boardwrap').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 30);
+}
+function avg(ids) {
+  if (!BOARD.pct) return null;
+  const v = ids.map(id => BOARD.pct[id]).filter(x => x != null);
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+function memHTML(id, gNo) {
+  const s = BYID[id]; if (!s) return '';
+  const pj = isPJ(), sel = SEL === id, lock = BOARD.locked[id] && gNo > 0;
+  const p = BOARD.pct && !pj ? BOARD.pct[id] : undefined;
+  const pill = p === undefined ? '' : p == null ? '<span class="p nd">ไม่มีคะแนน</span>' : '<span class="p">' + Math.round(p) + '%</span>';
+  const lk = lock ? '<span class="lk" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>' : '';
+  const swapCls = SEL && SEL !== id ? ' swap' : '';
+  return '<button class="mem' + (sel ? ' sel' : '') + swapCls + '" data-act="mem" data-id="' + esc(id) + '" aria-pressed="' + sel + '" aria-label="' + esc(primary(s)) + (lock ? ' ล็อกอยู่' : '') + '"><span class="n">' + esc(s.studentNumber || '') + '</span><span class="t">' + esc(primary(s)) + '</span>' + pill + lk + '</button>';
+}
+function renderBoard() {
+  if (!BOARD) return;
+  const pj = isPJ();
+  const selIn = SEL ? locOf(SEL) : null;
+  let h = BOARD.groups.map((g, i) => {
+    const ids = BOARD.members[g.groupNo] || [], a = avg(ids);
+    const nameEl = (!pj && BOARD.kind === 'team')
+      ? '<input class="gname" maxlength="40" value="' + esc(g.name) + '" data-act="rename" data-g="' + g.groupNo + '" aria-label="ชื่อกลุ่ม ' + g.groupNo + '">'
+      : '<div class="gt">' + esc(groupLabel(g, i)) + '</div>';
+    return '<section class="grp" style="--gc:' + COLORS[i % COLORS.length] + '" aria-label="' + esc(groupLabel(g, i)) + '"><div class="gh">' + nameEl + (a != null && !pj ? '<span class="avg" title="คะแนนเฉลี่ย">เฉลี่ย ' + a + '%</span>' : '') + '<span class="cnt">' + ids.length + ' คน</span></div>' +
+      '<div class="gm">' + (ids.length ? ids.map(id => memHTML(id, g.groupNo)).join('') : '<div class="empty-g">ยังไม่มีสมาชิก</div>') + '</div>' +
+      (SEL && !pj && selIn !== g.groupNo ? '<button class="mv" data-act="move" data-g="' + g.groupNo + '">ย้ายมาที่นี่</button>' : '') + '</section>';
+  }).join('');
+  if (BOARD.tray.length || (SEL && selIn !== 0 && !pj && BOARD.kind === 'team' && false)) {
+    h += '<section class="grp tray nopj" aria-label="ยังไม่มีกลุ่ม"><div class="gh"><div class="gt">ยังไม่มีกลุ่ม</div><span class="cnt">' + BOARD.tray.length + ' คน</span></div><div class="gm">' + BOARD.tray.map(id => memHTML(id, 0)).join('') + '</div></section>';
+  }
+  $('board').innerHTML = h;
+  // ข้อมูลสรุป
+  const sizes = BOARD.groups.map(g => (BOARD.members[g.groupNo] || []).length);
+  $('b-meta').textContent = BOARD.groups.length + ' กลุ่ม · ' + sizes.join(' / ') + ' คน' + (BOARD.metricLabel ? ' · ระดับจาก: ' + BOARD.metricLabel : '');
+  let note = '';
+  if (BOARD.noData && BOARD.noData.length && BOARD.kind === 'ability') note = '<div class="note" style="margin-top:10px"><span>' + BOARD.noData.length + ' คนยังไม่มีคะแนนในเกณฑ์นี้ จัดไว้กลุ่มกลางก่อน แตะชื่อเพื่อย้ายได้</span></div>';
+  else if (BOARD.noData && BOARD.noData.length && CFG.mix) note = '<div class="note" style="margin-top:10px"><span>' + BOARD.noData.length + ' คนยังไม่มีคะแนน ระบบนับเป็นระดับเฉลี่ยตอนคละทีม</span></div>';
+  $('b-note').innerHTML = note;
+  renderSelbar();
+}
+function locOf(id) {
+  for (const g of BOARD.groups) if ((BOARD.members[g.groupNo] || []).indexOf(id) >= 0) return g.groupNo;
+  return BOARD.tray.indexOf(id) >= 0 ? 0 : null;
+}
+function listOf(no) { return no === 0 ? BOARD.tray : BOARD.members[no]; }
+function sortList(arr) { arr.sort((a, b) => Number((BYID[a] || {}).studentNumber) - Number((BYID[b] || {}).studentNumber)); }
+function renderSelbar() {
+  const on = !!SEL && !isPJ() && !!BOARD;
+  $('selbar').classList.toggle('on', on); document.body.classList.toggle('hasel', on);
+  if (!on) return;
+  const s = BYID[SEL], loc = locOf(SEL);
+  $('sel-t').innerHTML = 'เลือก <b>' + esc(primary(s)) + '</b> · แตะชื่ออื่นเพื่อสลับ หรือแตะ "ย้ายมาที่นี่"';
+  const lockable = loc > 0 && BOARD.kind === 'team';
+  $('sel-lock').classList.toggle('hide', !lockable);
+  $('sel-lock').textContent = BOARD.locked[SEL] ? 'ปลดล็อก' : 'ล็อกไว้กลุ่มนี้';
+}
+function selClear() { SEL = null; renderBoard(); }
+function toggleLock() { if (!SEL) return; if (BOARD.locked[SEL]) delete BOARD.locked[SEL]; else BOARD.locked[SEL] = 1; renderBoard(); }
+function pick(id) {
+  if (isPJ() || busy) return;
+  if (!SEL) { SEL = id; renderBoard(); return; }
+  if (SEL === id) { SEL = null; renderBoard(); return; }
+  // สลับตำแหน่งกับคนที่เลือกไว้
+  const a = SEL, b = id, la = locOf(a), lb = locOf(b);
+  if (la === lb) { SEL = null; renderBoard(); return; }
+  const A = listOf(la), B = listOf(lb);
+  A.splice(A.indexOf(a), 1, b); B.splice(B.indexOf(b), 1, a);
+  sortList(A); sortList(B);
+  delete BOARD.locked[a]; delete BOARD.locked[b];
+  BOARD.dirty = true; SEL = null; renderBoard();
+}
+function moveTo(gNo) {
+  if (!SEL) return;
+  const from = locOf(SEL); if (from === gNo) return;
+  const A = listOf(from); A.splice(A.indexOf(SEL), 1);
+  const B = listOf(gNo); B.push(SEL); sortList(B);
+  delete BOARD.locked[SEL]; BOARD.dirty = true; SEL = null; renderBoard();
+}
+$('board').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'mem') pick(t.dataset.id);
+  else if (act === 'move') moveTo(Number(t.dataset.g));
+});
+$('board').addEventListener('input', e => {
+  const t = e.target.closest('[data-act=rename]'); if (!t) return;
+  const g = BOARD.groups.find(x => x.groupNo === Number(t.dataset.g)); if (!g) return;
+  g.name = t.value; g.custom = true; BOARD.dirty = true;
+});
+
+/* ───────── บันทึก / ชุดที่บันทึกไว้ ───────── */
+async function saveSet() {
+  if (!BOARD || busy) return;
+  const name = $('s-name').value.trim();
+  if (!name) { toast('กรุณาใส่ชื่อชุดกลุ่ม', true); $('s-name').focus(); return; }
+  const emptyName = BOARD.groups.find(g => !String(g.name || '').trim());
+  if (emptyName) { toast('กลุ่มที่ ' + emptyName.groupNo + ' ยังไม่มีชื่อ', true); return; }
+  const groups = BOARD.groups.map(g => ({ groupNo: g.groupNo, name: g.name.trim(), tier: g.tier || '', members: (BOARD.members[g.groupNo] || []).slice() }));
+  const config = { mode: CFG.mode, by: CFG.by, n: CFG.n, mix: CFG.mix, metric: BOARD.metricLabel || '' };
+  busy = true; const done = kkBtn($('b-save'), 'กำลังบันทึก…');
+  const r = await callAPI('saveGroupSet', { setId: BOARD.setId || undefined, courseSectionId: SID, name, kind: BOARD.kind, groups, config });
+  busy = false; done();
+  if (!r.ok) { toast(r.error || 'บันทึกไม่สำเร็จ', true); return; }
+  BOARD.setId = r.setId; BOARD.name = name; BOARD.dirty = false;
+  const now = new Date().toISOString(), rec = { setId: r.setId, name, kind: BOARD.kind, note: '', createdAt: now, updatedAt: now, groupCount: groups.length, memberCount: groups.reduce((a, g) => a + g.members.length, 0) };
+  const ix = SETS.findIndex(s => s.setId === r.setId);
+  if (ix >= 0) { rec.createdAt = SETS[ix].createdAt; SETS.splice(ix, 1); }
+  SETS.unshift(rec);
+  renderSets(); syncCfgUI(); toast('บันทึกชุดกลุ่มแล้ว');
+}
+function renderSets() {
+  if (!LOADED) return;
+  $('sets').innerHTML = SETS.length ? SETS.map(s => {
+    const d = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+    const cur = BOARD && BOARD.setId === s.setId;
+    return '<div class="set' + (cur ? ' cur' : '') + '"><button class="info" data-open="' + esc(s.setId) + '"><span class="nm">' + esc(s.name) + '</span><span class="mt"><span class="tag' + (s.kind === 'ability' ? ' ab' : '') + '">' + (s.kind === 'ability' ? 'เก่ง กลาง อ่อน' : 'ทีม') + '</span>' + s.groupCount + ' กลุ่ม · ' + s.memberCount + ' คน' + (d ? ' · ' + esc(d) : '') + '</span></button>' +
+      '<button class="iconbtn" style="border:none" data-del="' + esc(s.setId) + '" aria-label="ลบชุด ' + esc(s.name) + '" title="ลบ"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>';
+  }).join('') : '<div class="hint" style="padding:6px 2px">ยังไม่มีชุดกลุ่มที่บันทึกไว้ จัดกลุ่มด้านบนแล้วกดบันทึก</div>';
+}
+$('sets').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) openSet(o.dataset.open); else if (d) delSet(d.dataset.del);
+});
+async function openSet(id) {
+  if (busy) return;
+  if (BOARD && BOARD.dirty && BOARD.setId !== id) {
+    kkConfirm({ title: 'ทิ้งการเปลี่ยนแปลงที่ยังไม่บันทึก', msg: 'กลุ่มที่แสดงอยู่ยังไม่ได้บันทึก ถ้าเปิดชุดอื่นจะหายไป', okText: 'เปิดชุดนี้', busyText: 'กำลังเปิด…' }, async () => { await loadSet(id); return true; });
+    return;
+  }
+  await loadSet(id);
+}
+async function loadSet(id) {
+  busy = true;
+  const el = document.querySelector('[data-open="' + id + '"]'); const done = el ? kkBtn(el, 'กำลังเปิด…') : () => {};
+  const r = await callAPI('getGroupSet', { setId: id });
+  busy = false; done();
+  if (!r.ok) { toast(r.error || 'เปิดชุดกลุ่มไม่สำเร็จ', true); return; }
+  setStudentsKeepStatus(r.students);
+  BOARD = { setId: r.set.setId, kind: r.set.kind, name: r.set.name, groups: r.groups.map(g => ({ groupNo: g.groupNo, name: g.name, tier: g.tier || '', custom: true })), members: {}, tray: (r.unassigned || []).slice(), locked: {}, pct: null, noData: [], metricLabel: '', dirty: false };
+  r.groups.forEach(g => { BOARD.members[g.groupNo] = g.members.slice(); });
+  $('s-name').value = r.set.name; SEL = null;
+  showBoard(true);
+  if (r.removedCount) toast(r.removedCount + ' คนในชุดนี้ถูกนำออกจากห้องแล้ว');
+}
+function delSet(id) {
+  const s = SETS.find(x => x.setId === id); if (!s) return;
+  kkConfirm({ title: 'ลบชุดกลุ่ม', msg: 'ลบ "' + s.name + '" ใช่ไหม ลบแล้วกู้คืนไม่ได้', okText: 'ลบ', busyText: 'กำลังลบ…', danger: true }, async () => {
+    const r = await callAPI('deleteGroupSet', { setId: id });
+    if (!r.ok) { toast(r.error || 'ลบไม่สำเร็จ', true); return false; }
+    SETS = SETS.filter(x => x.setId !== id);
+    if (BOARD && BOARD.setId === id) { BOARD.setId = ''; BOARD.dirty = true; }
+    renderSets(); syncCfgUI(); toast('ลบชุดกลุ่มแล้ว'); return true;
+  });
+}
+
+/* ───────── ชื่อเล่น / โหมดฉาย / อื่น ๆ ───────── */
+function toggleNick() { CFG.nick = CFG.nick === false; saveCfg(); $('btn-nick').setAttribute('aria-pressed', CFG.nick !== false); renderBoard(); }
+function togglePJ(force) {
+  if (!BOARD) return;
+  const on = typeof force === 'boolean' ? force : !isPJ();
+  document.body.classList.toggle('pj', on); $('btn-pj').setAttribute('aria-pressed', on);
+  if (on) SEL = null;
+  renderBoard();
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isPJ()) togglePJ(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (isPJ()) togglePJ(false); else if (SEL) selClear(); }
+});
+window.addEventListener('beforeunload', e => { if (BOARD && BOARD.dirty) { e.preventDefault(); e.returnValue = ''; } });
+function goBack() { history.length > 1 && document.referrer ? history.back() : (location.href = SID ? 'section.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'); }
+let toastT;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2800); }
+
+init();
+</script>
+</body>
+</html>

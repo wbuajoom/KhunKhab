@@ -291,9 +291,12 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
   /* ── ภาพรวม ── */
   .ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
-  .ov .sec-banner,.ov .quick-actions{display:none}
-  .ov .stats-grid{grid-column:1/-1;grid-row:1;margin:0}
-  .ov .stat-card{padding:16px 18px}
+  .ov .quick-actions{display:none}
+  .ov .sec-banner{grid-column:1/5;grid-row:1;margin:0;padding:14px 20px;min-width:0}
+  .ov .sec-banner>div:last-child{min-width:0}
+  .ov .sec-banner-name{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ov .stats-grid{grid-column:5/13;grid-row:1;margin:0;gap:12px}
+  .ov .stat-card{padding:14px 16px;min-width:0}
   .ov .stat-num{font-size:26px}
   .ov .stat-label{font-size:12px}
   .ov .ov-asg{grid-column:1/8;grid-row:2}
@@ -389,6 +392,9 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   .ht-btn{padding:0 10px}
   .topbar{min-width:170px}
   /* จอแคบกว่า 1280: รายชื่อ 2 คอลัมน์เต็มความกว้าง แผงสรุป+ประวัติอยู่ถัดลงมา */
+  .ov .sec-banner{grid-column:1/-1}
+  .ov .stats-grid{grid-column:1/-1;grid-row:2}
+  .ov .ov-asg{grid-row:3}.ov .ov-att{grid-row:3}.ov .ov-top{grid-row:4}.ov .ov-c1{grid-row:4}.ov .ov-c2{grid-row:4}
   .att-wrap{grid-template-columns:minmax(0,1fr)}
   .att-side{position:static;max-height:none;flex-direction:row;align-items:stretch}
   .att-side .att-sum{flex:0 0 380px}

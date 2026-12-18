@@ -197,7 +197,10 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .ln{border-bottom:1px dotted #6b7280;height:32px}
 .ess-key{border-left:3px solid #0f766e;background:#f0fdfa;padding:6px 10px;color:#0f766e;white-space:pre-line}
 .mtc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;padding-left:12px}
-.mtc .blank{display:inline-block;min-width:34px;text-align:center;border-bottom:1px dotted #111827;margin-right:4px}
+.mtc .mi{display:flex;align-items:baseline;gap:4px}
+.mtc .mn{flex:none;min-width:1.5em}
+.mtc .mx{flex:1;min-width:0}
+.mtc .blank{flex:none;display:inline-block;min-width:34px;text-align:center;border-bottom:1px dotted #111827;margin-right:4px}
 .mtc .blank.k{color:#0f766e;font-weight:700;border-bottom:1px solid #0f766e}
 .ptb{border-collapse:collapse;width:100%;margin-top:2px}
 .ptb td{border:1px solid #111827;padding:4px 8px;min-height:30px;height:30px;vertical-align:top}
@@ -889,7 +892,7 @@ function qHTML(b, n, key) {
   if (b.type === 'match') {
     let cells = '';
     b.left.forEach((l, i) => {
-      cells += '<div><span class="blank' + (key ? ' k' : '') + '">' + (key ? LETTERS[b.key[i]] || '' : '&nbsp;') + '</span>' + (i + 1) + '. ' + esc(l) + '</div><div>' + LETTERS[i] + '. ' + esc(b.right[i]) + '</div>';
+      cells += '<div class="mi"><span class="blank' + (key ? ' k' : '') + '">' + (key ? LETTERS[b.key[i]] || '' : '&nbsp;') + '</span><span class="mn">' + (i + 1) + '.</span><span class="mx">' + esc(l) + '</span></div><div class="mi"><span class="mn">' + LETTERS[i] + '.</span><span class="mx">' + esc(b.right[i]) + '</span></div>';
     });
     return '<div class="q"><div class="qt">' + head + esc(b.text) + ' ' + ptLabel(b) + '</div><div class="mtc">' + cells + '</div></div>';
   }

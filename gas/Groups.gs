@@ -22,8 +22,8 @@ const GRP_HEADERS = {
   StudentGroupScores: ['setId', 'assignmentId', 'groupNo', 'groupScore', 'adjust', 'memberIds', 'updatedAt', 'updatedBy'],
   // โน้ตระหว่างนำเสนอ (ครูเห็นเท่านั้น): 1 แถวต่อ 1 โน้ต
   //  kind = text | ink   tag = note | ask | error | good   phase = pres | qa   atSec = วินาทีที่ผ่านไปในช่วงนั้น
-  //  ink = ลายมือแบบย่อ (JSON ตัวเลขจำนวนเต็ม — ดู pnt_ink_)
-  PresentationNotes: ['noteId', 'setId', 'groupNo', 'kind', 'tag', 'phase', 'atSec', 'text', 'ink', 'createdAt', 'updatedAt', 'updatedBy']
+  //  ink = ลายมือแบบย่อ (JSON ตัวเลขจำนวนเต็ม — ดู pnt_ink_)   asked = 1 เมื่อครูถามคำถามข้อนี้แล้ว (ช่วงถามตอบ)
+  PresentationNotes: ['noteId', 'setId', 'groupNo', 'kind', 'tag', 'phase', 'atSec', 'text', 'ink', 'createdAt', 'updatedAt', 'updatedBy', 'asked']
 };
 const GRP_MAX_SETS = 50;        // ต่อกลุ่มเรียน
 const GRP_MAX_GROUPS = 40;
@@ -596,7 +596,7 @@ function pnt_get_(body, user) {
   const notes = grp_rows_(ss, 'PresentationNotes').filter(function (r) { return r.setId === set.setId; })
     .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); })
     .map(function (r) {
-      return { noteId: r.noteId, groupNo: Number(r.groupNo), kind: r.kind, tag: r.tag, phase: r.phase, atSec: Number(r.atSec) || 0, text: r.text, ink: r.ink, createdAt: r.createdAt };
+      return { noteId: r.noteId, groupNo: Number(r.groupNo), kind: r.kind, tag: r.tag, phase: r.phase, atSec: Number(r.atSec) || 0, text: r.text, ink: r.ink, createdAt: r.createdAt, asked: Number(r.asked) === 1 };
     });
   return { ok: true, notes: notes };
 }
@@ -633,6 +633,7 @@ function pnt_save_(body, user) {
     const rec = {
       noteId: n.noteId, setId: set.setId, groupNo: no, kind: kind,
       tag: PNT_TAGS.indexOf(n.tag) >= 0 ? n.tag : 'note', phase: n.phase === 'qa' ? 'qa' : 'pres', atSec: at,
+      asked: (n.asked === true || Number(n.asked) === 1) ? 1 : 0,
       text: grp_cell_(text), ink: ink, createdAt: String(n.createdAt || now).substring(0, 30), updatedAt: now, updatedBy: who
     };
     const row = rowOf[rec.noteId];

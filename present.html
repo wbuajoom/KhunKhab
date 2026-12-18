@@ -168,6 +168,34 @@ body.pj .ctl .sm,body.pj .ctl .nx{background:transparent;color:#fff;border-color
 .nsync{margin-top:8px;font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nsync.bad{color:var(--red)}
 .qi .nbg{font-size:12px;font-weight:700;color:var(--muted);background:#F1F5F9;border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+/* ให้คะแนนตามเกณฑ์ */
+.rcrit{padding:10px 0;border-top:1px solid var(--border)}
+.rcrit:first-of-type{border-top:none}
+.rcn{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:600}
+.rcn .w{margin-left:auto;font-size:12.5px;color:var(--dim);font-weight:600}
+.rate{display:flex;gap:8px;margin-top:8px}
+.rate button{flex:1;min-height:48px;max-width:64px;border-radius:12px;border:1.5px solid var(--border2);background:#fff;font-size:17px;font-weight:700;color:var(--text)}
+.rate button[aria-pressed=true]{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.rtot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--primary-l);border:1px solid #99F6E4}
+.rtot b{font-size:30px;line-height:1;color:var(--primary-d);font-family:'Work Sans',system-ui,sans-serif}
+.rtot span{font-size:13.5px;color:#115E59}
+.rtot.warn{background:var(--amber-l);border-color:#FCD34D}.rtot.warn span{color:#78350F}
+.redit{display:flex;gap:8px;align-items:center;margin-top:8px}
+.redit .fld{flex:1}
+.redit select{width:84px;flex:none}
+/* คำถามช่วงถามตอบ */
+.askbox{margin-top:12px;border:1.5px solid #F59E0B;background:#FFFBEB;border-radius:12px;padding:6px 12px 8px}
+.askbox h3{font-size:14px;font-weight:700;color:#92400E;margin:6px 0 2px}
+.ak{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #FDE68A}
+.ak:first-of-type{border-top:none}
+.ak .cb{width:44px;height:44px;flex:none;border-radius:10px;border:2px solid #94A3B8;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+.ak .cb[aria-pressed=true]{background:var(--primary-d);border-color:var(--primary-d)}
+.ak .cb svg{opacity:0}.ak .cb[aria-pressed=true] svg{opacity:1}
+.ak .q{font-size:19px;font-weight:600;line-height:1.45;padding-top:7px;flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.ak.dn .q{color:var(--dim);text-decoration:line-through;font-weight:500}
+.ak canvas{margin-top:6px;max-width:100%;max-height:150px;height:auto;background:#fff;border:1px solid var(--border);border-radius:10px}
+.ni .askc{margin-left:6px;font-size:12px;color:#166534;font-weight:700}
 @media (min-width:1000px){
   .ctl .jn,.nnext{display:none!important}
 }
@@ -177,8 +205,9 @@ body.pj .ctl .sm,body.pj .ctl .nx{background:transparent;color:#fff;border-color
   .wrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:16px;row-gap:14px;align-items:start}
   .wrap>.head,.wrap>#msg,.wrap>#cfg{grid-column:1/-1}
   .wrap>#stagewrap{grid-column:1;grid-row:4}
-  .wrap>#qcard{grid-column:1;grid-row:5}
-  .wrap>#ncard{grid-column:2;grid-row:4 / span 2;position:sticky;top:calc(var(--kk-nav-h,0px) + 12px);max-height:calc(100vh - var(--kk-nav-h,0px) - 24px);overflow:auto}
+  .wrap>#rcard{grid-column:1;grid-row:5}
+  .wrap>#qcard{grid-column:1;grid-row:6}
+  .wrap>#ncard{grid-column:2;grid-row:4 / span 3;position:sticky;top:calc(var(--kk-nav-h,0px) + 12px);max-height:calc(100vh - var(--kk-nav-h,0px) - 24px);overflow:auto}
   .nh{top:0}
 }
 body.pj .wrap{display:flex;flex-direction:column}
@@ -258,12 +287,24 @@ body.pj .wrap{display:flex;flex-direction:column}
         </div>
         <div class="nadd"><button class="btn" id="n-add">จด</button></div>
       </div>
+      <div id="n-ask"></div>
       <div class="nl" id="n-list"></div>
       <div class="nsync" id="n-sync"></div>
       <button class="btn ghost block nnext" id="n-next" onclick="nextTeam()">ทีมถัดไป</button>
     </div>
   </section>
 
+  <section class="card nopj hide" id="rcard" aria-label="ให้คะแนนทีม">
+    <div class="ch"><h2 id="r-title">ให้คะแนน</h2><button class="lnk" id="r-edit" aria-expanded="false">แก้เกณฑ์</button></div>
+    <div id="r-edtr" class="hide"></div>
+    <label class="lbl" for="r-asg" style="margin-top:0">งานที่ให้คะแนน</label>
+    <select class="fld" id="r-asg"></select>
+    <div id="r-none" class="hint hide" style="margin-top:6px">ยังไม่มีงานที่มีคะแนนเต็ม <a class="lnk" id="r-mk" href="#" style="min-height:0;padding:0">สร้างงานที่หน้าให้คะแนนกลุ่ม</a></div>
+    <div id="r-crit" style="margin-top:8px"></div>
+    <div class="rtot" id="r-tot"></div>
+    <button class="btn block" id="r-save" style="margin-top:12px">บันทึกคะแนนทีมนี้</button>
+    <div class="hint" style="margin-top:6px">คะแนนทีมเดียวกันทุกคน — ปรับรายคนได้ที่ <a class="lnk" id="r-adj" href="#" style="min-height:0;padding:0">หน้าให้คะแนนกลุ่ม</a></div>
+  </section>
   <div class="card nopj hide" id="qcard">
     <div class="ch"><h2>ลำดับ</h2><a class="lnk" id="a-score" href="#">ให้คะแนนกลุ่ม</a><button class="lnk" onclick="redraw()">สุ่มใหม่</button></div>
     <div class="q" id="q"></div>
@@ -336,7 +377,7 @@ async function onSet(id) {
   stopTimer(); CURSET = id; ST = null;
   $('stagewrap').classList.add('hide'); $('qcard').classList.add('hide'); $('btn-pj').disabled = true;
   $('b-draw').disabled = true; $('b-draw').textContent = 'กำลังโหลดทีม…';
-  NSET = ''; NOTES = []; $('ncard').classList.add('hide');
+  NSET = ''; NOTES = []; $('ncard').classList.add('hide'); $('rcard').classList.add('hide'); RUBSET = ''; ASGS = null; RSC = {};
   const r = await callAPI('getGroupSet', { setId: id });
   if (id !== CURSET) return;
   $('b-draw').textContent = 'สุ่มลำดับนำเสนอ';
@@ -440,7 +481,7 @@ async function keepAwake(on) {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ST && ST.running) { keepAwake(true); onTick(); } });
 
 function resetPhase(ph) { ST.phase = ph; ST.add = 0; ST.rem = phaseSecs(ph); ST.running = false; ST.endAt = 0; fired = {}; clearInterval(tick); keepAwake(false); }
-function goQA() { if (!ST || CFG.qa <= 0) return; resetPhase('qa'); saveST(); renderStage(); }
+function goQA() { if (!ST || CFG.qa <= 0) return; resetPhase('qa'); saveST(); renderStage(); renderNotes(); }
 function addMin() { if (!ST) return; ST.add = (ST.add || 0) + 1; if (ST.running) ST.endAt += 60000; else ST.rem += 60; fired = { w: false, e: false }; saveST(); renderStage(); }
 function resetTime() { if (!ST) return; resetPhase(ST.phase); saveST(); renderStage(); }
 function nextTeam() {
@@ -465,7 +506,7 @@ function showAll() {
   if (!ST) return;
   $('stagewrap').classList.remove('hide'); $('qcard').classList.remove('hide'); $('btn-pj').disabled = false;
   $('a-score').href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(CURSET);
-  renderStage(); renderQueue(); renderNotes();
+  renderStage(); renderQueue(); renderNotes(); renderRub();
 }
 function renderStage() {
   if (!ST) return;
@@ -553,15 +594,15 @@ async function loadNotes(id) {
   if (!r.ok) { setSync(); return; }                                   // ใช้ของในเครื่องไปก่อน
   const have = {}; NOTES.forEach(n => { have[n.id] = 1; });
   (r.notes || []).forEach(n => {
-    if (have[n.noteId]) { const l = NOTES.find(x => x.id === n.noteId); if (l) l.sent = 1; return; }
-    NOTES.push({ id: n.noteId, g: Number(n.groupNo), k: n.kind === 'ink' ? 'i' : 't', tag: n.tag, ph: n.phase, at: Number(n.atSec) || 0, tx: n.text || '', ink: n.ink || '', ts: n.createdAt, dirty: 0, sent: 1 });
+    if (have[n.noteId]) { const l = NOTES.find(x => x.id === n.noteId); if (l) { l.sent = 1; if (!l.dirty) l.ak = n.asked ? 1 : 0; } return; }
+    NOTES.push({ id: n.noteId, g: Number(n.groupNo), k: n.kind === 'ink' ? 'i' : 't', tag: n.tag, ph: n.phase, at: Number(n.atSec) || 0, tx: n.text || '', ink: n.ink || '', ts: n.createdAt, dirty: 0, sent: 1, ak: n.asked ? 1 : 0 });
   });
   nSaveLocal(); renderNotes(); renderQueue(); if (pending()) scheduleSync(1500);
 }
 function addNote() {
   if (!ST) return;
   const g = ST.order[ST.idx];
-  const base = { id: nId(), g: g, tag: curTag, ph: ST.phase, at: Math.floor(elapsed()), ts: new Date().toISOString(), dirty: 1 };
+  const base = { id: nId(), g: g, ak: 0, tag: curTag, ph: ST.phase, at: Math.floor(elapsed()), ts: new Date().toISOString(), dirty: 1 };
   if (nmode === 'type') {
     const tx = $('n-tx').value.trim();
     if (!tx) { toast('พิมพ์โน้ตก่อน แล้วกด จด', true); $('n-tx').focus(); return; }
@@ -593,7 +634,7 @@ async function syncNotes() {
   const up = NOTES.filter(n => n.dirty && !n.del).slice(0, 40), dl = NOTES.filter(n => n.del).slice(0, 20);
   const r = await callAPI('savePresentNotes', {
     setId: setId,
-    notes: up.map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts })),
+    notes: up.map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts, asked: n.ak ? 1 : 0 })),
     deleted: dl.map(n => n.id)
   });
   syncing = false;
@@ -624,7 +665,7 @@ function pagehideSync() {
   const up = NOTES.filter(n => n.dirty && !n.del), dl = NOTES.filter(n => n.del);
   if (!up.length && !dl.length) return;
   const body = JSON.stringify({ action: 'savePresentNotes', token: token, setId: NSET,
-    notes: up.slice(0, 40).map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts })),
+    notes: up.slice(0, 40).map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts, asked: n.ak ? 1 : 0 })),
     deleted: dl.slice(0, 20).map(n => n.id) });
   if (body.length > 60000) return;                                    // เกินขีดจำกัด keepalive — ยังอยู่ในเครื่อง ส่งรอบหน้า
   try { fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }); } catch (e) {}
@@ -645,12 +686,12 @@ function renderNotes() {
   updateNoteHead();
   const list = nOfTeam(g).slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
   $('n-list').innerHTML = list.map(n =>
-    '<div class="ni" data-id="' + esc(n.id) + '"><div class="ts">' + (n.ph === 'qa' ? 'ถาม ' : '') + fmtMS(n.at) + '</div><div class="bd"><span class="tgl t-' + esc(n.tag) + '">' + esc(TAGS[n.tag] || 'ข้อสังเกต') + '</span>' +
+    '<div class="ni" data-id="' + esc(n.id) + '"><div class="ts">' + (n.ph === 'qa' ? 'ถาม ' : '') + fmtMS(n.at) + '</div><div class="bd"><span class="tgl t-' + esc(n.tag) + '">' + esc(TAGS[n.tag] || 'ข้อสังเกต') + '</span>' + (n.tag === 'ask' && n.ak ? '<span class="askc">ถามแล้ว</span>' : '') +
     (n.k === 'i' ? '<span class="sz">เขียนด้วยมือ · ' + fmtKB(n.ink.length) + '</span><canvas class="thumb" data-ink="' + esc(n.id) + '" role="img" aria-label="ลายมือที่จดไว้"></canvas>' : '<div class="tx">' + esc(n.tx) + '</div>') +
     '</div><div class="acts">' + (n.k === 'i' ? '<button class="ib" data-act="exp" aria-label="ส่งออกเป็นภาพ" title="ส่งออกเป็นภาพ">' + ICO_DL + '</button>' : '') + '<button class="ib" data-act="del" aria-label="ลบโน้ต" title="ลบโน้ต">' + ICO_DEL + '</button></div></div>'
   ).join('') || '<div class="hint" style="padding:10px 0">ยังไม่มีโน้ตของทีมนี้</div>';
   list.filter(n => n.k === 'i').forEach(n => { const c = card.querySelector('canvas[data-ink="' + n.id + '"]'); if (c) drawThumb(c, n.ink); });
-  setSync();
+  renderAsk(g); setSync();
 }
 function updateNoteHead() {
   if (!ST) return;
@@ -679,6 +720,122 @@ $('n-tx').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey
 $('n-list').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('.ni').dataset.id;
   if (b.dataset.act === 'del') delNote(id); else exportNote(id);
+});
+
+/* ───────── คำถามที่จดไว้ (ช่วงถามตอบ) ───────── */
+const ICO_CK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+function renderAsk(g) {
+  const box = $('n-ask'), list = nOfTeam(g).filter(n => n.tag === 'ask').sort((a, b) => (a.ph === b.ph ? a.at - b.at : (a.ph === 'pres' ? -1 : 1)));
+  if (!ST || ST.phase !== 'qa' || !list.length) { box.innerHTML = ''; return; }
+  const left = list.filter(n => !n.ak).length;
+  box.innerHTML = '<div class="askbox" role="group" aria-label="คำถามที่จดไว้"><h3>คำถามที่จดไว้ · ยังไม่ได้ถาม ' + left + ' ข้อ</h3>' + list.map(n =>
+    '<div class="ak' + (n.ak ? ' dn' : '') + '" data-id="' + esc(n.id) + '"><button class="cb" aria-pressed="' + (n.ak ? 'true' : 'false') + '" aria-label="ถามแล้ว">' + ICO_CK + '</button><div class="q">' +
+    (n.k === 'i' ? '<canvas data-ink="' + esc(n.id) + '" role="img" aria-label="คำถามที่เขียนด้วยมือ"></canvas>' : esc(n.tx)) + '</div></div>').join('') + '</div>';
+  list.filter(n => n.k === 'i').forEach(n => { const c = box.querySelector('canvas[data-ink="' + n.id + '"]'); if (c) drawThumb(c, n.ink); });
+}
+function toggleAsk(id) { const n = NOTES.find(x => x.id === id); if (!n) return; n.ak = n.ak ? 0 : 1; n.dirty = 1; nSaveLocal(); renderNotes(); scheduleSync(3000); }
+$('n-ask').addEventListener('click', e => { const b = e.target.closest('.cb'); if (b) toggleAsk(b.closest('.ak').dataset.id); });
+
+/* ───────── ให้คะแนนตามเกณฑ์ (1–5 × น้ำหนัก → คะแนนเต็มของงาน) → saveGroupScores ───────── */
+const RUB_DEF = [{ id: 'c1', n: 'เนื้อหาถูกต้อง', w: 2 }, { id: 'c2', n: 'การอธิบายและการพูด', w: 1 }, { id: 'c3', n: 'สื่อและการนำเสนอ', w: 1 }, { id: 'c4', n: 'ทุกคนมีส่วนร่วม', w: 1 }];
+let RUB = null, RAT = {}, RASG = '', RUBSET = '', ASGS = null, ASGLOAD = false, RSC = {}, editing = false, rbusy = false;
+function rubLoad(id) {
+  RUBSET = id; RUB = RUB_DEF.map(c => Object.assign({}, c)); RAT = {}; RASG = '';
+  try { const o = JSON.parse(localStorage.getItem('kk_rub_' + id) || 'null'); if (o && Array.isArray(o.crit) && o.crit.length) RUB = o.crit; RASG = o.asg || ''; } catch (e) {}
+  try { RAT = JSON.parse(localStorage.getItem('kk_rubr_' + id) || '{}') || {}; } catch (e) { RAT = {}; }
+}
+function rubSave() { try { localStorage.setItem('kk_rub_' + RUBSET, JSON.stringify({ crit: RUB, asg: RASG })); localStorage.setItem('kk_rubr_' + RUBSET, JSON.stringify(RAT)); } catch (e) {} }
+async function loadAsgs() {
+  if (ASGS || ASGLOAD) return; ASGLOAD = true;
+  const r = await callAPI('getScorebook', { courseSectionId: SID }); ASGLOAD = false;
+  if (!r.ok) { ASGS = []; toast(r.error || 'โหลดรายการงานไม่สำเร็จ', true); }
+  else ASGS = (r.assignments || []).filter(a => Number(a.maxScore) > 0);
+  if (!ASGS.some(a => a.assignmentId === RASG)) RASG = '';
+  if (RASG) fetchScoring(RASG).then(renderRub);
+  renderRub();
+}
+async function fetchScoring(asg) {
+  const r = await callAPI('getGroupScoring', { setId: CURSET, assignmentId: asg });
+  if (r.ok) RSC[asg] = { saved: r.saved || {}, scores: r.scores || {}, max: Number(r.assignment && r.assignment.maxScore) || 0 };
+  return r;
+}
+const asgOf = () => (ASGS || []).find(a => a.assignmentId === RASG);
+function rubScore(g) {
+  const rt = RAT[g] || {}; let sum = 0, den = 0, n = 0;
+  RUB.forEach(c => { den += c.w * 5; if (rt[c.id]) { sum += c.w * rt[c.id]; n++; } });
+  const a = asgOf(), max = a ? Number(a.maxScore) : 0;
+  return { done: n === RUB.length, n: n, sum: sum, den: den, max: max, score: den && max ? Math.round(sum / den * max * 100) / 100 : 0 };
+}
+function renderRub() {
+  const card = $('rcard'); if (!card) return;
+  if (!ST) { card.classList.add('hide'); return; }
+  if (RUBSET !== CURSET) rubLoad(CURSET);
+  card.classList.remove('hide'); if (!ASGS) loadAsgs();
+  const g = ST.order[ST.idx], rt = RAT[g] || {};
+  $('r-title').textContent = 'ให้คะแนน · ' + gname(g);
+  $('r-adj').href = $('r-mk').href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(CURSET);
+  const sel = $('r-asg');
+  if (ASGS === null) { sel.innerHTML = '<option>กำลังโหลด…</option>'; sel.disabled = true; }
+  else {
+    sel.disabled = false;
+    sel.innerHTML = '<option value="">เลือกงาน</option>' + ASGS.map(a => '<option value="' + esc(a.assignmentId) + '">' + esc(a.title) + ' (เต็ม ' + esc(a.maxScore) + ')</option>').join(''); sel.value = RASG;
+  }
+  $('r-none').classList.toggle('hide', !(ASGS && !ASGS.length));
+  $('r-crit').innerHTML = RUB.map(c => '<div class="rcrit" data-c="' + esc(c.id) + '"><div class="rcn"><span>' + esc(c.n) + '</span><span class="w">' + (c.w > 1 ? '×' + c.w : '') + '</span></div><div class="rate" role="group" aria-label="คะแนน ' + esc(c.n) + '">' +
+    [1, 2, 3, 4, 5].map(v => '<button data-v="' + v + '" aria-pressed="' + (rt[c.id] === v) + '" aria-label="' + v + ' คะแนน">' + v + '</button>').join('') + '</div></div>').join('');
+  const r = rubScore(g), sv = (RSC[RASG] || { saved: {} }).saved[g], tot = $('r-tot');
+  if (!RASG) { tot.className = 'rtot warn'; tot.innerHTML = '<span>เลือกงานที่จะให้คะแนนก่อน</span>'; }
+  else if (!r.done) { tot.className = 'rtot warn'; tot.innerHTML = '<span>ให้คะแนนแล้ว ' + r.n + ' จาก ' + RUB.length + ' เกณฑ์</span>'; }
+  else { tot.className = 'rtot'; tot.innerHTML = '<b>' + r.score + '</b><span>/ ' + r.max + ' · คิดจาก ' + r.sum + '/' + r.den + ' คะแนนเกณฑ์' + (sv ? ' · บันทึกไว้แล้ว ' + sv.groupScore : '') + '</span>'; }
+  $('r-save').disabled = !(RASG && r.done) || rbusy;
+  if (editing) renderEdit();
+}
+$('r-crit').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b || !ST) return;
+  const g = ST.order[ST.idx], cid = b.closest('.rcrit').dataset.c, v = Number(b.dataset.v);
+  (RAT[g] = RAT[g] || {})[cid] = (RAT[g][cid] === v ? 0 : v); if (!RAT[g][cid]) delete RAT[g][cid];
+  rubSave(); renderRub();
+});
+$('r-asg').addEventListener('change', async e => {
+  RASG = e.target.value; rubSave(); renderRub();
+  if (RASG && !RSC[RASG]) { const r = await fetchScoring(RASG); if (!r.ok) toast(r.error || 'โหลดคะแนนเดิมไม่สำเร็จ', true); renderRub(); }
+});
+async function saveRub() {
+  if (!ST || rbusy) return;
+  const g = ST.order[ST.idx], r = rubScore(g), grp = gOf(g); if (!r.done || !RASG || !grp) return;
+  rbusy = true; const done = kkBtn($('r-save'), 'กำลังบันทึก…');
+  const sc = await fetchScoring(RASG);
+  if (!sc.ok) { rbusy = false; done(); toast(sc.error || 'โหลดคะแนนเดิมไม่สำเร็จ', true); return; }
+  const cur = RSC[RASG], prev = cur.saved[g];
+  const over = prev ? Math.abs(prev.groupScore - r.score) > 0.004 : grp.members.some(id => cur.scores[id] != null && cur.scores[id] !== r.score);
+  const go = async () => {
+    const x = await callAPI('saveGroupScores', { setId: CURSET, assignmentId: RASG, groups: [{ groupNo: g, score: r.score }] });
+    if (!x.ok) { toast(x.error || 'บันทึกไม่สำเร็จ', true); return false; }
+    cur.saved[g] = { groupScore: r.score, adjust: {}, memberIds: grp.members }; grp.members.forEach(id => { cur.scores[id] = r.score; });
+    toast('บันทึกคะแนน ' + gname(g) + ' แล้ว: ' + r.score + ' / ' + r.max); return true;
+  };
+  if (!over) { await go(); rbusy = false; done(); renderRub(); return; }
+  rbusy = false; done();
+  kkConfirm({ title: 'เขียนทับคะแนนเดิม', msg: prev ? gname(g) + ' เคยได้ ' + prev.groupScore + ' จะเปลี่ยนเป็น ' + r.score + ' (รวมคะแนนรายคนที่ปรับไว้จะถูกล้าง)' : 'สมาชิก ' + gname(g) + ' มีคะแนนงานนี้อยู่ในสมุดคะแนนแล้ว จะถูกแทนที่ด้วย ' + r.score, okText: 'บันทึกทับ', busyText: 'กำลังบันทึก…' }, async () => { const ok = await go(); renderRub(); return ok; });
+}
+$('r-save').onclick = saveRub;
+/* แก้เกณฑ์ */
+$('r-edit').onclick = () => { editing = !editing; $('r-edit').setAttribute('aria-expanded', editing); $('r-edit').textContent = editing ? 'เสร็จ' : 'แก้เกณฑ์'; $('r-edtr').classList.toggle('hide', !editing); if (editing) renderEdit(); else renderRub(); };
+function renderEdit() {
+  $('r-edtr').innerHTML = '<div class="hint">แก้ชื่อและน้ำหนักได้ คะแนนที่ให้ไว้แล้วจะยังอยู่ ถ้าไม่ลบเกณฑ์นั้น</div>' + RUB.map((c, i) =>
+    '<div class="redit" data-i="' + i + '"><input class="fld" value="' + esc(c.n) + '" maxlength="40" aria-label="ชื่อเกณฑ์ ' + (i + 1) + '"><select class="fld" aria-label="น้ำหนัก"><option value="1"' + (c.w === 1 ? ' selected' : '') + '>×1</option><option value="2"' + (c.w === 2 ? ' selected' : '') + '>×2</option><option value="3"' + (c.w === 3 ? ' selected' : '') + '>×3</option></select>' +
+    '<button class="iconbtn" data-del aria-label="ลบเกณฑ์"' + (RUB.length <= 1 ? ' disabled' : '') + '>' + ICO_DEL + '</button></div>').join('') +
+    '<div style="margin:8px 0 14px"><button class="btn ghost" id="r-add"' + (RUB.length >= 8 ? ' disabled' : '') + '>เพิ่มเกณฑ์</button></div>';
+}
+$('r-edtr').addEventListener('change', e => {
+  const row = e.target.closest('.redit'); if (!row) return; const c = RUB[Number(row.dataset.i)]; if (!c) return;
+  if (e.target.tagName === 'INPUT') { const v = e.target.value.trim(); if (!v) { e.target.value = c.n; return; } c.n = v; } else c.w = Number(e.target.value);
+  rubSave();
+});
+$('r-edtr').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { const i = Number(d.closest('.redit').dataset.i); if (RUB.length > 1) { const id = RUB[i].id; RUB.splice(i, 1); Object.keys(RAT).forEach(g => { delete RAT[g][id]; }); rubSave(); renderRub(); } return; }
+  if (e.target.closest('#r-add') && RUB.length < 8) { let k = 1; while (RUB.some(c => c.id === 'c' + k)) k++; RUB.push({ id: 'c' + k, n: 'เกณฑ์ใหม่', w: 1 }); rubSave(); renderRub(); }
 });
 
 /* ───────── ลายมือ: เก็บเป็นเส้นปากกาแบบย่อ ─────────

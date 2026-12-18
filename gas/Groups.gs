@@ -14,12 +14,16 @@
 //  - ระดับ (เก่ง/กลาง/อ่อน) คิดจากคะแนน: รวมทุกงานที่ "นับเข้าคะแนน" หรืองาน/ข้อสอบชิ้นเดียว (เช่น แบบทดสอบก่อนเรียน)
 //    นักเรียนที่ยังไม่มีคะแนนในเกณฑ์ที่เลือกจะถูกจัดเป็น "กลาง" และมีธง noData ให้ครูเห็น
 
-const GRP_ACTIONS = ['getGroupSets', 'getGroupSet', 'previewGroups', 'saveGroupSet', 'deleteGroupSet', 'getGroupScoring', 'saveGroupScores'];
+const GRP_ACTIONS = ['getGroupSets', 'getGroupSet', 'previewGroups', 'saveGroupSet', 'deleteGroupSet', 'getGroupScoring', 'saveGroupScores', 'getPresentNotes', 'savePresentNotes'];
 const GRP_HEADERS = {
   StudentGroupSets: ['setId', 'courseSectionId', 'name', 'kind', 'note', 'config', 'createdBy', 'createdAt', 'updatedAt'],
   StudentGroupMembers: ['setId', 'groupNo', 'groupName', 'tier', 'studentId', 'sortOrder'],
   // คะแนนกลุ่ม: 1 แถวต่อ (ชุด, งาน, กลุ่ม) — adjust = JSON {studentId: คะแนนที่ปรับรายคน}, memberIds = JSON สมาชิกตอนบันทึก
-  StudentGroupScores: ['setId', 'assignmentId', 'groupNo', 'groupScore', 'adjust', 'memberIds', 'updatedAt', 'updatedBy']
+  StudentGroupScores: ['setId', 'assignmentId', 'groupNo', 'groupScore', 'adjust', 'memberIds', 'updatedAt', 'updatedBy'],
+  // โน้ตระหว่างนำเสนอ (ครูเห็นเท่านั้น): 1 แถวต่อ 1 โน้ต
+  //  kind = text | ink   tag = note | ask | error | good   phase = pres | qa   atSec = วินาทีที่ผ่านไปในช่วงนั้น
+  //  ink = ลายมือแบบย่อ (JSON ตัวเลขจำนวนเต็ม — ดู pnt_ink_)
+  PresentationNotes: ['noteId', 'setId', 'groupNo', 'kind', 'tag', 'phase', 'atSec', 'text', 'ink', 'createdAt', 'updatedAt', 'updatedBy']
 };
 const GRP_MAX_SETS = 50;        // ต่อกลุ่มเรียน
 const GRP_MAX_GROUPS = 40;
@@ -34,6 +38,8 @@ function groupsApi(action, body, user) {
   if (action === 'deleteGroupSet') return grp_withLock_(function () { return grp_delete_(body, user); });
   if (action === 'getGroupScoring') return grp_getScoring_(body, user);
   if (action === 'saveGroupScores') return grp_withLock_(function () { return grp_saveScores_(body, user); });
+  if (action === 'getPresentNotes') return pnt_get_(body, user);
+  if (action === 'savePresentNotes') return grp_withLock_(function () { return pnt_save_(body, user); });
   throw new Error('Unknown action: ' + action);
 }
 
@@ -553,4 +559,97 @@ function grp_saveScores_(body, user) {
   if (toAppend.length) sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, h.length).setValues(toAppend);
   saveScoresBatch({ updates: updates }, user);                                     // กระจายลงสมุดคะแนนเดิม
   return { ok: true, groups: recs.length, students: updates.length, leftBehind: leftBehind };
+}
+
+// ─── โน้ตระหว่างนำเสนอ (รอบที่ 5) ───────────────────────────────
+// ครูเท่านั้น: ผ่าน grp_assert_ (ต้องเป็นครูของวิชา) และไม่มี action ฝั่งนักเรียนที่อ่านชีตนี้
+const PNT_TAGS = ['note', 'ask', 'error', 'good'];
+const PNT_MAX_TEXT = 2000;
+const PNT_MAX_INK = 45000;       // เซลล์ชีตเก็บได้ไม่เกิน 50,000 ตัวอักษร
+const PNT_MAX_PER_REQ = 60;
+const PNT_MAX_PER_SET = 1500;
+
+function pnt_set_(ss, setId) {
+  const set = grp_rows_(ss, 'StudentGroupSets').filter(function (r) { return r.setId === String(setId || ''); })[0];
+  if (!set) throw new Error('ไม่พบชุดกลุ่มนี้');
+  return set;
+}
+// ตรวจรูปแบบลายมือ: {"v":1,"w":W,"h":H,"s":[[style,x0,y0,dx,dy,...],...]} เป็นจำนวนเต็มทั้งหมด
+function pnt_ink_(v) {
+  v = String(v == null ? '' : v);
+  if (!v) return '';
+  if (v.length > PNT_MAX_INK) throw new Error('ลายมือยาวเกินไป ให้จดแยกเป็นหลายโน้ต');
+  let o;
+  try { o = JSON.parse(v); } catch (e) { throw new Error('ลายมือไม่ถูกต้อง'); }
+  if (!o || o.v !== 1 || !Array.isArray(o.s) || o.s.length > 800) throw new Error('ลายมือไม่ถูกต้อง');
+  for (let i = 0; i < o.s.length; i++) {
+    const st = o.s[i];
+    if (!Array.isArray(st) || st.length < 3 || st.length > 6000) throw new Error('ลายมือไม่ถูกต้อง');
+    for (let j = 0; j < st.length; j++) if (typeof st[j] !== 'number' || st[j] % 1 !== 0) throw new Error('ลายมือไม่ถูกต้อง');
+  }
+  return JSON.stringify(o);
+}
+function pnt_get_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const set = pnt_set_(ss, body.setId);
+  grp_assert_(ss, set.courseSectionId, user);
+  const notes = grp_rows_(ss, 'PresentationNotes').filter(function (r) { return r.setId === set.setId; })
+    .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); })
+    .map(function (r) {
+      return { noteId: r.noteId, groupNo: Number(r.groupNo), kind: r.kind, tag: r.tag, phase: r.phase, atSec: Number(r.atSec) || 0, text: r.text, ink: r.ink, createdAt: r.createdAt };
+    });
+  return { ok: true, notes: notes };
+}
+// body: { setId, notes:[{noteId, groupNo, kind, tag, phase, atSec, text, ink, createdAt}], deleted:[noteId] }
+function pnt_save_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const set = pnt_set_(ss, body.setId);
+  grp_assert_(ss, set.courseSectionId, user);
+  const notes = Array.isArray(body.notes) ? body.notes : [];
+  const del = Array.isArray(body.deleted) ? body.deleted : [];
+  if (notes.length + del.length > PNT_MAX_PER_REQ) throw new Error('ส่งโน้ตครั้งละไม่เกิน ' + PNT_MAX_PER_REQ + ' รายการ');
+  const idOk = function (id) { return /^pn_[a-z0-9]{6,24}$/.test(String(id)); };
+  const sheet = grp_sheet_(ss, 'PresentationNotes');
+  const h = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  const data = sheet.getDataRange().getValues();
+  const iId = h.indexOf('noteId'), iSet = h.indexOf('setId');
+  const rowOf = {}; let inSet = 0;
+  for (let i = 1; i < data.length; i++) {
+    rowOf[data[i][iId]] = i + 1;
+    if (data[i][iSet] === set.setId) inSet++;
+  }
+  const now = new Date().toISOString(), who = user.memberId || user.email || '';
+  const toAppend = [], toWrite = [], toDelete = [];
+  notes.forEach(function (n) {
+    if (!idOk(n.noteId)) throw new Error('รหัสโน้ตไม่ถูกต้อง');
+    const kind = n.kind === 'ink' ? 'ink' : 'text';
+    const text = grp_txt_(n.text, PNT_MAX_TEXT, 'โน้ต', false);
+    const ink = kind === 'ink' ? pnt_ink_(n.ink) : '';
+    if (kind === 'text' && !text) throw new Error('โน้ตว่างเปล่า');
+    if (kind === 'ink' && !ink) throw new Error('ลายมือว่างเปล่า');
+    const no = Math.floor(Number(n.groupNo));
+    if (!(no >= 1 && no <= GRP_MAX_GROUPS)) throw new Error('หมายเลขกลุ่มไม่ถูกต้อง');
+    const at = Math.max(0, Math.min(36000, Math.floor(Number(n.atSec) || 0)));
+    const rec = {
+      noteId: n.noteId, setId: set.setId, groupNo: no, kind: kind,
+      tag: PNT_TAGS.indexOf(n.tag) >= 0 ? n.tag : 'note', phase: n.phase === 'qa' ? 'qa' : 'pres', atSec: at,
+      text: grp_cell_(text), ink: ink, createdAt: String(n.createdAt || now).substring(0, 30), updatedAt: now, updatedBy: who
+    };
+    const row = rowOf[rec.noteId];
+    if (row) {
+      if (data[row - 1][iSet] !== set.setId) throw new Error('โน้ตนี้เป็นของชุดอื่น');
+      toWrite.push({ row: row, vals: h.map(function (k) { return rec[k] === undefined ? '' : rec[k]; }) });
+    } else toAppend.push(h.map(function (k) { return rec[k] === undefined ? '' : rec[k]; }));
+  });
+  del.forEach(function (id) {
+    const row = rowOf[id];
+    if (!row) return;                                    // ไม่มีในชีต = ลบไปแล้ว
+    if (data[row - 1][iSet] !== set.setId) throw new Error('โน้ตนี้เป็นของชุดอื่น');
+    toDelete.push(row);
+  });
+  if (inSet + toAppend.length > PNT_MAX_PER_SET) throw new Error('โน้ตของชุดนี้มากเกินไป (ไม่เกิน ' + PNT_MAX_PER_SET + ')');
+  toWrite.forEach(function (w) { sheet.getRange(w.row, 1, 1, h.length).setValues([w.vals]); });
+  if (toAppend.length) sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, h.length).setValues(toAppend);
+  toDelete.sort(function (a, b) { return b - a; }).forEach(function (r) { sheet.deleteRow(r); });   // ลบจากล่างขึ้นบนไม่ให้เลขแถวเลื่อน
+  return { ok: true, saved: notes.length, deleted: toDelete.length };
 }

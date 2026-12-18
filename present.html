@@ -118,6 +118,70 @@ body.pj .next{color:#94A3B8;font-size:clamp(16px,2vw,28px)}
 body.pj .next b{color:#fff}
 body.pj .ctl{max-width:720px}
 body.pj .ctl .sm,body.pj .ctl .nx{background:transparent;color:#fff;border-color:#475569}
+
+/* โน้ตระหว่างนำเสนอ */
+.ncard{padding:0}   /* ห้ามใส่ overflow: จะทำให้หัวการ์ด sticky ค้างอยู่กับการ์ดแทนหน้าจอ */
+.nh{border-radius:12px 12px 0 0;position:sticky;top:var(--kk-nav-h,0px);z-index:6;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;background:#fff;border-bottom:1px solid var(--border)}
+.nh h2{font-size:15px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nclk{font-family:'Work Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;line-height:1}
+.nclk.warn{color:var(--amber)}.nclk.over{color:var(--red)}
+.nb-body{padding:12px 14px 14px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tg{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border2);background:#F8FAFC;color:var(--text);font-size:14.5px;font-weight:600}
+.tg[aria-pressed=true].t-note{background:#E2E8F0;border-color:#64748B}
+.tg[aria-pressed=true].t-ask{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.tg[aria-pressed=true].t-error{background:#FEE2E2;border-color:#F87171;color:#B91C1C}
+.tg[aria-pressed=true].t-good{background:#CCFBF1;border-color:#2DD4BF;color:#0F766E}
+.cmp{margin-top:12px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:12px;padding:10px}
+.cmp-top{display:flex;align-items:center;gap:8px}
+.stamp{font-size:13px;color:#78350F;font-weight:600;flex:1;min-width:0}
+.seg{display:inline-flex;background:#E2E8F0;border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:#334155}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary-d);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.ntx{display:block;width:100%;margin-top:8px;min-height:96px;resize:vertical;border:1.5px solid var(--border2);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.55;font-family:inherit;background:#fff;color:var(--text)}
+.pad{position:relative;margin-top:8px;border:2px solid var(--primary-d);border-radius:12px;overflow:hidden;background:#fff;
+  background-image:linear-gradient(#E2E8F0,#E2E8F0),linear-gradient(#E2E8F0,#E2E8F0),linear-gradient(#E2E8F0,#E2E8F0);
+  background-size:100% 1px;background-repeat:no-repeat;background-position:0 33%,0 66%,0 100%;aspect-ratio:1000/420}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+.pad.pen canvas{touch-action:pan-y}
+.ptools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ptl{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--border2);background:#fff;font-size:14px;font-weight:600;color:var(--text)}
+.ptl[aria-pressed=true]{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.ink{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.ink[aria-pressed=true]{border-color:var(--primary-d)}
+.ink i{display:block;width:18px;height:18px;border-radius:50%}
+.psz{font-size:12px;color:var(--dim);margin-left:auto}
+.nadd{display:flex;align-items:center;gap:10px;margin-top:10px}
+.nadd .btn{flex:1}
+.nl{margin-top:14px;display:flex;flex-direction:column}
+.ni{position:relative;display:flex;gap:10px;padding:10px 4px 10px 0;border-top:1px solid var(--border)}
+.ni .ts{width:44px;flex-shrink:0;font-family:'Work Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--muted);padding-top:3px}
+.ni .bd{flex:1;min-width:0}
+.ni .tx{font-size:15.5px;line-height:1.55;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.ni .tgl{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;display:inline-block}
+.ni .tgl.t-note{background:#E2E8F0;color:#334155}.ni .tgl.t-ask{background:#FEF3C7;color:#92400E}.ni .tgl.t-error{background:#FEE2E2;color:#B91C1C}.ni .tgl.t-good{background:#CCFBF1;color:#0F766E}
+.ni .sz{font-size:11.5px;color:var(--muted);margin-left:6px}
+.ni .thumb{display:block;margin-top:6px;max-width:100%;max-height:130px;height:auto;border:1px solid var(--border);border-radius:10px;background:#F8FAFC}
+.ni .acts{display:flex;flex-direction:column;flex-shrink:0}
+.ni .ib{width:44px;height:44px;border:none;background:none;border-radius:10px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.ni .ib:hover{background:#F1F5F9;color:var(--text)}
+.nsync{margin-top:8px;font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nsync.bad{color:var(--red)}
+.qi .nbg{font-size:12px;font-weight:700;color:var(--muted);background:#F1F5F9;border-radius:999px;padding:2px 9px;white-space:nowrap}
+@media (min-width:1000px){
+  .ctl .jn,.nnext{display:none!important}
+}
+.ctl .jn{flex:1 1 100%}
+.nnext{margin-top:12px}
+@media (min-width:1000px){
+  .wrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:16px;row-gap:14px;align-items:start}
+  .wrap>.head,.wrap>#msg,.wrap>#cfg{grid-column:1/-1}
+  .wrap>#stagewrap{grid-column:1;grid-row:4}
+  .wrap>#qcard{grid-column:1;grid-row:5}
+  .wrap>#ncard{grid-column:2;grid-row:4 / span 2;position:sticky;top:calc(var(--kk-nav-h,0px) + 12px);max-height:calc(100vh - var(--kk-nav-h,0px) - 24px);overflow:auto}
+  .nh{top:0}
+}
+body.pj .wrap{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
@@ -159,6 +223,46 @@ body.pj .ctl .sm,body.pj .ctl .nx{background:transparent;color:#fff;border-color
   <div id="stagewrap" class="hide">
     <div class="stage" id="stage"></div>
   </div>
+
+  <section class="card ncard nopj hide" id="ncard" aria-label="โน้ตระหว่างนำเสนอ">
+    <div class="nh">
+      <h2 id="n-title">โน้ตทีม</h2>
+      <span class="nclk" id="n-clk" aria-hidden="true">0:00</span>
+      <button class="iconbtn" id="n-go" aria-label="เริ่มจับเวลา" onclick="toggleTimer()"></button>
+    </div>
+    <div class="nb-body">
+      <div class="tags" role="group" aria-label="ประเภทโน้ต">
+        <button class="tg t-note" data-tag="note" aria-pressed="true">ข้อสังเกต</button>
+        <button class="tg t-ask" data-tag="ask" aria-pressed="false">ถามต่อ</button>
+        <button class="tg t-error" data-tag="error" aria-pressed="false">ข้อผิดพลาด</button>
+        <button class="tg t-good" data-tag="good" aria-pressed="false">ทำได้ดี</button>
+      </div>
+      <div class="cmp">
+        <div class="cmp-top"><span class="stamp" id="n-stamp"></span>
+          <div class="seg" role="group" aria-label="วิธีจด"><button id="m-type" aria-pressed="true">พิมพ์</button><button id="m-ink" aria-pressed="false">เขียน</button></div>
+        </div>
+        <textarea class="ntx" id="n-tx" maxlength="2000" placeholder="จดสิ่งที่นักเรียนพูด หรือคำถามที่อยากถามต่อ" aria-label="โน้ต"></textarea>
+        <div id="n-inkbox" class="hide">
+          <div class="pad" id="pad-wrap"><canvas id="pad" aria-label="พื้นที่เขียนด้วยมือ"></canvas></div>
+          <div class="ptools">
+            <button class="ptl" data-tool="p" aria-pressed="true">ปากกา</button>
+            <button class="ptl" data-tool="h" aria-pressed="false">เน้น</button>
+            <button class="ptl" data-tool="e" aria-pressed="false">ยางลบ</button>
+            <button class="ink" data-c="0" aria-pressed="true" aria-label="หมึกสีน้ำเงิน"><i style="background:#1E3A8A"></i></button>
+            <button class="ink" data-c="1" aria-pressed="false" aria-label="หมึกสีแดง"><i style="background:#B91C1C"></i></button>
+            <button class="ink" data-c="2" aria-pressed="false" aria-label="หมึกสีดำ"><i style="background:#0F172A"></i></button>
+            <button class="iconbtn" id="p-undo" aria-label="ย้อนกลับ" title="ย้อนกลับ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+            <span class="psz" id="p-size"></span>
+          </div>
+          <div class="hint" id="p-hint" style="margin-top:4px">เขียนได้หลายบรรทัดก่อนกด จด</div>
+        </div>
+        <div class="nadd"><button class="btn" id="n-add">จด</button></div>
+      </div>
+      <div class="nl" id="n-list"></div>
+      <div class="nsync" id="n-sync"></div>
+      <button class="btn ghost block nnext" id="n-next" onclick="nextTeam()">ทีมถัดไป</button>
+    </div>
+  </section>
 
   <div class="card nopj hide" id="qcard">
     <div class="ch"><h2>ลำดับ</h2><a class="lnk" id="a-score" href="#">ให้คะแนนกลุ่ม</a><button class="lnk" onclick="redraw()">สุ่มใหม่</button></div>
@@ -232,6 +336,7 @@ async function onSet(id) {
   stopTimer(); CURSET = id; ST = null;
   $('stagewrap').classList.add('hide'); $('qcard').classList.add('hide'); $('btn-pj').disabled = true;
   $('b-draw').disabled = true; $('b-draw').textContent = 'กำลังโหลดทีม…';
+  NSET = ''; NOTES = []; $('ncard').classList.add('hide');
   const r = await callAPI('getGroupSet', { setId: id });
   if (id !== CURSET) return;
   $('b-draw').textContent = 'สุ่มลำดับนำเสนอ';
@@ -251,6 +356,7 @@ async function onSet(id) {
     fired = { w: ST.rem <= 60, e: ST.rem <= 0 };
     showAll();
   }
+  loadNotes(id);
 }
 
 /* ───────── สุ่มลำดับ ───────── */
@@ -310,6 +416,7 @@ function onTick() {
   paintClock(r);
 }
 function paintClock(r) {
+  updateStamp();
   const c = $('clk'); if (!c) return;
   c.textContent = fmtT(r); c.className = 'clock' + (r <= 0 ? ' over' : (r <= 60 && phaseSecs(ST.phase) > 60 ? ' warn' : ''));
 }
@@ -332,12 +439,12 @@ async function keepAwake(on) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ST && ST.running) { keepAwake(true); onTick(); } });
 
-function resetPhase(ph) { ST.phase = ph; ST.rem = phaseSecs(ph); ST.running = false; ST.endAt = 0; fired = {}; clearInterval(tick); keepAwake(false); }
+function resetPhase(ph) { ST.phase = ph; ST.add = 0; ST.rem = phaseSecs(ph); ST.running = false; ST.endAt = 0; fired = {}; clearInterval(tick); keepAwake(false); }
 function goQA() { if (!ST || CFG.qa <= 0) return; resetPhase('qa'); saveST(); renderStage(); }
-function addMin() { if (!ST) return; if (ST.running) ST.endAt += 60000; else ST.rem += 60; fired = { w: false, e: false }; saveST(); renderStage(); }
+function addMin() { if (!ST) return; ST.add = (ST.add || 0) + 1; if (ST.running) ST.endAt += 60000; else ST.rem += 60; fired = { w: false, e: false }; saveST(); renderStage(); }
 function resetTime() { if (!ST) return; resetPhase(ST.phase); saveST(); renderStage(); }
 function nextTeam() {
-  if (!ST) return;
+  if (!ST) return; flushNotes();
   const cur = ST.order[ST.idx]; ST.done[cur] = 1;
   const nxt = ST.order.findIndex((n, i) => i > ST.idx && !ST.done[n]);
   const any = ST.order.findIndex(n => !ST.done[n]);
@@ -346,11 +453,11 @@ function nextTeam() {
   if (!allDone()) $('live').textContent = 'ทีมต่อไปคือ ' + gname(ST.order[ST.idx]);
 }
 function prevTeam() {
-  if (!ST || ST.idx <= 0) return;
+  if (!ST || ST.idx <= 0) return; flushNotes();
   ST.idx--; delete ST.done[ST.order[ST.idx]]; resetPhase('pres'); saveST(); showAll();
 }
 function undoDone() { if (!ST) return; delete ST.done[ST.order[ST.idx]]; resetPhase('pres'); saveST(); showAll(); }
-function jump(i) { if (!ST || i === ST.idx) return; ST.idx = i; delete ST.done[ST.order[i]]; resetPhase('pres'); saveST(); showAll(); }
+function jump(i) { if (!ST || i === ST.idx) return; flushNotes(); ST.idx = i; delete ST.done[ST.order[i]]; resetPhase('pres'); saveST(); showAll(); }
 const allDone = () => ST && ST.order.every(n => ST.done[n]);
 
 /* ───────── แสดงผล ───────── */
@@ -358,7 +465,7 @@ function showAll() {
   if (!ST) return;
   $('stagewrap').classList.remove('hide'); $('qcard').classList.remove('hide'); $('btn-pj').disabled = false;
   $('a-score').href = 'group-score.html?sectionId=' + encodeURIComponent(SID) + '&setId=' + encodeURIComponent(CURSET);
-  renderStage(); renderQueue();
+  renderStage(); renderQueue(); renderNotes();
 }
 function renderStage() {
   if (!ST) return;
@@ -377,10 +484,11 @@ function renderStage() {
     '<div class="clock" id="clk" role="timer" aria-label="เวลาที่เหลือ">' + fmtT(r) + '</div>' +
     '<div class="ctl"><button class="btn go" id="b-go" onclick="toggleTimer()">' + (ST.running ? 'หยุดเวลา' : (ST.rem === phaseSecs(ST.phase) ? 'เริ่มจับเวลา' : 'เริ่มต่อ')) + '</button>' +
     '<button class="sm" onclick="addMin()">+1 นาที</button><button class="sm" onclick="resetTime()">เริ่มเวลาใหม่</button>' +
+    '<button class="sm jn nopj" onclick="gotoNotes()">จดโน้ตทีมนี้</button>' +
     (ST.phase === 'pres' && CFG.qa > 0 ? '<button class="nx" onclick="goQA()">ไปช่วงถามตอบ (' + CFG.qa + ' นาที)</button>' : '') +
     '<button class="sm" onclick="prevTeam()"' + (ST.idx <= 0 ? ' disabled' : '') + '>ทีมก่อนหน้า</button><button class="sm" onclick="nextTeam()">' + (left.length ? 'ทีมถัดไป' : 'จบการนำเสนอ') + '</button></div>' +
     '<div class="next">' + (nextName ? 'ทีมต่อไป: <b>' + esc(nextName) + '</b>' : 'นี่คือทีมสุดท้าย') + '</div>';
-  paintClock(r);
+  paintClock(r); updateNoteHead();
 }
 function renderQueue() {
   if (!ST) return;
@@ -388,7 +496,7 @@ function renderQueue() {
     const g = gOf(n); if (!g) return '';
     const done = !!ST.done[n], cur = i === ST.idx && !allDone();
     return '<button class="qi' + (cur ? ' cur' : done ? ' dn' : '') + '" data-i="' + i + '" aria-label="ลำดับที่ ' + (i + 1) + ' ' + esc(g.name) + (cur ? ' ทีมปัจจุบัน' : done ? ' นำเสนอแล้ว' : '') + '"><span class="no">' + (i + 1) + '</span><span class="bd"><span class="nm">' + esc(g.name) + '</span><span class="ms">' + esc(membersOf(g).join(', ')) + '</span></span>' +
-      (cur ? '<span class="st">กำลังนำเสนอ</span>' : done ? '<span class="st">เสร็จแล้ว</span>' : '') + '</button>';
+      (nOfTeam(n).length ? '<span class="nbg" aria-label="' + nOfTeam(n).length + ' โน้ต">' + nOfTeam(n).length + ' โน้ต</span>' : '') + (cur ? '<span class="st">กำลังนำเสนอ</span>' : done ? '<span class="st">เสร็จแล้ว</span>' : '') + '</button>';
   }).join('');
 }
 $('q').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) jump(Number(b.dataset.i)); });
@@ -416,10 +524,300 @@ document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea,[role=alertdialog]')) return;
   if (e.key === ' ' && ST && !e.target.closest('button,a')) { e.preventDefault(); toggleTimer(); }
 });
-window.addEventListener('pagehide', () => { if (ST && ST.running) { ST.rem = remaining(); ST.running = false; ST.endAt = 0; saveST(); } });
+window.addEventListener('pagehide', () => { if (ST && ST.running) { ST.rem = remaining(); ST.running = false; ST.endAt = 0; saveST(); } pagehideSync(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pagehideSync(); });
 function goBack() { location.href = SID ? 'groups.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; }
 let toastT;
 function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+
+/* ───────── โน้ตระหว่างนำเสนอ ───────── */
+// เก็บในเครื่องทันที (localStorage) แล้วส่งขึ้นชีตเป็นชุด: หน่วง 6 วินาทีหลังจดล่าสุด / ตอนเปลี่ยนทีม / ตอนปิดหน้า
+const TAGS = { note: 'ข้อสังเกต', ask: 'ถามต่อ', error: 'ข้อผิดพลาด', good: 'ทำได้ดี' };
+const MAX_INK = 45000;       // ต้องตรงกับ PNT_MAX_INK ใน Groups.gs
+let NOTES = [], NSET = '', curTag = 'note', nmode = 'type', syncT = null, syncing = false, syncFail = 0, lastErr = '';
+
+const nKey = id => 'kk_pn_' + id;
+function nLoadLocal(id) { try { const a = JSON.parse(localStorage.getItem(nKey(id)) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function nSaveLocal() { if (!NSET) return; try { localStorage.setItem(nKey(NSET), JSON.stringify(NOTES)); } catch (e) { toast('หน่วยความจำเครื่องเต็ม โน้ตอาจไม่ถูกเก็บ', true); } }
+function nId() { const a = new Uint8Array(12), c = 'abcdefghijklmnopqrstuvwxyz0123456789'; crypto.getRandomValues(a); return 'pn_' + Array.from(a, v => c[v % 36]).join(''); }
+const nLive = () => NOTES.filter(n => !n.del);
+const nOfTeam = no => nLive().filter(n => n.g === no);
+const pending = () => NOTES.filter(n => n.dirty || n.del).length;
+function fmtMS(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function elapsed() { if (!ST) return 0; return Math.max(0, phaseSecs(ST.phase) - remaining() + (ST.add || 0) * 60); }
+
+async function loadNotes(id) {
+  NSET = id; NOTES = nLoadLocal(id); renderNotes();
+  const r = await callAPI('getPresentNotes', { setId: id });
+  if (id !== NSET) return;
+  if (!r.ok) { setSync(); return; }                                   // ใช้ของในเครื่องไปก่อน
+  const have = {}; NOTES.forEach(n => { have[n.id] = 1; });
+  (r.notes || []).forEach(n => {
+    if (have[n.noteId]) { const l = NOTES.find(x => x.id === n.noteId); if (l) l.sent = 1; return; }
+    NOTES.push({ id: n.noteId, g: Number(n.groupNo), k: n.kind === 'ink' ? 'i' : 't', tag: n.tag, ph: n.phase, at: Number(n.atSec) || 0, tx: n.text || '', ink: n.ink || '', ts: n.createdAt, dirty: 0, sent: 1 });
+  });
+  nSaveLocal(); renderNotes(); renderQueue(); if (pending()) scheduleSync(1500);
+}
+function addNote() {
+  if (!ST) return;
+  const g = ST.order[ST.idx];
+  const base = { id: nId(), g: g, tag: curTag, ph: ST.phase, at: Math.floor(elapsed()), ts: new Date().toISOString(), dirty: 1 };
+  if (nmode === 'type') {
+    const tx = $('n-tx').value.trim();
+    if (!tx) { toast('พิมพ์โน้ตก่อน แล้วกด จด', true); $('n-tx').focus(); return; }
+    NOTES.push(Object.assign(base, { k: 't', tx: tx, ink: '' }));
+    $('n-tx').value = '';
+  } else {
+    if (!PAD.strokes.length) { toast('เขียนก่อน แล้วกด จด', true); return; }
+    const ink = encodeInk(PAD.strokes);
+    if (ink.length > MAX_INK) { toast('ลายมือยาวเกินไป ให้จดแยกเป็นหลายโน้ต', true); return; }
+    NOTES.push(Object.assign(base, { k: 'i', tx: '', ink: ink }));
+    PAD.strokes = []; PAD.hist = []; padDraw(); padSize();
+  }
+  setTag('note'); nSaveLocal(); renderNotes(); renderQueue(); scheduleSync(6000);
+}
+function delNote(id) {
+  const n = NOTES.find(x => x.id === id); if (!n) return;
+  kkConfirm({ title: 'ลบโน้ตนี้', msg: 'ลบโน้ตเวลา ' + fmtMS(n.at) + ' ออกจากทีม ' + gname(n.g), okText: 'ลบ', busyText: 'กำลังลบ…' }, async () => {
+    if (!n.sent) NOTES = NOTES.filter(x => x.id !== id);              // ยังไม่เคยส่งขึ้นชีต ลบทิ้งในเครื่องได้เลย
+    else { n.del = 1; n.dirty = 0; }
+    nSaveLocal(); renderNotes(); renderQueue(); scheduleSync(2000); return true;
+  });
+}
+function scheduleSync(ms) { clearTimeout(syncT); syncT = setTimeout(syncNotes, ms); setSync(); }
+async function syncNotes() {
+  clearTimeout(syncT);
+  if (syncing || !NSET || !pending()) { setSync(); return; }
+  syncing = true; setSync();
+  const setId = NSET;
+  const up = NOTES.filter(n => n.dirty && !n.del).slice(0, 40), dl = NOTES.filter(n => n.del).slice(0, 20);
+  const r = await callAPI('savePresentNotes', {
+    setId: setId,
+    notes: up.map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts })),
+    deleted: dl.map(n => n.id)
+  });
+  syncing = false;
+  if (setId !== NSET) return;
+  if (r.ok) {
+    syncFail = 0; lastErr = '';
+    up.forEach(n => { if (NOTES.indexOf(n) >= 0) { n.dirty = 0; n.sent = 1; } else NOTES.push({ id: n.id, g: n.g, del: 1, sent: 1, dirty: 0 }); });   // ลบระหว่างกำลังส่ง → ลบบนชีตตามรอบหน้า
+    NOTES = NOTES.filter(n => !dl.some(d => d.id === n.id));
+    nSaveLocal();
+    if (pending()) scheduleSync(300); else setSync();
+  } else {
+    syncFail++; lastErr = r.error || 'ส่งไม่สำเร็จ'; setSync();
+    if (syncFail < 4) scheduleSync(Math.min(60000, 5000 * syncFail * syncFail));
+  }
+}
+function retrySync() { syncFail = 0; lastErr = ''; syncNotes(); }
+function flushNotes() { if (pending()) syncNotes(); }
+function setSync(err) {
+  const el = $('n-sync'); if (!el) return;
+  const n = pending(); err = err || lastErr;
+  if (!NSET) { el.textContent = ''; return; }
+  if (err && n) { el.className = 'nsync bad'; el.innerHTML = '<span>ยังไม่ได้ส่งขึ้นชีต ' + n + ' โน้ต (เก็บไว้ในเครื่องแล้ว) · ' + esc(err) + '</span><button class="lnk" onclick="retrySync()">ส่งใหม่</button>'; return; }
+  el.className = 'nsync';
+  el.textContent = n ? (syncing ? 'กำลังส่ง ' + n + ' โน้ตขึ้นชีต…' : 'เก็บไว้ในเครื่องแล้ว · รอส่งขึ้นชีต ' + n + ' โน้ต') : 'เก็บไว้ในเครื่องและชีตแล้ว · เห็นเฉพาะครู';
+}
+function pagehideSync() {
+  const token = localStorage.getItem('kk_token'); if (!token || !NSET) return;
+  const up = NOTES.filter(n => n.dirty && !n.del), dl = NOTES.filter(n => n.del);
+  if (!up.length && !dl.length) return;
+  const body = JSON.stringify({ action: 'savePresentNotes', token: token, setId: NSET,
+    notes: up.slice(0, 40).map(n => ({ noteId: n.id, groupNo: n.g, kind: n.k === 'i' ? 'ink' : 'text', tag: n.tag, phase: n.ph, atSec: n.at, text: n.tx, ink: n.ink, createdAt: n.ts })),
+    deleted: dl.slice(0, 20).map(n => n.id) });
+  if (body.length > 60000) return;                                    // เกินขีดจำกัด keepalive — ยังอยู่ในเครื่อง ส่งรอบหน้า
+  try { fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }); } catch (e) {}
+}
+
+/* หน้าตา */
+const ICO_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const ICO_PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>';
+const ICO_DL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+const ICO_DEL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+function renderNotes() {
+  const card = $('ncard'); if (!card) return;
+  if (!ST) { card.classList.add('hide'); return; }
+  card.classList.remove('hide');
+  const g = ST.order[ST.idx];
+  $('n-title').textContent = 'โน้ต · ' + gname(g);
+  $('n-next').textContent = ST.order.some((n, i) => i > ST.idx && !ST.done[n]) ? 'ทีมถัดไป' : 'จบการนำเสนอ';
+  updateNoteHead();
+  const list = nOfTeam(g).slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  $('n-list').innerHTML = list.map(n =>
+    '<div class="ni" data-id="' + esc(n.id) + '"><div class="ts">' + (n.ph === 'qa' ? 'ถาม ' : '') + fmtMS(n.at) + '</div><div class="bd"><span class="tgl t-' + esc(n.tag) + '">' + esc(TAGS[n.tag] || 'ข้อสังเกต') + '</span>' +
+    (n.k === 'i' ? '<span class="sz">เขียนด้วยมือ · ' + fmtKB(n.ink.length) + '</span><canvas class="thumb" data-ink="' + esc(n.id) + '" role="img" aria-label="ลายมือที่จดไว้"></canvas>' : '<div class="tx">' + esc(n.tx) + '</div>') +
+    '</div><div class="acts">' + (n.k === 'i' ? '<button class="ib" data-act="exp" aria-label="ส่งออกเป็นภาพ" title="ส่งออกเป็นภาพ">' + ICO_DL + '</button>' : '') + '<button class="ib" data-act="del" aria-label="ลบโน้ต" title="ลบโน้ต">' + ICO_DEL + '</button></div></div>'
+  ).join('') || '<div class="hint" style="padding:10px 0">ยังไม่มีโน้ตของทีมนี้</div>';
+  list.filter(n => n.k === 'i').forEach(n => { const c = card.querySelector('canvas[data-ink="' + n.id + '"]'); if (c) drawThumb(c, n.ink); });
+  setSync();
+}
+function updateNoteHead() {
+  if (!ST) return;
+  $('n-go').innerHTML = ST.running ? ICO_PAUSE : ICO_PLAY;
+  $('n-go').setAttribute('aria-label', ST.running ? 'หยุดเวลา' : 'เริ่มจับเวลา');
+  updateStamp();
+}
+function updateStamp() {
+  if (!ST) return;
+  const r = remaining(), c = $('n-clk');
+  c.textContent = fmtT(r); c.className = 'nclk' + (r <= 0 ? ' over' : (r <= 60 && phaseSecs(ST.phase) > 60 ? ' warn' : ''));
+  $('n-stamp').textContent = 'จะจดที่เวลา ' + (ST.phase === 'qa' ? 'ถามตอบ ' : '') + fmtMS(elapsed());
+}
+function gotoNotes() { const c = $('ncard'); if (c) c.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); }
+function fmtKB(n) { return n < 1000 ? n + ' B' : (n / 1000).toFixed(1) + ' KB'; }
+function setTag(t) { curTag = t; document.querySelectorAll('.tg').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === t)); }
+function setMode(m) {
+  nmode = m; $('m-type').setAttribute('aria-pressed', m === 'type'); $('m-ink').setAttribute('aria-pressed', m === 'ink');
+  $('n-tx').classList.toggle('hide', m !== 'type'); $('n-inkbox').classList.toggle('hide', m !== 'ink');
+  if (m === 'ink') { padFit(); } else { $('n-tx').focus({ preventScroll: true }); }
+}
+document.querySelector('.tags').addEventListener('click', e => { const b = e.target.closest('.tg'); if (b) setTag(b.dataset.tag); });
+$('m-type').onclick = () => setMode('type'); $('m-ink').onclick = () => setMode('ink');
+$('n-add').onclick = addNote;
+$('n-tx').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addNote(); } });
+$('n-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('.ni').dataset.id;
+  if (b.dataset.act === 'del') delNote(id); else exportNote(id);
+});
+
+/* ───────── ลายมือ: เก็บเป็นเส้นปากกาแบบย่อ ─────────
+   พื้นที่เขียนคงที่ 1000×420 หน่วย (ไม่ขึ้นกับขนาดจอ) · แต่ละเส้น = [สไตล์, x0, y0, dx1, dy1, …] จำนวนเต็มล้วน
+   สไตล์ = เครื่องมือ(0 ปากกา,1 เน้น)*3 + สี · ไม่เก็บแรงกดและเวลา · ลดจุดด้วย Ramer–Douglas–Peucker */
+const PAD_W = 1000, PAD_H = 420, INKS = ['#1E3A8A', '#B91C1C', '#0F172A'], W_PEN = 7, W_HL = 38;
+const PAD = { strokes: [], hist: [], tool: 'p', color: 0, cur: null, penSeen: false, raf: 0 };
+
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const st = [[0, pts.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); let dm = 0, im = -1;
+    const ax = pts[a][0], ay = pts[a][1], bx = pts[b][0], by = pts[b][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    for (let i = a + 1; i < b; i++) {
+      let d;
+      if (!L) d = Math.hypot(pts[i][0] - ax, pts[i][1] - ay);
+      else { const t = Math.max(0, Math.min(1, ((pts[i][0] - ax) * dx + (pts[i][1] - ay) * dy) / L)); d = Math.hypot(pts[i][0] - ax - t * dx, pts[i][1] - ay - t * dy); }
+      if (d > dm) { dm = d; im = i; }
+    }
+    if (dm > eps && im > 0) { keep[im] = 1; st.push([a, im], [im, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+function packStroke(tool, color, pts) {
+  const s = rdp(pts, 1.6).map(p => [Math.round(p[0]), Math.round(p[1])]);
+  const d = [];
+  for (let i = 0; i < s.length; i++) { if (i && s[i][0] === s[i - 1][0] && s[i][1] === s[i - 1][1] && s.length > 1) continue; d.push(s[i]); }
+  const out = [(tool === 'h' ? 3 : 0) + color, d[0][0], d[0][1]];
+  for (let i = 1; i < d.length; i++) out.push(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]);
+  return out;
+}
+function unpack(st) { const pts = [[st[1], st[2]]]; for (let i = 3; i + 1 < st.length; i += 2) pts.push([pts[pts.length - 1][0] + st[i], pts[pts.length - 1][1] + st[i + 1]]); return pts; }
+const encodeInk = strokes => JSON.stringify({ v: 1, w: PAD_W, h: PAD_H, s: strokes });
+function decodeInk(str) { try { const o = JSON.parse(str); return o && Array.isArray(o.s) ? o.s : []; } catch (e) { return []; } }
+
+function paintStrokes(ctx, strokes, k, ox, oy) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  strokes.forEach(st => {
+    const hl = st[0] >= 3, col = INKS[st[0] % 3] || INKS[0], pts = unpack(st);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = hl ? 0.28 : 1; ctx.lineWidth = (hl ? W_HL : W_PEN) * k;
+    if (pts.length === 1) { ctx.beginPath(); ctx.arc((pts[0][0] - ox) * k, (pts[0][1] - oy) * k, ctx.lineWidth / 2, 0, 6.2832); ctx.fill(); return; }
+    ctx.beginPath(); ctx.moveTo((pts[0][0] - ox) * k, (pts[0][1] - oy) * k);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo((pts[i][0] - ox) * k, (pts[i][1] - oy) * k, (mx - ox) * k, (my - oy) * k);
+    }
+    const l = pts[pts.length - 1]; ctx.lineTo((l[0] - ox) * k, (l[1] - oy) * k); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+}
+function padFit() {
+  const c = $('pad'), w = c.clientWidth; if (!w) return;
+  const d = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w * d);
+  if (c.width !== W) { c.width = W; c.height = Math.round(W * PAD_H / PAD_W); }
+  padDraw();
+}
+function padDraw() {
+  const c = $('pad'), ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+  const all = PAD.cur && PAD.cur.preview ? PAD.strokes.concat([PAD.cur.preview]) : PAD.strokes;
+  paintStrokes(ctx, all, c.width / PAD_W, 0, 0);
+}
+function padSize() { const n = PAD.strokes.length ? encodeInk(PAD.strokes).length : 0; const el = $('p-size'); el.textContent = n ? fmtKB(n) + ' / ' + fmtKB(MAX_INK) : ''; el.style.color = n > MAX_INK * 0.9 ? 'var(--red)' : ''; }
+function padPt(e) { const r = $('pad').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PAD_W, (e.clientY - r.top) / r.height * PAD_H]; }
+function nearSeg(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
+function eraseAt(x, y) {
+  const r = 20, before = PAD.strokes.length;
+  PAD.strokes = PAD.strokes.filter(st => { const p = unpack(st); if (p.length === 1) return Math.hypot(p[0][0] - x, p[0][1] - y) > r; for (let i = 1; i < p.length; i++) if (nearSeg(x, y, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]) <= r) return false; return true; });
+  return PAD.strokes.length !== before;
+}
+function padPaint() { if (PAD.raf) return; PAD.raf = requestAnimationFrame(() => { PAD.raf = 0; padDraw(); }); }
+(function padInit() {
+  const c = $('pad');
+  c.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen' && !PAD.penSeen) { PAD.penSeen = true; $('pad-wrap').classList.add('pen'); $('p-hint').textContent = 'ตรวจพบปากกา — ใช้ปากกาเขียน นิ้วใช้เลื่อนหน้าจอได้'; }
+    if (e.pointerType === 'touch' && PAD.penSeen) return;          // กันฝ่ามือ: เมื่อใช้ปากกาอยู่ นิ้วไม่เขียน
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {}
+    const p = padPt(e); PAD.hist.push(PAD.strokes.slice()); if (PAD.hist.length > 60) PAD.hist.shift();
+    if (PAD.tool === 'e') { PAD.cur = { id: e.pointerId, erase: true, last: p }; if (eraseAt(p[0], p[1])) padPaint(); return; }
+    PAD.cur = { id: e.pointerId, pts: [p], preview: [0, 0, 0] }; PAD.cur.preview = prevStroke(); padPaint();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!PAD.cur || PAD.cur.id !== e.pointerId) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach(ev => {
+      const p = padPt(ev);
+      if (PAD.cur.erase) {                                         // ลากเร็วอาจข้ามเส้น จึงไล่ลบตลอดแนวระหว่างจุดเก่ากับจุดใหม่
+        const a = PAD.cur.last, n = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 10)); let hit = false;
+        for (let i = 1; i <= n; i++) hit = eraseAt(a[0] + (p[0] - a[0]) * i / n, a[1] + (p[1] - a[1]) * i / n) || hit;
+        PAD.cur.last = p; if (hit) padPaint(); return;
+      }
+      const l = PAD.cur.pts[PAD.cur.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 0.8) PAD.cur.pts.push(p);
+    });
+    if (!PAD.cur.erase) { PAD.cur.preview = prevStroke(); padPaint(); }
+  });
+  const end = e => {
+    if (!PAD.cur || PAD.cur.id !== e.pointerId) return;
+    const cur = PAD.cur; PAD.cur = null;
+    if (cur.erase) { if (PAD.hist.length && PAD.hist[PAD.hist.length - 1].length === PAD.strokes.length) PAD.hist.pop(); }
+    else if (e.type !== 'pointercancel' || cur.pts.length > 1) PAD.strokes.push(packStroke(PAD.tool, PAD.color, cur.pts));
+    else PAD.hist.pop();
+    padDraw(); padSize();
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  document.querySelectorAll('.ptl').forEach(b => b.onclick = () => { PAD.tool = b.dataset.tool; document.querySelectorAll('.ptl').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  document.querySelectorAll('.ink').forEach(b => b.onclick = () => { PAD.color = Number(b.dataset.c); document.querySelectorAll('.ink').forEach(x => x.setAttribute('aria-pressed', x === b)); if (PAD.tool === 'e') document.querySelector('.ptl[data-tool=p]').click(); });
+  $('p-undo').onclick = () => { if (PAD.hist.length) { PAD.strokes = PAD.hist.pop(); padDraw(); padSize(); } };
+  if (window.ResizeObserver) new ResizeObserver(() => { if (nmode === 'ink') padFit(); }).observe($('pad-wrap'));
+})();
+function prevStroke() { const p = PAD.cur.pts; return packStroke(PAD.tool, PAD.color, p.length ? p : [[0, 0]]); }
+
+function inkBox(strokes) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  strokes.forEach(st => { const hl = st[0] >= 3, pad = (hl ? W_HL : W_PEN) / 2; unpack(st).forEach(p => { x0 = Math.min(x0, p[0] - pad); y0 = Math.min(y0, p[1] - pad); x1 = Math.max(x1, p[0] + pad); y1 = Math.max(y1, p[1] + pad); }); });
+  if (x0 > x1) return { x: 0, y: 0, w: PAD_W, h: PAD_H };
+  x0 = Math.max(0, x0 - 14); y0 = Math.max(0, y0 - 14); x1 = Math.min(PAD_W, x1 + 14); y1 = Math.min(PAD_H, y1 + 14);
+  return { x: x0, y: y0, w: Math.max(60, x1 - x0), h: Math.max(60, y1 - y0) };
+}
+function drawThumb(c, ink) {
+  const st = decodeInk(ink), b = inkBox(st), k = Math.min(1.4, 760 / b.w);
+  c.width = Math.round(b.w * k); c.height = Math.round(b.h * k);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); paintStrokes(ctx, st, k, b.x, b.y);
+}
+async function exportNote(id) {
+  const n = NOTES.find(x => x.id === id); if (!n || n.k !== 'i') return;
+  const c = document.createElement('canvas'); drawThumb(c, n.ink);
+  const name = 'note-team' + n.g + '-' + fmtMS(n.at).replace(':', '') + '.png';
+  c.toBlob(async blob => {
+    if (!blob) { toast('ส่งออกไม่สำเร็จ', true); return; }
+    try {
+      const f = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+}
 
 init();
 </script>

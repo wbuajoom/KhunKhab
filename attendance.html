@@ -464,7 +464,10 @@ function scanFrame() {
 
 async function handleQR(qrText) {
   // แยก payload ออกจาก prefix KHUNKHAB:S:
-  const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
+  // รับทั้ง QR บัตรนักเรียน (KHUNKHAB:S:โทเคน) และ QR ใบงานรายคน (KHUNKHAB:W:รหัสใบงาน:โทเคน)
+  const wm = /^KHUNKHAB:W:[A-Za-z0-9_]+:([A-Za-z0-9_\-]+)$/.exec(qrText);
+  if (!wm && /^KHUNKHAB:W:[A-Za-z0-9_]+$/.test(qrText)) { showToast('QR นี้เป็นของใบงาน ไม่มีข้อมูลนักเรียน', 'err'); return; }
+  const payload = wm ? wm[1] : (qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText);
   // ค้นหาจาก local roster — match ทั้ง qrToken และ studentId (internal)
   const found = roster.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
   if (found) {
@@ -476,7 +479,7 @@ async function handleQR(qrText) {
     return;
   }
   // ไม่พบใน roster — ถามจาก API ว่านักเรียนคนนี้คือใคร
-  const r = await callAPI('resolveStudentQR', { qrToken: qrText, courseSectionId: document.getElementById('section-select').value });
+  const r = await callAPI('resolveStudentQR', { qrToken: payload, courseSectionId: document.getElementById('section-select').value });
   if (!r.ok) {
     showToast(`QR ไม่รู้จัก`, 'err');
     return;

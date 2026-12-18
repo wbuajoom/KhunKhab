@@ -118,6 +118,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .row.ok .sin{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-800)}
 
 /* สแกน */
+.usbhint{font-size:12.5px;color:var(--slate-500);margin-left:auto;padding-right:6px}
+@media(max-width:700px){.usbhint{display:none}}
 .scan{position:fixed;inset:0;z-index:300;background:#0f172a;display:none;flex-direction:column}
 .scan.open{display:flex}
 .scan-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e293b;color:#f1f5f9;flex-shrink:0}
@@ -144,6 +146,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .toast.err{background:var(--red-700)}
 </style>
 <script src="kk-auth.js"></script>
+<script src="kk-wedge.js"></script>
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -153,6 +156,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="pg-head">
     <a class="ibtn" href="worksheets.html" aria-label="กลับไปหน้าใบงาน"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="m12 19-7-7 7-7M19 12H5"/></svg></a>
     <h1>ตรวจใบงาน<span class="sub" id="sub"></span></h1>
+    <span class="usbhint" id="usbhint">มีเครื่องอ่าน QR USB: ยิงที่ไหนก็ได้ในหน้านี้</span>
     <button class="btn primary" id="btn-scan" onclick="openScan()"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>สแกน QR</button>
   </div>
   <div class="notice hide" id="notice"><span class="grow" id="notice-text"></span><button class="btn sm" onclick="init()">ลองใหม่</button></div>
@@ -258,7 +262,7 @@ async function loadCheck(worksheetId, sectionId, studentToken) {
   if (Object.keys(DIRTY).length) { const ok = await flush(); if (!ok) { toast('บันทึกคะแนนไม่สำเร็จ ลองใหม่อีกครั้ง', true); return false; } }
   showOnly('loading');
   const r = await api('getWorksheetCheck', { worksheetId: worksheetId, courseSectionId: sectionId || undefined, studentToken: studentToken || undefined });
-  if (!r.ok) { showOnly(D ? 'check' : 'picker'); if (!D) $('picker').innerHTML = ''; if (studentToken) toast(r.error || 'เปิดใบงานไม่ได้', true); else fail(r.error); return false; }
+  if (!r.ok) { showOnly(D ? 'check' : 'picker'); if (!D) $('picker').innerHTML = ''; if (studentToken) toast((r.error || 'เปิดใบงานไม่ได้') + (/ไม่พบนักเรียน/.test(r.error || '') ? ' — ใบงานอาจพิมพ์ก่อนมีการนำเข้านักเรียนใหม่ ลองพิมพ์ใบงานรายคนอีกครั้ง' : ''), true); else fail(r.error); return false; }
   if (!r.rooms.length) { showOnly('picker'); $('picker').innerHTML = '<div class="card empty"><b>ใบงานนี้ยังไม่ได้มอบหมายให้ห้อง</b><p>' + esc(r.worksheet.title) + '</p><a class="btn primary" href="worksheets.html">ไปหน้าใบงาน</a></div>'; return false; }
   D = r; S = {}; DIRTY = {}; cur = null; ROSTER_NO = {};
   r.students.forEach(s => { S[s.studentId] = s.score; const n = parseInt(s.number, 10); if (isFinite(n) && !ROSTER_NO[n]) ROSTER_NO[n] = s; });
@@ -433,16 +437,23 @@ async function handleQR(text) {
   // อยู่ในใบงานนี้และห้องนี้แล้ว → หาจากรายชื่อที่โหลดไว้ (ไม่ต้องเรียกเซิร์ฟเวอร์)
   if (D && (q.type === 's' || q.w === D.worksheet.worksheetId) && q.tok) {
     const st = D.students.find(s => s.qrToken && s.qrToken === q.tok);
-    if (st) { showScanStudent(st); return; }
+    if (st) { onStudentScanned(st); return; }
   }
   if (q.type === 's' && !D) { toast('สแกนใบงานของนักเรียนเพื่อเริ่มตรวจ', true); return; }
   if (D && q.w === D.worksheet.worksheetId && !q.tok) { toast('ใบงานนี้เปิดอยู่แล้ว — พิมพ์เลขที่เพื่อกรอกคะแนน'); closeScan(); return; }
   const ok = await loadCheck(q.type === 's' ? D.worksheet.worksheetId : q.w, '', q.tok);
   if (!ok) return;
-  if (q.tok) { const st = D.students.find(s => s.qrToken === q.tok); if (st) showScanStudent(st); }
+  if (q.tok) { const st = D.students.find(s => s.qrToken === q.tok); if (st) onStudentScanned(st); }
   else { toast('เปิดใบงาน ' + D.worksheet.title); closeScan(); }
 }
 function showScanStudent(st) { scanStu = st; renderPanel(true); }
+/* สแกนนักเรียนแล้วไปกรอกคะแนนที่ไหน: ถ้าเปิดกล้องอยู่ใช้แผงของกล้อง; ถ้าไม่ (เช่นเครื่องอ่าน USB) ใช้ช่องกรอกด่วนในหน้า
+   — ช่องคะแนนถูกโฟกัสให้เลย พิมพ์คะแนนแล้วกด Enter ก็พร้อมสแกนใบต่อไป */
+function onStudentScanned(st) {
+  if ($('scan').classList.contains('open')) { showScanStudent(st); return; }
+  selectStudent(st, true);
+  toast('เลขที่ ' + st.number + ' ' + st.name);
+}
 function renderPanel(focus) {
   const p = $('spanel');
   if (!scanStu) { p.innerHTML = '<div class="idle">' + (D ? 'สแกนใบงานของนักเรียนทีละแผ่น — ' + esc(D.worksheet.title) + ' · ' + esc((D.rooms.find(r => r.courseSectionId === D.courseSectionId) || {}).sectionName || '') : 'สแกนใบงานเพื่อเริ่มตรวจ') + '</div>' + (scanned ? '<div class="scan-count">บันทึกแล้วในรอบนี้ ' + scanned + ' แผ่น</div>' : ''); return; }
@@ -465,6 +476,7 @@ function spSave() {
 
 /* ════════ อีเวนต์ ════════ */
 document.addEventListener('DOMContentLoaded', () => {
+  kkWedge.on(handleQR);   // เครื่องอ่าน QR แบบ USB: ใช้ได้ทั้งหน้า ไม่ต้องคลิกช่องก่อน และไม่สนภาษาแป้นพิมพ์
   $('in-no').addEventListener('input', onNoInput);
   $('in-no').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return; e.preventDefault();

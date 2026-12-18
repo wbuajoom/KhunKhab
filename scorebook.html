@@ -340,6 +340,7 @@
   }
 </style>
 <script src="kk-auth.js"></script>
+<script src="kk-wedge.js"></script>
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -1339,6 +1340,12 @@ function stopCameraMode() {
   if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
 }
 
+// เครื่องอ่าน QR แบบ USB: รับทั้งหน้า (ไม่สนภาษาแป้นพิมพ์); ถ้ายังไม่เปิดโหมดสแกนให้บอกวิธีเปิด
+if (window.kkWedge) kkWedge.on(function (t) {
+  if (document.getElementById('scan-mode-overlay').classList.contains('open')) handleQR(t);
+  else showToast('กดปุ่ม "สแกน QR" และเลือกงานก่อน แล้วค่อยยิงเครื่องอ่าน', 'err');
+});
+
 function startKeyboardMode() {
   const inp = document.getElementById('kb-scanner-input'); inp.value = ''; inp.focus();
   inp.addEventListener('keydown', onKbScannerKey);
@@ -1378,7 +1385,10 @@ function scanFrame() {
 
 async function handleQR(qrText) {
   const sectionId = document.getElementById('section-select').value;
-  const payload = qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText;
+  // รับทั้ง QR บัตรนักเรียน (KHUNKHAB:S:โทเคน) และ QR ใบงานรายคน (KHUNKHAB:W:รหัสใบงาน:โทเคน)
+  const wm = /^KHUNKHAB:W:[A-Za-z0-9_]+:([A-Za-z0-9_\-]+)$/.exec(qrText);
+  if (!wm && /^KHUNKHAB:W:[A-Za-z0-9_]+$/.test(qrText)) { showToast('QR นี้เป็นของใบงาน ไม่มีข้อมูลนักเรียน', 'err'); return; }
+  const payload = wm ? wm[1] : (qrText.startsWith('KHUNKHAB:S:') ? qrText.substring(11) : qrText);
   const students = scoreData?.students || [];
   const local = students.find(s => s.qrToken === payload || s.studentId === payload || s.qrToken === qrText);
   let r;

@@ -122,6 +122,24 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
   .hero-subject { font-size: 18px; }
 }
 
+/* ── LAYOUT กว้าง: คอลัมน์หลัก (ตาราง+กลุ่มเรียน) ซ้าย / ต้องทำ-ควรดูแล-สัปดาห์นี้ ขวา ── */
+.dash { display: flex; flex-direction: column; gap: 16px; }
+.dash-main, .dash-side { display: contents; }
+.dash .cal-card { order: 1; } .dash .todo-card { order: 2; }
+.dash .sec-head { order: 3; margin-bottom: -6px; } .dash .groups { order: 4; margin-bottom: 4px; }
+.dash .risk-card { order: 5; } .dash .week-card { order: 6; }
+.dash .card, .dash .card + .card { margin-top: 0; }
+.dash .cal-card, .dash .todo-card, .dash .risk-card, .dash .week-card { flex: none; }
+@media (min-width: 1100px) {
+  .page { max-width: 1760px; }
+  .dash { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 440px); gap: 20px; align-items: start; }
+  .dash-main, .dash-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .dash .cal-card, .dash .todo-card, .dash .sec-head, .dash .groups, .dash .risk-card, .dash .week-card { order: 0; }
+  .dash .sec-head { margin: 8px 2px -4px; }
+  .dash .groups { margin-bottom: 0; }
+}
+@media (min-width: 1500px) { .page { padding-left: 40px; padding-right: 40px; } }
+
 /* ── CARD SHELL ── */
 .card {
   background: #fff; border-radius: var(--radius-lg);
@@ -442,8 +460,9 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
     <!-- สอบออนไลน์ที่กำลังเปิดอยู่ (ซ่อนถ้าไม่มี) -->
     <div id="live-exams" aria-live="polite"></div>
 
-    <!-- Calendar + ต้องทำ -->
-    <div class="row-top">
+    <!-- คอลัมน์หลัก (ตาราง + กลุ่มเรียน) / คอลัมน์ข้าง (ต้องทำ + ควรดูแล + สัปดาห์นี้) — จอแคบเรียงเป็นแถวเดียวตามลำดับ order -->
+    <div class="dash">
+     <div class="dash-main">
       <div class="card cal-card">
         <div class="card-hd cal-hd">
           <div class="cal-nav">
@@ -466,17 +485,16 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
         </div>
         <div id="cal-body"></div>
       </div>
-
+      <div class="sec-head"><h2>กลุ่มเรียนของฉัน</h2><span><a href="grades.html" style="color:var(--teal-700);font-weight:700;text-decoration:none;margin-right:10px">ผลการเรียน</a><span id="grp-note"></span></span></div>
+      <div class="groups" id="groups"></div>
+     </div>
+     <div class="dash-side">
       <div class="card todo-card">
         <div class="card-hd"><span class="card-title">ต้องทำ</span><span class="count" id="todo-count">0</span></div>
         <div id="todo"></div>
       </div>
-    </div>
 
-    <div class="sec-head"><h2>กลุ่มเรียนของฉัน</h2><span><a href="grades.html" style="color:var(--teal-700);font-weight:700;text-decoration:none;margin-right:10px">ผลการเรียน</a><span id="grp-note"></span></span></div>
-    <div class="groups" id="groups"></div>
 
-    <div class="row-bottom" id="row-bottom">
       <div class="card risk-card">
         <div class="card-hd"><span class="card-title">นักเรียนที่ควรดูแล</span><span class="count" id="risk-count">0</span></div>
         <div id="risks"></div>
@@ -485,6 +503,7 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
         <div class="card-hd"><span class="card-title">สัปดาห์นี้</span></div>
         <div id="weekly"></div>
       </div>
+     </div>
     </div>
 
     <div class="notice" id="ov-notice" hidden>

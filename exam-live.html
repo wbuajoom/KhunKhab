@@ -40,8 +40,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-sm);color:var(--slate-600);text-decoration:none}
 .ibtn:hover{background:var(--slate-100)}
 .top{background:#fff;border-bottom:1px solid var(--slate-200);position:sticky;top:0;z-index:30}
-.top-in{max-width:1180px;margin:0 auto;padding:8px 16px;min-height:60px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:16px;font-weight:700;line-height:1.3}
+.top-in{max-width:1600px;margin:0 auto;padding:8px 24px;min-height:60px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:17px;font-weight:700;line-height:1.3}
 .top .sub{font-size:12.5px;color:var(--slate-500)}
 .grow{flex:1;min-width:0}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12.5px;font-weight:700}
@@ -51,46 +51,63 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pill i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block}
 .pill.running i{animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
-main{max-width:1180px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){.pill.running i{animation:none}}
+main{max-width:1600px;margin:0 auto;padding:16px 24px}
 .banner{padding:10px 14px;border-radius:var(--r-sm);font-size:13.5px;background:var(--amber-50);border:1px solid var(--amber-100);color:var(--amber-700);margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner.err{background:var(--red-50);border-color:#fecaca;color:var(--red-700)}
 .card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-md);box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.join{display:grid;grid-template-columns:auto 1fr;gap:20px;padding:20px;align-items:center}
-.qr{background:#fff;padding:10px;border:1px solid var(--slate-200);border-radius:var(--r-md);width:244px;height:244px;display:flex;align-items:center;justify-content:center}
+.num{font-variant-numeric:tabular-nums;font-weight:800}
+.lbl{font-size:12.5px;color:var(--slate-600)}
+.lay{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding:1px}
+.qr{background:#fff;padding:10px;border:1px solid var(--slate-200);border-radius:var(--r-md);width:224px;height:224px;display:flex;align-items:center;justify-content:center}
 .qr canvas,.qr img{max-width:100%;height:auto}
-.code{font-size:56px;font-weight:800;letter-spacing:.12em;color:var(--teal-800);line-height:1.1;font-variant-numeric:tabular-nums}
-.url{font-size:13px;color:var(--slate-500);word-break:break-all}
-.step{font-size:14px;color:var(--slate-600);line-height:1.7}
-.bigstat{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 14px}
-.bigstat div b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.bigstat div small{font-size:12.5px;color:var(--slate-500)}
-.timer{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal-800);line-height:1}
+.code{font-size:50px;font-weight:800;letter-spacing:.1em;color:var(--teal-800);line-height:1.1;font-variant-numeric:tabular-nums}
+.timer{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal-800);line-height:1.05}
 .timer.low{color:var(--red-700)}
-.runbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 20px}
-.prog{height:10px;border-radius:99px;background:var(--slate-200);overflow:hidden;min-width:160px;flex:1}
-.prog i{display:block;height:100%;background:var(--teal-600);transition:width .4s}
-.sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
-.sec-h h2{font-size:15px;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.st{background:#fff;border:1px solid var(--slate-200);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:76px}
-.st.absent{background:var(--slate-50)}
-.st.absent .nm{color:var(--slate-500)}
-.st.warn{border-color:#fcd34d;background:var(--amber-50)}
-.st.done{border-color:var(--teal-100);background:var(--teal-50)}
-.st .r1{display:flex;align-items:center;gap:8px}
-.st .no{min-width:26px;font-weight:700;color:var(--slate-500);font-size:13px}
-.st .nm{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.tag.joined{background:var(--teal-100);color:var(--teal-800)}
-.tag.running{background:#dbeafe;color:#1e40af}
-.tag.submitted{background:var(--teal-700);color:#fff}
-.tag.forced{background:var(--amber-100);color:var(--amber-700)}
-.tag.absent{background:var(--slate-200);color:var(--slate-500)}
-.st .r2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate-500);flex-wrap:wrap}
-.st .mini{flex:1;height:6px;border-radius:99px;background:var(--slate-200);overflow:hidden;min-width:50px}
-.st .mini i{display:block;height:100%;background:#3b82f6}
-.exits{color:var(--red-700);font-weight:700}
-.sc{font-weight:800;color:var(--teal-800);font-size:14px}
+.prog{height:10px;border-radius:99px;background:var(--slate-200);overflow:hidden;display:flex}
+.prog i{display:block;height:100%;transition:width .4s}
+.cnt{text-align:left;border:1px solid var(--slate-200);border-radius:10px;background:#fff;padding:9px 12px;min-height:64px;display:flex;flex-direction:column;gap:2px}
+.cnt:hover{background:var(--slate-50)}
+.cnt.on{border-color:var(--teal-600);box-shadow:0 0 0 1px var(--teal-600)}
+.cnt .k{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--slate-600)}
+.cnt .k i{width:10px;height:10px;border-radius:3px;display:block}
+.cnt b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--slate-300);background:#fff;font-size:13.5px;font-weight:600;color:var(--slate-700);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chip:hover{background:var(--slate-50)}
+.chip.on{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.chip b{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.t{border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-height:76px;border:1px solid var(--slate-200);background:#fff;position:relative}
+.t.menu{z-index:6}
+.t .r1{display:flex;align-items:center;gap:6px;min-width:0}
+.t .no{min-width:22px;flex:none;font-size:12.5px;font-weight:700;color:var(--slate-600);font-variant-numeric:tabular-nums}
+.t .nm{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .r2{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--slate-600);min-width:0;white-space:nowrap}
+.t .bar{flex:1;height:6px;border-radius:99px;background:var(--slate-200);overflow:hidden;min-width:28px}
+.t .bar i{display:block;height:100%;background:#2563eb}
+.t.ab{background:var(--slate-50);border-style:dashed;border-color:var(--slate-300)}
+.t.ab .nm{color:var(--slate-500)}
+.t.jn{background:var(--teal-50);border-color:#99f6e4}
+.t.sb{background:var(--teal-100);border-color:#5eead4}
+.t.wr{background:var(--amber-50);border-color:#f59e0b}
+.t.fc{background:var(--amber-100);border-color:#f59e0b}
+.t .ok{color:var(--teal-700);font-weight:700}
+.t .wt{color:#92400e;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.t .sc{margin-left:auto;font-weight:800;color:var(--teal-800);font-size:12.5px;font-variant-numeric:tabular-nums}
+.kebab{width:32px;height:32px;margin:-6px -6px -6px 0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--slate-600);flex:none}
+.kebab:hover{background:rgba(15,23,42,.08)}
+.pop{position:absolute;right:4px;top:44px;width:208px;background:#fff;border:1px solid var(--slate-300);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.pop button{width:100%;justify-content:flex-start;border:none;min-height:44px}
+.pop p{font-size:12px;color:var(--slate-500);padding:0 12px 8px;line-height:1.5}
+.empty{padding:28px;text-align:center;color:var(--slate-500);font-size:14px;grid-column:1/-1}
+@media (max-width:980px){
+  .lay{grid-template-columns:1fr}
+  .side{position:static;max-height:none;overflow:visible}
+  main{padding:12px}
+}
+@media (max-width:760px){.code{font-size:42px}.timer{font-size:56px}.qr{margin:0 auto}}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
 .overlay.open{display:flex}
 .sheet{background:#fff;border-radius:16px;width:100%;max-width:420px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(15,23,42,.3)}
@@ -167,64 +184,128 @@ function schedule() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D && D.session.status !== 'closed') { clearTimeout(pollT); load(); } });
 
 /* ──────── วาดหน้า ──────── */
+const IC = {
+  check: '<path d="M5 12.5 10 17.5 19 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', alert: '<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5v.01M3 3l18 18"/>', exit: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', plus: '<path d="M12 5v14M5 12h14"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  play: '<path d="M7 4.5v15l13-7.5z"/>', dots: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+};
+function ic(n, sz, col, sw) { return '<svg class="i" viewBox="0 0 24 24" style="width:' + (sz || 16) + 'px;height:' + (sz || 16) + 'px;' + (col ? 'color:' + col : '') + '" stroke-width="' + (sw || 2) + '" aria-hidden="true">' + IC[n] + '</svg>'; }
+let FILTER = 'all', MENU = '', QRSHOW = false, lastLeft = '', qrHolder = null, qrUrl = '';
+const LOST_MS = 75000;
+function isLost(x, nowMs) { return x.status === 'running' && x.lastSeenAt && nowMs - Date.parse(x.lastSeenAt) > LOST_MS; }
+function needsCare(x, nowMs) { return (x.status === 'joined' || x.status === 'running') && (isLost(x, nowMs) || x.exits > 0); }
+function matchFilter(x, nowMs) {
+  if (FILTER === 'all') return true;
+  if (FILTER === 'absent') return x.status === 'absent';
+  if (FILTER === 'joined') return x.status === 'joined';
+  if (FILTER === 'running') return x.status === 'running';
+  if (FILTER === 'submitted') return x.status === 'submitted' || x.status === 'forced';
+  if (FILTER === 'warn') return needsCare(x, nowMs);
+  return true;
+}
+function setFilter(f) { FILTER = (FILTER === f && f !== 'all') ? 'all' : f; MENU = ''; if (D) render(); }
+function toggleMenu(ev, sid) { ev.stopPropagation(); MENU = (MENU === sid ? '' : sid); if (D) render(); }
+document.addEventListener('click', () => { if (MENU) { MENU = ''; if (D) render(); } });
+function toggleQr() { QRSHOW = !QRSHOW; if (D) render(); }
+
+function tileHtml(x, nowMs) {
+  const total = D.itemCount, done = x.status === 'submitted' || x.status === 'forced';
+  const care = needsCare(x, nowMs), lost = isLost(x, nowMs);
+  let cls = 't', r2 = '';
+  if (x.status === 'absent') { cls += ' ab'; r2 = '<span>ยังไม่เข้าห้อง</span>'; }
+  else if (x.status === 'joined') { cls += care ? ' wr' : ' jn'; r2 = care ? '' : ic('check', 14, 'var(--teal-700)', 2.6) + '<span class="ok">เข้าห้องแล้ว รอเริ่ม</span>'; }
+  else if (x.status === 'running') {
+    cls += care ? ' wr' : '';
+    r2 = care ? '' : '<div class="bar"><i style="width:' + (total ? Math.round(x.answered / total * 100) : 0) + '%"></i></div>';
+  } else if (x.status === 'forced') { cls += ' fc'; r2 = ic('clock', 14, '#92400e') + '<span class="wt">ระบบส่งให้</span>'; }
+  else { cls += ' sb'; r2 = ic('check', 14, 'var(--teal-700)', 2.6) + '<span class="ok">ส่งแล้ว</span>'; }
+  if (care) {
+    r2 += lost ? ic('wifi', 14, '#b45309') + '<span class="wt">ขาดการติดต่อ ' + Math.round((nowMs - Date.parse(x.lastSeenAt)) / 1000) + ' วิ</span>'
+               : ic('exit', 14, '#b45309') + '<span class="wt">ออกจากหน้า ' + x.exits + ' ครั้ง</span>';
+  } else if (done && x.exits > 0) r2 += '<span class="wt" title="ออกจากหน้าสอบ ' + x.exits + ' ครั้ง">ออก ' + x.exits + '</span>';
+  if (x.status === 'running') r2 += '<span class="sc" style="color:var(--slate-700);font-weight:700;font-size:12px">' + x.answered + '/' + total + '</span>';
+  if (done && x.score !== null) r2 += '<span class="sc">' + x.score + '/' + D.totalScore + '</span>';
+  const canReset = x.status === 'joined' || x.status === 'running';
+  const open = MENU === x.studentId;
+  const kebab = canReset ? '<button class="kebab" aria-label="ตัวเลือกของ ' + esc(x.name) + '" aria-haspopup="true" aria-expanded="' + open + '" onclick="toggleMenu(event,\'' + esc(x.studentId) + '\')">' + ic('dots', 18) + '</button>' : '';
+  const pop = open ? '<div class="pop" onclick="event.stopPropagation()"><button class="btn" onclick="askReset(\'' + esc(x.studentId) + '\')">' + ic('refresh', 16) + ' ให้เข้าสอบใหม่</button><p>ใช้เมื่อเครื่องนักเรียนมีปัญหา หรือเปลี่ยนเครื่อง</p></div>' : '';
+  return '<div class="' + cls + (open ? ' menu' : '') + '"><div class="r1"><span class="no">' + esc(x.number) + '</span><span class="nm" title="' + esc(x.name) + '">' + esc(x.name) + '</span>' + kebab + '</div>' +
+    (r2 ? '<div class="r2">' + r2 + '</div>' : '') + pop + '</div>';
+}
+function cntBtn(f, n, label, color, border) {
+  return '<button class="cnt' + (FILTER === f ? ' on' : '') + '" onclick="setFilter(\'' + f + '\')" aria-pressed="' + (FILTER === f) + '"><span class="k"><i style="background:' + color + (border ? ';border:1.5px dashed #94a3b8' : '') + '"></i>' + label + '</span><b>' + n + '</b></button>';
+}
+function leftHtml(s, c, total, inRoom, nowMs) {
+  const url = joinUrl(s.joinCode), codeTxt = esc(s.joinCode);
+  if (s.status === 'lobby') {
+    return '<div class="card" style="padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><div class="qr" id="qr"></div>' +
+      '<div class="lbl">1. สแกน QR หรือเปิด <b>' + esc(url.replace(/\?.*$/, '').replace(/^https?:\/\//, '')) + '</b></div><div class="lbl">2. ใส่รหัสห้องสอบ</div>' +
+      '<div class="code" aria-label="รหัสห้องสอบ">' + codeTxt + '</div><div class="lbl">3. กรอกเลขประจำตัว 5 หลัก ตรวจชื่อ แล้วรอครูกดเริ่ม</div></div>' +
+      '<div class="card" style="padding:16px 18px"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="num" style="font-size:44px;line-height:1;color:var(--teal-700)">' + inRoom + '</span><span class="num" style="font-size:20px;color:var(--slate-500)">/ ' + total + '</span><span style="font-size:14px;color:var(--slate-600)">เข้าห้องแล้ว</span></div>' +
+      '<div class="prog" style="margin:10px 0 8px"><i style="width:' + (total ? Math.round(inRoom / total * 100) : 0) + '%;background:var(--teal-700)"></i></div><div class="lbl">ยังไม่เข้า ' + c.absent + ' คน · เข้าทีหลังได้แม้เริ่มสอบแล้ว</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary big" onclick="askStart()"' + (inRoom ? '' : ' disabled') + '>' + ic('play', 20, '#fff', 2.4) + ' เริ่มสอบ (' + inRoom + ' คน)</button>' +
+      '<button class="btn danger" onclick="askClose()">ยกเลิกรอบสอบนี้</button><div class="lbl" style="line-height:1.55">ก่อนกดเริ่ม ให้เดินดูว่านักเรียนล็อกเครื่องแล้ว (Guided Access / ปักหมุดแอป)</div></div>';
+  }
+  if (s.status === 'running') {
+    const left = Date.parse(s.endAt) - nowMs, st = Date.parse(s.startAt), en = Date.parse(s.endAt);
+    const pct = en > st ? Math.min(100, Math.max(0, Math.round((nowMs - st) / (en - st) * 100))) : 0;
+    const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const care = D.students.filter(x => needsCare(x, nowMs));
+    const lines = care.slice(0, 6).map(x => 'เลขที่ ' + esc(x.number) + ' ' + (isLost(x, nowMs) ? 'ขาดการติดต่อ ' + Math.round((nowMs - Date.parse(x.lastSeenAt)) / 1000) + ' วินาที' : 'ออกจากหน้า ' + x.exits + ' ครั้ง')).join('<br>') + (care.length > 6 ? '<br>และอีก ' + (care.length - 6) + ' คน' : '');
+    const seg = (n, col) => '<i style="width:' + (total ? (n / total * 100).toFixed(2) : 0) + '%;background:' + col + '"></i>';
+    return '<div class="card" style="padding:18px 20px"><div class="lbl">เวลาที่เหลือ</div><div class="timer' + (left < 300000 ? ' low' : '') + '" id="timer">' + fmtT(left) + '</div>' +
+      '<div class="prog" style="height:8px;margin:10px 0 6px"><i id="tbar" style="width:' + pct + '%;background:var(--teal-700)"></i></div><div class="lbl" id="tlbl">เริ่ม ' + hm(st) + ' · หมดเวลา ' + hm(en) + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="extend(5)">' + ic('plus', 16) + ' +5 นาที</button><button class="btn danger" style="flex:1" onclick="askClose()">' + ic('stop', 16) + ' ปิดรอบสอบ</button></div></div>' +
+      '<div class="card" style="padding:14px"><div style="font-size:15px;font-weight:700;padding:0 2px"><span style="color:var(--teal-700)" class="num">ส่งแล้ว ' + c.submitted + '</span> จาก ' + inRoom + ' คนที่เข้าสอบ</div>' +
+      '<div class="prog" style="height:12px;margin:8px 2px 12px">' + seg(c.running, '#2563eb') + seg(c.submitted, 'var(--teal-700)') + seg(c.joined, '#99f6e4') + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + cntBtn('running', c.running, 'กำลังสอบ', '#2563eb') + cntBtn('submitted', c.submitted, 'ส่งแล้ว', 'var(--teal-700)') + cntBtn('absent', c.absent, 'ยังไม่เข้า', '#e2e8f0', true) + cntBtn('joined', c.joined, 'รอเริ่ม', '#99f6e4') + '</div></div>' +
+      (care.length ? '<button class="card" style="padding:12px 14px;background:var(--amber-50);border-color:#fcd34d;text-align:left" onclick="setFilter(\'warn\')"><div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#92400e">' + ic('alert', 16, '#92400e') + ' ต้องดูแล ' + care.length + ' คน</div><div style="font-size:12.5px;color:#78350f;line-height:1.7;margin-top:4px">' + lines + '</div></button>' : '') +
+      '<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:10px"><div><div class="lbl">เข้าห้องทีหลัง รหัส</div><div class="num" style="font-size:22px;letter-spacing:.08em;color:var(--teal-800)">' + codeTxt + '</div></div><div class="grow"></div><button class="btn" onclick="toggleQr()">' + ic('qr', 18) + ' ' + (QRSHOW ? 'ซ่อน QR' : 'แสดง QR') + '</button></div>' +
+      (QRSHOW ? '<div style="display:flex;justify-content:center;margin-top:10px"><div class="qr" id="qr"></div></div>' : '') + '</div>';
+  }
+  const done = D.students.filter(x => x.score !== null), avg = done.length ? Math.round(done.reduce((a, x) => a + x.score, 0) / done.length * 100) / 100 : null;
+  const forced = D.students.filter(x => x.status === 'forced').length;
+  const stat = (v, l, col) => '<div><div class="num" style="font-size:40px;line-height:1;' + (col ? 'color:' + col : '') + '">' + v + '</div><div class="lbl">' + l + '</div></div>';
+  return '<div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px"><div class="pill closed" style="align-self:flex-start">ปิดรอบสอบแล้ว</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">' + stat(c.submitted, 'ส่งข้อสอบแล้ว', 'var(--teal-700)') + stat(c.absent, 'ไม่ได้เข้าสอบ') + stat(avg === null ? '–' : avg, 'คะแนนเฉลี่ย (เต็ม ' + D.totalScore + ')') + stat(forced, 'ระบบส่งให้', forced ? '#92400e' : '') + '</div>' +
+    '<a class="btn primary big" style="font-size:16px" href="exams.html#/e/' + encodeURIComponent(s.examId) + '/results/' + encodeURIComponent(s.courseSectionId) + '">ดูผลสอบและวิเคราะห์ข้อสอบ</a></div>';
+}
 function render() {
-  const s = D.session, c = D.counts, total = D.students.length;
+  const s = D.session, c = D.counts, total = D.students.length, nowMs = nowSrv();
   document.title = 'ห้องสอบ ' + s.sectionName + ' — ' + D.examTitle;
   $('t-title').textContent = D.examTitle; $('t-sub').textContent = 'ห้อง ' + s.sectionName + ' · ' + D.itemCount + ' ข้อ · คะแนนเต็ม ' + D.totalScore + ' · ' + s.durationMin + ' นาที';
   $('back').href = 'exams.html#/e/' + encodeURIComponent(s.examId) + '/results/' + encodeURIComponent(s.courseSectionId);
   const pill = $('t-pill'); pill.className = 'pill ' + s.status; pill.classList.remove('hide');
   pill.lastElementChild.textContent = s.status === 'lobby' ? 'รอนักเรียนเข้าห้อง' : s.status === 'running' ? 'กำลังสอบ' : 'ปิดรอบแล้ว';
   const inRoom = c.joined + c.running + c.submitted;
-  let h = '';
-  if (s.status === 'lobby') {
-    const url = joinUrl(s.joinCode);
-    h += '<div class="card join"><div class="qr" id="qr"></div><div><div class="step">1. สแกน QR ด้วยกล้องมือถือ หรือเปิด <b>' + esc(url.replace(/\?.*$/, '').replace(/^https?:\/\//, '')) + '</b></div>' +
-      '<div class="step">2. ใส่รหัสห้องนี้</div><div class="code" aria-label="รหัสห้องสอบ">' + esc(s.joinCode) + '</div>' +
-      '<div class="step" style="margin-top:6px">3. กรอกเลขประจำตัว 5 หลัก ตรวจชื่อ แล้วรอครูกดเริ่ม</div><div class="url" style="margin-top:8px">' + esc(url) + '</div></div></div>';
-    h += '<div class="card" style="margin-top:12px;padding:16px 20px"><div class="bigstat"><div><b>' + inRoom + '</b><small>เข้าห้องแล้ว จาก ' + total + ' คน</small></div></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary big" onclick="askStart()"' + (inRoom ? '' : ' disabled') + '>เริ่มสอบ</button>' +
-      '<button class="btn danger" onclick="askClose()">ยกเลิกรอบสอบนี้</button>' +
-      '<span style="font-size:13px;color:var(--slate-500)">ก่อนกดเริ่ม ให้เดินดูว่านักเรียนล็อกเครื่องแล้ว (Guided Access / ปักหมุดแอป)</span></div></div>';
-  } else if (s.status === 'running') {
-    const left = Date.parse(s.endAt) - nowSrv();
-    h += '<div class="card runbar"><div><div style="font-size:12.5px;color:var(--slate-500)">เวลาที่เหลือ</div><div class="timer' + (left < 300000 ? ' low' : '') + '" id="timer">' + fmtT(left) + '</div></div>' +
-      '<div class="grow" style="min-width:200px"><div style="font-size:13.5px;margin-bottom:6px"><b>ส่งแล้ว ' + c.submitted + '</b> จากที่เข้าห้อง ' + inRoom + ' คน (ทั้งห้อง ' + total + ')</div><div class="prog"><i style="width:' + (inRoom ? Math.round(c.submitted / inRoom * 100) : 0) + '%"></i></div></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="extend(5)">+5 นาที</button><button class="btn danger" onclick="askClose()">ปิดรอบสอบ</button></div></div>';
-  } else {
-    const done = D.students.filter(x => x.score !== null);
-    const avg = done.length ? Math.round(done.reduce((a, x) => a + x.score, 0) / done.length * 100) / 100 : null;
-    h += '<div class="card" style="padding:18px 20px"><div class="bigstat"><div><b>' + c.submitted + '</b><small>ส่งข้อสอบแล้ว</small></div><div><b>' + (avg === null ? '–' : avg) + '</b><small>คะแนนเฉลี่ย (เต็ม ' + D.totalScore + ')</small></div><div><b>' + c.absent + '</b><small>ไม่ได้เข้าสอบ</small></div></div>' +
-      '<a class="btn primary" href="exams.html#/e/' + encodeURIComponent(s.examId) + '/results/' + encodeURIComponent(s.courseSectionId) + '">ดูผลสอบและวิเคราะห์ข้อสอบ</a></div>';
-  }
-  h += '<div class="sec-h"><h2>นักเรียน</h2><span style="font-size:12.5px;color:var(--slate-500)">' +
-    'ยังไม่เข้า ' + c.absent + ' · รอเริ่ม ' + c.joined + ' · กำลังทำ ' + c.running + ' · ส่งแล้ว ' + c.submitted + '</span></div><div class="grid" id="grid">';
-  const nowMs = nowSrv();
-  h += D.students.map(x => {
-    const seen = x.lastSeenAt ? nowMs - Date.parse(x.lastSeenAt) : 0;
-    const lost = (x.status === 'running') && seen > 75000;
-    const cls = 'st ' + (x.status === 'absent' ? 'absent' : (x.status === 'submitted' || x.status === 'forced') ? 'done' : (lost || x.exits > 0) ? 'warn' : '');
-    let r2 = '';
-    if (x.status === 'running') r2 = '<div class="mini"><i style="width:' + (D.itemCount ? Math.round(x.answered / D.itemCount * 100) : 0) + '%"></i></div><span>ตอบ ' + x.answered + '/' + D.itemCount + '</span>';
-    else if (x.score !== null) r2 = '<span class="sc">' + x.score + '/' + D.totalScore + '</span>';
-    else if (x.status === 'joined') r2 = '<span>รอเริ่มสอบ</span>';
-    if (x.exits > 0) r2 += '<span class="exits">ออกจากหน้า ' + x.exits + ' ครั้ง</span>';
-    if (lost) r2 += '<span class="exits">ขาดการติดต่อ ' + Math.round(seen / 1000) + ' วินาที</span>';
-    const reset = (x.status === 'joined' || x.status === 'running') ? '<button class="btn sm" onclick="askReset(\'' + esc(x.studentId) + '\')" title="เมื่อเครื่องนักเรียนมีปัญหาหรือเปลี่ยนเครื่อง">ให้เข้าใหม่</button>' : '';
-    return '<div class="' + cls + '"><div class="r1"><span class="no">' + esc(x.number) + '</span><span class="nm" title="' + esc(x.name) + '">' + esc(x.name) + '</span><span class="tag ' + x.status + '">' + ST_TH[x.status] + '</span></div>' +
-      (r2 || reset ? '<div class="r2">' + r2 + (reset ? '<span style="margin-left:auto">' + reset + '</span>' : '') + '</div>' : '') + '</div>';
-  }).join('') + '</div>';
-  $('main').innerHTML = h;
-  if (s.status === 'lobby') drawQr(joinUrl(s.joinCode));
+  if (!$('left')) $('main').innerHTML = '<div class="lay"><aside class="side" id="left" aria-label="ควบคุมห้องสอบ"></aside><section id="right" aria-label="นักเรียน"></section></div>';
+  // ฝั่งซ้าย: วาดใหม่เฉพาะเมื่อเปลี่ยน (QR ไม่กะพริบ)
+  const lh = leftHtml(s, c, total, inRoom, nowMs);
+  if (lh !== lastLeft) { $('left').innerHTML = lh; lastLeft = lh; }
+  const showQr = s.status === 'lobby' || (s.status === 'running' && QRSHOW);
+  if (showQr) drawQr(joinUrl(s.joinCode));
+  // ฝั่งขวา: ตัวกรอง + ช่องนักเรียน
+  const care = D.students.filter(x => needsCare(x, nowMs)).length;
+  const chips = [['all', 'ทั้งหมด', total], ['absent', 'ยังไม่เข้า', c.absent], ['joined', 'รอเริ่ม', c.joined], ['running', 'กำลังสอบ', c.running], ['submitted', 'ส่งแล้ว', c.submitted], ['warn', 'ต้องดูแล', care]];
+  const list = D.students.filter(x => matchFilter(x, nowMs));
+  $('right').innerHTML = '<div class="chips" role="group" aria-label="กรองนักเรียนตามสถานะ">' + chips.map(k => '<button class="chip' + (FILTER === k[0] ? ' on' : '') + '" aria-pressed="' + (FILTER === k[0]) + '" onclick="setFilter(\'' + k[0] + '\')">' + k[1] + ' <b>' + k[2] + '</b></button>').join('') +
+    '<span class="grow"></span><span class="lbl">' + (s.status === 'closed' ? 'คะแนนแสดงเฉพาะครู' : 'อัปเดตทุก 3 วินาที') + '</span></div>' +
+    '<div class="grid" id="grid">' + (list.length ? list.map(x => tileHtml(x, nowMs)).join('') : '<div class="empty">ไม่มีนักเรียนในกลุ่มนี้</div>') + '</div>';
 }
 function drawQr(url) {
   const el = $('qr'); if (!el) return;
   if (typeof QRCode === 'undefined') { el.innerHTML = '<span style="font-size:12px;color:var(--slate-500);text-align:center;padding:10px">โหลด QR ไม่สำเร็จ ให้นักเรียนพิมพ์รหัสแทน</span>'; return; }
-  el.innerHTML = ''; new QRCode(el, { text: url, width: 220, height: 220, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  if (!qrHolder || qrUrl !== url) { qrHolder = document.createElement('div'); qrUrl = url; new QRCode(qrHolder, { text: url, width: 204, height: 204, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  if (el.firstChild !== qrHolder) { el.innerHTML = ''; el.appendChild(qrHolder); }
 }
 // นาฬิกานับถอยหลังขยับทุกวินาทีโดยไม่ต้องรอโพล
 setInterval(() => {
   const t = $('timer'); if (!t || !D || D.session.status !== 'running') return;
-  const left = Date.parse(D.session.endAt) - nowSrv(); t.textContent = fmtT(left); t.classList.toggle('low', left < 300000);
+  const en = Date.parse(D.session.endAt), st = Date.parse(D.session.startAt), n = nowSrv(), left = en - n;
+  t.textContent = fmtT(left); t.classList.toggle('low', left < 300000);
+  const b = $('tbar'); if (b && en > st) b.style.width = Math.min(100, Math.max(0, Math.round((n - st) / (en - st) * 100))) + '%';
 }, 500);
 
 /* ──────── การกระทำของครู ──────── */

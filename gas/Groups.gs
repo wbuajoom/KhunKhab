@@ -26,7 +26,7 @@ const GRP_HEADERS = {
   PresentationNotes: ['noteId', 'setId', 'groupNo', 'kind', 'tag', 'phase', 'atSec', 'text', 'ink', 'createdAt', 'updatedAt', 'updatedBy', 'asked']
 };
 const GRP_MAX_SETS = 50;        // ต่อกลุ่มเรียน
-const GRP_MAX_GROUPS = 40;
+const GRP_MAX_GROUPS = 60;     // ทีมละ 1 คน (นำเสนอเดี่ยว) ต้องรองรับทั้งห้อง
 const GRP_TIERS = ['high', 'mid', 'low'];
 const GRP_TIER_NAME = { high: 'เก่ง', mid: 'กลาง', low: 'อ่อน' };
 
@@ -263,7 +263,7 @@ function grp_preview_(body, user) {
   } else {
     let K = Number(body.teamCount);
     const size = Number(body.teamSize);
-    if (!(K >= 1) && size >= 2) K = Math.ceil(ids.length / size);
+    if (!(K >= 1) && size >= 1) K = Math.ceil(ids.length / size);
     K = Math.floor(K);
     if (!(K >= 2)) throw new Error('กำหนดจำนวนทีม (อย่างน้อย 2) หรือจำนวนคนต่อทีม');
     if (K > GRP_MAX_GROUPS) throw new Error('แบ่งได้ไม่เกิน ' + GRP_MAX_GROUPS + ' ทีม');
@@ -287,8 +287,14 @@ function grp_preview_(body, user) {
     }
     const teams = grp_teams_(ids.map(function (id) { return { id: id, pct: pct[id] == null ? null : pct[id] }; }), K,
       { mix: body.mix === 'ability' ? 'ability' : 'none', locked: locked, avoid: avoid });
+    // ทีมละ 1 คน (นำเสนอเดี่ยว): ใช้ชื่อเล่นนักเรียนเป็นชื่อทีม ชื่อซ้ำให้ต่อท้ายด้วยเลขที่
+    const solo = K === ids.length;
+    const base = teams.map(function (tm) { const s = solo ? rmap[tm[0].id] : null; return s ? String(s.nickname || s.firstName || '').trim() : ''; });
+    const cnt = {}; base.forEach(function (n) { if (n) cnt[n] = (cnt[n] || 0) + 1; });
     teams.forEach(function (tm, g) {
-      groups.push({ groupNo: g + 1, name: 'ทีม ' + (g + 1), tier: '', members: tm.map(function (s) { return s.id; }) });
+      let name = 'ทีม ' + (g + 1);
+      if (solo && base[g]) name = (cnt[base[g]] > 1 ? base[g] + ' (เลขที่ ' + rmap[tm[0].id].studentNumber + ')' : base[g]).substring(0, 40);
+      groups.push({ groupNo: g + 1, name: name, tier: '', members: tm.map(function (s) { return s.id; }) });
     });
   }
   groups.forEach(function (g) {

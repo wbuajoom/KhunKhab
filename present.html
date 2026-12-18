@@ -367,14 +367,14 @@ async function init() {
   const r = await callAPI('getGroupSets', { courseSectionId: SID });
   if (!r.ok) { $('msg').innerHTML = '<div class="note"><span>' + esc(r.error || 'โหลดไม่สำเร็จ') + '</span><button class="lnk" onclick="location.reload()">ลองใหม่</button></div>'; $('cfg').classList.add('hide'); return; }
   SETS = (r.sets || []).filter(s => s.kind === 'team');
-  if (!SETS.length) { $('cfg').classList.add('hide'); $('msg').innerHTML = '<div class="note info"><span>ยังไม่มีชุดทีมที่บันทึกไว้ <a href="groups.html?sectionId=' + encodeURIComponent(SID) + '">ไปสุ่มแบ่งทีมก่อน</a></span></div>'; return; }
+  if (!SETS.length) { $('cfg').classList.add('hide'); $('msg').innerHTML = '<div class="note info"><span>ยังไม่มีชุดทีมที่บันทึกไว้ แบ่งทีมก่อน (นำเสนอเดี่ยวให้ใส่ทีมละ 1 คน) <a href="groups.html?sectionId=' + encodeURIComponent(SID) + '&from=present">ไปแบ่งทีม</a></span></div>'; return; }
   $('cfg-sk').classList.add('hide'); $('cfg-body').classList.remove('hide');
   $('sel-set').innerHTML = SETS.map(s => '<option value="' + esc(s.setId) + '">' + esc(s.name) + ' (' + s.groupCount + ' ทีม)</option>').join('');
-  const first = SETS.some(s => s.setId === SETQ) ? SETQ : SETS[0].setId;
+  const first = SETS.some(s => s.setId === SETQ) ? SETQ : (SETS.some(s => s.setId === CFG.set) ? CFG.set : SETS[0].setId);
   $('sel-set').value = first; await onSet(first);
 }
 async function onSet(id) {
-  stopTimer(); CURSET = id; ST = null;
+  stopTimer(); CURSET = id; ST = null; if (CFG.set !== id) { CFG.set = id; saveCfg(); }
   $('stagewrap').classList.add('hide'); $('qcard').classList.add('hide'); $('btn-pj').disabled = true;
   $('b-draw').disabled = true; $('b-draw').textContent = 'กำลังโหลดทีม…';
   NSET = ''; NOTES = []; $('ncard').classList.add('hide'); $('rcard').classList.add('hide'); RUBSET = ''; ASGS = null; RSC = {};

@@ -169,7 +169,7 @@ body.pj .gm{gap:0}
         </div>
         <div class="stepper">
           <button aria-label="ลดลง" onclick="stepN(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <input id="n" type="number" inputmode="numeric" min="2" max="40" value="4" aria-label="จำนวน" onchange="setN(this.value)">
+          <input id="n" type="number" inputmode="numeric" min="2" max="60" value="4" aria-label="จำนวน" onchange="setN(this.value)">
           <button aria-label="เพิ่มขึ้น" onclick="stepN(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
         </div>
       </div>
@@ -279,6 +279,7 @@ function sectionLabel() {
 async function init() {
   if (!SID) { $('msg').innerHTML = '<div class="note">ไม่พบห้องเรียน เปิดหน้านี้จากหน้าห้องเรียน</div>'; $('sets').innerHTML = ''; return; }
   $('sub').textContent = sectionLabel() || 'ห้องเรียน';
+  if (new URLSearchParams(location.search).get('from') === 'present') $('msg').innerHTML = '<div class="note info"><span>จะนำเสนอ: แบ่งทีมแล้วกดบันทึก จากนั้นกด "ลำดับนำเสนอ" ที่ชุดทีม · นำเสนอเดี่ยวให้เลือก "จำนวนคนต่อทีม" แล้วใส่ 1</span></div>';
   syncCfgUI();
   const [ro, ls] = await Promise.all([callAPI('getAttendanceRoster', { courseSectionId: SID, date: todayISO() }), callAPI('getGroupSets', { courseSectionId: SID })]);
   if (!ro.ok) {
@@ -313,7 +314,7 @@ function syncCfgUI() {
   $('m-team').setAttribute('aria-pressed', CFG.mode === 'team'); $('m-ab').setAttribute('aria-pressed', CFG.mode === 'ability');
   $('cfg-team').classList.toggle('hide', CFG.mode !== 'team'); $('cfg-ab').classList.toggle('hide', CFG.mode !== 'ability');
   $('by-count').setAttribute('aria-pressed', CFG.by === 'count'); $('by-size').setAttribute('aria-pressed', CFG.by === 'size');
-  $('n').value = CFG.n; $('c-mix').checked = !!CFG.mix; $('mix-opt').classList.toggle('hide', !CFG.mix);
+  $('n').min = CFG.by === 'size' ? 1 : 2; $('n').max = CFG.by === 'size' ? 40 : 60; $('n').value = CFG.n; $('c-mix').checked = !!CFG.mix; $('mix-opt').classList.toggle('hide', !CFG.mix);
   const teamSets = SETS.filter(s => s.kind === 'team');
   $('row-avoid').classList.toggle('hide', !teamSets.length);
   $('c-avoid').checked = !!CFG.avoid && teamSets.length > 0; $('avoid-opt').classList.toggle('hide', !($('c-avoid').checked));
@@ -339,7 +340,7 @@ function fillMetric() {
 }
 function setMode(m) { CFG.mode = m; saveCfg(); syncCfgUI(); updateHint(); }
 function setBy(b) { CFG.by = b; CFG.n = b === 'count' ? 4 : 5; saveCfg(); syncCfgUI(); updateHint(); }
-function setN(v) { v = Math.max(2, Math.min(40, Math.floor(Number(v) || 2))); CFG.n = v; $('n').value = v; saveCfg(); updateHint(); }
+function setN(v) { const lo = CFG.by === 'size' ? 1 : 2, hi = CFG.by === 'size' ? 40 : 60; v = Math.max(lo, Math.min(hi, Math.floor(Number(v) || lo))); CFG.n = v; $('n').value = v; saveCfg(); updateHint(); }
 function stepN(d) { setN((Number($('n').value) || CFG.n) + d); }
 function setMix(v) { CFG.mix = v; saveCfg(); syncCfgUI(); }
 function setAvoid(v) { CFG.avoid = v; saveCfg(); syncCfgUI(); }
@@ -357,7 +358,8 @@ function updateHint() {
   if (total < 2) { $('n-hint').textContent = ''; return; }
   const k = CFG.by === 'count' ? CFG.n : Math.ceil(total / CFG.n);
   const lo = Math.floor(total / k), hi = Math.ceil(total / k);
-  $('n-hint').textContent = k > total ? 'จำนวนทีมมากกว่าจำนวนนักเรียน' : total + ' คน แบ่งเป็น ' + k + ' ทีม ทีมละ ' + (lo === hi ? lo : lo + '–' + hi) + ' คน';
+  $('n-hint').textContent = k > total ? 'จำนวนทีมมากกว่าจำนวนนักเรียน' : total + ' คน แบ่งเป็น ' + k + ' ทีม ทีมละ ' + (lo === hi ? lo : lo + '–' + hi) + ' คน' +
+    (CFG.by === 'size' ? (CFG.n === 1 ? ' · นำเสนอเดี่ยว ใช้ชื่อนักเรียนเป็นชื่อทีม' : ' · ใส่ 1 = นำเสนอเดี่ยว') : '');
 }
 
 /* ───────── จัดกลุ่ม ───────── */

@@ -381,6 +381,15 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
 @keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .le{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:0 0 12px;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;text-decoration:none;color:#7f1d1d;transition:background .15s}
+  .le:hover{background:#fee2e2}
+  .le .ldot{width:10px;height:10px;border-radius:50%;background:#dc2626;flex:none;animation:ledot 1.4s ease-in-out infinite}
+  @keyframes ledot{50%{opacity:.35}}
+  @media(prefers-reduced-motion:reduce){.le .ldot{animation:none}}
+  .le-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .le-t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .le-s{font-size:12.5px;color:#991b1b}
+  .le-go{flex:none;font-weight:700;font-size:13px;padding:7px 12px;border-radius:9px;background:#dc2626;color:#fff}
 </style>
 <script src="kk-auth.js"></script>
 </head>
@@ -429,6 +438,9 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 
     <!-- Hero -->
     <div id="hero"></div>
+
+    <!-- สอบออนไลน์ที่กำลังเปิดอยู่ (ซ่อนถ้าไม่มี) -->
+    <div id="live-exams" aria-live="polite"></div>
 
     <!-- Calendar + ต้องทำ -->
     <div class="row-top">
@@ -576,6 +588,7 @@ async function init() {
   if (cached) {
     try { const d=JSON.parse(cached); _d=d; _exc=d.todayException||null; show(); renderAll(); } catch(e){}
   }
+  loadLiveExams(); setInterval(loadLiveExams, 30000);
   const ovP = loadOverview();               // เรียกคู่กันกับ bootstrap — สรุปภาพรวมโหลดแยกพร้อมโครงโหลด
   const r = await api('getBootstrap');
   if (r?.ok) {
@@ -587,6 +600,23 @@ async function init() {
   }
   await ovP;
   setInterval(tickClock, 60000);
+}
+
+// ════════════════════════════════════════════════════════
+// สอบออนไลน์ที่เปิดอยู่ — แถบแจ้งเตือนกดกลับห้องควบคุมสอบได้ทันที (ซ่อนเองถ้าไม่มี/หลังบ้านยังไม่อัปเดต)
+// ════════════════════════════════════════════════════════
+async function loadLiveExams() {
+  const box = document.getElementById('live-exams'); if (!box) return;
+  const r = await api('getOpenExamSessions');
+  if (!r || !r.ok) { box.innerHTML = ''; return; }
+  box.innerHTML = (r.sessions || []).map(x => {
+    const run = x.status === 'running';
+    return `<a class="le" href="exam-live.html?s=${encodeURIComponent(x.sessionId)}">
+      <span class="ldot"></span>
+      <span class="le-main"><span class="le-t">${run ? 'กำลังสอบอยู่' : 'ห้องสอบเปิดรอนักเรียน'} · ${esc(x.sectionName)}</span>
+      <span class="le-s">${esc(x.examTitle || 'ข้อสอบ')} · รหัสห้อง ${esc(x.joinCode)}</span></span>
+      <span class="le-go">กลับห้องควบคุมสอบ</span></a>`;
+  }).join('');
 }
 
 function show() {

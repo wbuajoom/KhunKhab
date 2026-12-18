@@ -27,7 +27,7 @@
 //  - ข้อสอบหลายชุด: สอบออนไลน์ใช้ "ชุด A" เสมอ (สลับลำดับข้อ/ตัวเลือกต่อคนแทน) ข้อที่ยกเลิกไม่แสดงและทุกคนได้เต็ม
 
 const EXO_ACTIONS = ['openExamSession', 'getExamSessions', 'getExamSessionLive', 'startExamSession', 'closeExamSession',
-                     'resetExamAttempt', 'extendExamSession'];
+                     'resetExamAttempt', 'extendExamSession', 'getOpenExamSessions'];
 const EXO_PUBLIC_ACTIONS = ['examLookup', 'examJoin', 'examState', 'examBegin', 'examSave', 'examSubmit'];
 
 const EXO_HEADERS = {
@@ -69,6 +69,7 @@ function examOnlineApi(action, body, user) {
   if (action === 'closeExamSession')   return exo_close_(body, user);
   if (action === 'resetExamAttempt')   return exo_reset_(body, user);
   if (action === 'extendExamSession')  return exo_extend_(body, user);
+  if (action === 'getOpenExamSessions') return exo_openList_(body, user);
   throw new Error('Unknown exam online action: ' + action);
 }
 function examOnlineStudentApi(action, body) {
@@ -438,6 +439,29 @@ function exo_sessions_(body, user) {
     return p;
   }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   return { ok: true, sessions: out };
+}
+
+// ครู: รอบสอบที่ยังไม่ปิดของทุกห้องที่สอน (ใช้แสดงป้าย "กำลังสอบอยู่" ที่หน้าวันนี้และหน้าห้องเรียน)
+//  body: {}  →  { ok, sessions: [{ sessionId, examId, examTitle, courseSectionId, sectionName, joinCode, status, durationMin, startAt, endAt }] }
+function exo_openList_(body, user) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sf = ex_sectionsFor_(ss, user);
+  const rows = sheetToObjects(exo_sessSheet_(ss)).filter(s => s.status !== 'closed' && sf.secMap[s.courseSectionId]);
+  if (!rows.length) return { ok: true, sessions: [] };
+  const titles = {};
+  sheetToObjects(ex_sheet_(ss)).forEach(e => { titles[e.examId] = e.title; });
+  const now = exo_now_();
+  const out = [];
+  rows.forEach(r => {
+    // รอบที่หมดเวลาเกินช่วงผ่อนผันแล้ว ถือว่าปิด (ตัวปิดจริงทำที่จอสด/นักเรียน) — ไม่แสดงเป็นกำลังสอบ
+    if (r.status === 'running' && now > exo_ms_(r.endAt) + EXO_GRACE_SEC * 1000) return;
+    const p = exo_pub_(r, sf.secMap);
+    p.examTitle = String(titles[r.examId] || '');
+    out.push(p);
+  });
+  out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  return { ok: true, sessions: out.map(p => ({ sessionId: p.sessionId, examId: p.examId, examTitle: p.examTitle, courseSectionId: p.courseSectionId,
+    sectionName: p.sectionName, joinCode: p.joinCode, status: p.status, durationMin: p.durationMin, startAt: p.startAt, endAt: p.endAt })) };
 }
 
 // ครู: จอสด — รายชื่อทั้งห้องกับสถานะ

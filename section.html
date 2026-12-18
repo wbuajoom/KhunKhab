@@ -283,6 +283,10 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   .head-tools{display:flex;align-items:center;gap:6px;flex:none}
   .ht-btn{height:36px;padding:0 11px;border:1.5px solid var(--border2);border-radius:9px;background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text);cursor:pointer;transition:all .15s}
   .ht-btn i{width:15px;height:15px;flex:none}
+  .exam-live{border-color:#dc2626!important;color:#b91c1c!important;background:#fef2f2!important}
+  .exam-live .ldot{width:8px;height:8px;border-radius:50%;background:#dc2626;flex:none;animation:ldot 1.4s ease-in-out infinite}
+  @keyframes ldot{50%{opacity:.35}}
+  @media(prefers-reduced-motion:reduce){.exam-live .ldot{animation:none}}
   .ht-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
 
   .container{max-width:1680px;padding:20px 28px 48px}
@@ -433,6 +437,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   <button class="ht-btn" onclick="location.href='present.html?sectionId='+encodeURIComponent(_sectionId)" title="นำเสนอและจดโน้ต"><i data-lucide="presentation"></i><span class="ht-lbl">นำเสนอ</span></button>
   <button class="ht-btn" onclick="location.href='groups.html?sectionId='+encodeURIComponent(_sectionId)" title="จัดกลุ่ม"><i data-lucide="users-round"></i><span class="ht-lbl">จัดกลุ่ม</span></button>
   <button class="ht-btn" onclick="location.href='grades.html?sectionId='+encodeURIComponent(_sectionId)" title="ผลการเรียน"><i data-lucide="award"></i><span class="ht-lbl">ผลการเรียน</span></button>
+  <button class="ht-btn" id="ht-exam" onclick="goExam()" title="สอบออนไลน์"><i data-lucide="clipboard-check"></i><span class="ht-lbl">สอบออนไลน์</span></button>
   <button class="ht-btn" onclick="location.href='online-setup.html?sectionId='+encodeURIComponent(_sectionId)" title="เรียนออนไลน์"><i data-lucide="globe"></i><span class="ht-lbl">เรียนออนไลน์</span></button>
 </nav>
 </header>
@@ -464,6 +469,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       <button class="qa-btn" onclick="location.href='picker.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="shuffle"></i> สุ่มรายชื่อ</button>
       <button class="qa-btn" onclick="location.href='present.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="presentation"></i> นำเสนอและจดโน้ต</button>
       <button class="qa-btn" onclick="location.href='groups.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="users-round"></i> จัดกลุ่ม</button>
+      <button class="qa-btn" id="qa-exam" onclick="goExam()"><i data-lucide="clipboard-check"></i> <span class="qa-exam-lbl">สอบออนไลน์</span></button>
       <button class="qa-btn" onclick="location.href='online-setup.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="globe"></i> เรียนออนไลน์</button>
     </div>
 
@@ -1038,6 +1044,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   lucide.createIcons();
 
+  loadLiveExam();   // ไม่รอ: แค่เปลี่ยนป้ายปุ่มสอบออนไลน์
   // Load both in parallel
   await Promise.all([loadScores(), loadAttendance()]);
 
@@ -1050,6 +1057,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Pre-load roster so attendance tab is ready immediately
   if (!_attRoster || _attRosterDate !== qDate) { if (_currentTab !== 'attendance') onDateChange(qDate); }
 });
+
+// ════════════════════════════════════════════════════════
+// สอบออนไลน์: ปุ่มนำทาง — ถ้าห้องนี้มีรอบสอบเปิดอยู่ไปห้องควบคุมสอบเลย ไม่งั้นไปหน้าข้อสอบของวิชานี้
+// ════════════════════════════════════════════════════════
+let _liveExam = null;
+function goExam() {
+  location.href = _liveExam ? 'exam-live.html?s=' + encodeURIComponent(_liveExam.sessionId) : 'exams.html?sec=' + encodeURIComponent(_sectionId);
+}
+async function loadLiveExam() {
+  const r = await callAPI('getOpenExamSessions');
+  if (!r || !r.ok) return;   // ฝั่ง Apps Script ยังไม่อัปเดต: ปุ่มยังใช้ได้ตามปกติ
+  _liveExam = (r.sessions || []).find(x => x.courseSectionId === _sectionId) || null;
+  const lbl = _liveExam ? (_liveExam.status === 'running' ? 'กำลังสอบอยู่' : 'ห้องสอบเปิดอยู่') : 'สอบออนไลน์';
+  const hb = document.getElementById('ht-exam'), qb = document.getElementById('qa-exam');
+  [hb, qb].forEach(b => { if (!b) return; b.classList.toggle('exam-live', !!_liveExam);
+    const old = b.querySelector('.ldot'); if (old) old.remove();
+    if (_liveExam) { const d = document.createElement('span'); d.className = 'ldot'; b.insertBefore(d, b.firstChild); }
+    b.title = _liveExam ? 'กลับไปห้องควบคุมสอบ: ' + (_liveExam.examTitle || '') : 'สอบออนไลน์'; });
+  const a = hb && hb.querySelector('.ht-lbl'); if (a) a.textContent = lbl;
+  const c = qb && qb.querySelector('.qa-exam-lbl'); if (c) c.textContent = lbl;
+}
 
 // ════════════════════════════════════════════════════════
 // TAB

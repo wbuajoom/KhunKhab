@@ -482,7 +482,7 @@ async function loadBoot() {
     $('list').innerHTML = '';
     return false;
   }
-  BOOT = r; renderList(); return true;
+  BOOT = r; ctxApply(); renderList(); return true;
 }
 function renderChips() {
   const el = $('subj-chips'), subs = BOOT.subjects;
@@ -490,6 +490,19 @@ function renderChips() {
   el.classList.remove('hide');
   el.innerHTML = '<button class="chip-f" aria-pressed="' + (!FILTER) + '" onclick="setFilter(\'\')">ทุกวิชา</button>' +
     subs.map(s => '<button class="chip-f" aria-pressed="' + (FILTER === s.subjectId) + '" onclick="setFilter(\'' + esc(s.subjectId) + '\')">' + esc(s.subjectCode) + ' ' + esc(s.subjectName) + '</button>').join('');
+}
+// มาจากหน้าห้องเรียน (?sec=รหัสห้อง): กรองเฉพาะวิชาของห้องนั้น และมีปุ่มเปิดสอบออนไลน์ที่การ์ดข้อสอบ
+const CTX_SEC = new URLSearchParams(location.search).get('sec') || '';
+let OPEN_SESS = [], PENDING_ONLINE = false;
+function ctxRoom() { return CTX_SEC && BOOT && BOOT.sections.find(x => x.courseSectionId === CTX_SEC) || null; }
+function ctxApply() {
+  const r = ctxRoom(); if (!r) return;
+  FILTER = r.subjectId;
+  api('getOpenExamSessions').then(o => { if (o && o.ok) { OPEN_SESS = o.sessions || []; if (!E) renderList(); } });
+}
+function openSessOf(examId) { return OPEN_SESS.find(x => x.examId === examId && x.courseSectionId === CTX_SEC) || null; }
+function startOnline(examId) {   // ไปหน้าผลสอบของห้องนี้แล้วเปิดแผ่นสอบออนไลน์ให้อัตโนมัติ
+  PENDING_ONLINE = true; location.hash = '#/e/' + enc(examId) + '/results/' + enc(CTX_SEC);
 }
 function setFilter(id) { FILTER = id; renderList(); }
 function renderList() {
@@ -504,7 +517,24 @@ function renderList() {
     $('list').innerHTML = '<div class="empty card"><b>ยังไม่มีข้อสอบ</b><p>สร้างข้อสอบ ตั้งเฉลย แล้วมอบหมายให้ห้อง คะแนนจะเข้าสมุดคะแนนของวิชาอัตโนมัติ</p><button class="btn primary" onclick="openCreate()">สร้างข้อสอบแรก</button></div>';
     return;
   }
-  $('list').innerHTML = '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+  $('list').innerHTML = ctxBanner(list) + '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+}
+function ctxBanner(list) {
+  const r = ctxRoom(); if (!r) return '';
+  const mine = list.filter(x => x.assigned.some(a => a.courseSectionId === CTX_SEC));
+  return '<div class="card" style="padding:12px 16px;margin-bottom:12px;border-color:var(--primary,#059669)"><b>เปิดสอบออนไลน์ให้ ' + esc(r.sectionName) + '</b><div class="hint" style="margin-top:2px">' +
+    (mine.length ? 'เลือกข้อสอบที่มอบหมายให้ห้องนี้แล้วกด “สอบออนไลน์”' : 'ยังไม่มีข้อสอบที่มอบหมายให้ห้องนี้ — มอบหมายข้อสอบที่มีอยู่ หรือกด “สร้างข้อสอบ” ด้านบน') + '</div></div>';
+}
+function ctxCardBtn(x) {
+  if (!ctxRoom()) return '';
+  const os = openSessOf(x.examId);
+  if (os) return '<a class="btn sm primary" style="margin-left:6px" href="exam-live.html?s=' + enc(os.sessionId) + '">' + IC.phone + 'กลับห้องควบคุมสอบ</a>';
+  if (x.assigned.some(a => a.courseSectionId === CTX_SEC)) {
+    return x.itemCount > 0
+      ? '<button class="btn sm primary" style="margin-left:6px" onclick="startOnline(\'' + esc(x.examId) + '\')">' + IC.phone + 'สอบออนไลน์</button>'
+      : '<button class="btn sm" style="margin-left:6px" onclick="openEx(\'' + esc(x.examId) + '\')">ยังไม่มีข้อ — ไปแก้ข้อสอบ</button>';
+  }
+  return '<button class="btn sm" style="margin-left:6px" onclick="openAssignFor(\'' + esc(x.examId) + '\')">มอบหมายให้ห้องนี้ก่อน</button>';
 }
 function cardHTML(x) {
   const rooms = x.assigned.length
@@ -517,6 +547,7 @@ function cardHTML(x) {
     '<div class="ex-rooms">' + rooms + '</div>' +
     '<div class="ex-act" onclick="event.stopPropagation()">' +
       '<button class="btn sm" onclick="openAssignFor(\'' + id + '\')">' + IC.send + 'มอบหมาย</button>' +
+      ctxCardBtn(x) +
       (x.assigned.length ? '<a class="btn sm" style="margin-left:6px" href="#/e/' + enc(x.examId) + '/results">' + IC.list + 'ผลสอบ</a>' : '') + '<span class="grow"></span>' +
       '<button class="ibtn sm" aria-label="พิมพ์" title="พิมพ์" aria-haspopup="true" aria-expanded="false" onclick="openPrintMenu(this,\'' + id + '\')">' + IC.print + '</button>' +
       '<button class="ibtn sm" aria-label="ทำสำเนา" title="ทำสำเนา" onclick="dupEx(\'' + id + '\')">' + IC.copy + '</button>' +
@@ -1061,6 +1092,7 @@ function renderResults() {
   }).join('') + '</div>';
   $('ed-body').innerHTML = h;
   if (d.stale > 0 && !(E.stale > 0)) { E.stale = d.stale; updateStaleBanners(); }
+  if (PENDING_ONLINE) { PENDING_ONLINE = false; setTimeout(openOnline, 0); }
 }
 async function loadResults(sec) {
   if (RES.loading) return; RES.loading = true;

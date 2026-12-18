@@ -244,10 +244,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 .room[aria-pressed="true"] .bx{background:var(--teal-700);border-color:var(--teal-700)}
 .room[disabled]{opacity:.55;cursor:not-allowed;background:var(--slate-100)}
 .err-t{color:var(--red-700);font-size:12.5px}
-.onl{display:flex;flex-direction:column;gap:2px}
-.onl label.sw{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;font-size:13.5px;font-weight:500;color:var(--slate-700);cursor:pointer}
-.onl label.sw input{width:20px;height:20px;accent-color:var(--teal-700);margin-top:1px;flex-shrink:0}
-.onl label.sw small{display:block;font-size:12px;font-weight:400;color:var(--slate-500)}
+.onl{display:flex;flex-direction:column;gap:8px}
 .onl-open{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r-sm);background:var(--teal-50);border:1px solid var(--teal-100);font-size:13px;color:var(--teal-800)}
 .warn-t{color:var(--amber-700);font-size:12.5px;background:var(--amber-50);border:1px solid #fde68a;border-radius:var(--r-sm);padding:8px 10px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px solid var(--slate-300);border-radius:var(--r-sm);padding:9px 12px;background:var(--slate-50);font-size:14px;min-height:42px;text-align:left}
@@ -1259,10 +1256,11 @@ function renderOnline() {
       '<div class="lbl">เวลาสอบ (นาที)<div class="row" style="gap:8px"><div class="seg" role="group">' + [30, 45, 60, 90].map(m => '<button type="button" data-on-dur="' + m + '" aria-pressed="' + (ON.dur === m) + '">' + m + '</button>').join('') + '</div>' +
       '<input class="inp num-in" type="number" inputmode="numeric" min="5" max="300" id="on-dur" value="' + ON.dur + '" aria-label="เวลาสอบเป็นนาที" style="width:84px"></div></div>' +
       '<div class="onl">' +
-      '<label class="sw"><input type="checkbox" data-on="shuffle"' + (ON.st.shuffle ? ' checked' : '') + '><span>สลับลำดับข้อต่อคน<small>แต่ละคนเห็นลำดับข้อไม่เหมือนกัน ลดการบอกเฉลยกัน</small></span></label>' +
-      '<label class="sw"><input type="checkbox" data-on="allowBack"' + (ON.st.allowBack ? ' checked' : '') + '><span>ย้อนกลับไปแก้ข้อก่อนหน้าได้<small>ปิด = ทำไปข้างหน้าอย่างเดียว</small></span></label>' +
-      '<label class="sw"><input type="checkbox" data-on="showScore"' + (ON.st.showScore ? ' checked' : '') + '><span>แสดงคะแนนให้นักเรียนหลังส่ง</span></label>' +
-      '<label class="sw"><input type="checkbox" data-on="watermark"' + (ON.st.watermark ? ' checked' : '') + '><span>ลายน้ำชื่อนักเรียนบนหน้าข้อสอบ<small>ถ้ามีการแคปหน้าจอไปแชร์ จะตามกลับมาที่คนได้</small></span></label></div>' +
+      '<label class="sw"><input type="checkbox" data-on="shuffle"' + (ON.st.shuffle ? ' checked' : '') + '><span class="tr"></span><span><b>สลับลำดับข้อต่อคน</b><small>แต่ละคนเห็นลำดับข้อไม่เหมือนกัน ลดการบอกเฉลยกัน</small></span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="allowBack"' + (ON.st.allowBack ? ' checked' : '') + '><span class="tr"></span><span><b>ย้อนกลับไปแก้ข้อก่อนหน้าได้</b><small>ปิด = ทำไปข้างหน้าอย่างเดียว</small></span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="showScore"' + (ON.st.showScore ? ' checked' : '') + '><span class="tr"></span><span><b>แสดงคะแนนให้นักเรียนหลังส่ง</b></span></label>' +
+      '<label class="sw"><input type="checkbox" data-on="watermark"' + (ON.st.watermark ? ' checked' : '') + '><span class="tr"></span><span><b>ลายน้ำชื่อนักเรียนบนหน้าข้อสอบ</b><small>ถ้ามีการแคปหน้าจอไปแชร์ จะตามกลับมาที่คนได้</small></span></label>' +
+      '</div>' +
       '<div class="lbl">ออกจากหน้าสอบกี่ครั้งจึงบังคับส่ง<div class="seg" role="group">' + [[1, 'ครั้งแรก'], [2, 'ครั้งที่ 2'], [3, 'ครั้งที่ 3'], [0, 'ไม่บังคับ']].map(x => '<button type="button" data-on-exit="' + x[0] + '" aria-pressed="' + (ON.st.exitLimit === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
       '<span class="hint" style="font-weight:400">ทุกครั้งที่ออก ระบบจะบังหน้าข้อสอบและบันทึกให้ครูเห็น “ไม่บังคับ” = แค่บันทึก</span></div>' +
       (room.studentCount ? '' : '<div class="warn-t">ห้องนี้ยังไม่มีนักเรียน</div>') +

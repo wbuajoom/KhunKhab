@@ -186,7 +186,7 @@ function getDashboardOverview(body, user) {
 
   for (let d = today; d < today + R.dueWindowDays; d++) {
     const h = holiday[dovIso_(d)];
-    if (h) week.push({ date: h.date, type: 'holiday', title: h.reason || 'วันหยุด' });
+    if (h) week.push({ date: h.date, type: 'holiday', exType: h.type || 'school_holiday', title: h.reason || '' });
   }
   week.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.type === 'holiday' ? -1 : 1));
 

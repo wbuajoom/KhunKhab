@@ -362,7 +362,7 @@ async function loadRoster() {
   roster.forEach(s => { localStatus[s.studentId] = s.status || ''; });
 
   document.getElementById('stats-bar').style.display = 'flex';
-  document.getElementById('actions-bar').style.display = 'flex';
+  document.getElementById('actions-bar').style.display = 'grid';
   document.getElementById('topbar-sub').textContent = r.sectionName || '';
 
   renderRoster(); updateStats();

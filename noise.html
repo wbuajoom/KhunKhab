@@ -138,6 +138,29 @@ button:focus-visible,[tabindex]:focus-visible,a:focus-visible,input:focus-visibl
 .hist b{font-size:12px}.hist span{font-size:12px;color:var(--muted);white-space:nowrap}
 
 /* โหมดฉาย */
+
+/* ยักษ์ตัวชี้วัด: หลับ(เงียบ) → ตื่น(พอดี) → โกรธ(ดังเกินไป) */
+.gnt{--skin:#5FD0A8;display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.gnt svg{display:block;width:100%;height:auto;overflow:visible}
+.gnt.q{--skin:#5FD0A8}.gnt.o{--skin:#8BD34F}.gnt.l{--skin:#EF4444}
+.gnt .cap{font-size:14px;font-weight:700;color:#334155}
+.gnt .face{fill:var(--skin);transition:fill .25s}
+.gnt .x-q,.gnt .x-o,.gnt .x-l{display:none}
+.gnt.q .x-q,.gnt.o .x-o,.gnt.l .x-l{display:inline}
+.gnt .zz{animation:zzf 2.4s ease-in-out infinite}.gnt .zz2{animation-delay:.8s}
+.gnt .stm{animation:stm 1s ease-out infinite}.gnt .stm2{animation-delay:.5s}
+.gnt .bod{transform-origin:100px 120px}
+.gnt.q .bod{animation:brth 3.6s ease-in-out infinite}
+.gnt.l .bod{animation:shk .35s linear infinite}
+@keyframes zzf{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+@keyframes stm{0%{opacity:.9;transform:translateY(4px) scale(.7)}100%{opacity:0;transform:translateY(-16px) scale(1.2)}}
+@keyframes brth{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes shk{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.gnt .zz,.gnt .stm,.gnt .bod{animation:none!important}.gnt .zz,.gnt .stm{opacity:1}}
+.big .gnt{width:150px;margin:-4px 8px 0 0}
+#pjv .gnt{width:clamp(180px,26vw,320px)}#pjv .gnt .cap{font-size:clamp(16px,2vw,24px);color:#CBD5E1}
+#pjv .state .ico{display:none}
+@media (max-width:640px){.big .gnt{width:110px}}
 #pjv{display:none}
 body.pj{background:#0F172A;padding-bottom:0}
 body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
@@ -242,6 +265,7 @@ body.pj.alert #pjv{box-shadow:inset 0 0 0 14px #FDA4AF}
     <div class="live">
       <div class="card" style="display:flex;flex-direction:column;gap:10px;min-width:0">
         <div class="big">
+          <div class="gnt q" id="l-gnt" aria-hidden="true"></div>
           <div><div class="lbl">ระดับเสียงตอนนี้ (เทียบกับเสียงพื้นห้อง)</div><div class="num v" id="l-v">0</div></div>
           <div class="chip o" id="l-chip"><span id="l-ic"></span><div class="w" id="l-w">พอดี</div></div>
           <div style="flex:1"></div>
@@ -286,7 +310,7 @@ body.pj.alert #pjv{box-shadow:inset 0 0 0 14px #FDA4AF}
   <div class="top"><div class="t"><div class="k">เสียงในห้อง</div><h2 id="pj-title">ทำงานเงียบ ๆ</h2></div>
     <div class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>วัดความดังเท่านั้น ไม่บันทึกเสียง</div></div>
   <div class="mid">
-    <div class="state o" id="pj-state"><span id="pj-ic"></span><div><div class="w" id="pj-w">พอดี</div><div class="s" id="pj-s"></div></div></div>
+    <div class="state o" id="pj-state"><div class="gnt q" id="pj-gnt" aria-hidden="true"></div><span id="pj-ic" class="ico"></span><div><div class="w" id="pj-w">พอดี</div><div class="s" id="pj-s"></div></div></div>
     <div class="streak"><div class="k" id="pj-k">เงียบต่อเนื่อง</div><div class="num v" id="pj-streak">00:00</div></div>
   </div>
   <div class="dark"><div class="meter" style="--mh:52px" id="pj-meter"><div class="zones"><div></div><div></div><div></div></div><div class="mk" id="pj-mk"></div><div class="thl" id="pj-thl"></div><div class="th" id="pj-th"></div><div class="zl"><div>เงียบ</div><div>พอดี</div><div>ดังเกินไป</div></div></div></div>
@@ -316,6 +340,40 @@ const ICON = {
 const ic = (n, s, sw) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2.4) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
 const PRESETS = { exam: 20, work: 40, group: 60 };
 const ZW = { q: { w: 'เงียบดี', s: 'รักษาไว้แบบนี้ต่อไป', ic: 'check' }, o: { w: 'พอดี', s: 'ยังอยู่ในเกณฑ์', ic: 'wave' }, l: { w: 'เบาลงหน่อย', s: 'ลองลดเสียงลงนิดนึง', ic: 'alert' } };
+
+/* ───────── ยักษ์ (SVG ต้นฉบับ วาดเอง) ───────── */
+const GIANT = '<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><g class="bod">'
+ + '<path d="M62 52 L74 20 L88 44 L100 12 L112 44 L126 20 L138 52 Z" fill="#FBBF24" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>'
+ + '<circle cx="100" cy="30" r="5" fill="#EF4444"/>'
+ + '<ellipse cx="38" cy="104" rx="14" ry="20" class="face" stroke="#134E4A" stroke-width="3"/><ellipse cx="162" cy="104" rx="14" ry="20" class="face" stroke="#134E4A" stroke-width="3"/>'
+ + '<ellipse cx="100" cy="106" rx="62" ry="58" class="face" stroke="#134E4A" stroke-width="3.5"/>'
+ + '<path d="M72 150 Q100 170 128 150" fill="none" stroke="none"/>'
+ /* หลับ */
+ + '<g class="x-q"><path d="M62 98 Q76 108 90 98" fill="none" stroke="#134E4A" stroke-width="5" stroke-linecap="round"/><path d="M110 98 Q124 108 138 98" fill="none" stroke="#134E4A" stroke-width="5" stroke-linecap="round"/>'
+ + '<path d="M62 86 Q76 80 90 86M110 86 Q124 80 138 86" fill="none" stroke="#134E4A" stroke-width="4" stroke-linecap="round"/>'
+ + '<path d="M84 136 Q100 146 116 136" fill="none" stroke="#134E4A" stroke-width="5" stroke-linecap="round"/>'
+ + '<g font-family="Work Sans,sans-serif" font-weight="800" fill="#134E4A"><text class="zz" x="150" y="62" font-size="26">Z</text><text class="zz zz2" x="168" y="40" font-size="20">z</text></g></g>'
+ /* ตื่น */
+ + '<g class="x-o"><ellipse cx="76" cy="98" rx="14" ry="16" fill="#fff" stroke="#134E4A" stroke-width="3"/><ellipse cx="124" cy="98" rx="14" ry="16" fill="#fff" stroke="#134E4A" stroke-width="3"/>'
+ + '<circle cx="78" cy="102" r="6.5" fill="#134E4A"/><circle cx="122" cy="102" r="6.5" fill="#134E4A"/>'
+ + '<path d="M60 78 Q76 68 92 78M108 78 Q124 68 140 78" fill="none" stroke="#134E4A" stroke-width="4" stroke-linecap="round"/>'
+ + '<ellipse cx="100" cy="140" rx="12" ry="9" fill="#7F1D1D" stroke="#134E4A" stroke-width="3"/></g>'
+ /* โกรธ */
+ + '<g class="x-l"><ellipse cx="76" cy="100" rx="14" ry="13" fill="#FEF3C7" stroke="#134E4A" stroke-width="3"/><ellipse cx="124" cy="100" rx="14" ry="13" fill="#FEF3C7" stroke="#134E4A" stroke-width="3"/>'
+ + '<circle cx="78" cy="102" r="5.5" fill="#7F1D1D"/><circle cx="122" cy="102" r="5.5" fill="#7F1D1D"/>'
+ + '<path d="M56 74 L92 92M144 74 L108 92" stroke="#134E4A" stroke-width="7" stroke-linecap="round"/>'
+ + '<path d="M70 134 Q100 120 130 134 L126 158 Q100 170 74 158 Z" fill="#7F1D1D" stroke="#134E4A" stroke-width="3" stroke-linejoin="round"/>'
+ + '<path d="M80 133 L86 146 L92 131M108 131 L114 146 L120 133" fill="#fff" stroke="#134E4A" stroke-width="2" stroke-linejoin="round"/>'
+ + '<g fill="#CBD5E1" opacity=".9"><circle class="stm" cx="30" cy="70" r="9"/><circle class="stm stm2" cx="20" cy="56" r="7"/><circle class="stm" cx="170" cy="70" r="9"/><circle class="stm stm2" cx="180" cy="56" r="7"/></g></g>'
+ /* เขี้ยว */
+ + '<path d="M80 150 L86 166 L92 150Z M108 150 L114 166 L120 150Z" fill="#fff" stroke="#134E4A" stroke-width="2.5" stroke-linejoin="round" class="x-q x-o"/>'
+ + '<path d="M96 106 L100 118 L104 106" fill="none" stroke="#134E4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+ + '</g></svg><div class="cap"></div>';
+const GCAP = { q: 'ยักษ์หลับอยู่', o: 'ยักษ์ตื่นแล้ว', l: 'ยักษ์โกรธแล้ว!' };
+['l-gnt', 'pj-gnt'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = GIANT; });
+function setGiant(z, paused) {
+  ['l-gnt', 'pj-gnt'].forEach(id => { const el = $(id); if (!el) return; el.className = 'gnt ' + z; el.querySelector('.cap').textContent = paused ? 'ยักษ์พักอยู่' : GCAP[z]; });
+}
 const PNAME = { exam: 'เงียบสนิท (สอบ)', work: 'ทำงานเงียบ ๆ', group: 'กิจกรรมกลุ่ม', custom: 'กำหนดเอง' };
 
 /* ───────── ค่าตั้งต้น (เก็บต่อห้อง ในเครื่องนี้) ───────── */
@@ -530,6 +588,7 @@ function renderLevel() {
 function renderLive() {
   if (!S.on) return;
   const z = S.paused ? 'o' : S.zone, T = CFG.T;
+  setGiant(S.paused ? 'q' : z, S.paused);
   setZoneBox($('l-chip'), z, $('l-w'), $('l-ic'), 32); if (S.paused) { $('l-w').textContent = 'พักการวัด'; }
   $('l-streak').textContent = fmtClock(S.streak);
   const g = Math.min(100, S.streak / (CFG.goal * 60) * 100); $('l-goal-bar').style.width = g + '%';

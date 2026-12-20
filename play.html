@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — เข้าร่วมเกม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--red:#B91C1C;--red-l:#FEE2E2}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh}
+button,input,textarea{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--primary-d);font-size:16px}
+.brand img{width:30px;height:auto}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;font-weight:800;line-height:1.35}
+h2{font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+p,.hint{font-size:14px;color:var(--muted);line-height:1.55}
+.inp{width:100%;min-height:52px;border:1.5px solid var(--border2);border-radius:14px;padding:12px 14px;font-size:18px;background:#fff;color:var(--text)}
+.inp:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(13,148,136,.2)}
+.codein{text-align:center;letter-spacing:.3em;font-size:28px;font-family:'Work Sans',sans-serif;font-weight:700}
+.btn{min-height:52px;padding:0 20px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
+.err{background:var(--red-l);color:#7F1D1D;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+.ok{background:#DCFCE7;color:#14532D;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;display:flex;gap:8px;align-items:center}
+.opts{display:flex;flex-direction:column;gap:10px}
+.o{min-height:60px;padding:12px 16px;border-radius:14px;border:2px solid var(--border2);background:#fff;font-size:18px;font-weight:700;text-align:left;display:flex;align-items:center;gap:12px;color:var(--text);overflow-wrap:anywhere;width:100%}
+.o:hover:not(:disabled){border-color:var(--primary)}
+.o[aria-pressed=true]{border-color:var(--primary-d);background:var(--primary-l);color:#134E4A}
+.o.cor{border-color:#16A34A;background:#DCFCE7;color:#14532D}.o.wrong{border-color:#B91C1C;background:#FEE2E2;color:#7F1D1D}
+.o:disabled{cursor:default}
+.o .mk{width:26px;height:26px;border-radius:50%;border:2px solid #94A3B8;flex:none;display:flex;align-items:center;justify-content:center}
+.o[aria-pressed=true] .mk{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.o .pc{margin-left:auto;font-size:15px;color:var(--muted)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf .o{min-height:120px;justify-content:center;font-size:26px;flex-direction:column;gap:6px;text-align:center}
+.row{display:flex;gap:8px}.row .inp{flex:1}.row .btn{width:auto;flex:none;min-width:84px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#F1F5F9;font-size:15px;font-weight:600}.chip.p{background:#FEF3C7}
+.q{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.q .tx{flex:1;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.q.ans .tx{color:var(--muted)}
+.up{min-width:64px;min-height:56px;border-radius:12px;border:1.5px solid var(--border2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;color:var(--text);gap:0;flex:none}
+.up small{font-size:11px;font-weight:600;color:var(--muted);font-family:'Noto Sans Thai'}
+.up[aria-pressed=true]{background:var(--primary-l);border-color:var(--primary-d);color:var(--primary-d)}
+.up:disabled{opacity:.6;cursor:default}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#E2E8F0;color:#334155}
+.skel{background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:12px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const P = new URLSearchParams(location.search);
+let CODE = (P.get('c') || '').replace(/\D/g, '').slice(0, 6);
+let CID = '';
+try { CID = localStorage.getItem('kk_play_cid') || ''; if (!/^[A-Za-z0-9_-]{12,64}$/.test(CID)) { CID = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))).slice(0, 32); localStorage.setItem('kk_play_cid', CID); } }
+catch (e) { CID = (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 32); }
+
+const IC = { check: '<path d="m5 12 5 5L20 7"/>', up: '<path d="m6 15 6-6 6 6"/>' };
+const ic = (n, s, w) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+async function api(action, body) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, code: CODE, clientId: CID }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต', net: true }; }
+}
+const noBackend = e => /Unknown action/i.test(e || '');
+function show(h) { $('app').innerHTML = '<div class="brand"><img src="assets/favicon-64.png" alt="">คุณคาบ</div>' + h; }
+
+/* ───── เข้าห้อง ───── */
+function screenJoin(err) {
+  stopPoll(); G = null;
+  show('<div class="card"><h1>เข้าร่วมเกม</h1><p>ใส่รหัสห้อง 6 หลักที่ครูแสดงบนจอ</p>' + (err ? '<div class="err" role="alert">' + esc(err) + '</div>' : '') +
+    '<label class="hint" for="i-code">รหัสห้อง</label><input class="inp codein" id="i-code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------" value="' + esc(CODE) + '">' +
+    '<button class="btn" id="b-go" onclick="doJoin()">เข้าร่วม</button><p>ไม่ต้องใส่ชื่อ ครูจะไม่เห็นว่าใครส่งอะไร</p></div>');
+  $('i-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  $('i-code').addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+  setTimeout(() => $('i-code').focus(), 50);
+}
+async function doJoin() {
+  const c = $('i-code').value.replace(/\D/g, '');
+  if (c.length !== 6) return screenJoin('รหัสห้องต้องมี 6 หลัก');
+  CODE = c; const b = $('b-go'); b.disabled = true; b.textContent = 'กำลังเข้าห้อง…';
+  const r = await api('gameInfo');
+  if (!r.ok) return screenJoin(noBackend(r.error) ? 'ระบบเกมยังไม่พร้อมใช้งาน บอกครูให้ตรวจสอบ' : (r.error || 'เข้าห้องไม่ได้'));
+  try { history.replaceState(null, '', location.pathname + '?c=' + CODE); } catch (e) {}
+  startGame(r.game);
+}
+
+/* ───── เกม ───── */
+let G = null, rev = -1, pollT = null, failN = 0, sending = false, draft = '', MSG = '';
+function stopPoll() { clearTimeout(pollT); pollT = null; }
+function startGame(game) { G = { game: game, st: null }; rev = -1; failN = 0; draw(); poll(); }
+async function poll() {
+  stopPoll();
+  const r = await api('gameState', { rev: rev, status: G && G.st ? G.st.game.status : '', revealed: G && G.st ? !!G.st.game.revealed : false });
+  if (!G) return;
+  if (!r.ok) {
+    failN++;
+    if (/ไม่พบห้อง|ปิดแล้ว/.test(r.error || '') && !r.net) { return screenJoin('ห้องนี้ปิดแล้ว หรือรหัสไม่ถูกต้อง'); }
+    if (failN >= 3) MSG = 'การเชื่อมต่อมีปัญหา กำลังลองใหม่…';
+    draw();
+  } else {
+    failN = 0; if (MSG.indexOf('เชื่อมต่อ') >= 0) MSG = '';
+    const typing = document.activeElement && document.activeElement.id === 'i-in';
+    if (!r.unchanged) { G.st = r; rev = r.rev; if (!typing) draw(); } else if (MSG && !typing) draw();
+  }
+  if (G.st && G.st.game.status === 'closed') return;
+  pollT = setTimeout(poll, document.hidden ? 8000 : 3000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G && !(G.st && G.st.game.status === 'closed')) poll(); });
+async function send(body, okMsg) {
+  if (sending) return false; sending = true; MSG = '';
+  const r = await api('gameSubmit', body); sending = false;
+  if (!r.ok) { MSG = r.error || 'ส่งไม่สำเร็จ'; draw(); return false; }
+  MSG = okMsg ? '+' + okMsg : ''; rev = -1; await poll(); return true;
+}
+
+function draw() {
+  if (!G) return;
+  const g = (G.st || G).game, st = G.st, closed = g.status === 'closed';
+  const keep = document.activeElement && document.activeElement.id === 'i-in' ? { s: document.activeElement.selectionStart } : null;
+  let h = '<div class="card"><h2>' + esc(g.config.prompt) + '</h2>' + (closed ? '<div class="err" role="status">ครูปิดรอบนี้แล้ว</div>' : '') + '</div>';
+  if (!st) h += '<div class="skel" style="height:120px"></div>';
+  else if (g.type === 'cloud') h += drawCloud(g, st, closed);
+  else if (g.type === 'poll' || g.type === 'tf') h += drawVote(g, st, closed);
+  else h += drawBoard(g, st, closed);
+  if (MSG) h += MSG.charAt(0) === '+' ? '<div class="ok" role="status">' + ic('check', 20, 3) + esc(MSG.slice(1)) + '</div>' : '<div class="err" role="alert">' + esc(MSG) + '</div>';
+  show(h);
+  const i = $('i-in'); if (i) { i.value = draft; if (keep && document.activeElement !== i && !sending) { i.focus(); try { i.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+}
+
+function drawCloud(g, st, closed) {
+  const mine = st.mine.words || [], left = g.config.perPerson - mine.length;
+  let h = '<div class="card">';
+  if (!closed && left > 0) h += '<label class="hint" for="i-in">พิมพ์คำสั้น ๆ (ส่งได้อีก ' + left + ' คำ)</label><div class="row"><input class="inp" id="i-in" maxlength="' + g.config.maxLen + '" autocomplete="off" enterkeyhint="send" oninput="draft=this.value" onkeydown="if(event.key===\'Enter\')sendWord()"><button class="btn" onclick="sendWord()">ส่ง</button></div>';
+  else if (!closed) h += '<div class="ok">' + ic('check', 20, 3) + 'ส่งครบแล้ว ดูผลบนจอของครู</div>';
+  if (mine.length) h += '<div class="hint">คำที่คุณส่ง</div><div class="chips">' + mine.map(w => '<span class="chip' + (w.pending ? ' p' : '') + '">' + esc(w.word) + (w.pending ? ' · รอครูตรวจ' : '') + '</span>').join('') + '</div>';
+  return h + '</div>';
+}
+function sendWord() { const v = draft.trim(); if (!v) { MSG = 'พิมพ์คำก่อนส่ง'; draw(); return; } send({ op: 'word', word: v }, 'ส่งแล้ว').then(ok => { if (ok) { draft = ''; draw(); } }); }
+
+function drawVote(g, st, closed) {
+  const o = g.config.options, mine = st.mine.vote, rv = !!g.revealed, cor = rv ? g.correct : -1, counts = st.counts, tot = counts ? counts.reduce((a, b) => a + b, 0) : 0;
+  const btn = (name, i) => {
+    const sel = mine === i, cls = rv ? (i === cor ? ' cor' : sel ? ' wrong' : '') : '';
+    return '<button class="o' + cls + '" aria-pressed="' + sel + '" ' + (closed || rv ? 'disabled' : '') + ' onclick="vote(' + i + ')">' +
+      (g.type === 'tf' ? '' : '<span class="mk">' + (sel ? ic('check', 15, 3.5) : '') + '</span>') + '<span>' + esc(name) + '</span>' +
+      (rv && i === cor ? '<span class="pc">' + ic('check', 24, 3) + '</span>' : counts && tot ? '<span class="pc num">' + Math.round(counts[i] / tot * 100) + '%</span>' : '') + '</button>';
+  };
+  let h = '<div class="' + (g.type === 'tf' ? 'tf' : 'opts') + '">' + o.map(btn).join('') + '</div>';
+  if (rv) h += '<div class="card"><b>' + (mine === cor ? 'ตอบถูก' : mine >= 0 ? 'ยังไม่ถูก ข้อที่ถูกคือ ' + esc(o[cor]) : 'เฉลย: ' + esc(o[cor])) + '</b>' + (g.explain ? '<p>' + esc(g.explain) + '</p>' : '') + '</div>';
+  else if (mine >= 0 && !closed) h += '<p>ตอบแล้ว เปลี่ยนคำตอบได้จนกว่าครูจะเฉลยหรือปิดรอบ</p>';
+  return h;
+}
+function vote(i) { send({ op: 'vote', option: i }, 'บันทึกคำตอบแล้ว'); }
+
+function drawBoard(g, st, closed) {
+  const asked = st.mine.asked || [], left = g.config.perPerson - asked.length, qs = st.questions || [];
+  let h = '<div class="card">';
+  if (!closed && left > 0) h += '<label class="hint" for="i-in">พิมพ์คำถาม (ถามได้อีก ' + left + ' ข้อ · ไม่ระบุชื่อ)</label><textarea class="inp" id="i-in" rows="2" maxlength="' + g.config.maxLen + '" oninput="draft=this.value"></textarea><button class="btn" onclick="sendQ()">ส่งคำถาม</button>';
+  else if (!closed) h += '<div class="ok">' + ic('check', 20, 3) + 'ถามครบแล้ว กดเห็นด้วยกับข้อที่อยากรู้ได้</div>';
+  const mineHidden = asked.filter(a => a.pending);
+  if (mineHidden.length) h += '<p>คำถามของคุณรอครูตรวจก่อนขึ้นจอ ' + mineHidden.length + ' ข้อ</p>';
+  h += '</div>';
+  if (qs.length) h += '<div class="hint" style="padding:0 4px">คำถามจากเพื่อน ๆ · กดเห็นด้วยข้อที่อยากรู้</div>' + qs.map(q => '<div class="q' + (q.answered ? ' ans' : '') + '"><div class="tx">' + esc(q.text) + (q.answered ? ' <span class="tag">ตอบแล้ว</span>' : '') + '</div>' +
+    '<button class="up" aria-pressed="' + q.up + '" aria-label="เห็นด้วยกับคำถามนี้ ตอนนี้ ' + q.votes + ' คน" ' + (closed || q.up || isMine(q.id, asked) ? 'disabled' : '') + ' data-id="' + esc(q.id) + '" onclick="upvote(this.dataset.id)">' + ic('up', 20, 3) + '<span class="num">' + q.votes + '</span><small>เห็นด้วย</small></button></div>').join('');
+  return h;
+}
+const isMine = (id, asked) => asked.some(a => a.id === id);
+function sendQ() { const v = draft.trim(); if (v.length < 3) { MSG = 'พิมพ์คำถามให้ยาวขึ้นอีกนิด'; draw(); return; } send({ op: 'ask', text: v }, 'ส่งคำถามแล้ว').then(ok => { if (ok) { draft = ''; draw(); } }); }
+function upvote(id) { send({ op: 'upvote', id: id }, ''); }
+
+if (CODE.length === 6) { show('<div class="skel" style="height:140px"></div>'); (async () => { const r = await api('gameInfo'); if (!r.ok) return screenJoin(noBackend(r.error) ? 'ระบบเกมยังไม่พร้อมใช้งาน บอกครูให้ตรวจสอบ' : (r.error || 'เข้าห้องไม่ได้')); startGame(r.game); })(); }
+else screenJoin('');
+</script>
+</body>
+</html>

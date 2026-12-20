@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — เกมในคาบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--dim:#64748B;--red:#B91C1C;--red-l:#FEE2E2;--amber-l:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button,input,textarea{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:160px}.ttl .k{font-size:12.5px;font-weight:600;color:var(--muted)}.ttl h1{font-size:20px;font-weight:800;line-height:1.3}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.btn.danger{background:#B91C1C}.btn.danger:hover:not(:disabled){background:#991B1B}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.inp{width:100%;min-height:48px;border:1.5px solid var(--border2);border-radius:12px;padding:10px 14px;font-size:16px;background:#fff;color:var(--text)}
+.inp:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(13,148,136,.2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.on{background:#DCFCE7;color:#166534}.pill.off{background:#E2E8F0;color:#334155}
+.view{display:none}.view.on{display:block}
+.form{display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.seg{display:inline-flex;background:#E2E8F0;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap;align-self:flex-start}
+.seg button{min-height:44px;min-width:48px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:15px;font-weight:600;color:#334155}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary-d);font-weight:800;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;border:none;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--text)}
+.sw .t{flex:1}.sw .t small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.sw .tr{width:48px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .tr{background:var(--primary)}.sw[aria-checked=true] .tr::after{left:22px}
+.opt{display:flex;gap:8px;align-items:center}
+.opt .inp{flex:1}
+.opt .rm{width:44px;height:44px;border:none;background:none;color:var(--dim);border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .rm:hover{color:var(--red);background:var(--red-l)}
+.opt .cor{width:44px;height:44px;border:1.5px solid var(--border2);background:#fff;border-radius:10px;color:#94A3B8;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .cor[aria-pressed=true]{background:#DCFCE7;border-color:#16A34A;color:#166534}
+.err{background:var(--red-l);color:#7F1D1D;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5}
+.resume{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.resume:first-of-type{border-top:none}.resume .n{flex:1;min-width:0;font-weight:700;font-size:15px}.resume .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+
+.live{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stage{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;min-height:460px;display:flex;flex-direction:column;gap:14px}
+.stage h2{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.3}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.code{font-size:48px;line-height:1;letter-spacing:.06em;color:var(--primary-d);text-align:center}
+.qr{background:#fff;padding:8px;border:1px solid var(--border);border-radius:12px;width:200px;height:200px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.qr canvas,.qr img{max-width:100%;height:auto}
+.jurl{font-size:12.5px;color:var(--muted);text-align:center;word-break:break-all}
+.cnt{display:flex;gap:10px}.cnt>div{flex:1;background:#F8FAFC;border-radius:10px;padding:8px 10px}.cnt .v{font-size:26px;line-height:1.1}.cnt .hint{font-size:12px}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;align-content:center;flex:1;padding:8px 0;min-height:300px}
+.cloud .w{line-height:1.15;font-weight:800;border:none;background:none;padding:2px 4px;border-radius:8px}
+.cloud .w.mod{cursor:pointer;outline:1.5px dashed #CBD5E1}.cloud .w.mod:hover{background:var(--red-l)}
+.cloud .w sup{font-size:.4em;font-weight:700;opacity:.7;margin-left:2px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:17px;text-align:center;min-height:260px}
+.bars{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.brow{display:grid;grid-template-columns:minmax(80px,200px) 1fr 90px;gap:12px;align-items:center}
+.brow .nm{font-size:clamp(16px,2vw,22px);font-weight:700;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.brow .tk{height:36px;background:#E2E8F0;border-radius:10px;overflow:hidden}
+.brow .tk i{display:block;height:100%;width:0;background:#0F766E;border-radius:10px;transition:width .4s}
+.brow.c .tk i{background:#15803D}.brow.x{opacity:.55}
+.brow .vv{font-size:clamp(18px,2.4vw,26px);text-align:right}.brow .vv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.qlist{display:flex;flex-direction:column;gap:10px}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.q .vt{min-width:52px;text-align:center;font-size:24px;line-height:1.1;color:var(--primary-d)}.q .vt small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:'Noto Sans Thai'}
+.q .tx{flex:1;font-size:clamp(17px,2vw,22px);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.q.ans{background:#F8FAFC}.q.ans .tx{color:var(--muted);text-decoration:line-through}.q.pen{background:var(--amber-l);border-color:#FCD34D}
+.q .ac{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E2E8F0;color:#334155}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:#F1F5F9;font-size:14px;font-weight:600}
+.chip button{min-height:34px;border:none;background:#fff;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;color:var(--primary-d);border:1px solid var(--border2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.skel{background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:10px}
+@keyframes sk{to{background-position:-200% 0}}
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
+body.pj .head,body.pj .nopj{display:none!important}
+body.pj .wrap{max-width:none;padding:18px 24px}
+body.pj .stage{min-height:calc(100vh - 36px);background:#fff}
+body.pj .pjx{display:flex}
+.pjx{display:none;position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:10px;border:1px solid #475569;background:#0F172A;color:#fff;align-items:center;justify-content:center;z-index:50}
+@media (max-width:900px){.live{grid-template-columns:1fr}.brow{grid-template-columns:90px 1fr 70px}.stage{min-height:360px}}
+@media (prefers-reduced-motion:reduce){.brow .tk i,.skel{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับ" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="ttl"><div class="k" id="sub">เกมในคาบ</div><h1 id="h1">เกม</h1></div>
+    <span id="st-pill"></span>
+    <button class="btn ghost" id="b-pj" style="display:none" onclick="togglePJ(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>โหมดฉาย</button>
+    <button class="btn danger" id="b-close" style="display:none" onclick="closeGame()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>ปิดรอบ</button>
+  </div>
+  <div id="banner"></div>
+
+  <div class="view" id="v-setup"><div class="card"><div class="form" id="form"></div></div><div class="card" id="resume" style="display:none;margin-top:14px"></div></div>
+
+  <div class="view" id="v-live">
+    <div class="live">
+      <div class="stage" id="stage"></div>
+      <div class="side nopj">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="lbl" style="text-align:center">เข้าร่วมด้วยรหัสห้อง</div>
+          <div class="num code" id="code">------</div>
+          <div class="qr" id="qr" aria-label="QR สำหรับเข้าร่วม"></div>
+          <div class="jurl" id="jurl"></div>
+          <div class="cnt"><div><div class="num v" id="c-p">0</div><div class="hint">คนเข้าร่วม</div></div><div><div class="num v" id="c-e">0</div><div class="hint" id="c-el">ที่ส่งมา</div></div></div>
+        </div>
+        <div class="card" id="tools" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="pjx" aria-label="ออกจากโหมดฉาย" onclick="togglePJ(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const P = new URLSearchParams(location.search);
+const SEC = P.get('sectionId') || '', TYPE = P.get('type') || '';
+let SESS = P.get('s') || '';
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+
+const TYPES = {
+  cloud: { name: 'Word cloud', hint: 'นักเรียนพิมพ์คำสั้น ๆ คำที่ซ้ำกันยิ่งตัวใหญ่', item: 'คำที่ส่งมา' },
+  poll:  { name: 'โพลสด', hint: 'ตั้งคำถามพร้อมตัวเลือก เห็นผลเป็นกราฟทันที', item: 'คนที่โหวต' },
+  tf:    { name: 'ถูกหรือผิด', hint: 'ให้นักเรียนตัดสินข้อความ แล้วเฉลยพร้อมกัน', item: 'คนที่ตอบ' },
+  board: { name: 'กระดานคำถาม', hint: 'นักเรียนถามโดยไม่ระบุชื่อ แล้วกดเห็นด้วยข้อที่อยากรู้', item: 'คำถามและเสียงโหวต' }
+};
+const ICO = {
+  check: '<path d="m5 12 5 5L20 7"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+const ic = (n, s, w) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>';
+
+async function api(action, body) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: localStorage.getItem('kk_token') || '' }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', net: true }; }
+}
+const noBackend = e => /Unknown action/i.test(e || '');
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2400); }
+function showErr(m) { $('banner').innerHTML = m ? '<div class="err" role="alert">' + esc(m) + '</div>' : ''; }
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SEC || x.sectionId === SEC); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+
+/* ═════════ ตั้งค่า ═════════ */
+let F = { prompt: '', perPerson: 3, review: false, options: ['', ''], correct: -1, explain: '' };
+function showView(v) { $('v-setup').classList.toggle('on', v === 'setup'); $('v-live').classList.toggle('on', v === 'live'); $('b-pj').style.display = $('b-close').style.display = v === 'live' ? '' : 'none'; }
+function renderForm() {
+  const t = TYPES[TYPE]; if (!t) { showErr('ไม่รู้จักเกมนี้'); return; }
+  $('h1').textContent = t.name; $('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + 'ตั้งค่าเกม'; document.title = 'คุณคาบ — ' + t.name;
+  let h = '<div class="hint">' + esc(t.hint) + '</div>';
+  const pl = TYPE === 'cloud' ? 'เช่น ถ้านึกถึงฤดูฝน คุณนึกถึงอะไร' : TYPE === 'poll' ? 'เช่น ถ้าสอบพรุ่งนี้ คุณพร้อมแค่ไหน' : TYPE === 'tf' ? 'เช่น น้ำเดือดที่ 100 องศาเสมอ' : 'เช่น มีอะไรสงสัยจากบทเรียนวันนี้ไหม';
+  h += '<div class="field"><label class="lbl" for="f-prompt">' + (TYPE === 'tf' ? 'ข้อความที่ให้ตอบถูกหรือผิด' : TYPE === 'board' ? 'หัวข้อ (ไม่บังคับ)' : 'คำถาม') + '</label><textarea class="inp" id="f-prompt" rows="2" maxlength="140" placeholder="' + pl + '" oninput="F.prompt=this.value">' + esc(F.prompt) + '</textarea></div>';
+  if (TYPE === 'cloud' || TYPE === 'board') {
+    const opts = TYPE === 'cloud' ? [1, 2, 3, 5] : [1, 2, 3, 5];
+    h += '<div class="field"><div class="lbl" id="l-pp">' + (TYPE === 'cloud' ? 'ส่งได้คนละกี่คำ' : 'ถามได้คนละกี่ข้อ') + '</div><div class="seg" role="group" aria-labelledby="l-pp">' + opts.map(n => '<button aria-pressed="' + (F.perPerson === n) + '" onclick="F.perPerson=' + n + ';renderForm()">' + n + '</button>').join('') + '</div></div>';
+    h += '<button class="sw" role="switch" aria-checked="' + F.review + '" onclick="F.review=!F.review;renderForm()"><span class="t">ตรวจก่อนแสดง<small>' + (TYPE === 'cloud' ? 'คำใหม่ยังไม่ขึ้นจอ จนกว่าครูกดอนุมัติ' : 'คำถามใหม่ยังไม่ขึ้นจอ จนกว่าครูกดอนุมัติ') + '</small></span><span class="tr"></span></button>';
+  }
+  if (TYPE === 'poll') {
+    h += '<div class="field"><div class="lbl">ตัวเลือก (2–6 ข้อ) · กดเครื่องหมายถูกเพื่อกำหนดข้อที่ถูก (ไม่บังคับ)</div>' + F.options.map((o, i) =>
+      '<div class="opt"><input class="inp" aria-label="ตัวเลือกที่ ' + (i + 1) + '" maxlength="60" placeholder="ตัวเลือกที่ ' + (i + 1) + '" value="' + esc(o) + '" oninput="F.options[' + i + ']=this.value">' +
+      '<button class="cor" aria-pressed="' + (F.correct === i) + '" aria-label="ตั้งข้อ ' + (i + 1) + ' เป็นข้อที่ถูก" onclick="F.correct=F.correct===' + i + '?-1:' + i + ';renderForm()">' + ic('check', 20, 2.6) + '</button>' +
+      '<button class="rm" aria-label="ลบตัวเลือกที่ ' + (i + 1) + '" ' + (F.options.length <= 2 ? 'disabled style="opacity:.3"' : '') + ' onclick="rmOpt(' + i + ')">' + ic('x', 18) + '</button></div>').join('') +
+      '<button class="btn ghost sm" style="align-self:flex-start" ' + (F.options.length >= 6 ? 'disabled' : '') + ' onclick="F.options.push(\'\');renderForm()">' + ic('plus', 16) + 'เพิ่มตัวเลือก</button></div>';
+  }
+  if (TYPE === 'tf') {
+    h += '<div class="field"><div class="lbl" id="l-co">คำตอบที่ถูก (ไม่บังคับ ถ้าไม่ตั้งจะเฉลยไม่ได้)</div><div class="seg" role="group" aria-labelledby="l-co">' + [[-1, 'ยังไม่ระบุ'], [0, 'ถูก'], [1, 'ผิด']].map(a => '<button aria-pressed="' + (F.correct === a[0]) + '" onclick="F.correct=' + a[0] + ';renderForm()">' + a[1] + '</button>').join('') + '</div></div>';
+    h += '<div class="field"><label class="lbl" for="f-ex">คำอธิบายตอนเฉลย (ไม่บังคับ)</label><input class="inp" id="f-ex" maxlength="200" value="' + esc(F.explain) + '" oninput="F.explain=this.value"></div>';
+  }
+  h += '<button class="btn" id="b-open" onclick="openGame()" style="min-height:52px;font-size:17px">เปิดรอบและแสดงรหัสห้อง</button>';
+  $('form').innerHTML = h;
+}
+function rmOpt(i) { if (F.options.length <= 2) return; F.options.splice(i, 1); if (F.correct === i) F.correct = -1; else if (F.correct > i) F.correct--; renderForm(); }
+async function openGame() {
+  showErr('');
+  if (TYPE !== 'board' && !F.prompt.trim()) { showErr(TYPE === 'tf' ? 'ใส่ข้อความที่จะให้ตอบก่อน' : 'ใส่คำถามก่อน'); return; }
+  const cfg = { prompt: F.prompt, perPerson: F.perPerson, review: F.review, options: F.options, correct: F.correct, explain: F.explain };
+  if (TYPE === 'poll' && cfg.options.filter(o => o.trim()).length < 2) { showErr('ต้องมีตัวเลือกอย่างน้อย 2 ข้อ'); return; }
+  if (TYPE === 'poll' && F.correct >= 0 && !F.options[F.correct].trim()) cfg.correct = -1;
+  const b = $('b-open'); b.disabled = true; b.textContent = 'กำลังเปิดรอบ…';
+  const r = await api('openGameSession', { type: TYPE, courseSectionId: SEC, config: cfg });
+  if (!r.ok) { b.disabled = false; b.textContent = 'เปิดรอบและแสดงรหัสห้อง'; showErr(noBackend(r.error) ? 'ฝั่ง Apps Script ยังไม่ได้ติดตั้งส่วนเกมในคาบ (Games.gs)' : (r.error || 'เปิดรอบไม่สำเร็จ')); return; }
+  SESS = r.session.sessionId; history.replaceState(null, '', location.pathname + '?sectionId=' + encodeURIComponent(SEC) + '&s=' + encodeURIComponent(SESS));
+  enterLive(r.session);
+}
+async function loadResume() {
+  if (!SEC) return;
+  const r = await api('getGameSessions', { courseSectionId: SEC });
+  if (!r.ok) return;
+  const open = r.sessions.filter(s => s.status === 'open' && s.type === TYPE);
+  if (!open.length) return;
+  $('resume').style.display = '';
+  $('resume').innerHTML = '<div style="font-size:16px;font-weight:800;margin-bottom:4px">รอบที่ยังเปิดอยู่</div>' + open.map(s => '<div class="resume"><div class="n">' + esc(s.title || TYPES[s.type].name) + '<small>รหัส ' + esc(s.joinCode) + '</small></div><a class="btn ghost sm" style="text-decoration:none" href="game-live.html?sectionId=' + encodeURIComponent(SEC) + '&s=' + encodeURIComponent(s.sessionId) + '">เปิดต่อ</a></div>').join('');
+}
+
+/* ═════════ จอสด ═════════ */
+let D = null, rev = -1, pollT = null, busy = false, failN = 0, MOD = false, qrFor = '';
+function joinUrl(code) { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'play.html?c=' + code; }
+function enterLive(sess) {
+  TYPE_ = sess.type; showView('live');
+  $('h1').textContent = (TYPES[sess.type] || {}).name || 'เกม'; $('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + 'กำลังเล่น';
+  $('code').textContent = sess.joinCode; $('c-el').textContent = (TYPES[sess.type] || {}).item || 'ที่ส่งมา';
+  const url = joinUrl(sess.joinCode); $('jurl').textContent = url.replace(/^https?:\/\//, '');
+  if (qrFor !== url && window.QRCode) { qrFor = url; $('qr').innerHTML = ''; new QRCode($('qr'), { text: url, width: 184, height: 184, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  $('stage').innerHTML = '<div class="skel" style="height:36px;width:60%"></div><div class="skel" style="flex:1;min-height:280px"></div>';
+  load();
+}
+let TYPE_ = '';
+async function load() {
+  if (busy) return; busy = true;
+  const r = await api('getGameLive', { sessionId: SESS, rev: rev, status: D ? D.session.status : '', revealed: D ? D.session.revealed : false });
+  busy = false;
+  if (!r.ok) {
+    failN++;
+    if (!D) { showView('live'); $('stage').innerHTML = '<div class="empty"><div>' + esc(noBackend(r.error) ? 'ฝั่ง Apps Script ยังไม่ได้ติดตั้งส่วนเกมในคาบ (Games.gs)' : (r.error || 'โหลดไม่ได้')) + '</div><button class="btn ghost" onclick="load()">ลองใหม่</button></div>'; }
+    else if (failN === 3) toast('การเชื่อมต่อมีปัญหา กำลังลองใหม่…');
+    schedule(); return;
+  }
+  failN = 0;
+  if (!r.unchanged) { const first = !D; D = r; rev = r.rev; if (first) enterMeta(); render(); }
+  schedule();
+}
+function enterMeta() {
+  const s = D.session; TYPE_ = s.type;
+  $('h1').textContent = TYPES[s.type].name; $('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + 'กำลังเล่น';
+  $('code').textContent = s.joinCode; $('c-el').textContent = TYPES[s.type].item; showView('live');
+  const url = joinUrl(s.joinCode); $('jurl').textContent = url.replace(/^https?:\/\//, '');
+  if (qrFor !== url && window.QRCode) { qrFor = url; $('qr').innerHTML = ''; new QRCode($('qr'), { text: url, width: 184, height: 184, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+}
+function schedule() { clearTimeout(pollT); if (D && D.session.status === 'closed') return; pollT = setTimeout(load, document.hidden ? 8000 : 2500); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && D.session.status !== 'closed') { clearTimeout(pollT); load(); } });
+function act(action, body) { return api(action, Object.assign({ sessionId: SESS }, body || {})).then(r => { if (!r.ok) toast(r.error || 'ทำไม่สำเร็จ'); else { rev = -1; clearTimeout(pollT); load(); } return r; }); }
+
+const COLORS = ['#0F766E', '#4338CA', '#BE123C', '#B45309', '#1D4ED8', '#15803D', '#7E22CE'];
+function render() {
+  const s = D.session, d = D.data, t = s.type;
+  $('st-pill').innerHTML = '<span class="pill ' + (s.status === 'open' ? 'on' : 'off') + '">' + (s.status === 'open' ? 'กำลังเปิดรับ' : 'ปิดรอบแล้ว') + '</span>';
+  $('b-close').style.display = s.status === 'open' ? '' : 'none';
+  $('c-p').textContent = d.participants;
+  $('c-e').textContent = t === 'cloud' ? (d.words || []).reduce((a, w) => a + w.n, 0) : t === 'board' ? (d.questions || []).length : d.votes;
+  $('banner').innerHTML = s.status === 'closed' ? '<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;font-weight:700">ปิดรอบแล้ว ผลด้านล่างเป็นผลสุดท้าย</span><a class="btn sm" style="text-decoration:none" href="game-live.html?sectionId=' + encodeURIComponent(SEC) + '&type=' + t + '">เริ่มรอบใหม่</a></div>' : '';
+  let h = '<h2>' + esc(s.config.prompt) + '</h2>';
+  if (t === 'cloud') h += renderCloud(d);
+  else if (t === 'poll' || t === 'tf') h += renderBars(s, d);
+  else h += renderBoard(d);
+  $('stage').innerHTML = h;
+  renderTools(s, d);
+}
+function renderCloud(d) {
+  const ws = d.words || [];
+  if (!ws.length) return '<div class="empty"><div style="font-weight:800;font-size:22px">รอนักเรียนส่งคำ</div><div>ให้สแกน QR หรือพิมพ์รหัสห้องด้านข้าง</div></div>';
+  const max = Math.max.apply(null, ws.map(w => w.n)), min = Math.min.apply(null, ws.map(w => w.n));
+  const sort = ws.slice().sort((a, b) => (a.key < b.key ? -1 : 1));      // เรียงตามตัวอักษรให้ดูกระจาย ไม่เรียงตามขนาด
+  return '<div class="cloud" role="list">' + sort.map((w, i) => {
+    const k = max === min ? .5 : (w.n - min) / (max - min), size = Math.round(20 + k * 64), col = COLORS[(w.key.charCodeAt(0) + i) % COLORS.length];
+    const label = esc(w.word);
+    return MOD ? '<button class="w mod" role="listitem" style="font-size:' + size + 'px;color:' + col + '" title="ซ่อนคำนี้" aria-label="ซ่อนคำ ' + label + '" data-k="' + esc(w.word) + '" onclick="hideWord(this.dataset.k)">' + label + '<sup>' + w.n + '</sup></button>'
+               : '<span class="w" role="listitem" style="font-size:' + size + 'px;color:' + col + '">' + label + (w.n > 1 ? '<sup>' + w.n + '</sup>' : '') + '</span>';
+  }).join('') + '</div>';
+}
+function renderBars(s, d) {
+  const o = s.config.options, tot = Math.max(1, d.votes), cor = s.revealed ? s.config.correct : -1;
+  return '<div class="bars">' + o.map((name, i) => {
+    const n = d.counts[i], pc = Math.round(n / tot * 100);
+    return '<div class="brow ' + (cor === i ? 'c' : cor >= 0 ? 'x' : '') + '"><div class="nm">' + (cor === i ? '<span style="color:#15803D" title="ข้อที่ถูก">' + ic('check', 24, 3) + '</span>' : '') + esc(name) + '</div><div class="tk"><i style="width:' + (d.votes ? pc : 0) + '%"></i></div><div class="vv num">' + n + '<small>' + (d.votes ? pc + '%' : '') + '</small></div></div>';
+  }).join('') + '</div>' + (s.revealed && s.config.explain ? '<div class="card" style="background:#F0FDFA;border-color:#99F6E4;font-size:17px">' + esc(s.config.explain) + '</div>' : '');
+}
+function renderBoard(d) {
+  const qs = (d.questions || []).filter(q => q.status !== 'pending' && q.status !== 'hidden');
+  if (!qs.length) return '<div class="empty"><div style="font-weight:800;font-size:22px">ยังไม่มีคำถาม</div><div>นักเรียนส่งคำถามได้โดยไม่ระบุชื่อ</div></div>';
+  return '<div class="qlist">' + qs.map(q => '<div class="q ' + (q.status === 'answered' ? 'ans' : '') + '"><div class="vt num">' + q.votes + '<small>เห็นด้วย</small></div><div class="tx">' + esc(q.text) + (q.status === 'answered' ? ' <span class="tag">ตอบแล้ว</span>' : '') + '</div>' +
+    '<div class="ac nopj"><button class="btn ghost sm" data-id="' + esc(q.id) + '" onclick="act(\'moderateGame\',{op:\'' + (q.status === 'answered' ? 'unanswered' : 'answered') + '\',id:this.dataset.id})">' + (q.status === 'answered' ? 'ยังไม่ตอบ' : 'ตอบแล้ว') + '</button><button class="btn ghost sm" aria-label="ซ่อนคำถามนี้" data-id="' + esc(q.id) + '" onclick="act(\'moderateGame\',{op:\'hide\',id:this.dataset.id})">' + ic('x', 16) + 'ซ่อน</button></div></div>').join('') + '</div>';
+}
+function renderTools(s, d) {
+  let h = '';
+  const open = s.status === 'open';
+  if (s.type === 'cloud') {
+    h += '<button class="btn ghost" aria-pressed="' + MOD + '" onclick="MOD=!MOD;render()" ' + (open || (d.words || []).length ? '' : 'disabled') + '>' + ic('eye', 18) + (MOD ? 'เสร็จการซ่อนคำ' : 'ซ่อนคำที่ไม่เหมาะสม') + '</button>' + (MOD ? '<div class="hint">แตะคำบนจอเพื่อซ่อน</div>' : '');
+    if ((d.pending || []).length) h += '<div class="lbl" style="margin-top:4px">รอตรวจ (' + d.pending.length + ')</div><div class="chips">' + d.pending.map(w => '<span class="chip">' + esc(w.word) + (w.n > 1 ? ' ×' + w.n : '') + '<button data-k="' + esc(w.word) + '" onclick="act(\'moderateGame\',{op:\'approve\',word:this.dataset.k})">แสดง</button><button data-k="' + esc(w.word) + '" onclick="act(\'moderateGame\',{op:\'hide\',word:this.dataset.k})">ซ่อน</button></span>').join('') + '</div>';
+    if ((d.hiddenWords || []).length) h += '<div class="lbl" style="margin-top:4px">คำที่ซ่อนไว้</div><div class="chips">' + d.hiddenWords.map(w => '<span class="chip">' + esc(w.word) + '<button data-k="' + esc(w.word) + '" onclick="act(\'moderateGame\',{op:\'unhide\',word:this.dataset.k})">แสดงอีกครั้ง</button></span>').join('') + '</div>';
+  } else if (s.type === 'board') {
+    if ((d.questions || []).some(q => q.status === 'pending')) h += '<div class="lbl">รอตรวจ</div>' + d.questions.filter(q => q.status === 'pending').map(q => '<div class="q pen" style="flex-direction:column;gap:8px"><div class="tx" style="font-size:15px">' + esc(q.text) + '</div><div class="ac"><button class="btn sm" data-id="' + esc(q.id) + '" onclick="act(\'moderateGame\',{op:\'approve\',id:this.dataset.id})">แสดง</button><button class="btn ghost sm" data-id="' + esc(q.id) + '" onclick="act(\'moderateGame\',{op:\'hide\',id:this.dataset.id})">ซ่อน</button></div></div>').join('');
+    if ((d.questions || []).some(q => q.status === 'hidden')) h += '<div class="lbl">คำถามที่ซ่อนไว้</div>' + d.questions.filter(q => q.status === 'hidden').map(q => '<div class="chip" style="height:auto;padding:6px 6px 6px 14px"><span style="flex:1;overflow-wrap:anywhere">' + esc(q.text) + '</span><button data-id="' + esc(q.id) + '" onclick="act(\'moderateGame\',{op:\'unhide\',id:this.dataset.id})">แสดง</button></div>').join('');
+  } else {
+    const can = s.config.correct >= 0;
+    h += '<button class="btn" ' + (can ? '' : 'disabled') + ' onclick="act(\'revealGame\',{reveal:' + (!s.revealed) + '})">' + ic('check', 18, 2.6) + (s.revealed ? 'ซ่อนเฉลย' : 'เฉลยข้อที่ถูก') + '</button>' + (can ? '' : '<div class="hint">ไม่ได้ตั้งข้อที่ถูกไว้ จึงไม่มีเฉลย</div>');
+  }
+  if (!h) h = '<div class="hint">ไม่มีรายการที่ต้องจัดการ</div>';
+  $('tools').innerHTML = h;
+}
+async function hideWord(w) { await act('moderateGame', { op: 'hide', word: w }); }
+function closeGame() {
+  kkConfirm({ title: 'ปิดรอบนี้', msg: 'นักเรียนจะส่งเพิ่มไม่ได้อีก ผลบนจอยังเปิดดูได้', okText: 'ปิดรอบ', busyText: 'กำลังปิด…', danger: true }, async () => {
+    const r = await api('closeGameSession', { sessionId: SESS });
+    if (!r.ok) { toast(r.error || 'ปิดรอบไม่สำเร็จ'); return false; }
+    rev = -1; if (D) D.session.status = 'open'; clearTimeout(pollT); await load(); return true;
+  });
+}
+function togglePJ(on) {
+  document.body.classList.toggle('pj', !!on);
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pj')) togglePJ(false); });
+function goBack() { location.href = SEC ? 'games.html?sectionId=' + encodeURIComponent(SEC) : 'dashboard.html'; }
+window.kkHasUnsaved = () => false;
+
+if (SESS) { showView('live'); $('stage').innerHTML = '<div class="skel" style="height:36px;width:60%"></div><div class="skel" style="flex:1;min-height:280px"></div>'; load(); }
+else { showView('setup'); renderForm(); loadResume(); }
+</script>
+</body>
+</html>

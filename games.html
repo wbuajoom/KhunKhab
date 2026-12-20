@@ -91,20 +91,20 @@ const P = {
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>'
 };
 const GAMES = [
-  { id: 'cloud', name: 'Word cloud', cat: 'idea', icon: 'cloud', bg: '#CCFBF1', fg: '#0F766E', desc: 'พิมพ์คำสั้น ๆ คำที่ซ้ำยิ่งตัวใหญ่ เหมาะเปิดคาบหรือทบทวน', time: '5 นาที', phone: true },
+  { id: 'cloud', name: 'Word cloud', cat: 'idea', icon: 'cloud', bg: '#CCFBF1', fg: '#0F766E', desc: 'พิมพ์คำสั้น ๆ คำที่ซ้ำยิ่งตัวใหญ่ เหมาะเปิดคาบหรือทบทวน', time: '5 นาที', phone: true, ready: true, page: 'game-live.html?type=cloud', isNew: true },
   { id: 'noise', name: 'เสียงในห้อง', cat: 'mood', icon: 'mic', bg: '#E0E7FF', fg: '#4338CA', desc: 'วัดความดังของห้อง บอกสถานะ เงียบ พอดี ดังเกินไป ไม่บันทึกเสียง', time: 'ทั้งคาบ', phone: false, ready: true, page: 'noise.html', isNew: true },
-  { id: 'poll', name: 'โพลสด', cat: 'idea', icon: 'bars', bg: '#DBEAFE', fg: '#1D4ED8', desc: 'ตั้งคำถามพร้อมตัวเลือก เห็นกราฟเปลี่ยนทันที', time: '3 นาที', phone: true },
-  { id: 'board', name: 'กระดานคำถาม', cat: 'idea', icon: 'chat', bg: '#FEF3C7', fg: '#B45309', desc: 'ส่งคำถามไม่ระบุชื่อ แล้วโหวตข้อที่อยากรู้ที่สุด', time: 'ทั้งคาบ', phone: true },
+  { id: 'poll', name: 'โพลสด', cat: 'idea', icon: 'bars', bg: '#DBEAFE', fg: '#1D4ED8', desc: 'ตั้งคำถามพร้อมตัวเลือก เห็นกราฟเปลี่ยนทันที', time: '3 นาที', phone: true, ready: true, page: 'game-live.html?type=poll', isNew: true },
+  { id: 'board', name: 'กระดานคำถาม', cat: 'idea', icon: 'chat', bg: '#FEF3C7', fg: '#B45309', desc: 'ส่งคำถามไม่ระบุชื่อ แล้วโหวตข้อที่อยากรู้ที่สุด', time: 'ทั้งคาบ', phone: true, ready: true, page: 'game-live.html?type=board', isNew: true },
   { id: 'quiz', name: 'แบบทดสอบเร็ว', cat: 'comp', icon: 'bolt', bg: '#EDE9FE', fg: '#6D28D9', desc: 'แข่งตอบทีละข้อ ใช้ข้อสอบจากคลังของคุณ', time: '10 นาที', phone: true },
   { id: 'match', name: 'จับคู่คำ', cat: 'comp', icon: 'link', bg: '#FCE7F3', fg: '#BE185D', desc: 'จับคู่คำศัพท์กับความหมายเป็นทีม', time: '10 นาที', phone: true, team: true },
-  { id: 'tf', name: 'ถูกหรือผิด', cat: 'know', icon: 'thumb', bg: '#FFEDD5', fg: '#9A3412', desc: 'นักเรียนเลือกถูก/ผิด เห็นสัดส่วนก่อนเฉลย', time: '3 นาที', phone: true },
+  { id: 'tf', name: 'ถูกหรือผิด', cat: 'know', icon: 'thumb', bg: '#FFEDD5', fg: '#9A3412', desc: 'นักเรียนเลือกถูก/ผิด เห็นสัดส่วนก่อนเฉลย', time: '3 นาที', phone: true, ready: true, page: 'game-live.html?type=tf', isNew: true },
   { id: 'pick', name: 'สุ่มเรียกชื่อ', cat: 'group', icon: 'dice', bg: '#DCFCE7', fg: '#15803D', desc: 'สุ่มผู้ตอบ ไม่สุ่มซ้ำ ข้ามคนที่ไม่อยู่ ไม่ต้องใช้มือถือนักเรียน', time: '1 นาที', phone: false, ready: true, page: 'picker.html' },
   { id: 'timer', name: 'จับเวลากลุ่ม', cat: 'group', icon: 'timer', bg: '#CFFAFE', fg: '#0E7490', desc: 'นับถอยหลังกิจกรรมกลุ่มทีละขั้น ฉายขึ้นจอได้', time: '1 นาที', phone: false, ready: true, page: 'timer.html', isNew: true }
 ];
 let CAT = 'all', Q = '', ONLY = false;
 let PINS = []; try { PINS = JSON.parse(localStorage.getItem(PKEY) || '[]'); if (!Array.isArray(PINS)) PINS = []; } catch (e) {}
 function togglePin(id) { PINS = PINS.indexOf(id) >= 0 ? PINS.filter(x => x !== id) : PINS.concat(id); try { localStorage.setItem(PKEY, JSON.stringify(PINS)); } catch (e) {} render(); }
-function href(g) { return g.page + (SID ? '?sectionId=' + encodeURIComponent(SID) : ''); }
+function href(g) { return g.page + (SID ? (g.page.indexOf('?') >= 0 ? '&' : '?') + 'sectionId=' + encodeURIComponent(SID) : ''); }
 function matches(g) {
   if (CAT !== 'all' && g.cat !== CAT) return false;
   if (ONLY && !g.ready) return false;
@@ -123,7 +123,7 @@ function render() {
       + '<div class="d">' + esc(g.desc) + '</div><div class="tags">' + tags + (g.ready ? '<a class="open" href="' + href(g) + '">เปิดเกม</a>' : '') + '</div></div>';
   }).join('') : '<div class="empty">ไม่พบเกมที่ตรงกับที่ค้นหา</div>';
   const ready = GAMES.filter(g => g.ready).length;
-  $('note').textContent = 'พร้อมใช้ ' + ready + ' เกม (ใช้บนจอครูอย่างเดียว) · เกมที่นักเรียนใช้มือถือกำลังทยอยเพิ่ม';
+  $('note').textContent = 'พร้อมใช้ ' + ready + ' เกม · เกมที่ติดป้าย "มือถือนักเรียน" นักเรียนสแกน QR หรือใส่รหัสห้อง ไม่ต้องล็อกอิน ไม่ต้องใส่ชื่อ · เกมอื่นกำลังทยอยเพิ่ม';
 }
 function sectionLabel() {
   try {

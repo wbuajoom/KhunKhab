@@ -434,6 +434,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 <!-- เครื่องมือประจำห้อง (เฉพาะจอคอม — มือถืออยู่ในปุ่มลัดของแท็บภาพรวม) -->
 <nav class="head-tools" aria-label="เครื่องมือประจำห้อง">
   <button class="ht-btn" onclick="location.href='picker.html?sectionId='+encodeURIComponent(_sectionId)" title="สุ่มรายชื่อ"><i data-lucide="shuffle"></i><span class="ht-lbl">สุ่มรายชื่อ</span></button>
+  <button class="ht-btn" onclick="location.href='games.html?sectionId='+encodeURIComponent(_sectionId)" title="เกมการเรียนรู้"><i data-lucide="gamepad-2"></i><span class="ht-lbl">เกม</span></button>
   <button class="ht-btn" onclick="location.href='present.html?sectionId='+encodeURIComponent(_sectionId)" title="นำเสนอและจดโน้ต"><i data-lucide="presentation"></i><span class="ht-lbl">นำเสนอ</span></button>
   <button class="ht-btn" onclick="location.href='groups.html?sectionId='+encodeURIComponent(_sectionId)" title="จัดกลุ่ม"><i data-lucide="users-round"></i><span class="ht-lbl">จัดกลุ่ม</span></button>
   <button class="ht-btn" onclick="location.href='grades.html?sectionId='+encodeURIComponent(_sectionId)" title="ผลการเรียน"><i data-lucide="award"></i><span class="ht-lbl">ผลการเรียน</span></button>
@@ -467,6 +468,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       <button class="qa-btn" onclick="location.href='grades.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="award"></i> ผลการเรียน</button>
       <button class="qa-btn" onclick="switchTab('students')"><i data-lucide="users"></i> รายชื่อ</button>
       <button class="qa-btn" onclick="location.href='picker.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="shuffle"></i> สุ่มรายชื่อ</button>
+      <button class="qa-btn" onclick="location.href='games.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="gamepad-2"></i> เกมการเรียนรู้</button>
       <button class="qa-btn" onclick="location.href='present.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="presentation"></i> นำเสนอและจดโน้ต</button>
       <button class="qa-btn" onclick="location.href='groups.html?sectionId='+encodeURIComponent(_sectionId)"><i data-lucide="users-round"></i> จัดกลุ่ม</button>
       <button class="qa-btn" id="qa-exam" onclick="goExam()"><i data-lucide="clipboard-check"></i> <span class="qa-exam-lbl">สอบออนไลน์</span></button>

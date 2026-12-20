@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — เสียงในห้อง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F6; --surface:#fff; --border:#E5E7EB; --border2:#CBD5E1;
+  --primary:#0D9488; --primary-d:#0F766E; --primary-l:#F0FDFA;
+  --text:#0F172A; --muted:#475569; --dim:#64748B;
+  --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+  --zq:#99F6E4; --zo:#FDE68A; --zl:#FDA4AF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:160px}
+.ttl .k{font-size:12.5px;font-weight:600;color:var(--muted)}
+.ttl h1{font-size:20px;font-weight:800;line-height:1.3}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}
+.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d);background:#fff}
+.btn.danger{background:var(--red)}
+.btn.danger:hover:not(:disabled){background:#991B1B}
+.btn.lg{min-height:56px;font-size:18px;width:100%}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.sk{background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:300;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}.toast.err{background:var(--red)}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;color:#78350F}
+.note.info{background:var(--primary-l);color:#115E59}
+.view{display:none}.view.on{display:flex;flex-direction:column;gap:14px}
+
+/* ตั้งค่า */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.privacy{display:flex;gap:14px;align-items:center;border:1px solid #99F6E4;background:var(--primary-l);border-radius:12px;padding:14px 18px}
+.privacy .ic{width:48px;height:48px;border-radius:12px;background:#CCFBF1;color:var(--primary-d);display:flex;align-items:center;justify-content:center;flex:none}
+.privacy b{font-size:16px;font-weight:800}
+.privacy p{font-size:13px;line-height:1.55;color:#334155;margin-top:2px}
+.step{display:flex;flex-direction:column;gap:12px}
+.step h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px}
+.step h2 i{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-style:normal;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.step h2 span{flex:1}
+.seg{display:inline-flex;flex-wrap:wrap;background:#E2E8F0;border-radius:12px;padding:3px;gap:3px;align-self:flex-start}
+.seg button{min-height:44px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:#334155}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary-d);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.rng{display:flex;align-items:center;gap:14px}
+.rng input{flex:1;accent-color:var(--primary);height:44px}
+.sw{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;border:none;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--text)}
+.sw .t{flex:1}.sw .t small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.sw .tr{width:48px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .tr{background:var(--primary)}
+.sw[aria-checked=true] .tr::after{left:22px}
+.cal{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cal .txt{flex:1;min-width:200px;font-size:14px;color:#334155;line-height:1.55}
+.prog{height:10px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+.prev{border-radius:14px;background:#0F172A;color:#fff;padding:18px;display:flex;flex-direction:column;gap:12px}
+.prev .k{font-size:13px;color:#94A3B8;font-weight:600}
+.st{display:flex;align-items:center;gap:10px}
+.st .w{font-size:34px;font-weight:800;line-height:1.2}
+.st.q{color:#5EEAD4}.st.o{color:#FCD34D}.st.l{color:#FDA4AF}
+.states{display:flex;flex-direction:column;gap:10px}
+.states>div{display:flex;align-items:center;gap:10px;font-size:14px}
+.states .b{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* แถบระดับเสียง */
+.meter{position:relative;padding-top:26px}
+.meter .zones{display:flex;height:var(--mh,44px);border-radius:12px;overflow:hidden}
+.meter .zones div:nth-child(1){background:var(--zq)}
+.meter .zones div:nth-child(2){background:var(--zo)}
+.meter .zones div:nth-child(3){background:var(--zl)}
+.meter .mk{position:absolute;top:12px;bottom:calc(22px);width:4px;margin-left:-2px;border-radius:2px;background:#0F172A;transition:left .1s linear}
+.meter .th{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+.meter .thl{position:absolute;top:26px;height:var(--mh,44px);border-left:3px dashed var(--red)}
+.meter .zl{display:flex;margin-top:4px;font-size:12.5px;font-weight:600;color:#334155}
+.dark .meter .zones div:nth-child(1){background:#115E59}
+.dark .meter .zones div:nth-child(2){background:#92400E}
+.dark .meter .zones div:nth-child(3){background:#9F1239}
+.dark .meter .mk{background:#fff}
+.dark .meter .th{color:#FDA4AF}.dark .meter .thl{border-color:#FDA4AF}
+.dark .meter .zl{color:#CBD5E1}
+
+/* จอครูสด */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.big{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.big .v{font-size:clamp(72px,12vw,112px);line-height:1}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:14px;margin-bottom:10px}
+.chip .w{font-size:30px;font-weight:800;line-height:1.2}
+.chip.q{background:var(--zq);color:#134E4A}.chip.o{background:var(--zo);color:#78350F}.chip.l{background:var(--zl);color:#881337}
+.step-btn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--border2);background:#fff;color:#334155;display:flex;align-items:center;justify-content:center}
+.chartbox{border:1px solid #E2E8F0;border-radius:12px;padding:10px 10px 4px;background:#fff}
+.chartbox canvas{width:100%;height:190px;display:block}
+.chartbox .ax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 2px 4px}
+.stat{display:flex;gap:12px}.stat>div{flex:1;border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px}
+.stat .v{font-size:30px;line-height:1}
+.ev{display:flex;align-items:center;gap:10px;min-height:44px}
+.ev .b{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.ev .t{flex:1;font-size:14px;font-weight:600}
+.ev .tm{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+
+/* สรุป */
+.sum4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sum4>div{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.sum4 .v{font-size:30px;line-height:1.1}
+.sumg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.bars{display:flex;align-items:flex-end;gap:3px;height:220px;position:relative;border-bottom:1px solid var(--border2)}
+.bars .bar{flex:1;min-width:2px;border-radius:3px 3px 0 0;background:var(--primary)}
+.bars .bar.hot{background:#E11D48}
+.bars .tl{position:absolute;left:0;right:0;border-top:2px dashed var(--red)}
+.bars .tl span{position:absolute;right:0;top:-18px;font-size:12px;font-weight:700;color:var(--red);background:#fff;padding:0 4px}
+.hist{display:flex;gap:10px;align-items:flex-end;height:150px}
+.hist>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.hist i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--primary)}
+.hist i.me{background:#0F172A}
+.hist b{font-size:12px}.hist span{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* โหมดฉาย */
+#pjv{display:none}
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
+body.pj .wrap,body.pj .toast{display:none}
+body.pj #pjv{display:flex;position:fixed;inset:0;z-index:500;background:#0F172A;color:#fff;flex-direction:column;padding:clamp(18px,3vw,40px) clamp(20px,4vw,56px)}
+#pjv .top{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+#pjv .top .t{flex:1}
+#pjv .top .k{font-size:15px;color:#94A3B8;font-weight:600}
+#pjv .top h2{font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.25}
+#pjv .priv{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:999px;padding:8px 16px;font-size:14px;color:#CBD5E1}
+#pjv .mid{flex:1;display:flex;align-items:center;gap:40px;flex-wrap:wrap}
+#pjv .state{display:flex;align-items:center;gap:22px}
+#pjv .state .w{font-size:clamp(56px,10vw,120px);font-weight:800;line-height:1.1}
+#pjv .state .s{font-size:clamp(16px,2.2vw,26px);color:#CBD5E1}
+#pjv .state.q{color:#5EEAD4}.state.o{color:#FCD34D}.state.l{color:#FDA4AF}
+#pjv .streak{margin-left:auto;text-align:right}
+#pjv .streak .k{font-size:16px;color:#94A3B8;font-weight:600}
+#pjv .streak .v{font-size:clamp(56px,9vw,112px);line-height:1}
+#pjv .pjx{position:fixed;right:20px;bottom:16px;width:44px;height:44px;border-radius:10px;border:1px solid #475569;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
+#pjv .pjp{position:fixed;right:76px;bottom:16px;height:44px;padding:0 14px;border-radius:10px;border:1px solid #475569;background:transparent;color:#fff;display:flex;align-items:center;gap:6px;font-size:14px}
+body.pj.alert #pjv{box-shadow:inset 0 0 0 14px #FDA4AF}
+.reconnect{display:none}
+@media (max-width:900px){.setup,.live,.sumg{grid-template-columns:1fr}.sum4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.meter .mk{transition:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" id="btn-back" aria-label="กลับ" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="ttl"><div class="k" id="sub">เสียงในห้อง</div><h1 id="h1">วัดความดังเพื่อคุมความเงียบ</h1></div>
+    <span id="head-pill"></span>
+    <button class="btn ghost" id="b-pj" style="display:none" onclick="togglePJ(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>โหมดฉาย</button>
+    <button class="btn danger" id="b-end" style="display:none" onclick="endSession()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>จบและดูสรุป</button>
+  </div>
+
+  <div id="msg"></div>
+
+  <!-- ───── 1 ตั้งค่า ───── -->
+  <div class="view on" id="v-setup">
+    <div class="privacy">
+      <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <div><b>วัดแค่ความดัง ไม่บันทึกเสียง</b><p>ระบบอ่านระดับความดังจากไมค์ของเครื่องนี้แล้วทิ้งทันที ไม่เก็บไฟล์เสียง ไม่ส่งเสียงออกจากเครื่อง ไม่แปลงเป็นข้อความ เก็บเฉพาะตัวเลขสรุปเมื่อครูเลือกบันทึก</p></div>
+    </div>
+    <div class="setup">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card step">
+          <h2><i>1</i><span>ไมโครโฟน</span><span class="pill" id="mic-pill" style="flex:none;background:#F1F5F9;color:#334155">ยังไม่ได้เปิด</span></h2>
+          <div class="hint">เบราว์เซอร์จะถามสิทธิ์ใช้ไมค์ครั้งแรก วางเครื่องกลางห้องหรือใกล้ครู ห่างพัดลมและลำโพง</div>
+          <div><button class="btn ghost" id="b-test" onclick="toggleTest()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span id="b-test-t">ทดลองพูด</span></button></div>
+        </div>
+        <div class="card step">
+          <h2><i>2</i><span>ปรับเทียบเสียงพื้นห้อง</span><span class="pill" id="cal-pill" style="flex:none;background:#F1F5F9;color:#334155">ยังไม่ได้ปรับ</span></h2>
+          <div class="cal"><div class="txt">ขอให้ห้องเงียบ 5 วินาที ระบบจะจำเสียงพัดลมและเสียงนอกห้องเป็นค่าศูนย์ เพื่อให้ตัวเลขเทียบกันได้ทุกห้อง</div>
+            <button class="btn" id="b-cal" onclick="calibrate()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span id="b-cal-t">เริ่มปรับเทียบ</span></button></div>
+          <div class="prog" id="cal-prog" style="display:none"><i id="cal-bar"></i></div>
+        </div>
+        <div class="card step">
+          <h2><i>3</i><span>เกณฑ์ความดัง</span></h2>
+          <div class="seg" role="group" aria-label="เกณฑ์สำเร็จรูป" id="presets">
+            <button data-p="exam" onclick="setPreset('exam')">เงียบสนิท (สอบ)</button>
+            <button data-p="work" onclick="setPreset('work')">ทำงานเงียบ ๆ</button>
+            <button data-p="group" onclick="setPreset('group')">กิจกรรมกลุ่ม</button>
+            <button data-p="custom" onclick="setPreset('custom')">กำหนดเอง</button>
+          </div>
+          <div class="rng"><span class="lbl" style="width:84px" id="th-lbl">เกณฑ์ที่ 40</span><input type="range" min="10" max="80" step="1" id="th-rng" aria-label="เกณฑ์ความดัง" oninput="setThreshold(+this.value,true)"><span class="hint" style="width:120px">เกินเกณฑ์ = ดังเกินไป</span></div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="lbl">เป้าหมายเงียบต่อเนื่อง</span>
+            <div class="seg" role="group" aria-label="เป้าหมายนาที" id="goals"><button data-g="5" onclick="setGoal(5)">5 นาที</button><button data-g="10" onclick="setGoal(10)">10 นาที</button><button data-g="15" onclick="setGoal(15)">15 นาที</button><button data-g="20" onclick="setGoal(20)">20 นาที</button></div></div>
+        </div>
+        <div class="card" style="padding:6px 18px">
+          <button class="sw" role="switch" aria-checked="true" id="o-alert" onclick="toggleOpt('alert')"><span class="t">เตือนบนจอเมื่อเกินเกณฑ์ต่อเนื่อง 3 วินาที<small>ขึ้นกรอบสีชมพูรอบจอฉาย</small></span><span class="tr"></span></button>
+          <button class="sw" role="switch" aria-checked="false" id="o-beep" onclick="toggleOpt('beep')"><span class="t">เล่นเสียงเตือนเบา ๆ</span><span class="tr"></span></button>
+          <button class="sw" role="switch" aria-checked="true" id="o-save" onclick="toggleOpt('save')"><span class="t">บันทึกตัวเลขสรุปไว้เทียบคาบก่อน ๆ<small>เก็บในเครื่องนี้ ไม่มีไฟล์เสียง</small></span><span class="tr"></span></button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="prev dark" id="prev">
+          <div class="k">ตัวอย่างจอฉาย (กด "ทดลองพูด" เพื่อดู)</div>
+          <div class="st o" id="prev-st"><span id="prev-ic"></span><div class="w" id="prev-w">พอดี</div></div>
+          <div class="meter" style="--mh:28px"><div class="zones"><div></div><div></div><div></div></div><div class="mk" id="prev-mk"></div><div class="thl" id="prev-thl"></div><div class="th" id="prev-th"></div><div class="zl"><div>เงียบ</div><div>พอดี</div><div>ดังเกินไป</div></div></div>
+          <div class="num" style="font-size:44px;line-height:1" id="prev-v">0</div>
+        </div>
+        <div class="card states">
+          <div style="font-size:15px;font-weight:800">สามสถานะ</div>
+          <div><span class="b" style="background:var(--zq);color:#134E4A" id="ic-q"></span><span><b>เงียบ</b> ต่ำกว่า <span id="lim-q">24</span> · ไอคอนติ๊ก</span></div>
+          <div><span class="b" style="background:var(--zo);color:#78350F" id="ic-o"></span><span><b>พอดี</b> <span id="lim-o">24–40</span> · ไอคอนคลื่น</span></div>
+          <div><span class="b" style="background:var(--zl);color:#881337" id="ic-l"></span><span><b>ดังเกินไป</b> เกิน <span id="lim-l">40</span> · ไอคอนเตือน</span></div>
+          <div class="hint">แยกสถานะด้วยไอคอนและคำ ไม่ใช้สีอย่างเดียว ตัวเลขคือระดับเทียบกับเสียงพื้นห้อง ไม่ใช่ dB จริง</div>
+        </div>
+        <button class="btn lg" id="b-start" onclick="startSession()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>เริ่มวัดเสียง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 2 จอครูสด ───── -->
+  <div class="view" id="v-live">
+    <div class="live">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="big">
+          <div><div class="lbl">ระดับเสียงตอนนี้ (เทียบกับเสียงพื้นห้อง)</div><div class="num v" id="l-v">0</div></div>
+          <div class="chip o" id="l-chip"><span id="l-ic"></span><div class="w" id="l-w">พอดี</div></div>
+          <div style="flex:1"></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-bottom:10px"><div class="lbl" id="l-pn">เกณฑ์</div>
+            <div style="display:flex;align-items:center;gap:6px"><button class="step-btn" aria-label="ลดเกณฑ์ 5" onclick="bump(-5)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="num" id="l-th" style="font-size:26px;width:52px;text-align:center">40</span><button class="step-btn" aria-label="เพิ่มเกณฑ์ 5" onclick="bump(5)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+        </div>
+        <div class="meter" style="--mh:44px" id="l-meter"><div class="zones"><div></div><div></div><div></div></div><div class="mk" id="l-mk"></div><div class="thl" id="l-thl"></div><div class="th" id="l-thx"></div><div class="zl"><div>เงียบ</div><div>พอดี</div><div>ดังเกินไป</div></div></div>
+        <div style="display:flex;align-items:center;margin-top:6px"><div style="font-size:15px;font-weight:800;flex:1">ย้อนหลัง 5 นาทีที่ผ่านมา</div><span class="hint">เส้นประ = เกณฑ์</span></div>
+        <div class="chartbox"><canvas id="chart" role="img" aria-label="กราฟระดับเสียงย้อนหลัง 5 นาที"></canvas><div class="ax"><span>5 นาทีที่แล้ว</span><span>ตอนนี้</span></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card"><div class="lbl">เงียบต่อเนื่อง (ไม่มีช่วงดังเกินไป)</div><div class="num" id="l-streak" style="font-size:44px;line-height:1.1;color:var(--primary-d)">00:00</div><div class="prog" style="margin-top:8px"><i id="l-goal-bar"></i></div><div class="hint" style="margin-top:6px" id="l-goal">เป้าหมายคาบนี้ 10 นาที</div></div>
+        <div class="stat"><div><div class="num v" id="l-ev">0</div><div class="hint">ครั้งที่ดังเกินไป</div></div><div><div class="num v" id="l-pct" style="color:var(--primary-d)">100%</div><div class="hint">เวลาที่ต่ำกว่าเกณฑ์</div></div></div>
+        <div class="card" style="padding:8px 14px"><div style="font-size:15px;font-weight:800;padding:8px 0 2px">เหตุการณ์</div><div id="l-evs"></div></div>
+        <div class="row"><button class="btn ghost" id="b-pause" onclick="togglePause()"></button><button class="btn ghost" onclick="resetStreak()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>รีเซ็ตเวลาเงียบ</button></div>
+        <div class="hint">กด Space เพื่อพัก/วัดต่อ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── 3 สรุป ───── -->
+  <div class="view" id="v-sum">
+    <div class="sum4" id="s-stats"></div>
+    <div class="sumg">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:16px;font-weight:800;flex:1">ระดับเสียงรายนาที</div><span class="hint" style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></span>ปกติ<span style="width:12px;height:12px;border-radius:3px;background:#E11D48;margin-left:10px"></span>นาทีที่มีช่วงดังเกินไป</span></div>
+        <div class="bars" id="s-bars"></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)" id="s-ax"></div>
+        <div id="s-peak"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="font-size:16px;font-weight:800">เทียบกับคาบก่อน ๆ ของห้องนี้</div><div class="hint">เปอร์เซ็นต์เวลาที่ต่ำกว่าเกณฑ์ ยิ่งสูงยิ่งเงียบ</div><div class="hist" id="s-hist"></div></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center;border-color:#99F6E4;background:var(--primary-l)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><div class="hint" style="color:#334155">ที่บันทึกมีเฉพาะตัวเลขสรุปนี้ ไม่มีไฟล์เสียงและไม่มีคำพูดของนักเรียน</div></div>
+        <div class="row"><button class="btn ghost" onclick="backToSetup()">วัดรอบใหม่</button><button class="btn" id="b-save" onclick="saveSummary()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></svg><span id="b-save-t">บันทึกไว้เทียบ</span></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- โหมดฉาย -->
+<div id="pjv" role="region" aria-label="โหมดฉาย เสียงในห้อง">
+  <div class="top"><div class="t"><div class="k">เสียงในห้อง</div><h2 id="pj-title">ทำงานเงียบ ๆ</h2></div>
+    <div class="priv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>วัดความดังเท่านั้น ไม่บันทึกเสียง</div></div>
+  <div class="mid">
+    <div class="state o" id="pj-state"><span id="pj-ic"></span><div><div class="w" id="pj-w">พอดี</div><div class="s" id="pj-s"></div></div></div>
+    <div class="streak"><div class="k" id="pj-k">เงียบต่อเนื่อง</div><div class="num v" id="pj-streak">00:00</div></div>
+  </div>
+  <div class="dark"><div class="meter" style="--mh:52px" id="pj-meter"><div class="zones"><div></div><div></div><div></div></div><div class="mk" id="pj-mk"></div><div class="thl" id="pj-thl"></div><div class="th" id="pj-th"></div><div class="zl"><div>เงียบ</div><div>พอดี</div><div>ดังเกินไป</div></div></div></div>
+  <button class="pjp" id="pj-pause" onclick="togglePause()" aria-label="พัก"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span id="pj-pause-t">พัก</span></button>
+  <button class="pjx" aria-label="ออกจากโหมดฉาย" onclick="togglePJ(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="live-sr" class="sr" role="status" aria-live="polite" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID = new URLSearchParams(location.search).get('sectionId') || '';
+const CKEY = 'kk_noise_cfg_' + (SID || 'none');
+const HKEY = 'kk_noise_hist_' + (SID || 'none');
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+
+const ICON = {
+  check: '<path d="m5 12 5 5L20 7"/>',
+  wave: '<path d="M2 12h2l2-6 4 12 4-14 3 10 2-2h3"/>',
+  alert: '<path d="M12 3 2 21h20zM12 10v5M12 18v.01"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  play: '<path d="m6 3 14 9-14 9z"/>'
+};
+const ic = (n, s, sw) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2.4) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
+const PRESETS = { exam: 20, work: 40, group: 60 };
+const ZW = { q: { w: 'เงียบดี', s: 'รักษาไว้แบบนี้ต่อไป', ic: 'check' }, o: { w: 'พอดี', s: 'ยังอยู่ในเกณฑ์', ic: 'wave' }, l: { w: 'เบาลงหน่อย', s: 'ลองลดเสียงลงนิดนึง', ic: 'alert' } };
+const PNAME = { exam: 'เงียบสนิท (สอบ)', work: 'ทำงานเงียบ ๆ', group: 'กิจกรรมกลุ่ม', custom: 'กำหนดเอง' };
+
+/* ───────── ค่าตั้งต้น (เก็บต่อห้อง ในเครื่องนี้) ───────── */
+let CFG = loadCfg();
+function loadCfg() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch (e) {}
+  const T = Math.min(80, Math.max(10, +o.T || 40));
+  return { floorDb: typeof o.floorDb === 'number' ? o.floorDb : -62, calAt: o.calAt || 0, T: T, preset: o.preset || 'work', goal: +o.goal || 10, alert: o.alert !== false, beep: !!o.beep, save: o.save !== false };
+}
+function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(CFG)); } catch (e) {} }
+
+/* ───────── เครื่องวัดเสียง (อ่านเฉพาะระดับ RMS ไม่เก็บเสียง) ───────── */
+const E = { stream: null, ctx: null, an: null, buf: null, timer: null, db: -100, lvl: 0, n: 0, testing: false, onSample: null, calBuf: null };
+async function micStart() {
+  if (E.stream) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micErr('เบราว์เซอร์นี้ไม่รองรับการใช้ไมโครโฟน'); return false; }
+  try {
+    E.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    micErr(e && e.name === 'NotAllowedError' ? 'ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดไอคอนกุญแจข้างช่องที่อยู่เว็บ แล้วเลือก อนุญาต' : e && e.name === 'NotFoundError' ? 'ไม่พบไมโครโฟนในเครื่องนี้' : 'เปิดไมโครโฟนไม่สำเร็จ');
+    return false;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  E.ctx = new AC();
+  try { if (E.ctx.state === 'suspended') await E.ctx.resume(); } catch (e) {}
+  E.an = E.ctx.createAnalyser(); E.an.fftSize = 2048; E.an.smoothingTimeConstant = 0;
+  E.ctx.createMediaStreamSource(E.stream).connect(E.an);   // ไม่ต่อออกลำโพง กันเสียงก้อง
+  E.buf = new Float32Array(E.an.fftSize);
+  E.lvl = 0; E.n = 0;
+  E.timer = setInterval(sample, 100);
+  E.stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => { micStop(); micErr('ไมโครโฟนหยุดทำงาน ลองเปิดใหม่'); if (S.on) pauseSession(true); }));
+  clearErr(); setMicPill(true); keepAwake(true);
+  return true;
+}
+function micStop() {
+  clearInterval(E.timer); E.timer = null;
+  if (E.stream) E.stream.getTracks().forEach(t => t.stop());
+  if (E.ctx) { try { E.ctx.close(); } catch (e) {} }
+  E.stream = E.ctx = E.an = E.buf = null; E.lvl = 0; E.testing = false;
+  setMicPill(false); keepAwake(false); renderLevel();
+}
+function sample() {
+  if (!E.an) return;
+  E.an.getFloatTimeDomainData(E.buf);
+  let s = 0; for (let i = 0; i < E.buf.length; i++) s += E.buf[i] * E.buf[i];
+  const db = 20 * Math.log10(Math.max(Math.sqrt(s / E.buf.length), 1e-7));
+  E.db = db;
+  if (E.calBuf) E.calBuf.push(db);
+  const raw = Math.min(2 * CFG.T, Math.max(0, db - CFG.floorDb));
+  E.lvl += (raw - E.lvl) * (raw > E.lvl ? 0.5 : 0.12);   // ขึ้นเร็ว ลงช้า ให้ตัวเลขอ่านทัน
+  E.n++;
+  renderLevel();
+}
+function zoneOf(l) { return l < 0.6 * CFG.T ? 'q' : l <= CFG.T ? 'o' : 'l'; }
+function setMicPill(on) {
+  const p = $('mic-pill'); p.textContent = on ? 'กำลังฟังอยู่' : 'ยังไม่ได้เปิด';
+  p.style.background = on ? '#DCFCE7' : '#F1F5F9'; p.style.color = on ? '#166534' : '#334155';
+  $('b-test-t').textContent = on && !S.on ? 'ปิดไมค์ทดลอง' : 'ทดลองพูด';
+}
+function micErr(m) { $('msg').innerHTML = '<div class="note"><span>' + esc(m) + '</span></div>'; }
+function clearErr() { $('msg').innerHTML = ''; }
+
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && E.stream && !wake) keepAwake(true); });
+
+/* ───────── ตั้งค่า ───────── */
+function setThreshold(v, fromSlider) {
+  CFG.T = Math.min(80, Math.max(10, Math.round(v)));
+  const hit = Object.keys(PRESETS).find(k => PRESETS[k] === CFG.T);
+  if (fromSlider) CFG.preset = hit || 'custom';
+  saveCfg(); renderCfg(); renderLevel();
+}
+function setPreset(p) { if (p !== 'custom') { CFG.preset = p; setThreshold(PRESETS[p]); CFG.preset = p; saveCfg(); renderCfg(); } else { CFG.preset = 'custom'; saveCfg(); renderCfg(); } }
+function setGoal(g) { CFG.goal = g; saveCfg(); renderCfg(); renderLive(); }
+function toggleOpt(k) { CFG[k] = !CFG[k]; saveCfg(); renderCfg(); }
+function bump(d) { setThreshold(CFG.T + d, true); toast('เกณฑ์ใหม่ ' + CFG.T); }
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fmtDate(ms) { const d = new Date(ms); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function renderCfg() {
+  $('th-rng').value = CFG.T; $('th-lbl').textContent = 'เกณฑ์ที่ ' + CFG.T;
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === CFG.preset));
+  document.querySelectorAll('#goals button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === CFG.goal));
+  ['alert', 'beep', 'save'].forEach(k => $('o-' + k).setAttribute('aria-checked', !!CFG[k]));
+  const p = $('cal-pill');
+  if (CFG.calAt) { p.textContent = 'ปรับเทียบแล้ว ' + fmtDate(CFG.calAt); p.style.background = '#CCFBF1'; p.style.color = '#0F766E'; }
+  else { p.textContent = 'ยังไม่ได้ปรับเทียบ'; p.style.background = '#FEF3C7'; p.style.color = '#92400E'; }
+  $('b-cal-t').textContent = CFG.calAt ? 'ปรับเทียบใหม่' : 'เริ่มปรับเทียบ';
+  const q = Math.round(CFG.T * 0.6);
+  $('lim-q').textContent = q; $('lim-o').textContent = q + '–' + CFG.T; $('lim-l').textContent = CFG.T;
+  $('ic-q').innerHTML = ic('check', 20, 2.5); $('ic-o').innerHTML = ic('wave', 20, 2.5); $('ic-l').innerHTML = ic('alert', 20, 2.5);
+  $('l-pn').textContent = 'เกณฑ์ ' + PNAME[CFG.preset]; $('l-th').textContent = CFG.T; $('pj-title').textContent = PNAME[CFG.preset];
+  placeMeters();
+}
+function placeMeters() {
+  const M = 2 * CFG.T, q = 0.6 * CFG.T;
+  ['prev', 'l', 'pj'].forEach(p => {
+    const m = p === 'prev' ? $('prev').querySelector('.meter') : p === 'l' ? $('l-meter') : $('pj-meter');
+    const z = m.querySelectorAll('.zones div'), l = m.querySelectorAll('.zl div');
+    const w = [q / M * 100, (CFG.T - q) / M * 100, 100 - CFG.T / M * 100];
+    z.forEach((d, i) => d.style.width = w[i] + '%'); l.forEach((d, i) => d.style.width = w[i] + '%');
+  });
+  const t = CFG.T / M * 100 + '%';
+  [['prev-thl', 'prev-th'], ['l-thl', 'l-thx'], ['pj-thl', 'pj-th']].forEach(a => { $(a[0]).style.left = t; $(a[1]).style.left = t; $(a[1]).textContent = 'เกณฑ์ ' + CFG.T; });
+}
+
+/* ───────── ปรับเทียบ ───────── */
+let calTimer = null;
+async function calibrate() {
+  if (calTimer) return;
+  if (S.on) { toast('จบการวัดก่อน แล้วค่อยปรับเทียบ', true); return; }
+  if (!(await micStart())) return;
+  E.testing = true; setMicPill(true);
+  E.calBuf = []; $('cal-prog').style.display = ''; $('cal-bar').style.width = '0%';
+  $('b-cal').disabled = true; $('b-cal-t').textContent = 'กรุณาเงียบสักครู่…';
+  const t0 = Date.now();
+  calTimer = setInterval(() => {
+    const p = Math.min(1, (Date.now() - t0) / 5000); $('cal-bar').style.width = p * 100 + '%';
+    if (p >= 1) {
+      clearInterval(calTimer); calTimer = null;
+      const a = E.calBuf.slice().sort((x, y) => x - y); E.calBuf = null;
+      $('cal-prog').style.display = 'none'; $('b-cal').disabled = false;
+      if (a.length < 20) { toast('วัดไม่ได้ ลองใหม่อีกครั้ง', true); renderCfg(); return; }
+      const med = a[Math.floor(a.length / 2)];
+      CFG.floorDb = Math.min(-25, Math.max(-90, med)); CFG.calAt = Date.now(); saveCfg(); renderCfg();
+      toast('ปรับเทียบเสียงพื้นห้องแล้ว');
+    }
+  }, 100);
+}
+async function toggleTest() {
+  if (E.stream && !S.on) { micStop(); return; }
+  if (await micStart()) { E.testing = true; setMicPill(true); }
+}
+
+/* ───────── การวัดรายคาบ ───────── */
+const S = { on: false, paused: false, t0: 0, sec: 0, tick: null, quiet: 0, sumLv: 0, streak: 0, loudRun: 0, alerting: false, events: [], min: [], series: [], zone: 'q', peakLv: 0 };
+function fmtClock(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
+function fmtHM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+async function startSession() {
+  if (!(await micStart())) return;
+  if (!CFG.calAt) toast('ยังไม่ได้ปรับเทียบ ค่าอาจเพี้ยนในห้องที่เสียงพื้นสูง');
+  E.testing = false;
+  Object.assign(S, { on: true, paused: false, t0: Date.now(), sec: 0, quiet: 0, sumLv: 0, streak: 0, loudRun: 0, alerting: false, events: [], min: [], series: [], zone: 'q', peakLv: 0 });
+  showView('live'); renderCfg(); renderLive();
+  clearInterval(S.tick); S.tick = setInterval(secTick, 1000);
+  history.replaceState(null, '', location.href);
+}
+function secTick() {
+  if (!S.on || S.paused) return;
+  const lv = E.lvl, T = CFG.T, i = Math.floor(S.sec / 60);
+  const m = S.min[i] || (S.min[i] = { sum: 0, n: 0, max: 0, hot: false }); m.sum += lv; m.n++; m.max = Math.max(m.max, lv);
+  S.sumLv += lv; S.sec++; if (lv <= T) S.quiet++;
+  S.series.push(lv); if (S.series.length > 300) S.series.shift();
+  if (lv > T) S.loudRun++; else S.loudRun = 0;
+  const wasAlert = S.alerting;
+  if (S.loudRun >= 3) {
+    if (!S.alerting) { S.alerting = true; S.streak = 0; S.events.push({ at: Date.now() - 2000, startSec: S.sec - 3, dur: S.loudRun }); if (CFG.beep) beep(); }
+    else S.events[S.events.length - 1].dur = S.loudRun;
+    m.hot = true;
+  } else if (S.loudRun === 0) S.alerting = false;
+  if (!S.alerting) S.streak++;
+  const z = S.alerting ? 'l' : (lv < 0.6 * T ? 'q' : 'o');
+  if (z !== S.zone) { S.zone = z; $('live-sr').textContent = ZW[z].w; }
+  document.body.classList.toggle('alert', S.alerting && CFG.alert);
+  renderLive();
+}
+function togglePause() { S.paused ? resumeSession() : pauseSession(); }
+function pauseSession(silent) { if (!S.on || S.paused) return; S.paused = true; S.loudRun = 0; S.alerting = false; document.body.classList.remove('alert'); renderLive(); if (!silent) toast('พักการวัดแล้ว'); }
+function resumeSession() { if (!S.on || !S.paused) return; S.paused = false; renderLive(); }
+function resetStreak() { S.streak = 0; renderLive(); toast('เริ่มนับเวลาเงียบใหม่'); }
+function endSession() {
+  if (!S.on) return;
+  if (S.sec < 10) { kkConfirm({ title: 'จบการวัด', msg: 'วัดมายังไม่ถึง 10 วินาที ข้อมูลน้อยเกินกว่าจะสรุป จบและกลับไปตั้งค่าใช่ไหม', okText: 'จบการวัด', busyText: 'กำลังจบ…' }, async () => { finish(false); return true; }); return; }
+  finish(true);
+}
+function finish(toSummary) {
+  S.on = false; clearInterval(S.tick); S.tick = null; document.body.classList.remove('alert'); togglePJ(false);
+  S.endAt = Date.now();
+  micStop();
+  if (toSummary) { showView('sum'); renderSummary(); } else backToSetup();
+}
+function backToSetup() { showView('setup'); renderCfg(); }
+
+/* ───────── แสดงผล ───────── */
+function setView(id, on) { $('v-' + id).classList.toggle('on', on); }
+function showView(v) {
+  ['setup', 'live', 'sum'].forEach(k => setView(k, k === v));
+  $('b-pj').style.display = v === 'live' ? '' : 'none'; $('b-end').style.display = v === 'live' ? '' : 'none';
+  $('h1').textContent = v === 'live' ? PNAME[CFG.preset] : v === 'sum' ? 'สรุปความเงียบของคาบนี้' : 'วัดความดังเพื่อคุมความเงียบ';
+  $('head-pill').innerHTML = '';
+  window.scrollTo(0, 0);
+}
+function setZoneBox(el, z, wEl, icEl, size) {
+  if (el) el.className = el.className.replace(/\b[qol]\b/g, '').trim() + ' ' + z;
+  if (wEl) wEl.textContent = ZW[z].w;
+  if (icEl) icEl.innerHTML = ic(ZW[z].ic, size, 2.4);
+}
+function renderLevel() {
+  const M = 2 * CFG.T, pos = Math.min(100, E.lvl / M * 100) + '%', v = Math.round(E.lvl), z = zoneOf(E.lvl);
+  $('prev-mk').style.left = pos; $('l-mk').style.left = pos; $('pj-mk').style.left = pos;
+  if (E.n % 3 === 0 || !E.stream) {
+    $('prev-v').textContent = v; $('l-v').textContent = v;
+    const pz = E.stream ? z : 'o';
+    setZoneBox($('prev-st'), pz, $('prev-w'), $('prev-ic'), 34);
+  }
+}
+function renderLive() {
+  if (!S.on) return;
+  const z = S.paused ? 'o' : S.zone, T = CFG.T;
+  setZoneBox($('l-chip'), z, $('l-w'), $('l-ic'), 32); if (S.paused) { $('l-w').textContent = 'พักการวัด'; }
+  $('l-streak').textContent = fmtClock(S.streak);
+  const g = Math.min(100, S.streak / (CFG.goal * 60) * 100); $('l-goal-bar').style.width = g + '%';
+  $('l-goal').textContent = 'เป้าหมายคาบนี้ ' + CFG.goal + ' นาที' + (g >= 100 ? ' · ถึงเป้าแล้ว' : '');
+  $('l-ev').textContent = S.events.length; $('l-pct').textContent = (S.sec ? Math.round(S.quiet / S.sec * 100) : 100) + '%';
+  $('l-evs').innerHTML = S.events.slice(-4).reverse().map(e => '<div class="ev"><span class="b" style="background:var(--zl);color:#881337">' + ic('alert', 17, 2.4) + '</span><span class="t">ดังเกินไป ' + e.dur + ' วินาที</span><span class="tm num">' + fmtHM(e.at) + '</span></div>').join('')
+    + '<div class="ev"><span class="b" style="background:#E2E8F0;color:#334155">' + ic('mic', 17, 2.4) + '</span><span class="t">เริ่มวัด · เกณฑ์ ' + T + '</span><span class="tm num">' + fmtHM(S.t0) + '</span></div>';
+  $('head-pill').innerHTML = '<span class="pill" style="background:' + (S.paused ? '#FEF3C7' : '#DCFCE7') + ';color:' + (S.paused ? '#92400E' : '#166534') + ';font-size:13px;padding:5px 14px">' + (S.paused ? 'พักอยู่' : 'กำลังวัด') + ' · ' + fmtClock(S.sec) + '</span>';
+  $('b-pause').innerHTML = (S.paused ? ic('play', 18, 2) : ic('pause', 18, 2)) + (S.paused ? 'วัดต่อ' : 'พักการวัด');
+  // โหมดฉาย
+  const st = $('pj-state'); st.className = 'state ' + z; $('pj-w').textContent = S.paused ? 'พักการวัด' : ZW[z].w; $('pj-s').textContent = S.paused ? '' : ZW[z].s; $('pj-ic').innerHTML = ic(ZW[z].ic, 120, 2.4);
+  $('pj-streak').textContent = fmtClock(S.streak);
+  $('pj-pause-t').textContent = S.paused ? 'วัดต่อ' : 'พัก';
+  drawChart();
+}
+function drawChart() {
+  const c = $('chart'); if (!c || !$('v-live').classList.contains('on')) return;
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const M = 2 * CFG.T, n = 300, ser = S.series, off = n - ser.length;
+  const px = i => (off + i) / (n - 1) * w, py = v => h - Math.min(v, M) / M * (h - 6) - 3;
+  if (ser.length > 1) {
+    x.beginPath(); x.moveTo(px(0), h); ser.forEach((v, i) => x.lineTo(px(i), py(v))); x.lineTo(px(ser.length - 1), h); x.closePath(); x.fillStyle = 'rgba(204,251,241,.75)'; x.fill();
+    x.beginPath(); ser.forEach((v, i) => i ? x.lineTo(px(i), py(v)) : x.moveTo(px(i), py(v))); x.strokeStyle = '#0F766E'; x.lineWidth = 2.5; x.lineJoin = 'round'; x.stroke();
+  }
+  x.setLineDash([7, 5]); x.strokeStyle = '#B91C1C'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, py(CFG.T)); x.lineTo(w, py(CFG.T)); x.stroke(); x.setLineDash([]);
+}
+window.addEventListener('resize', drawChart);
+
+/* ───────── สรุป ───────── */
+let LASTSUM = null, savedThis = false;
+function renderSummary() {
+  const sec = S.sec, mins = S.min.length, pct = sec ? Math.round(S.quiet / sec * 100) : 0, avg = sec ? Math.round(S.sumLv / sec) : 0;
+  LASTSUM = { at: S.t0, durMin: Math.max(1, Math.round(sec / 60)), pctQuiet: pct, avg: avg, events: S.events.length, T: CFG.T, preset: CFG.preset };
+  savedThis = false; $('b-save-t').textContent = 'บันทึกไว้เทียบ'; $('b-save').disabled = false; $('b-save').style.display = CFG.save ? '' : 'none';
+  $('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + fmtDate(S.t0);
+  const st = [[(sec >= 60 ? Math.round(sec / 60) + ' นาที' : sec + ' วินาที'), 'ระยะเวลาที่วัด', ''], [pct + '%', 'เวลาที่ต่ำกว่าเกณฑ์', 'color:var(--primary-d)'], [S.events.length + ' ครั้ง', 'ที่ดังเกินไป', ''], [avg, 'ระดับเสียงเฉลี่ย (เกณฑ์ ' + CFG.T + ')', '']];
+  $('s-stats').innerHTML = st.map(a => '<div><div class="num v" style="' + a[2] + '">' + a[0] + '</div><div class="hint">' + a[1] + '</div></div>').join('');
+  const M = 2 * CFG.T;
+  if (mins < 2) { $('s-bars').innerHTML = '<div class="hint" style="align-self:center;width:100%;text-align:center">วัดไม่ถึง 2 นาที ยังไม่มีกราฟรายนาที</div>'; $('s-ax').innerHTML = ''; $('s-peak').innerHTML = ''; renderHist(); return; }
+  $('s-bars').innerHTML = S.min.map((m, i) => { const a = m.n ? m.sum / m.n : 0; return '<div class="bar' + (m.hot ? ' hot' : '') + '" style="height:' + Math.max(2, Math.min(a, M) / M * 100) + '%" title="นาทีที่ ' + (i + 1) + ' เฉลี่ย ' + Math.round(a) + '"></div>'; }).join('') + '<div class="tl" style="bottom:' + CFG.T / M * 100 + '%"><span>เกณฑ์ ' + CFG.T + '</span></div>';
+  $('s-ax').innerHTML = '<span>นาทีที่ 1</span>' + (mins > 2 ? '<span>นาทีที่ ' + Math.ceil(mins / 2) + '</span>' : '') + '<span>นาทีที่ ' + mins + '</span>';
+  let pk = -1, pv = -1; S.min.forEach((m, i) => { const a = m.n ? m.sum / m.n : 0; if (a > pv) { pv = a; pk = i; } });
+  $('s-peak').innerHTML = mins > 1 && pk >= 0 ? '<div style="border-radius:10px;background:#FFF1F2;border:1px solid #FDA4AF;padding:10px 14px;font-size:14px;line-height:1.5"><b>ช่วงที่ดังที่สุด</b> นาทีที่ ' + (pk + 1) + ' ระดับเฉลี่ย ' + Math.round(pv) + (S.events.length ? ' · ดังเกินเกณฑ์รวม ' + S.events.reduce((a, e) => a + e.dur, 0) + ' วินาที' : '') + '</div>' : '';
+  renderHist();
+}
+function loadHist() { try { const a = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function renderHist() {
+  const h = loadHist().slice(-5), cur = LASTSUM ? LASTSUM.pctQuiet : 0;
+  const items = h.map((x, i) => ({ n: fmtDate(x.at).split(' ').slice(0, 2).join(' '), v: x.pctQuiet, me: false })).concat([{ n: 'ครั้งนี้', v: cur, me: true }]);
+  $('s-hist').innerHTML = items.map(x => '<div><b class="num">' + x.v + '%</b><i class="' + (x.me ? 'me' : '') + '" style="height:' + Math.max(4, x.v * 0.9) + 'px"></i><span>' + esc(x.n) + '</span></div>').join('');
+}
+function saveSummary() {
+  if (!LASTSUM || savedThis) return;
+  const h = loadHist(); h.push(LASTSUM); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-30))); } catch (e) {}
+  savedThis = true; $('b-save').disabled = true; $('b-save-t').textContent = 'บันทึกแล้ว'; toast('บันทึกตัวเลขสรุปแล้ว เก็บในเครื่องนี้'); renderHist();
+}
+
+/* ───────── โหมดฉาย / ปุ่มลัด / อื่น ๆ ───────── */
+function togglePJ(on) {
+  document.body.classList.toggle('pj', !!on);
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  if (!on) document.body.classList.remove('alert');
+  setTimeout(drawChart, 50);
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('pj')) { togglePJ(false); return; }
+  if (e.key === ' ' && S.on && !e.target.closest('button,a,input,[role=alertdialog]')) { e.preventDefault(); togglePause(); }
+});
+function beep() {
+  try {
+    const c = E.ctx; if (!c) return; const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = 660; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.12, c.currentTime + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.45);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5);
+  } catch (e) {}
+}
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+function goBack() {
+  const go = () => { location.href = SID ? 'games.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; };
+  if (S.on) { kkConfirm({ title: 'ออกจากหน้านี้', msg: 'กำลังวัดอยู่ ถ้าออกตอนนี้ผลการวัดรอบนี้จะหายไป', okText: 'ออกเลย', busyText: 'กำลังออก…', danger: true }, async () => { micStop(); go(); return true; }); return; }
+  micStop(); go();
+}
+window.kkHasUnsaved = () => !!S.on;
+window.addEventListener('beforeunload', e => { if (S.on) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', () => micStop());
+let toastT;
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+
+$('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + 'เสียงในห้อง';
+renderCfg(); renderLevel();
+</script>
+</body>
+</html>

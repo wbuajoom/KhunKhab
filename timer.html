@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — จับเวลากลุ่ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--dim:#64748B;--red:#B91C1C}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button,input{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:160px}.ttl .k{font-size:12.5px;font-weight:600;color:var(--muted)}.ttl h1{font-size:20px;font-weight:800;line-height:1.3}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.btn.ghost:disabled{background:#F8FAFC;color:#94A3B8;border-color:var(--border)}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.stagecard{border-radius:16px;background:#0F172A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:28px 20px;min-height:420px;position:relative;text-align:center}
+.stagecard .k{font-size:18px;color:#94A3B8;font-weight:600}
+.stagecard .nm{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.25;word-break:break-word}
+.stagecard .t{font-size:clamp(88px,18vw,200px);line-height:1.05;color:#5EEAD4}
+.stagecard.warn .t{color:#FCD34D}.stagecard.over .t{color:#FDA4AF}
+.stagecard .pg{width:min(80%,640px);height:14px;border-radius:999px;background:#334155;overflow:hidden;margin-top:8px}
+.stagecard .pg i{display:block;height:100%;width:0;background:#5EEAD4;transition:width .5s linear}
+.stagecard.warn .pg i{background:#FCD34D}.stagecard.over .pg i{background:#FDA4AF}
+.stagecard .sub{font-size:16px;color:#CBD5E1;margin-top:4px;min-height:24px}
+.pjx{display:none;position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:10px;border:1px solid #475569;background:transparent;color:#fff;align-items:center;justify-content:center}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.ctl .sp{flex:1}
+.ctl .main{min-width:140px;min-height:56px;font-size:18px}
+.stg{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px;border-radius:12px;border:1px solid var(--border);background:#fff}
+.stg.now{border:2px solid var(--primary);background:var(--primary-l)}.stg.done{background:#F8FAFC;color:var(--muted)}
+.stg .ix{width:22px;display:flex;align-items:center;justify-content:center;color:var(--primary-d);flex:none}
+.stg input[type=text]{flex:1;min-width:0;height:44px;border:1.5px solid transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:700;background:transparent;color:inherit}
+.stg input[type=text]:hover:not(:disabled),.stg input[type=text]:focus{border-color:var(--border2);background:#fff}
+.stg .mn{display:flex;align-items:center;gap:2px;flex:none}
+.stg .mn button{width:32px;height:44px;border:none;background:none;color:var(--muted);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.stg .mn button:hover:not(:disabled){background:#F1F5F9}.stg .mn button:disabled{color:#CBD5E1;cursor:default}
+.stg .mn span{min-width:56px;white-space:nowrap;text-align:center;font-size:15px;font-weight:700}
+.stg .rm{width:44px;height:44px;border:none;background:none;color:var(--dim);border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.stg .rm:hover:not(:disabled){color:var(--red);background:#FEE2E2}.stg .rm:disabled{opacity:.3;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--border2);background:#fff;font-size:15px;font-weight:700;color:var(--text)}
+.chip:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}.chip:disabled{opacity:.45;cursor:default}
+.add{min-height:44px;border:1.5px dashed #94A3B8;border-radius:12px;background:#fff;color:#334155;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.add:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}.add:disabled{opacity:.45;cursor:default}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;border:none;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--text)}
+.sw .t{flex:1}.sw .t small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.sw .tr{width:48px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .tr{background:var(--primary)}.sw[aria-checked=true] .tr::after{left:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
+body.pj .head,body.pj .grid>*:not(.main-col){display:none}
+body.pj .main-col>*:not(.stagecard){display:none}
+body.pj .stagecard{position:fixed;inset:0;z-index:500;border-radius:0;min-height:100vh}
+body.pj .stagecard .pjx{display:flex}
+@media (max-width:480px){.stg{gap:4px;padding:6px 6px}.stg .ix{width:16px}.stg .mn button{width:30px}.stg .mn span{min-width:50px;font-size:14px}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.stagecard{min-height:320px}}
+@media (prefers-reduced-motion:reduce){.stagecard .pg i{transition:none}}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="today"></script>
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับ" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="ttl"><div class="k" id="sub">จับเวลากลุ่ม</div><h1>กิจกรรมกลุ่ม จับเวลาทีละขั้น</h1></div>
+    <button class="btn ghost" onclick="togglePJ(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>โหมดฉาย</button>
+  </div>
+
+  <div class="grid">
+    <div class="main-col">
+      <div class="stagecard" id="stage" aria-label="เวลาที่เหลือ">
+        <div class="k" id="st-k">ขั้นที่ 1 จาก 3</div>
+        <div class="nm" id="st-nm">อ่านโจทย์</div>
+        <div class="num t" id="st-t" role="timer" aria-live="off">02:00</div>
+        <div class="pg" aria-hidden="true"><i id="st-pg"></i></div>
+        <div class="sub" id="st-sub"></div>
+        <button class="pjx" aria-label="ออกจากโหมดฉาย" onclick="togglePJ(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="ctl">
+        <button class="btn ghost" id="b-reset" onclick="resetAll()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>เริ่มใหม่</button>
+        <button class="btn ghost" id="b-add" onclick="addMin()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>+1 นาที</button>
+        <button class="btn ghost" id="b-next" onclick="nextStage()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 10 8-10 8zM19 5v14"/></svg><span id="b-next-t">ข้ามไปขั้นถัดไป</span></button>
+        <span class="sp"></span>
+        <button class="btn main" id="b-go" onclick="toggleRun()"></button>
+      </div>
+      <div class="hint" style="margin-top:6px">กด Space เพื่อเริ่ม/พัก · เวลานับจากนาฬิกาจริง ไม่เพี้ยนแม้สลับแท็บ</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center"><div style="font-size:16px;font-weight:800;flex:1">ขั้นตอนของกิจกรรม</div><span class="hint" id="total"></span></div>
+        <div id="stages" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="add" id="b-addstage" onclick="addStage()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>เพิ่มขั้น</button>
+        <div class="lbl" style="margin-top:4px">ตั้งไว้เร็ว ๆ (ใช้ขั้นเดียว)</div>
+        <div class="chips" id="presets"></div>
+        <div class="hint" id="lockhint"></div>
+      </div>
+      <div class="card" style="padding:6px 18px">
+        <button class="sw" role="switch" id="o-warn" onclick="toggleOpt('warn')"><span class="t">เตือนเมื่อเหลือ 1 นาที<small>เวลาเปลี่ยนเป็นสีเหลือง</small></span><span class="tr"></span></button>
+        <button class="sw" role="switch" id="o-sound" onclick="toggleOpt('sound')"><span class="t">เสียงเตือนตอนหมดเวลา</span><span class="tr"></span></button>
+        <button class="sw" role="switch" id="o-auto" onclick="toggleOpt('auto')"><span class="t">ไปขั้นถัดไปเองเมื่อหมดเวลา<small>ถ้าปิด จะนับเวลาเกินต่อจนกว่าครูกดไปขั้นถัดไป</small></span><span class="tr"></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID = new URLSearchParams(location.search).get('sectionId') || '';
+const KEY = 'kk_timer_cfg_' + (SID || 'none');
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+
+const DEF = { stages: [{ name: 'อ่านโจทย์', min: 2 }, { name: 'ลงมือทำ', min: 5 }, { name: 'สรุปหน้าห้อง', min: 3 }], warn: true, sound: true, auto: false };
+let CFG = loadCfg();
+function loadCfg() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const st = Array.isArray(o.stages) ? o.stages.filter(s => s && +s.min >= 1).slice(0, 8).map(s => ({ name: String(s.name || '').slice(0, 40), min: Math.min(180, Math.round(+s.min)) })) : [];
+  return { stages: st.length ? st : DEF.stages.map(s => Object.assign({}, s)), warn: o.warn !== false, sound: o.sound !== false, auto: !!o.auto };
+}
+function saveCfg() { try { localStorage.setItem(KEY, JSON.stringify(CFG)); } catch (e) {} }
+
+/* สถานะการเดินเวลา: idx = ขั้นที่ทำอยู่, endAt = เวลาสิ้นสุดจริง (ms), rem = วินาทีที่เหลือเมื่อพัก */
+let R = { idx: 0, rem: 0, running: false, endAt: 0, started: false, finished: false, add: 0, fired: {} };
+let tick = null, audio = null, wake = null;
+const secsOf = i => (CFG.stages[i] ? CFG.stages[i].min : 0) * 60 + (i === R.idx ? R.add * 60 : 0);
+function remaining() { return R.running ? Math.ceil((R.endAt - Date.now()) / 1000) : R.rem; }
+function resetAll() {
+  clearInterval(tick); tick = null; keepAwake(false);
+  R = { idx: 0, rem: secsOf(0), running: false, endAt: 0, started: false, finished: false, add: 0, fired: {} };
+  renderAll();
+}
+function toggleRun() {
+  if (R.finished) { resetAll(); return; }
+  if (R.running) { R.rem = remaining(); R.running = false; R.endAt = 0; clearInterval(tick); keepAwake(false); }
+  else {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (audio && audio.state === 'suspended') audio.resume();
+    R.endAt = Date.now() + R.rem * 1000; R.running = true; R.started = true;
+    clearInterval(tick); tick = setInterval(onTick, 250); keepAwake(true);
+  }
+  renderAll();
+}
+function onTick() {
+  const r = remaining(), total = secsOf(R.idx);
+  if (CFG.warn && r <= 60 && r > 0 && !R.fired.w && total > 60) { R.fired.w = true; beep(1); say('เหลือ 1 นาที'); }
+  if (r <= 0 && !R.fired.e) {
+    R.fired.e = true; R.fired.w = true; if (CFG.sound) beep(3); say('หมดเวลา ' + (CFG.stages[R.idx].name || 'ขั้นที่ ' + (R.idx + 1)));
+    if (CFG.auto) { setTimeout(() => { if (R.running && R.fired.e) nextStage(true); }, 1200); }
+  }
+  renderTime();
+}
+function nextStage(auto) {
+  if (R.finished) return;
+  if (R.idx >= CFG.stages.length - 1) { finish(); return; }
+  const was = R.running;
+  R.idx++; R.add = 0; R.fired = {}; R.rem = secsOf(R.idx);
+  if (was) { R.endAt = Date.now() + R.rem * 1000; } else { R.running = false; }
+  renderAll();
+  if (auto) say('ขั้นถัดไป ' + (CFG.stages[R.idx].name || ''));
+}
+function finish() {
+  clearInterval(tick); tick = null; keepAwake(false);
+  R.running = false; R.finished = true; R.rem = 0; R.endAt = 0; renderAll(); say('เสร็จทุกขั้นตอนแล้ว');
+}
+function addMin() {
+  if (R.finished) return;
+  R.add++; R.fired = {}; if (R.running) R.endAt += 60000; else R.rem += 60;
+  renderAll();
+}
+function beep(n) {
+  try {
+    if (!audio) return; let t = audio.currentTime;
+    for (let i = 0; i < n; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = n > 1 ? 880 : 660;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.4); t += 0.5;
+    }
+  } catch (e) {}
+}
+async function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && R.running && !wake) keepAwake(true); if (R.running) onTick(); });
+function say(m) { $('live').textContent = m; }
+
+/* ───────── ขั้นตอน ───────── */
+const locked = () => R.started;
+function setName(i, v) { CFG.stages[i].name = v.slice(0, 40); saveCfg(); if (i === R.idx) $('st-nm').textContent = v || ('ขั้นที่ ' + (i + 1)); }
+function stepMin(i, d) {
+  const m = Math.min(180, Math.max(1, CFG.stages[i].min + d)); if (m === CFG.stages[i].min) return;
+  CFG.stages[i].min = m; saveCfg(); if (!R.started && i === 0) R.rem = secsOf(0); renderAll();
+}
+function addStage() { if (locked() || CFG.stages.length >= 8) return; CFG.stages.push({ name: '', min: 3 }); saveCfg(); renderAll(); }
+function rmStage(i) { if (locked() || CFG.stages.length <= 1) return; CFG.stages.splice(i, 1); saveCfg(); R.rem = secsOf(0); renderAll(); }
+function preset(m) { if (locked()) return; CFG.stages = [{ name: 'กิจกรรม', min: m }]; saveCfg(); R.rem = secsOf(0); renderAll(); }
+function toggleOpt(k) { CFG[k] = !CFG[k]; saveCfg(); renderOpts(); }
+
+/* ───────── แสดงผล ───────── */
+const fmt = s => { const a = Math.abs(Math.round(s)), m = Math.floor(a / 60), r = a % 60; return (s < 0 ? '-' : '') + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); };
+function renderTime() {
+  const r = R.finished ? 0 : remaining(), total = Math.max(1, secsOf(R.idx));
+  const st = $('stage'); st.classList.toggle('warn', !R.finished && r > 0 && r <= 60 && total > 60 && CFG.warn); st.classList.toggle('over', R.finished || r <= 0 && R.started);
+  $('st-t').textContent = fmt(r);
+  $('st-pg').style.width = (R.finished ? 100 : Math.min(100, Math.max(0, (total - r) / total * 100))) + '%';
+  document.title = (R.running ? fmt(r) + ' · ' : '') + 'คุณคาบ — จับเวลากลุ่ม';
+  $('st-sub').textContent = R.finished ? 'เสร็จทุกขั้นตอนแล้ว' : r <= 0 && R.started ? (CFG.auto ? 'หมดเวลา' : 'หมดเวลา · กำลังนับเวลาเกิน') : (!R.running && R.started ? 'พักอยู่' : CFG.warn && r <= 60 && total > 60 && r > 0 ? 'เหลือไม่ถึง 1 นาที' : '');
+}
+function renderAll() {
+  const n = CFG.stages.length, s = CFG.stages[R.idx] || CFG.stages[0];
+  $('st-k').textContent = R.finished ? 'จบกิจกรรม' : (n > 1 ? 'ขั้นที่ ' + (R.idx + 1) + ' จาก ' + n : 'จับเวลา');
+  $('st-nm').textContent = R.finished ? 'เสร็จแล้ว' : (s.name || 'ขั้นที่ ' + (R.idx + 1));
+  if (!R.running && !R.started) R.rem = secsOf(R.idx);
+  $('b-go').innerHTML = (R.finished ? '' : R.running ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9z"/></svg>') + (R.finished ? 'เริ่มใหม่' : R.running ? 'พัก' : R.started ? 'ทำต่อ' : 'เริ่ม');
+  $('b-reset').disabled = !R.started && !R.finished; $('b-add').disabled = R.finished;
+  $('b-next').disabled = R.finished; $('b-next-t').textContent = R.idx >= n - 1 ? 'จบกิจกรรม' : 'ข้ามไปขั้นถัดไป';
+  const tot = CFG.stages.reduce((a, x) => a + x.min, 0);
+  $('total').textContent = 'รวม ' + tot + ' นาที';
+  $('stages').innerHTML = CFG.stages.map((x, i) => {
+    const cls = R.finished || i < R.idx ? 'done' : i === R.idx && R.started ? 'now' : '';
+    const lead = (R.finished || i < R.idx) ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>' : (i === R.idx && R.started ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="#0F766E" stroke="#0F766E" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9z"/></svg>' : '<span class="num" style="font-size:13px;color:#64748B">' + (i + 1) + '</span>');
+    return '<div class="stg ' + cls + '"><span class="ix">' + lead + '</span><input type="text" value="' + esc(x.name) + '" placeholder="ขั้นที่ ' + (i + 1) + '" aria-label="ชื่อขั้นที่ ' + (i + 1) + '" maxlength="40" ' + (locked() ? 'disabled' : '') + ' oninput="setName(' + i + ',this.value)"><span class="mn"><button aria-label="ลดเวลาขั้นที่ ' + (i + 1) + '" ' + (locked() ? 'disabled' : '') + ' onclick="stepMin(' + i + ',-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="num">' + x.min + ' นาที</span><button aria-label="เพิ่มเวลาขั้นที่ ' + (i + 1) + '" ' + (locked() ? 'disabled' : '') + ' onclick="stepMin(' + i + ',1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span><button class="rm" aria-label="ลบขั้นที่ ' + (i + 1) + '" ' + (locked() || n <= 1 ? 'disabled' : '') + ' onclick="rmStage(' + i + ')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
+  }).join('');
+  $('b-addstage').disabled = locked() || n >= 8;
+  $('presets').innerHTML = [1, 3, 5, 10, 15].map(m => '<button class="chip" ' + (locked() ? 'disabled' : '') + ' onclick="preset(' + m + ')">' + m + ' นาที</button>').join('');
+  $('lockhint').textContent = locked() ? 'กดเริ่มใหม่เพื่อแก้ขั้นตอนหรือเวลา' : 'แตะชื่อขั้นเพื่อแก้ไข ใช้ปุ่ม − + ปรับนาที';
+  renderOpts(); renderTime();
+}
+function renderOpts() { ['warn', 'sound', 'auto'].forEach(k => $('o-' + k).setAttribute('aria-checked', !!CFG[k])); }
+
+function togglePJ(on) {
+  document.body.classList.toggle('pj', !!on);
+  try { if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('pj')) { togglePJ(false); return; }
+  if (e.key === ' ' && !e.target.closest('button,a,input,[role=alertdialog]')) { e.preventDefault(); toggleRun(); }
+});
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SID || x.sectionId === SID); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+function goBack() {
+  const go = () => { location.href = SID ? 'games.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; };
+  if (R.running) { kkConfirm({ title: 'ออกจากหน้านี้', msg: 'กำลังจับเวลาอยู่ ถ้าออกตอนนี้เวลาที่นับอยู่จะหายไป', okText: 'ออกเลย', busyText: 'กำลังออก…', danger: true }, async () => { go(); return true; }); return; }
+  go();
+}
+window.kkHasUnsaved = () => false;
+window.addEventListener('beforeunload', e => { if (R.running) { e.preventDefault(); e.returnValue = ''; } });
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2200); }
+
+$('sub').textContent = (sectionLabel() ? sectionLabel() + ' · ' : '') + 'จับเวลากลุ่ม';
+R.rem = secsOf(0); renderAll();
+</script>
+</body>
+</html>

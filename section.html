@@ -137,12 +137,33 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 .score-save-bar.hidden{display:none}
 .dirty-badge{background:var(--warning);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
 
+/* ── ตามงานค้าง ── */
+.assign-sel-btn.pend{border-style:dashed;display:inline-flex;align-items:center;gap:5px;margin-left:auto}
+.assign-sel-btn.pend i,.assign-sel-btn.pend svg{width:13px;height:13px}
+.assign-sel-btn.pend.active{background:var(--amber-700,#b45309);border-color:var(--amber-700,#b45309);border-style:solid}
+.assign-sel-btn.copy{display:inline-flex;align-items:center;gap:5px;border-color:var(--primary);color:var(--primary)}
+.assign-sel-btn.copy i,.assign-sel-btn.copy svg{width:13px;height:13px}
+.score-input.miss{background:var(--amber-100);border-color:#fcd34d}
+.pend-info{padding:8px 16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);background:var(--surface2)}
+.ov-item{border-bottom:1px solid var(--border)}
+.ov-item .ov-row{border-bottom:none !important}
+.ov-exp{background:none;border:none;cursor:pointer;color:var(--text-muted);padding:6px;border-radius:8px;display:inline-flex;transition:transform .15s}
+.ov-exp i,.ov-exp svg{width:15px;height:15px}
+.ov-item.open .ov-exp{transform:rotate(180deg)}
+.pend-panel{display:none;padding:2px 16px 12px}
+.ov-item.open .pend-panel{display:block}
+.pend-note{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.pend-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pend-chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--amber-100);color:var(--amber-700);font-weight:600}
+.pend-chip b{font-weight:800;margin-right:4px}
+.pend-acts{display:flex;gap:6px;flex-wrap:wrap}
+
 /* ── Assign selector tabs ── */
 .assign-select{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
 .assign-sel-btn{padding:5px 12px;border-radius:999px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;font-size:12px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:var(--text-muted);transition:all .15s;white-space:nowrap}
 .assign-sel-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .assign-sel-btn.edit{border-style:dashed;display:inline-flex;align-items:center;gap:5px}
-.assign-sel-btn.edit i{width:13px;height:13px}
+.assign-sel-btn.edit i,.assign-sel-btn.edit svg{width:13px;height:13px}
 .nc-tag{display:inline-block;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;background:#e2e8f0;color:#475569;vertical-align:middle;margin-left:4px}
 .assign-sel-btn.active .nc-tag{background:rgba(255,255,255,.25);color:#fff}
 .score-table th.nc{background:#f1f5f9;color:#64748b}
@@ -680,6 +701,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           <tbody id="score-tbody"></tbody>
         </table>
       </div>
+      <div class="pend-info" id="score-pend-info" style="display:none"></div>
       <!-- Empty state for no assignments -->
       <div id="score-empty" style="display:none">
         <div class="empty-state" style="padding:40px 16px">
@@ -1271,6 +1293,81 @@ function renderMiniCharts(sessions, records, total) {
   });
 }
 
+// ════════════════════════════════════════════════════════
+// ตามงานค้าง (ช่องคะแนนว่าง = ยังไม่มีคะแนน)
+// ════════════════════════════════════════════════════════
+let _ovOpen = new Set(), _scoreOnlyPending = false;
+function effScore(a, s) {
+  const key = a.assignmentId+'_'+s.studentId;
+  const v = _dirtyScores[key]!==undefined ? _dirtyScores[key] : (_scoreData?.scoreMap||{})[key];
+  return v;
+}
+function hasScore(v) { return v!==undefined && v!==null && v!==''; }
+function stuSort(a,b) { return (parseInt(a.studentNumber,10)||0)-(parseInt(b.studentNumber,10)||0); }
+function pendingOf(a) {
+  return (_scoreData?.students||[]).filter(s=>!hasScore(effScore(a,s))).sort(stuSort);
+}
+function stuLabel(s) { return `${s.studentNumber||'-'} ${s.firstName||''} ${s.lastName||''}`.replace(/\s+/g,' ').trim(); }
+function pendText(a, list) {
+  const name = (document.getElementById('banner-name')?.textContent||'') + ' ' + (document.getElementById('banner-sub')?.textContent||'');
+  const verb = a.type==='exam' ? 'ยังไม่ได้สอบ' : 'ยังไม่ส่งงาน';
+  return `ติดตามงาน: ${a.title}\n${name.trim()}\n${verb} ${list.length} คน\n` + list.map(s=>'- เลขที่ '+stuLabel(s)).join('\n');
+}
+function copyText(t) {
+  const done = () => showToast('คัดลอกแล้ว','ok');
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, ()=>fallbackCopy(t,done)); }
+  else fallbackCopy(t,done);
+}
+function fallbackCopy(t, done) {
+  const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  if (ok) done(); else showToast('คัดลอกไม่ได้ ลองเลือกข้อความเอง','err');
+}
+function copyPend(id) {
+  const a=(_scoreData?.assignments||[]).find(x=>x.assignmentId===id); if(!a) return;
+  const list=pendingOf(a); if(!list.length){ showToast('ไม่มีคนค้างงานนี้','ok'); return; }
+  copyText(pendText(a,list));
+}
+function copyPendAll() {
+  const asg = _scoreAssign==='__all__' ? (_scoreData?.assignments||[]) : (_scoreData?.assignments||[]).filter(a=>a.assignmentId===_scoreAssign);
+  const parts = asg.map(a=>({a,list:pendingOf(a)})).filter(x=>x.list.length).map(x=>pendText(x.a,x.list));
+  if (!parts.length) { showToast('ไม่มีคนค้างงาน','ok'); return; }
+  copyText(parts.join('\n\n'));
+}
+function togglePend(id) {
+  _ovOpen.has(id) ? _ovOpen.delete(id) : _ovOpen.add(id);
+  document.getElementById('ovi-'+id)?.classList.toggle('open', _ovOpen.has(id));
+}
+function pendPanel(a, list, scored) {
+  const note = scored===0 ? '<div class="pend-note">ทั้งห้องยังไม่มีคะแนน อาจยังไม่ได้ตรวจ</div>' : '';
+  return `<div class="pend-panel">${note}
+    <div class="pend-chips">${list.map(s=>`<span class="pend-chip"><b>${esc(s.studentNumber)}</b>${esc(s.firstName)} ${esc(s.lastName)}</span>`).join('')}</div>
+    <div class="pend-acts">
+      <button class="assign-sel-btn copy" onclick="copyPend('${a.assignmentId}')"><i data-lucide="copy"></i>คัดลอกข้อความตามงาน</button>
+      <button class="assign-sel-btn" onclick="showPendInScores('${a.assignmentId}')">ดูในตารางคะแนน</button>
+    </div></div>`;
+}
+function showPendInScores(id) {
+  _scoreAssign=id; _scoreOnlyPending=true; switchTab('scores'); renderScorePane(); window.scrollTo(0,0);
+}
+function scoreScope() {
+  const all=_scoreData?.assignments||[];
+  return _scoreAssign==='__all__' ? all : all.filter(a=>a.assignmentId===_scoreAssign);
+}
+function pendStudents() {
+  const sc=scoreScope();
+  return (_scoreData?.students||[]).filter(s=>sc.some(a=>!hasScore(effScore(a,s))));
+}
+function pendToolbar() {
+  const n = pendStudents().length;
+  return `<button class="assign-sel-btn pend ${_scoreOnlyPending?'active':''}" onclick="togglePendFilter()" aria-pressed="${_scoreOnlyPending}"><i data-lucide="user-x"></i>ยังไม่มีคะแนน (${n})</button>`+
+    (_scoreOnlyPending && n ? `<button class="assign-sel-btn copy" onclick="copyPendAll()"><i data-lucide="copy"></i>คัดลอกข้อความตามงาน</button>` : '');
+}
+function togglePendFilter() { _scoreOnlyPending=!_scoreOnlyPending; renderScorePane(); }
+
+
 function renderOverviewCards() {
   if (!_scoreData) return;
   const assignments = _scoreData.assignments||[];
@@ -1289,14 +1386,17 @@ function renderOverviewCards() {
       let cls='done', lbl=`ตรวจแล้ว ${scored}/${students.length}`;
       if(missing>0&&scored===0){cls='none';lbl='ยังไม่ตรวจ';}
       else if(missing>0){cls='pending';lbl=`รอ ${missing} คน`;}
-      return `<div class="ov-row" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+      const pend = pendingOf(a);
+      const open = _ovOpen.has(a.assignmentId) && pend.length;
+      return `<div class="ov-item${open?' open':''}" id="ovi-${a.assignmentId}"><div class="ov-row" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
         <div class="ov-row-main" style="flex:1"><div style="font-size:13px;font-weight:600">${esc(a.title)}${isCounted(a)?'':'<span class="nc-tag">ไม่นับคะแนน</span>'}</div>${cat.name?`<div style="font-size:11px;color:var(--text-muted)">${esc(cat.name)}</div>`:''}</div>
         <div style="font-size:12px;color:var(--text-dim)">/${a.maxScore}</div>
         <button onclick="openEditAssign('${a.assignmentId}')" aria-label="แก้ไขงาน ${esc(a.title)}" title="แก้ไขงาน" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:6px;border-radius:8px;display:inline-flex"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
+        ${pend.length?`<button class="ov-exp" onclick="togglePend('${a.assignmentId}')" aria-label="ดูรายชื่อคนค้าง" title="ดูรายชื่อคนค้าง"><i data-lucide="chevron-down"></i></button>`:''}
         <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;
           background:${cls==='done'?'var(--teal-100)':cls==='pending'?'var(--amber-100)':'var(--red-100)'};
           color:${cls==='done'?'var(--teal-700)':cls==='pending'?'var(--amber-700)':'var(--red-600)'}">${lbl}</span>
-      </div>`;
+      </div>${pend.length?pendPanel(a,pend,scored):''}</div>`;
     }).join('');
   }
 
@@ -1523,9 +1623,11 @@ function renderScorePane() {
     assignments.map(a=>`<button class="assign-sel-btn ${_scoreAssign===a.assignmentId?'active':''}" onclick="setScoreAssign('${a.assignmentId}')">
       ${esc(a.title)} <span style="opacity:.6">/${a.maxScore}</span>${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'}
     </button>`).join('')+
-    (_scoreAssign!=='__all__'?`<button class="assign-sel-btn edit" onclick="openEditAssign('${_scoreAssign}')"><i data-lucide="pencil"></i>แก้ไขงานนี้</button>`:'');
+    (_scoreAssign!=='__all__'?`<button class="assign-sel-btn edit" onclick="openEditAssign('${_scoreAssign}')"><i data-lucide="pencil"></i>แก้ไขงานนี้</button>`:'')+
+    pendToolbar(assignments);
 
   renderScoreTable();
+  lucide.createIcons();
 }
 
 function setScoreAssign(id) { _scoreAssign=id; renderScorePane(); }
@@ -1547,13 +1649,19 @@ function renderScoreTable() {
     ${showA.length>1?`<th>รวม<br><span style="font-weight:400;opacity:.6">/${totalMax}</span></th>`:''}
   </tr>`;
 
-  document.getElementById('score-tbody').innerHTML = students.map(s=>{
+  const rows = _scoreOnlyPending ? students.filter(s=>showA.some(a=>!hasScore(effScore(a,s)))) : students;
+  const infoEl = document.getElementById('score-pend-info');
+  if (infoEl) {
+    infoEl.style.display = _scoreOnlyPending ? '' : 'none';
+    infoEl.textContent = rows.length ? `แสดงเฉพาะคนที่ยังไม่มีคะแนน ${rows.length} จาก ${students.length} คน` : 'ไม่มีคนค้างแล้ว ทุกคนมีคะแนนครบ';
+  }
+  document.getElementById('score-tbody').innerHTML = rows.map(s=>{
     const cells = showA.map(a => {
       const key = a.assignmentId+'_'+s.studentId;
       const val = _dirtyScores[key]!==undefined ? _dirtyScores[key] : (scoreMap[key]!==undefined&&scoreMap[key]!==null ? scoreMap[key] : '');
       const isDirty = _dirtyScores[key]!==undefined;
       return `<td class="score-cell">
-        <input class="score-input${isDirty?' dirty':''}" type="number" min="0" max="${a.maxScore}"
+        <input class="score-input${isDirty?' dirty':''}${_scoreOnlyPending&&val===''?' miss':''}" type="number" min="0" max="${a.maxScore}"
           value="${val}" placeholder="—"
           data-key="${key}" data-max="${a.maxScore}"
           oninput="onScoreInput(this,'${key}',${a.maxScore})"
@@ -1621,9 +1729,10 @@ async function saveScores() {
   });
   _dirtyScores={};
   buildStudentTotals();
-  renderScoreTable();
+  renderScorePane();
   updateScoreDirtyUI();
   renderOverviewCards();
+  lucide.createIcons();
 }
 
 function cancelScores() {

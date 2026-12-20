@@ -89,6 +89,20 @@
   .btn-scan:hover { background: #2563EB; }
   .btn-save { margin-left: auto; }
 
+  /* ปุ่มกิจกรรม: ไอคอนบน-ชื่อล่าง ขนาดเท่ากัน อยู่แถวเดียว */
+  .actions-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
+  .actions-bar .btn {
+    flex-direction: column; justify-content: flex-start; align-items: center; gap: 5px;
+    height: 66px; padding: 10px 2px 6px; border-radius: 12px; text-align: center;
+    font-size: 10.5px; line-height: 1.25; margin: 0;
+    background: var(--surface); color: #64748b; border: 1px solid var(--border2); box-shadow: none;
+  }
+  .actions-bar .btn i, .actions-bar .btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .actions-bar .btn:hover { border-color: #0d9488; color: #0d9488; background: var(--primary-light); box-shadow: none; }
+  .actions-bar .btn.btn-primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .actions-bar .btn.btn-primary:hover { background: #0f766e; color: #fff; }
+  .actions-bar .btn.btn-primary:disabled { background: #99d1cb; border-color: #99d1cb; color: #fff; }
+
   /* Student list */
   .student-list { display: flex; flex-direction: column; gap: 4px; }
   .student-row {
@@ -216,11 +230,11 @@
   </div>
 
   <div class="actions-bar" id="actions-bar" style="display:none">
-    <button class="btn btn-secondary" onclick="bulkSet('present')"><i data-lucide="users"></i>มาทั้งหมด</button>
-    <button class="btn btn-secondary" onclick="bulkSet('absent')"><i data-lucide="user-x"></i>ขาดทั้งหมด</button>
+    <button class="btn btn-secondary" onclick="bulkSet('present')" title="มาทั้งหมด"><i data-lucide="users"></i>มาหมด</button>
+    <button class="btn btn-secondary" onclick="bulkSet('absent')" title="ขาดทั้งหมด"><i data-lucide="user-x"></i>ขาดหมด</button>
     <button class="btn btn-secondary" onclick="clearAll()"><i data-lucide="rotate-ccw"></i>ล้าง</button>
     <button class="btn btn-secondary" onclick="goHistory()"><i data-lucide="history"></i>ประวัติ</button>
-    <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
+    <button class="btn btn-scan" onclick="openScanner()" title="สแกน QR"><i data-lucide="scan-line"></i>สแกน</button>
     <button class="btn btn-primary btn-save" id="btn-save" onclick="saveAttendance()" disabled>
       <i data-lucide="save"></i>บันทึก
     </button>

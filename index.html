@@ -26,7 +26,18 @@
     padding: 24px 16px;
   }
 
+  .shell { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .shell-scene { width: 100%; max-width: 380px; }
+  .scene-frame { border-radius: 16px; overflow: hidden; border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 8px 24px rgba(5,150,105,0.14); }
+  .scene-cap { display: none; }
   .login-wrap { width: 100%; max-width: 380px; }
+  @media (min-width: 900px) {
+    .shell { flex-direction: row; justify-content: center; gap: 56px; max-width: 1080px; }
+    .shell-scene { flex: 1 1 560px; max-width: 600px; min-width: 0; }
+    .scene-cap { display: block; margin-top: 14px; text-align: center; font-size: 14px; color: var(--text-muted); }
+    .login-wrap { flex: 0 0 380px; }
+  }
 
   .brand { text-align: center; margin-bottom: 28px; }
   .brand-logo { display: block; width: 230px; max-width: 66%; height: auto; margin: 0 auto 10px; }
@@ -73,6 +84,11 @@
 <script src="kk-auth.js?v=2"></script>
 </head>
 <body>
+<div class="shell">
+<div class="shell-scene">
+  <div class="scene-frame" id="scene-slot"></div>
+  <div class="scene-cap">เปิด → เห็นสิ่งที่ต้องทำ → ทำได้ทันที</div>
+</div>
 <div class="login-wrap">
   <div class="brand">
     <img class="brand-logo" src="assets/logo.png?v=4" alt="คุณคาบ" width="230" height="300">
@@ -89,6 +105,16 @@
 
   <div class="footer-note">คุณคาบ · ระบบจัดการห้องเรียนสำหรับครู</div>
 </div>
+</div>
+<script src="kk-classroom.js?v=1"></script>
+<script>
+  // ฉากห้องเรียนต้อนรับ — ถ้าโหลดไม่สำเร็จให้ซ่อนทั้งบล็อก ไม่กระทบการเข้าสู่ระบบ
+  (function () {
+    const slot = document.getElementById('scene-slot');
+    if (window.kkClassroom) slot.appendChild(kkClassroom.node());
+    else slot.parentElement.style.display = 'none';
+  })();
+</script>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>

@@ -849,7 +849,7 @@ function renderHero() {
 
   // ตารางคาบวันนี้ (การ์ดขวาของ hero บนจอคอม)
   const ttRows = isHol
-    ? `<div class="tt-empty">${esc(_exc.reason || 'วันหยุด')}</div>`
+    ? `<div class="tt-empty"><b>${esc(EXC[excT(_exc.type)].label)} · งดการเรียนการสอน</b>${_exc.reason ? '<br>' + esc(_exc.reason) : ''}</div>`
     : entries.length ? entries.map(e => {
         const st = e.endTime <= now ? 'done' : (e.startTime <= now ? 'now' : '');
         const click = e.courseSectionId ? ` onclick="navSec('${esc(e.courseSectionId)}')"` : '';

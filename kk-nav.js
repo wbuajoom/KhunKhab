@@ -13,6 +13,7 @@
     scores:  '<circle cx="10" cy="8" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v1"/><path d="m15.2 11.3 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4Z"/>',
     worksheets:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>',
     exams:   '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    games:   '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
     grades:  '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
     scan:    '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
     more:    '<line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>',
@@ -30,26 +31,28 @@
     { k: 'scores',   href: 'scorebook.html', t: 'งาน &amp; คะแนน' },
     { k: 'worksheets', href: 'worksheets.html', t: 'ใบงาน' },
     { k: 'exams',    href: 'exams.html',     t: 'ข้อสอบ' },
-    { k: 'grades',   href: 'grades.html',    t: 'ผลการเรียน' }
+    { k: 'grades',   href: 'grades.html',    t: 'ผลการเรียน' },
+    { k: 'games',    href: 'games.html',     t: 'เกม' }
   ];
   var MORE = [
     { k: 'scores',   href: 'scorebook.html', t: 'งาน &amp; คะแนน' },
     { k: 'worksheets', href: 'worksheets.html', t: 'ใบงาน' },
     { k: 'exams',    href: 'exams.html',     t: 'ข้อสอบ' },
     { k: 'grades',   href: 'grades.html',    t: 'ผลการเรียน' },
+    { k: 'games',    href: 'games.html',     t: 'เกม' },
     { k: 'settings', href: 'setup.html',     t: 'ตั้งค่า' }
   ];
 
   var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var FILE_ACTIVE = {
-    'dashboard.html': 'today', 'section.html': 'today', 'picker.html': 'today', 'groups.html': 'today', 'group-score.html': 'today', 'present.html': 'today', 'games.html': 'today', 'game-live.html': 'today', 'noise.html': 'today', 'timer.html': 'today',
+    'dashboard.html': 'today', 'section.html': 'today', 'picker.html': 'today', 'groups.html': 'today', 'group-score.html': 'today', 'present.html': 'today', 'games.html': 'games', 'game-live.html': 'games', 'noise.html': 'games', 'timer.html': 'games',
     'attendance.html': 'today', 'attendance-history.html': 'today',
     'courses.html': 'courses', 'setup.html': 'settings', 'students.html': 'students',
     'scorebook.html': 'scores', 'worksheets.html': 'worksheets', 'worksheet-check.html': 'worksheets', 'exams.html': 'exams', 'grades.html': 'grades'
   };
   var active = (self && self.getAttribute('data-active')) || FILE_ACTIVE[file] || '';
   var bottomActive = file === 'attendance.html' ? 'scan'
-    : (active === 'scores' || active === 'worksheets' || active === 'exams' || active === 'grades' || active === 'settings') ? 'more' : active;
+    : (active === 'scores' || active === 'worksheets' || active === 'exams' || active === 'grades' || active === 'games' || active === 'settings') ? 'more' : active;
 
   var css = [
     ':root{--kk-nav-h:52px;--kk-bnav-h:84px}',
@@ -89,6 +92,7 @@
     '.kk-more .out:hover{background:#fee2e2}',
     '.kk-more svg{width:18px;height:18px;flex-shrink:0}',
     '@media (min-width:768px) and (max-width:899px){.kk-link{padding:6px 7px;gap:4px}.kk-links{gap:0}}',
+    '@media (min-width:768px) and (max-width:979px){.kk-link svg{display:none}.kk-topnav{gap:6px;padding:0 12px}}',
     '@media (max-width:767px){.kk-links{display:none}.kk-bnav{display:block}}',
     '@media print{.kk-topnav,.kk-bnav,.kk-more,.kk-more-bg{display:none!important}}'
   ].join('\n');

@@ -118,8 +118,19 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .sec-head h2 { font-size: 15px; font-weight: 700; color: var(--slate-800); }
 .sec-head span { font-size: 12px; color: var(--slate-500); }
 
+/* จอแคบ/แท็บเล็ต/มือถือ: ฉากขึ้นแถวบนสุดของ hero เต็มแถว (กรอบอยู่ที่การ์ดข้างใน) แล้วข้อความอยู่ใต้ฉาก */
 @media (max-width: 1099px) {
-  .hero-scene { order: -1; flex: 1 1 100%; width: 100%; max-width: 420px; margin: 0 auto; }
+  .hero-scene { order: -1; flex: 1 1 100%; width: 100%; display: flex; justify-content: center; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .hero-scene > .kkc-card { width: 100%; max-width: 440px; border: 2px solid rgba(255,255,255,.55); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.16); }
+}
+/* จอคอม: สองคอลัมน์ — ซ้ายชื่อคาบ/นาฬิกา/ปุ่ม  ขวาฉากห้องเรียนขนาดใหญ่เต็มความสูง */
+@media (min-width: 1100px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 40%, 560px); column-gap: 24px; row-gap: 14px; align-items: center; padding: 16px 16px 16px 24px; }
+  .hero-left  { grid-column: 1; grid-row: 1; align-self: end; }
+  .hero-right { grid-column: 1; grid-row: 2; align-self: start; justify-content: flex-start; gap: 20px; flex-shrink: 1; }
+  .hero-scene { grid-column: 2; grid-row: 1 / span 2; width: 100%; flex: none; order: 0; border-width: 3px; border-radius: 14px; }
+  .hero-subject { font-size: 24px; }
+  .hero-clock { font-size: 30px; }
 }
 @media (max-width: 767px) {
   .hero-right { width: 100%; justify-content: space-between; gap: 12px; }

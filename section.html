@@ -246,31 +246,9 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
   body{padding-bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 24px)}
   .att-save-bar,.score-save-bar{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px))}
   .toast-wrap{bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) + 14px)}
-
-  /* หน้าห้องเรียนบนมือถือ: เมนูล่างเป็นของห้อง (แทนเมนูหลัก) แท็บบนซ่อน */
-  body .kk-bnav, body .kk-more, body .kk-more-bg{display:none!important}
+  /* มือถือ: ใช้ปุ่มไอคอนในภาพรวมแทนแท็บ (ไม่ให้เมนูซ้ำกัน) */
   .page-tabs{display:none}
-  body .sec-bnav{display:block}
 }
-.sec-bnav{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:80;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:32px;box-shadow:0 10px 30px rgba(15,23,42,.16)}
-.sec-bnav nav{display:flex;justify-content:space-between;align-items:center;gap:2px;height:64px;padding:0 8px;box-sizing:border-box}
-.sb-b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:48px;padding:0 2px;border-radius:24px;font-size:10px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:#64748b;border:none;background:none;cursor:pointer;transition:color 150ms ease,background-color 150ms ease;-webkit-tap-highlight-color:transparent}
-.sb-b i,.sb-b svg{width:22px;height:22px;flex:none}
-.sb-b span{display:block;white-space:nowrap;line-height:1.25}
-.sb-b.active{flex:0 0 auto;flex-direction:row;gap:7px;height:44px;padding:0 16px;background:#0f766e;color:#fff;font-size:13px;font-weight:700}
-.sb-b.active span{overflow:hidden;max-width:96px;animation:sb-in 220ms ease both}
-.sb-b:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
-@keyframes sb-in{from{max-width:0;opacity:0}to{max-width:96px;opacity:1}}
-@media (max-width:359px){.sb-b.active{padding:0 12px;gap:5px;font-size:12px}.sec-bnav{left:8px;right:8px}}
-@media (prefers-reduced-motion:reduce){.sb-b.active span{animation:none}}
-.sb-more-bg{display:none;position:fixed;inset:0;z-index:84}
-.sb-more{display:none;position:fixed;right:12px;bottom:calc(var(--kk-bnav-h) + env(safe-area-inset-bottom,0px) - 2px);z-index:85;min-width:190px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.16);padding:6px}
-.sb-more.open,.sb-more-bg.open{display:block}
-.sb-more button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:8px;font-size:14px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;color:#334155;border:none;background:none;cursor:pointer;text-align:left}
-.sb-more button:hover{background:#f1f5f9}
-.sb-more button.active{background:#f0fdfa;color:#0f766e}
-.sb-more i,.sb-more svg{width:18px;height:18px;flex-shrink:0}
-@media print{.sec-bnav,.sb-more,.sb-more-bg{display:none!important}}
 
 /* ══════════════════════════════════════════════════════════
    โครงใหม่ (ทุกขนาดจอ): แถวเช็กชื่อ / วันที่ / แท็กเสริม
@@ -954,20 +932,6 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 <!-- Toast -->
 <div class="toast-wrap" id="toast-wrap"></div>
 
-<!-- เมนูล่างของห้อง (เฉพาะมือถือ) -->
-<div class="sec-bnav"><nav aria-label="เมนูห้องเรียน">
-  <button type="button" class="sb-b active" id="sb-overview"   onclick="switchTab('overview')"><i data-lucide="layout-dashboard"></i><span>ภาพรวม</span></button>
-  <button type="button" class="sb-b" id="sb-attendance" onclick="switchTab('attendance')"><i data-lucide="user-check"></i><span>เช็กชื่อ</span></button>
-  <button type="button" class="sb-b" id="sb-scores"     onclick="switchTab('scores')"><i data-lucide="book-open"></i><span>คะแนน</span></button>
-  <button type="button" class="sb-b" id="sb-students"   onclick="switchTab('students')"><i data-lucide="users"></i><span>นักเรียน</span></button>
-  <button type="button" class="sb-b" id="sb-more" onclick="toggleSbMore()" aria-haspopup="true" aria-expanded="false"><i data-lucide="menu"></i><span>เพิ่มเติม</span></button>
-</nav></div>
-<div class="sb-more-bg" id="sb-more-bg" onclick="toggleSbMore(false)"></div>
-<div class="sb-more" id="sb-more-menu" role="menu">
-  <button type="button" id="sbm-stats" role="menuitem" onclick="switchTab('stats')"><i data-lucide="bar-chart-2"></i>สถิติ</button>
-  <button type="button" role="menuitem" onclick="location.href='dashboard.html'"><i data-lucide="calendar-check"></i>หน้าวันนี้</button>
-  <button type="button" role="menuitem" onclick="location.href='courses.html'"><i data-lucide="book-marked"></i>รายวิชา</button>
-</div>
 
 <!-- Custom calendar — fixed to viewport, outside any overflow:hidden container -->
 <div id="due-cal" style="display:none;position:fixed;background:#fff;border:1.5px solid var(--border2);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:3000;overflow:hidden;width:280px">
@@ -1137,10 +1101,6 @@ function switchTab(tab) {
     document.getElementById('tab-'+t).classList.toggle('active', t===tab);
     document.getElementById('pane-'+t).classList.toggle('active', t===tab);
   });
-  ['overview','attendance','scores','students'].forEach(t => document.getElementById('sb-'+t).classList.toggle('active', t===tab));
-  document.getElementById('sb-more').classList.toggle('active', tab==='stats');
-  document.getElementById('sbm-stats').classList.toggle('active', tab==='stats');
-  toggleSbMore(false);
   if (tab==='stats') renderAllCharts();
   // Auto-load today's roster when switching to attendance tab
   if (tab==='attendance' && _attDateISO && _attRosterDate !== _attDateISO) {
@@ -1148,15 +1108,9 @@ function switchTab(tab) {
   }
 }
 
-function toggleSbMore(open) {
-  const m = document.getElementById('sb-more-menu'), bg = document.getElementById('sb-more-bg');
-  const on = open === undefined ? !m.classList.contains('open') : open;
-  m.classList.toggle('open', on); bg.classList.toggle('open', on);
-  document.getElementById('sb-more').setAttribute('aria-expanded', on ? 'true' : 'false');
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleSbMore(false); });
-
 function goBack() {
+  // มือถือไม่มีแท็บ: ลูกศรย้อนจากแท็บอื่นให้กลับภาพรวมก่อน
+  if (window.matchMedia('(max-width:767px)').matches && _currentTab !== 'overview') { switchTab('overview'); window.scrollTo(0,0); return; }
   if (_from) { location.href=_from; return; }
   history.length>1 ? history.back() : location.href='dashboard.html';
 }

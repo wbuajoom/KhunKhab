@@ -43,6 +43,17 @@ p,.hint{font-size:14px;color:var(--muted);line-height:1.55}
 .o[aria-pressed=true] .mk{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
 .o .pc{margin-left:auto;font-size:15px;color:var(--muted)}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf .o{min-height:120px;justify-content:center;font-size:26px;flex-direction:column;gap:6px;text-align:center}
+.qo{min-height:76px;border-left-width:8px}
+.qo .sh{font-size:24px;width:30px;text-align:center;flex:none}
+.qt{font-size:34px;color:var(--primary-d);text-align:center;line-height:1}
+.lbrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.lbrow.me{border-color:var(--primary-d);background:var(--primary-l)}.lbrow .rk{width:30px;font-size:20px;color:var(--primary-d)}.lbrow .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mg .col{display:flex;flex-direction:column;gap:8px}
+.mc{min-height:56px;padding:8px 10px;border-radius:12px;border:2px solid var(--border2);background:#fff;font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;color:var(--text);text-align:center}
+.mc[aria-pressed=true]{border-color:var(--primary-d);background:var(--primary-l)}
+.mc.done{background:#DCFCE7;border-color:#16A34A;color:#14532D}.mc.bad{border-color:#B91C1C;background:#FEE2E2}
+.mc:disabled{cursor:default}
+.teamb{min-height:64px;border-radius:14px;border:2px solid;background:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .row{display:flex;gap:8px}.row .inp{flex:1}.row .btn{width:auto;flex:none;min-width:84px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#F1F5F9;font-size:15px;font-weight:600}.chip.p{background:#FEF3C7}
 .q{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff}
@@ -103,6 +114,7 @@ async function doJoin() {
 /* ───── เกม ───── */
 let G = null, rev = -1, pollT = null, failN = 0, sending = false, draft = '', MSG = '';
 function stopPoll() { clearTimeout(pollT); pollT = null; }
+let OFF = 0;
 function startGame(game) { G = { game: game, st: null }; rev = -1; failN = 0; draw(); poll(); }
 async function poll() {
   stopPoll();
@@ -116,10 +128,11 @@ async function poll() {
   } else {
     failN = 0; if (MSG.indexOf('เชื่อมต่อ') >= 0) MSG = '';
     const typing = document.activeElement && document.activeElement.id === 'i-in';
+    try { if (r.serverNow) OFF = Date.parse(r.serverNow) - Date.now(); } catch (e) {}
     if (!r.unchanged) { G.st = r; rev = r.rev; if (!typing) draw(); } else if (MSG && !typing) draw();
   }
   if (G.st && G.st.game.status === 'closed') return;
-  pollT = setTimeout(poll, document.hidden ? 8000 : 3000);
+  pollT = setTimeout(poll, document.hidden ? 8000 : ((G.st && G.st.quiz && G.st.quiz.phase === 'q') || (G.st && G.st.match && G.st.match.phase === 'q') ? 1500 : 3000));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && !(G.st && G.st.game.status === 'closed')) poll(); });
 async function send(body, okMsg) {
@@ -133,13 +146,17 @@ function draw() {
   if (!G) return;
   const g = (G.st || G).game, st = G.st, closed = g.status === 'closed';
   const keep = document.activeElement && document.activeElement.id === 'i-in' ? { s: document.activeElement.selectionStart } : null;
-  let h = '<div class="card"><h2>' + esc(g.config.prompt) + '</h2>' + (closed ? '<div class="err" role="status">ครูปิดรอบนี้แล้ว</div>' : '') + '</div>';
+  let h = (g.type === 'quiz' || g.type === 'match') && st ? '' : '<div class="card"><h2>' + esc(g.config.prompt) + '</h2>' + (closed ? '<div class="err" role="status">ครูปิดรอบนี้แล้ว</div>' : '') + '</div>';
   if (!st) h += '<div class="skel" style="height:120px"></div>';
   else if (g.type === 'cloud') h += drawCloud(g, st, closed);
+  else if (g.type === 'quiz') h += drawQuiz(g, st, closed);
+  else if (g.type === 'match') h += drawMatch(g, st, closed);
   else if (g.type === 'poll' || g.type === 'tf') h += drawVote(g, st, closed);
   else h += drawBoard(g, st, closed);
   if (MSG) h += MSG.charAt(0) === '+' ? '<div class="ok" role="status">' + ic('check', 20, 3) + esc(MSG.slice(1)) + '</div>' : '<div class="err" role="alert">' + esc(MSG) + '</div>';
+  if ((g.type === 'quiz' || g.type === 'match') && closed) h = '<div class="err" role="status">ครูปิดรอบนี้แล้ว</div>' + h;
   show(h);
+  tickQ();
   const i = $('i-in'); if (i) { i.value = draft; if (keep && document.activeElement !== i && !sending) { i.focus(); try { i.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
 }
 
@@ -153,6 +170,83 @@ function drawCloud(g, st, closed) {
 }
 function sendWord() { const v = draft.trim(); if (!v) { MSG = 'พิมพ์คำก่อนส่ง'; draw(); return; } send({ op: 'word', word: v }, 'ส่งแล้ว').then(ok => { if (ok) { draft = ''; draw(); } }); }
 
+const QC = ['#BE123C', '#1D4ED8', '#B45309', '#15803D'], QS = ['▲', '◆', '●', '■'];
+function drawQuiz(g, st, closed) {
+  const z = st.quiz;
+  if (!z.nick) {
+    if (closed) return '<div class="card"><p>รอบนี้ปิดแล้ว</p></div>';
+    return '<div class="card"><h2>' + esc(g.config.prompt) + '</h2><label class="hint" for="i-in">ตั้งชื่อเล่น (ขึ้นบนอันดับ · ไม่เกิน 16 ตัวอักษร)</label><div class="row"><input class="inp" id="i-in" maxlength="16" autocomplete="off" enterkeyhint="go" oninput="draft=this.value" onkeydown="if(event.key===\'Enter\')sendNick()"><button class="btn" onclick="sendNick()">เข้าห้อง</button></div></div>';
+  }
+  const me = '<div class="hint" style="text-align:center">' + esc(z.nick) + ' · <b class="num">' + z.score + '</b> คะแนน' + (z.rank ? ' · อันดับ <b class="num">' + z.rank + '</b>' : '') + '</div>';
+  if (z.phase === 'lobby') return '<div class="card" style="text-align:center"><h2>เข้าห้องแล้ว</h2><p>รอครูเริ่มเกม · ' + z.total + ' ข้อ · ผู้เล่น ' + z.players + ' คน</p>' + me + '</div>';
+  if (z.phase === 'end') {
+    const rows = (z.board || []).map(r => '<div class="lbrow' + (r.me ? ' me' : '') + '"><span class="rk num">' + r.rank + '</span><span class="nm">' + esc(r.nick) + '</span><span class="num">' + r.score + '</span></div>').join('');
+    return '<div class="card"><h2>จบเกมแล้ว</h2><p>คุณได้ <b class="num">' + z.score + '</b> คะแนน อันดับ <b class="num">' + z.rank + '</b> จาก ' + z.players + ' คน</p></div><div class="opts">' + rows + '</div>';
+  }
+  const q = z.question; if (!q) return '<div class="skel" style="height:120px"></div>';
+  const head = '<div class="card"><div style="display:flex;align-items:center"><span class="tag">ข้อ ' + (z.idx + 1) + ' / ' + z.total + '</span><span class="num" id="qt" style="margin-left:auto;font-size:22px"></span></div><h2>' + esc(q.q) + '</h2></div>';
+  if (z.phase === 'q') {
+    const done = z.answered >= 0;
+    return head + '<div class="opts" id="qopts">' + q.options.map((o, i) => '<button class="o qo" style="border-left-color:' + QC[i] + '" aria-pressed="' + (z.answered === i) + '" ' + (done ? 'disabled' : '') + ' onclick="answerQ(' + i + ')"><span class="sh" style="color:' + QC[i] + '" aria-hidden="true">' + QS[i] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>' +
+      (done ? '<div class="ok" role="status">' + ic('check', 20, 3) + 'ส่งคำตอบแล้ว รอครูเฉลย</div>' : '') + me;
+  }
+  const right = z.answered === z.correct;
+  return head + '<div class="opts">' + q.options.map((o, i) => '<button class="o qo ' + (i === z.correct ? 'cor' : z.answered === i ? 'wrong' : '') + '" style="border-left-color:' + QC[i] + '" disabled><span class="sh" style="color:' + QC[i] + '" aria-hidden="true">' + QS[i] + '</span><span>' + esc(o) + '</span><span class="pc num">' + (z.counts ? z.counts[i] : 0) + '</span></button>').join('') + '</div>' +
+    '<div class="card" style="text-align:center"><b style="font-size:20px;color:' + (right ? '#14532D' : '#7F1D1D') + '">' + (right ? 'ถูกต้อง +' + z.pts : z.answered >= 0 ? 'ยังไม่ถูก' : 'ไม่ได้ตอบ') + '</b>' + me + '</div>';
+}
+const TC = ['#BE123C', '#1D4ED8', '#B45309', '#15803D', '#7E22CE', '#C2410C'];
+let selA = -1, badA = -1, badP = -1;
+function drawMatch(g, st, closed) {
+  const m = st.match;
+  const scoreBar = '<div class="chips" style="gap:6px">' + m.teams.map(t => '<span class="chip" style="border:2px solid ' + TC[t.i] + (t.i === m.team ? ';background:#fff;font-weight:800' : '') + '">' + esc(t.name) + ' <b class="num">&nbsp;' + t.count + '/' + m.n + '</b></span>').join('') + '</div>';
+  if (m.team < 0 && m.phase !== 'end') {
+    return '<div class="card"><h2>' + esc(g.config.prompt) + '</h2><p>เลือกทีมของคุณ</p>' + m.teams.map(t => '<button class="teamb" style="border-color:' + TC[t.i] + ';color:' + TC[t.i] + '" ' + (closed ? 'disabled' : '') + ' onclick="pickTeam(' + t.i + ')">' + esc(t.name) + '<small class="num" style="font-size:13px;color:var(--muted)">' + t.players + ' คน</small></button>').join('') + '</div>';
+  }
+  const mine = m.team >= 0 ? '<div class="hint" style="text-align:center;color:' + TC[m.team] + ';font-weight:700">คุณอยู่' + esc(m.teams[m.team].name) + '</div>' : '';
+  if (m.phase === 'lobby') return '<div class="card" style="text-align:center"><h2>เข้าทีมแล้ว</h2>' + mine + '<p>รอครูเริ่มเกม · ' + m.n + ' คู่ · เปลี่ยนทีมได้จนกว่าจะเริ่ม</p>' + m.teams.map(t => '<button class="teamb" style="border-color:' + TC[t.i] + ';color:' + TC[t.i] + ';min-height:48px;font-size:17px;' + (t.i === m.team ? 'background:#F8FAFC' : '') + '" onclick="pickTeam(' + t.i + ')">' + esc(t.name) + '<small class="num" style="font-size:13px;color:var(--muted)">' + t.players + ' คน</small></button>').join('') + '</div>';
+  if (m.phase === 'end') {
+    const o = m.order || [], win = o[0], my = o.find(t => t.i === m.team);
+    return '<div class="card" style="text-align:center"><h2>จบเกมแล้ว</h2>' + (win && win.count ? '<p><b>' + esc(win.name) + '</b> ชนะ</p>' : '') + (my ? '<p>' + esc(my.name) + ' ได้ ' + my.count + ' / ' + m.n + ' คู่ · อันดับ ' + my.rank + '</p>' : '') + '</div>' + o.map(t => '<div class="lbrow' + (t.i === m.team ? ' me' : '') + '"><span class="rk num">' + t.rank + '</span><span class="nm" style="color:' + TC[t.i] + '">' + esc(t.name) + '</span><span class="num">' + t.count + '</span></div>').join('');
+  }
+  const dl = {}, dr = {}; (m.doneLeft || []).forEach(i => dl[i] = 1); (m.doneRight || []).forEach(i => dr[i] = 1);
+  return '<div class="card"><div style="display:flex;align-items:center"><span class="tag">' + esc(m.teams[m.team].name) + '</span><span class="num" id="qt" style="margin-left:auto;font-size:22px"></span></div>' + scoreBar + '<p>แตะโจทย์ทางซ้าย แล้วแตะคำตอบที่ตรงกันทางขวา</p></div>' +
+    '<div class="mg"><div class="col">' + m.left.map((t, i) => '<button class="mc' + (dl[i] ? ' done' : '') + (badA === i ? ' bad' : '') + '" aria-pressed="' + (selA === i) + '" ' + (dl[i] ? 'disabled' : '') + ' onclick="selL(' + i + ')">' + esc(t) + '</button>').join('') + '</div>' +
+    '<div class="col">' + m.right.map((t, p) => '<button class="mc' + (dr[p] ? ' done' : '') + (badP === p ? ' bad' : '') + '" ' + (dr[p] ? 'disabled' : '') + ' onclick="selR(' + p + ')">' + esc(t) + '</button>').join('') + '</div></div>';
+}
+function pickTeam(i) { send({ op: 'team', team: i }, ''); }
+function selL(i) { selA = selA === i ? -1 : i; badA = badP = -1; draw(); }
+async function selR(p) {
+  if (selA < 0) { MSG = 'แตะโจทย์ทางซ้ายก่อน'; draw(); return; }
+  const a = selA; MSG = '';
+  if (sending) return; sending = true;
+  const r = await api('gameSubmit', { op: 'pair', a: a, p: p }); sending = false;
+  if (!r.ok) { MSG = r.error || 'ส่งไม่สำเร็จ'; selA = -1; draw(); return; }
+  selA = -1;
+  if (r.correct) { badA = badP = -1; rev = -1; await poll(); }
+  else { badA = a; badP = p; draw(); setTimeout(() => { badA = badP = -1; draw(); }, 1100); }
+}
+let qTk = null;
+function tickQ() {
+  clearInterval(qTk);
+  const z0 = G && G.st && G.st.match;
+  if (z0 && z0.phase === 'q' && $('qt')) { const end0 = z0.startAt + z0.sec * 1000; const f0 = () => { const e = $('qt'); if (!e) { clearInterval(qTk); return; } const left = Math.max(0, Math.ceil((end0 - (Date.now() + OFF)) / 1000)); e.textContent = left > 0 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'หมดเวลา'; if (left <= 0) { clearInterval(qTk); poll(); } }; f0(); qTk = setInterval(f0, 250); return; }
+  const z = G && G.st && G.st.quiz; if (!z || z.phase !== 'q' || !z.question || !$('qt')) return;
+  const end = z.startAt + z.question.sec * 1000;
+  const f = () => {
+    const e = $('qt'); if (!e) { clearInterval(qTk); return; }
+    const left = Math.max(0, Math.ceil((end - (Date.now() + OFF)) / 1000));
+    e.textContent = left > 0 ? left + ' วิ' : 'หมดเวลา';
+    if (left <= 0) { document.querySelectorAll('#qopts .o').forEach(b => { b.disabled = true; }); clearInterval(qTk); }
+  };
+  f(); qTk = setInterval(f, 250);
+}
+function sendNick() { const v = (draft || '').trim(); if (!v) { MSG = 'พิมพ์ชื่อเล่นก่อน'; draw(); return; } send({ op: 'nick', nick: v }, '').then(ok => { if (ok) { draft = ''; draw(); } }); }
+async function answerQ(i) {
+  const z = G.st.quiz; if (z.answered >= 0) return;
+  z.answered = i; MSG = ''; draw();
+  const ok = await send({ op: 'answer', q: z.idx, option: i }, '');
+  if (!ok) { z.answered = -1; draw(); }
+}
 function drawVote(g, st, closed) {
   const o = g.config.options, mine = st.mine.vote, rv = !!g.revealed, cor = rv ? g.correct : -1, counts = st.counts, tot = counts ? counts.reduce((a, b) => a + b, 0) : 0;
   const btn = (name, i) => {

@@ -213,6 +213,15 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
   .hero-actions .hero-btn { flex: 1; }
   .hero-subject { font-size: 18px; }
 }
+/* มือถือ: ฉากเป็นพื้นหลังของการ์ด hero — ฉากอยู่ครึ่งบน ไล่เฉดลงเป็นสีเขียว แล้วข้อความ/นาฬิกา/ปุ่มวางทับด้านล่าง */
+@media (max-width: 520px) {
+  .hero { position: relative; overflow: hidden; align-items: flex-start; padding-top: max(96px, calc((100vw - 28px) * 0.4 - 22px)); }
+  .hero-scene { position: absolute; top: 0; left: 0; right: 0; z-index: 0; display: block; width: auto; flex: none; order: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
+  .hero-scene > .kkc-card { max-width: none; width: 100%; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .hero-left, .hero-right { position: relative; z-index: 1; }
+  .hero-left { text-shadow: 0 1px 8px rgba(6,60,55,.6); }
+}
 
 /* ── LAYOUT กว้าง: คอลัมน์หลัก (ตาราง+กลุ่มเรียน) ซ้าย / ต้องทำ-ควรดูแล-สัปดาห์นี้ ขวา ── */
 .dash { display: flex; flex-direction: column; gap: 16px; }

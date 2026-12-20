@@ -193,8 +193,8 @@ function buildModal(){
       <span><button type="button" class="kkc-btn kkc-ghost" id="kkcCancel">ยกเลิก</button><button type="button" class="kkc-btn" id="kkcSave"></button></span></div>
   </div>`;
   document.body.appendChild(back);
-  q('#kkcGl').onclick=()=>{draft.glasses=!draft.glasses;sync()};
-  q('#kkcRnd').onclick=()=>{draft={style:pick(T_STYLES)[0],skin:pick(SKINS),hair:pick(T_HAIR),shirt:pick(T_SHIRT),glasses:Math.random()<.35};sync()};
+  q('#kkcGl').onclick=()=>{draft.glasses=!draft.glasses;refresh()};
+  q('#kkcRnd').onclick=()=>{draft={style:pick(T_STYLES)[0],skin:pick(SKINS),hair:pick(T_HAIR),shirt:pick(T_SHIRT),glasses:Math.random()<.35};refresh()};
   q('#kkcSave').onclick=()=>{cfg=Object.assign({},draft,{t:Date.now()});storeCfg(cfg);setTeacher(cfg);close();if(onSave){try{onSave(cfg)}catch(e){}}};
   q('#kkcCancel').onclick=cancel;
   back.addEventListener('click',e=>{if(e.target===back&&!first)cancel()});
@@ -202,11 +202,11 @@ function buildModal(){
 }
 function swatch(id,key,list){
   const h=q(id);h.innerHTML=list.map(c=>`<button type="button" class="kkc-sw" data-v="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${draft[key]===c}"></button>`).join('');
-  h.querySelectorAll('.kkc-sw').forEach(b=>b.onclick=()=>{draft[key]=b.dataset.v;sync()});
+  h.querySelectorAll('.kkc-sw').forEach(b=>b.onclick=()=>{draft[key]=b.dataset.v;refresh()});
 }
-function sync(){
+function refresh(){
   q('#kkcStyle').innerHTML=T_STYLES.map(([v,l])=>`<button type="button" class="kkc-opt" data-v="${v}" aria-pressed="${draft.style===v}">${l}</button>`).join('');
-  q('#kkcStyle').querySelectorAll('.kkc-opt').forEach(b=>b.onclick=()=>{draft.style=b.dataset.v;sync()});
+  q('#kkcStyle').querySelectorAll('.kkc-opt').forEach(b=>b.onclick=()=>{draft.style=b.dataset.v;refresh()});
   swatch('#kkcSkin','skin',SKINS);swatch('#kkcHair','hair',T_HAIR);swatch('#kkcShirt','shirt',T_SHIRT);
   q('#kkcGl').setAttribute('aria-pressed',draft.glasses);
   setTeacher(draft);
@@ -221,7 +221,7 @@ function openModal(isFirst){
   q('#kkcSave').textContent=first?'เริ่มใช้งาน':'บันทึก';
   q('#kkcCancel').style.display=first?'none':'';
   q('#kkcP').innerHTML=scene('kkp'+(++_uid));randomizeKids();
-  back.hidden=false;sync();
+  back.hidden=false;refresh();
 }
 const valid=c=>c&&T_STYLES.some(x=>x[0]===c.style);
 /* ซิงก์กับบัญชี: callApi(action, body) → Promise<{ok,...}|null>

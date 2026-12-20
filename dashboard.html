@@ -315,12 +315,12 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 .grp-foot .amb { color: var(--amber-700); font-weight: 700; }
 
 .grp-room small { font-size: 9px; font-weight: 700; margin-left: 2px; }
-.rm-list { margin: 10px -6px -6px; border-top: 1px solid var(--slate-100); padding-top: 6px; }
-.rm-row { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 9px; text-decoration: none; color: inherit; transition: background var(--tr); }
-.rm-row:hover { background: var(--slate-50); }
-.rm-badge { padding: 2px 8px; border-radius: 7px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
-.rm-meta { flex: 1; min-width: 0; font-size: 11px; color: var(--slate-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rm-flag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #fee2e2; color: #b91c1c; flex-shrink: 0; }
+.rm-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; border-top: 1px solid var(--slate-100); padding-top: 10px; }
+.rm-row { display: inline-flex; align-items: center; gap: 4px; padding: 0; border-radius: 8px; text-decoration: none; color: inherit; transition: opacity var(--tr), transform var(--tr); }
+.rm-row:hover { opacity: .8; transform: translateY(-1px); }
+.rm-badge { padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 800; flex-shrink: 0; white-space: nowrap; }
+.rm-n { font-weight: 600; font-size: 11px; opacity: .8; margin-left: 5px; padding-left: 5px; border-left: 1px solid currentColor; }
+.rm-flag { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: #fee2e2; color: #b91c1c; flex-shrink: 0; white-space: nowrap; }
 
 /* ── นักเรียนที่ควรดูแล / สัปดาห์นี้ ── */
 .risk-list, .wk-list { padding: 4px 8px 8px; }
@@ -1117,9 +1117,9 @@ function renderGroups() {
         bits.push(`คะแนน ${r.g.scoreFill==null?'–':r.g.scoreFill+'%'}`);
       }
       const flag = r.g && r.g.absentToday ? `<span class="rm-flag">ขาด ${r.g.absentToday}</span>` : '';
-      return `<a class="rm-row" href="${esc(secUrl(r.s.courseSectionId))}">
-        <span class="rm-badge" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}">${esc(r.s.sectionName)}</span>
-        <span class="rm-meta">${n!=null?n+' คน':''}${bits.length?' · '+bits.join(' · '):''}</span>${flag}
+      const tip = `${r.s.sectionName}${n!=null?' · '+n+' คน':''}${bits.length?' · '+bits.join(' · '):''}`;
+      return `<a class="rm-row" href="${esc(secUrl(r.s.courseSectionId))}" title="${esc(tip)}">
+        <span class="rm-badge" style="background:${c.bg};color:${c.tx};border:1px solid ${c.bd}">${esc(r.s.sectionName)}${n!=null?`<span class="rm-n">${n}</span>`:''}</span>${flag}
       </a>`;
     }).join('');
 

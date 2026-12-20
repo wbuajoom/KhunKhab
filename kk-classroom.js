@@ -1,5 +1,5 @@
 /* kk-classroom.js — ฉากห้องเรียนต้อนรับ + ตัวละครครูที่ปรับได้ (SVG/CSS ล้วน ไม่มี dependency)
- * ใช้: <div id="x"></div> แล้ว  document.getElementById('x').appendChild(kkClassroom.node());
+ * ใช้: <div id="x"></div> แล้ว  document.getElementById('x').appendChild(kkClassroom.node());   // node('wide') = พาโนรามาเต็มแถบ
  *      kkClassroom.firstRun()  → เปิดหน้าตั้งค่าครั้งแรก (ถ้าเครื่องนี้ยังไม่เคยเลือก)
  *      kkClassroom.sync(callApi) → ซิงก์ตัวละครกับบัญชีครู (gas/Profile.gs) ; ถ้ายังไม่เคยเลือกเลยจะเปิดหน้าเลือกครั้งแรก
  * ค่าตัวละครเก็บใน localStorage ('khunkhab.teacher') เป็นแคชของเครื่อง และเก็บที่บัญชีครูผ่าน Profile.gs
@@ -126,6 +126,7 @@ function teacher(c){
   ${deco}</g>`;
 }
 
+/* ฉากพาโนรามา (กว้าง) — ใช้เป็นพื้นหลัง hero บนจอคอม: ใช้ชิ้นส่วนเดียวกับ scene() แต่เลื่อนห้อง 330 หน่วยไปทางขวาเพื่อเว้นที่ให้ข้อความทางซ้าย */
 function scene(p){return `<svg class="kkc-scene" viewBox="0 0 600 240" role="img" aria-label="ครูยืนยิ้มรอ ขณะที่นักเรียนวิ่งเข้าห้องเรียน">
 <defs>
  <linearGradient id="${p}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4DC"/><stop offset="1" stop-color="#FFE6BA"/></linearGradient>
@@ -158,19 +159,54 @@ ${bubble('สวัสดีจ้ะ',2.9,'b1')}${bubble('เข้ามาเ
 </svg>`}
 
 
+function sceneWide(p){return `<svg class="kkc-scene" viewBox="0 44 1200 196" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="ครูยืนยิ้มรอ ขณะที่นักเรียนวิ่งเข้าห้องเรียน">
+<defs>
+ <linearGradient id="${p}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4DC"/><stop offset="1" stop-color="#FFE6BA"/></linearGradient>
+ <linearGradient id="${p}d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFBE8"/><stop offset="1" stop-color="#FFE29A"/></linearGradient>
+ <linearGradient id="${p}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD37A" stop-opacity=".6"/><stop offset="1" stop-color="#FFD37A" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1200" height="240" fill="url(#${p}w)"/>
+<rect y="196" width="1200" height="44" fill="#E8C48E"/><rect y="196" width="1200" height="3" fill="#D1A56A"/><g transform="translate(330,0)">
+<rect x="0" y="44" width="50" height="152" fill="url(#${p}d)"/>
+<path d="M0 44H52M50 44V196" stroke="#8A5A33" stroke-width="5"/>
+<path d="M50 44 L74 53 L74 189 L50 196Z" fill="#B07A4A"/><circle cx="68" cy="124" r="2.4" fill="#F5D08A"/>
+<polygon class="kkc-ray" points="190,112 290,112 372,196 236,196" fill="url(#${p}r)"/>
+<rect x="190" y="40" width="100" height="72" rx="4" fill="#CBEAF5" stroke="#8A5A33" stroke-width="5"/>
+<path d="M240 40V112M190 76H290" stroke="#8A5A33" stroke-width="3"/>
+<circle cx="268" cy="58" r="11" fill="#FFE08A" opacity=".9"/>
+<rect x="184" y="112" width="112" height="6" rx="3" fill="#A06B3F"/>
+<g class="kkc-mote"><circle cx="215" cy="150" r="1.6" fill="#FFE7A8"/></g>
+<g class="kkc-mote" style="animation-delay:-2s"><circle cx="262" cy="140" r="1.4" fill="#FFE7A8"/></g>
+<g class="kkc-mote" style="animation-delay:-4s"><circle cx="318" cy="168" r="1.6" fill="#FFE7A8"/></g>
+<circle cx="325" cy="68" r="13" fill="#fff" stroke="#8A5A33" stroke-width="3"/><path d="M325 68V60M325 68L331 71" stroke="#5E4630" stroke-width="2" stroke-linecap="round"/>
+<rect x="364" y="34" width="208" height="92" rx="4" fill="#0F5F4A" stroke="#A9794A" stroke-width="5"/>
+<rect x="364" y="124" width="208" height="5" fill="#8A5A33"/>
+<text x="468" y="66" text-anchor="middle" font-size="17" font-weight="600" fill="#EAF7F1">ยินดีต้อนรับ</text>
+<path d="M410 76 Q468 84 526 76" fill="none" stroke="#EAF7F1" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<path d="M386 100H420M386 110H410M520 102H550" stroke="#EAF7F1" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+${KIDS.map(seated).join('')}
+${KIDS.map(runner).join('')}
+<g transform="translate(470,0)" class="kkc-tslot">${teacher(cfg)}</g>
+${bubble('สวัสดีจ้ะ',2.9,'b1')}${bubble('เข้ามาเลย',4.3,'b2')}${bubble('พร้อมแล้วนะ',5.7,'b3')}
+</g>
+<rect x="1010" y="40" width="100" height="72" rx="4" fill="#CBEAF5" stroke="#8A5A33" stroke-width="5"/><path d="M1060 40V112M1010 76H1110" stroke="#8A5A33" stroke-width="3"/><rect x="1004" y="112" width="112" height="6" rx="3" fill="#A06B3F"/>
+</svg>`}
+
+
 const KEY='khunkhab.teacher';let memo=null;
 const loadCfg=()=>{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):memo}catch(e){return memo}};
 const storeCfg=c=>{memo=c;try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 cfg=Object.assign({},DEFAULT_CFG,loadCfg()||{});
 let onSave=null;
 const PENCIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-let _node=null,_uid=0;
-function node(){
-  if(_node)return _node;
-  _node=document.createElement('div');_node.className='kkc-card';
-  _node.innerHTML=scene('kk'+(++_uid));
+const _nodes={};let _uid=0;
+function node(variant){
+  const key=variant==='wide'?'wide':'std';
+  if(_nodes[key])return _nodes[key];
+  const n=document.createElement('div');n.className='kkc-card';
+  n.innerHTML=key==='wide'?sceneWide('kk'+(++_uid)):scene('kk'+(++_uid));
   const b=document.createElement('button');b.type='button';b.className='kkc-edit';b.innerHTML=PENCIL+'ปรับครู';b.setAttribute('aria-label','เปลี่ยนตัวละครครู');b.onclick=()=>openModal(false);
-  _node.appendChild(b);randomizeKids(_node);return _node;
+  n.appendChild(b);randomizeKids(n);_nodes[key]=n;return n;
 }
 const setTeacher=c=>document.querySelectorAll('.kkc-tslot').forEach(g=>g.innerHTML=teacher(c));
 document.addEventListener('animationiteration',e=>{if(e.animationName==='kkc-run'&&e.target.dataset&&e.target.dataset.i==='0')randomizeKids()});

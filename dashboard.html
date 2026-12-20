@@ -648,8 +648,8 @@ async function loadLiveExams() {
 function show() {
   document.getElementById('loading').style.display = 'none';
   document.getElementById('main').style.display    = 'block';
-  // ครั้งแรกบนเครื่องนี้: ให้ครูเลือกตัวละครก่อน (ถามครั้งเดียว แล้วจำไว้)
-  if (!window._kkFirstAsked && window.kkClassroom) { window._kkFirstAsked = true; kkClassroom.firstRun(); }
+  // ตัวละครครู: ซิงก์กับบัญชี (เครื่องใหม่ไม่ต้องเลือกซ้ำ) ถ้าไม่เคยเลือกเลยจะถามครั้งเดียว
+  if (!window._kkFirstAsked && window.kkClassroom) { window._kkFirstAsked = true; kkClassroom.sync(api); }
 }
 
 function tickClock() {

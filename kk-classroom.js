@@ -1,7 +1,9 @@
 /* kk-classroom.js — ฉากห้องเรียนต้อนรับ + ตัวละครครูที่ปรับได้ (SVG/CSS ล้วน ไม่มี dependency)
  * ใช้: <div id="x"></div> แล้ว  document.getElementById('x').appendChild(kkClassroom.node());
  *      kkClassroom.firstRun()  → เปิดหน้าตั้งค่าครั้งแรก (ถ้าเครื่องนี้ยังไม่เคยเลือก)
- * ค่าตัวละครเก็บใน localStorage ('khunkhab.teacher') — ไม่มีข้อมูลนักเรียน/คะแนนเกี่ยวข้อง */
+ *      kkClassroom.sync(callApi) → ซิงก์ตัวละครกับบัญชีครู (gas/Profile.gs) ; ถ้ายังไม่เคยเลือกเลยจะเปิดหน้าเลือกครั้งแรก
+ * ค่าตัวละครเก็บใน localStorage ('khunkhab.teacher') เป็นแคชของเครื่อง และเก็บที่บัญชีครูผ่าน Profile.gs
+ * ไม่มีข้อมูลนักเรียน/คะแนนเกี่ยวข้อง */
 (function(){
 if(window.kkClassroom)return;
 const st=document.createElement('style');st.textContent=`
@@ -160,6 +162,7 @@ const KEY='khunkhab.teacher';let memo=null;
 const loadCfg=()=>{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):memo}catch(e){return memo}};
 const storeCfg=c=>{memo=c;try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 cfg=Object.assign({},DEFAULT_CFG,loadCfg()||{});
+let onSave=null;
 const PENCIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 let _node=null,_uid=0;
 function node(){
@@ -192,7 +195,7 @@ function buildModal(){
   document.body.appendChild(back);
   q('#kkcGl').onclick=()=>{draft.glasses=!draft.glasses;sync()};
   q('#kkcRnd').onclick=()=>{draft={style:pick(T_STYLES)[0],skin:pick(SKINS),hair:pick(T_HAIR),shirt:pick(T_SHIRT),glasses:Math.random()<.35};sync()};
-  q('#kkcSave').onclick=()=>{cfg=Object.assign({},draft);storeCfg(cfg);setTeacher(cfg);close()};
+  q('#kkcSave').onclick=()=>{cfg=Object.assign({},draft,{t:Date.now()});storeCfg(cfg);setTeacher(cfg);close();if(onSave){try{onSave(cfg)}catch(e){}}};
   q('#kkcCancel').onclick=cancel;
   back.addEventListener('click',e=>{if(e.target===back&&!first)cancel()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&back&&!back.hidden&&!first)cancel()});
@@ -220,5 +223,19 @@ function openModal(isFirst){
   q('#kkcP').innerHTML=scene('kkp'+(++_uid));randomizeKids();
   back.hidden=false;sync();
 }
-window.kkClassroom={node,firstRun(){if(!loadCfg())openModal(true)},open(){openModal(false)}};
+const valid=c=>c&&T_STYLES.some(x=>x[0]===c.style);
+/* ซิงก์กับบัญชี: callApi(action, body) → Promise<{ok,...}|null>
+ *  - บัญชีมีค่าอยู่แล้วและใหม่กว่า/เท่ากับในเครื่อง → ใช้ของบัญชี (ครูเปิดเครื่องใหม่ไม่ต้องเลือกซ้ำ)
+ *  - ในเครื่องใหม่กว่า (หรือบัญชียังไม่มี) → ส่งขึ้นบัญชี
+ *  - ไม่มีทั้งสองที่ → เปิดหน้าเลือกตัวละครครั้งแรก
+ *  - หลังบ้านยังไม่ได้ติดตั้ง Profile.gs / ติดต่อไม่ได้ → ใช้ค่าในเครื่องตามเดิม */
+async function sync(callApi){
+  onSave=c=>callApi('saveTeacherAvatar',{avatar:c});
+  let r=null;try{r=await callApi('getTeacherAvatar',{})}catch(e){}
+  const local=loadCfg(),srv=r&&r.ok&&valid(r.avatar)?r.avatar:null;
+  if(srv&&(!local||(srv.t||0)>=(local.t||0))){cfg=Object.assign({},DEFAULT_CFG,srv);storeCfg(cfg);setTeacher(cfg);return}
+  if(valid(local)){cfg=Object.assign({},DEFAULT_CFG,local);setTeacher(cfg);if(r&&r.ok){try{callApi('saveTeacherAvatar',{avatar:Object.assign({},cfg,{t:cfg.t||Date.now()})})}catch(e){}}return}
+  openModal(true);
+}
+window.kkClassroom={node,sync,firstRun(){if(!loadCfg())openModal(true)},open(){openModal(false)}};
 })();

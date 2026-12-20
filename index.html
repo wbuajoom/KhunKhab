@@ -26,22 +26,25 @@
     padding: 24px 16px;
   }
 
-  .shell { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-  .shell-scene { width: 100%; max-width: 380px; }
-  .scene-frame { border-radius: 16px; overflow: hidden; border: 3px solid #fff;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 8px 24px rgba(5,150,105,0.14); }
-  .scene-cap { display: none; }
+  /* ฉากห้องเรียนเป็นพื้นหลังทั้งหน้า: ผนังไล่เฉดครีม พื้นห้องอยู่ล่าง ครูและนักเรียนยืนอยู่ขอบล่าง การ์ดเข้าสู่ระบบลอยอยู่ด้านหน้า */
+  body { background: linear-gradient(180deg, #FFF8EA 0%, #FFF1D6 70%, #F7E2BD 100%) fixed; position: relative; overflow-x: hidden; }
+  :root { --bgh: min(64vw, 300px); }
+  @media (min-width: 700px) { :root { --bgh: clamp(190px, 30vh, 300px); } }
+  .page-bg { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bgh); z-index: 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28%); mask-image: linear-gradient(180deg, transparent 0, #000 28%); }
+  .page-bg .kkc-card { width: 100%; height: 100%; max-width: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .page-bg .kkc-card > svg { width: 100%; height: 100%; display: block; }
+  .page-bg .kkc-edit { pointer-events: auto; top: auto; bottom: 14px; right: 14px; }
+  .shell { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; padding-bottom: calc(var(--bgh) - 40px); }
   .login-wrap { width: 100%; max-width: 380px; }
-  @media (min-width: 900px) {
-    .shell { flex-direction: row; justify-content: center; gap: 56px; max-width: 1080px; }
-    .shell-scene { flex: 1 1 560px; max-width: 600px; min-width: 0; }
-    .scene-cap { display: block; margin-top: 14px; text-align: center; font-size: 14px; color: var(--text-muted); }
-    .login-wrap { flex: 0 0 380px; }
-  }
+  .login-card { box-shadow: 0 2px 6px rgba(120,80,20,0.08), 0 12px 32px rgba(120,80,20,0.14); }
+  .footer-note { color: #7a6a52; }
+  .brand { margin-bottom: 18px; }
+  .footer-note { margin-top: 14px; }
 
   .brand { text-align: center; margin-bottom: 28px; }
-  .brand-logo { display: block; width: 230px; max-width: 66%; height: auto; margin: 0 auto 10px; }
-  .brand-tag { font-size: 13px; color: var(--text-muted); }
+  .brand-logo { display: block; width: auto; height: clamp(90px, 18vh, 170px); margin: 0 auto 10px; }
+  .brand-tag { font-size: 13px; color: #5b6472; }
 
   .login-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -84,11 +87,8 @@
 <script src="kk-auth.js?v=2"></script>
 </head>
 <body>
+<div class="page-bg" id="scene-slot" aria-hidden="false"></div>
 <div class="shell">
-<div class="shell-scene">
-  <div class="scene-frame" id="scene-slot"></div>
-  <div class="scene-cap">เปิด → เห็นสิ่งที่ต้องทำ → ทำได้ทันที</div>
-</div>
 <div class="login-wrap">
   <div class="brand">
     <img class="brand-logo" src="assets/logo.png?v=4" alt="คุณคาบ" width="230" height="300">
@@ -111,8 +111,8 @@
   // ฉากห้องเรียนต้อนรับ — ถ้าโหลดไม่สำเร็จให้ซ่อนทั้งบล็อก ไม่กระทบการเข้าสู่ระบบ
   (function () {
     const slot = document.getElementById('scene-slot');
-    if (window.kkClassroom) slot.appendChild(kkClassroom.node());
-    else slot.parentElement.style.display = 'none';
+    if (window.kkClassroom) slot.appendChild(kkClassroom.node(window.matchMedia('(min-width:700px)').matches ? 'wide' : 'std'));
+    else slot.style.display = 'none';
   })();
 </script>
 

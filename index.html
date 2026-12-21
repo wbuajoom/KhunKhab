@@ -42,6 +42,23 @@
   .brand { margin-bottom: 18px; }
   .footer-note { margin-top: 14px; }
 
+  /* จอคอม: แอนิเมชันอยู่ซ้าย โลโก้และช่องเข้าสู่ระบบอยู่ขวา */
+  .left-text { display: none; }
+  @media (min-width: 900px) {
+    :root { --bgh: auto; }
+    .page-bg { top: 0; right: auto; width: 58%; height: auto; display: flex; flex-direction: column; justify-content: center; padding: 0 32px 0 40px;
+      -webkit-mask-image: none; mask-image: none; }
+    .page-bg .kkc-card { height: auto; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 6px rgba(120,80,20,0.08), 0 16px 40px rgba(120,80,20,0.16); }
+    .page-bg .kkc-card > svg { height: auto; }
+    .page-bg .kkc-edit { top: 12px; bottom: auto; right: 12px; }
+    .left-text { display: block; margin-bottom: 20px; color: #0f5f57; }
+    .left-text b { display: block; font-size: 30px; font-weight: 700; line-height: 1.25; }
+    .left-text span { display: block; margin-top: 6px; font-size: 15px; color: #5b6472; }
+    .shell .brand-logo { height: clamp(120px, 24vh, 230px); }
+    .shell { width: 42%; margin-left: 58%; min-height: 100vh; align-items: center; padding: 24px 32px; }
+    body { display: block; padding: 0; }
+  }
+
   .brand { text-align: center; margin-bottom: 28px; }
   .brand-logo { display: block; width: auto; height: clamp(90px, 18vh, 170px); margin: 0 auto 10px; }
   .brand-tag { font-size: 13px; color: #5b6472; }
@@ -87,7 +104,7 @@
 <script src="kk-auth.js?v=2"></script>
 </head>
 <body>
-<div class="page-bg" id="scene-slot" aria-hidden="false"></div>
+<div class="page-bg" id="scene-slot"><div class="left-text"><b>ครบทุกเรื่องในคาบเดียว</b><span>เปิด → เห็นสิ่งที่ต้องทำ → ทำได้ทันที</span></div></div>
 <div class="shell">
 <div class="login-wrap">
   <div class="brand">
@@ -111,7 +128,7 @@
   // ฉากห้องเรียนต้อนรับ — ถ้าโหลดไม่สำเร็จให้ซ่อนทั้งบล็อก ไม่กระทบการเข้าสู่ระบบ
   (function () {
     const slot = document.getElementById('scene-slot');
-    if (window.kkClassroom) slot.appendChild(kkClassroom.node(window.matchMedia('(min-width:700px)').matches ? 'wide' : 'std'));
+    if (window.kkClassroom) slot.appendChild(kkClassroom.node());
     else slot.style.display = 'none';
   })();
 </script>

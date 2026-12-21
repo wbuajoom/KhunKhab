@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — สุ่มซูมใบหน้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F6;--surface:#fff;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--dim:#64748B;--red:#B91C1C;--red-l:#FEE2E2;--amber:#B45309;--amber-l:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:0}.ttl .k{font-size:13px;color:var(--dim);font-weight:600}.ttl h1{font-size:20px;font-weight:800}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:none;background:var(--primary-d);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border2)}
+.btn.big{min-height:56px;font-size:19px;padding:0 28px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.privacy{display:flex;gap:12px;align-items:flex-start;background:var(--primary-l);border-color:#99F6E4}
+.privacy b{display:block;margin-bottom:2px}.privacy p{font-size:14px;color:var(--muted);line-height:1.55}
+.privacy .ic{color:var(--primary-d);flex:none;margin-top:2px}
+.stage{position:relative;width:100%;background:#0F172A;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#E2E8F0;text-align:center;padding:20px}
+.stage .idle p{font-size:15px;max-width:420px;line-height:1.6;color:#CBD5E1}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:700;background:#E2E8F0;color:#334155}
+.pill.ok{background:#DCFCE7;color:#14532D}.pill.warn{background:var(--amber-l);color:#78350F}
+.sk{height:14px;width:180px;border-radius:7px;background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.res{position:absolute;left:0;right:0;bottom:0;padding:18px 16px 16px;background:linear-gradient(transparent,rgba(15,23,42,.85));color:#fff;text-align:center;font-size:clamp(22px,4vw,40px);font-weight:800;opacity:0;transition:opacity .2s}
+.res.on{opacity:1}
+.toast{position:fixed;left:50%;bottom:calc(var(--kk-bnav-h,0px) + 24px);transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:90vw;display:none}
+.toast.on{display:block}
+.hint{font-size:14px;color:var(--muted);line-height:1.6}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.res{transition:none}}
+.stage:fullscreen{border-radius:0;aspect-ratio:auto}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="games"></script>
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับ" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="ttl"><div class="k">เกมสุ่ม</div><h1>สุ่มซูมใบหน้า</h1></div>
+  </div>
+
+  <div class="card privacy">
+    <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div><b>ไม่บันทึกภาพ ไม่ส่งภาพออกจากเครื่อง</b><p>ภาพจากกล้องถูกประมวลผลในเครื่องนี้เท่านั้น ไม่มีการจำว่าใครเป็นใคร ไม่ใช้ชื่อหรือรูปในระบบ ภาพที่หยุดค้างไว้จะถูกลบทันทีที่กลับไปที่กล้อง และกล้องปิดเมื่อออกจากหน้านี้</p></div>
+  </div>
+
+  <div class="bar">
+    <span class="pill" id="st">ยังไม่เปิดกล้อง</span>
+    <span id="sk" class="sk" style="display:none"></span>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="b-flip" onclick="flipCam()" style="display:none">สลับกล้อง</button>
+    <button class="btn ghost" id="b-fs" onclick="toggleFS()" style="display:none">โหมดฉาย</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <video id="vid" playsinline muted></video>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <canvas id="zc" aria-hidden="true" style="display:none"></canvas>
+    <div class="idle" id="idle">
+      <p>เปิดกล้องแล้วหันไปทางนักเรียน ระบบจะหาใบหน้าในภาพ กดสุ่มเพื่อซูมเข้าหาคนที่ถูกเลือก</p>
+      <button class="btn big" onclick="startCam()">เปิดกล้อง</button>
+    </div>
+    <div class="res" id="res" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="bar" id="ctl" style="display:none">
+    <button class="btn big" id="b-roll" onclick="roll()" disabled>สุ่มซูมใบหน้า</button>
+    <button class="btn ghost" id="b-back" onclick="backToCam()" style="display:none">กลับไปที่กล้อง</button>
+    <button class="btn ghost" id="b-reset" onclick="resetPicked()">เริ่มรอบใหม่ (ให้สุ่มซ้ำคนเดิมได้)</button>
+    <span class="hint" id="picked"></span>
+  </div>
+  <p class="hint" id="tip" style="display:none">เคล็ดลับ: ตัวตรวจจับทำงานดีเมื่อใบหน้าอยู่ในภาพชัด ๆ ห้องใหญ่ให้ขยับกล้องเข้าใกล้ทีละโซน ถ้าระบบจับไม่เจอ แตะที่หน้าคนในภาพเพื่อเลือกเองได้</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+const $ = id => document.getElementById(id);
+const SID = new URLSearchParams(location.search).get('sectionId') || (function () { try { return localStorage.getItem('kk_games_sec') || ''; } catch (e) { return ''; } })();
+function goBack() { location.href = 'games.html' + (SID ? '?sectionId=' + encodeURIComponent(SID) : ''); }
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stream = null, facing = 'environment', det = null, detKind = '', faces = [], loopT = null, busy = false, frozen = null, picked = [];
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
+function setSt(t, cls) { const e = $('st'); e.textContent = t; e.className = 'pill' + (cls ? ' ' + cls : ''); }
+
+// ── ตัวตรวจจับใบหน้า: MediaPipe (โหลดจาก CDN แล้วทำงานในเครื่อง) → FaceDetector ของเบราว์เซอร์ → เลือกเอง
+async function loadDetector() {
+  $('sk').style.display = '';
+  try {
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const m = await import(base + '/vision_bundle.mjs');
+    const fs = await m.FilesetResolver.forVisionTasks(base + '/wasm');
+    const mk = delegate => m.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite', delegate: delegate }, runningMode: 'VIDEO', minDetectionConfidence: 0.45 });
+    let d; try { d = await mk('GPU'); } catch (e) { d = await mk('CPU'); }
+    det = d; detKind = 'mp';
+  } catch (e) {
+    try { if ('FaceDetector' in window) { det = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 40 }); detKind = 'native'; } } catch (e2) {}
+  }
+  $('sk').style.display = 'none';
+}
+async function detect() {
+  const v = $('vid'); if (!det || !v.videoWidth) return [];
+  try {
+    if (detKind === 'mp') { const r = det.detectForVideo(v, performance.now()); return r.detections.map(d => ({ x: d.boundingBox.originX, y: d.boundingBox.originY, w: d.boundingBox.width, h: d.boundingBox.height })); }
+    const r = await det.detect(v); return r.map(d => ({ x: d.boundingBox.x, y: d.boundingBox.y, w: d.boundingBox.width, h: d.boundingBox.height }));
+  } catch (e) { return []; }
+}
+async function startCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('เบราว์เซอร์นี้เปิดกล้องไม่ได้'); return; }
+  $('idle').style.display = 'none'; setSt('กำลังเปิดกล้อง'); 
+  try {
+    stopStream();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  } catch (e) { $('idle').style.display = ''; setSt('เปิดกล้องไม่ได้', 'warn'); toast('เปิดกล้องไม่ได้ ตรวจสิทธิ์กล้องของเบราว์เซอร์แล้วลองใหม่'); return; }
+  const v = $('vid'); v.srcObject = stream; await v.play().catch(() => {});
+  await new Promise(r => { if (v.videoWidth) r(); else v.onloadedmetadata = r; });
+  $('stage').style.aspectRatio = v.videoWidth + '/' + v.videoHeight;
+  ['ctl', 'b-flip', 'b-fs', 'tip'].forEach(i => $(i).style.display = '');
+  $('b-flip').style.display = 'inline-flex'; $('b-fs').style.display = 'inline-flex';
+  if (!det) { setSt('กำลังโหลดตัวตรวจจับใบหน้า'); await loadDetector(); }
+  if (!det) setSt('ตรวจใบหน้าอัตโนมัติไม่ได้ แตะที่หน้าคนในภาพเพื่อเลือก', 'warn');
+  $('b-roll').disabled = false; updPicked();
+  clearInterval(loopT); loopT = setInterval(tick, 220);
+}
+function stopStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function flipCam() { facing = facing === 'environment' ? 'user' : 'environment'; startCam(); }
+async function tick() {
+  if (busy || document.hidden || frozen) return;
+  busy = true; faces = await detect(); busy = false; drawOv(null);
+  if (det) setSt(faces.length ? 'พบ ' + faces.length + ' ใบหน้า' : 'ยังไม่พบใบหน้า', faces.length ? 'ok' : '');
+}
+function fit(c) { const r = $('stage').getBoundingClientRect(), d = devicePixelRatio || 1; const w = Math.round(r.width * d), h = Math.round(r.height * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
+function drawOv(hi) {
+  const c = fit($('ov')), g = c.getContext('2d'), v = $('vid'); g.clearRect(0, 0, c.width, c.height);
+  if (!v.videoWidth) return; const s = c.width / v.videoWidth;
+  faces.forEach((f, i) => { const on = hi === i; g.lineWidth = (on ? 6 : 3) * (devicePixelRatio || 1); g.strokeStyle = on ? '#FDE047' : 'rgba(94,234,212,.9)'; g.strokeRect(f.x * s, f.y * s, f.w * s, f.h * s); if (on) { g.fillStyle = 'rgba(253,224,71,.25)'; g.fillRect(f.x * s, f.y * s, f.w * s, f.h * s); } });
+}
+const cen = f => [f.x + f.w / 2, f.y + f.h / 2];
+function isPicked(f) { const c = cen(f); return picked.some(p => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.max(f.w, p[2]) * 0.7); }
+function updPicked() { $('picked').textContent = picked.length ? 'สุ่มไปแล้ว ' + picked.length + ' คน' : ''; }
+function resetPicked() { picked = []; updPicked(); toast('เริ่มรอบใหม่แล้ว'); }
+
+// ── สุ่ม: หยุดภาพค้าง → ไฟวิ่งผ่านใบหน้า → ซูมเข้าคนที่ถูกเลือก (ภาพค้างอยู่ในหน่วยความจำเท่านั้น)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function roll() {
+  if (frozen) { backToCam(); }
+  const v = $('vid'); if (!v.videoWidth) return;
+  $('b-roll').disabled = true; clearInterval(loopT); while (busy) await sleep(30);
+  faces = await detect();
+  if (!faces.length) { toast(det ? 'ยังไม่พบใบหน้า ลองขยับกล้องหรือแตะที่หน้าคนในภาพ' : 'แตะที่หน้าคนในภาพเพื่อเลือก'); loopT = setInterval(tick, 220); $('b-roll').disabled = false; return; }
+  let pool = faces.map((f, i) => i).filter(i => !isPicked(faces[i]));
+  if (!pool.length) { picked = []; pool = faces.map((f, i) => i); toast('สุ่มครบทุกคนที่เห็นแล้ว เริ่มรอบใหม่'); }
+  const win = pool[Math.floor(Math.random() * pool.length)];
+  frozen = document.createElement('canvas'); frozen.width = v.videoWidth; frozen.height = v.videoHeight; frozen.getContext('2d').drawImage(v, 0, 0);
+  const snap = faces.slice();
+  // ไฟวิ่ง
+  if (!REDUCED && pool.length > 1) { let k = 0, delay = 70; const steps = 14 + Math.floor(Math.random() * 6); for (let n = 0; n < steps; n++) { drawOv(pool[(k++) % pool.length]); await sleep(delay); delay *= 1.12; } }
+  drawOv(win); await sleep(REDUCED ? 100 : 450);
+  await zoomTo(snap[win]);
+  picked.push([cen(snap[win])[0], cen(snap[win])[1], snap[win].w]); updPicked();
+}
+function cropFor(f, W, H, asp) {
+  let h = Math.max(f.h * 3.4, H * 0.12), w = h * asp; const cx = f.x + f.w / 2, cy = f.y + f.h / 2;
+  if (w > W) { w = W; h = w / asp; } if (h > H) { h = H; w = h * asp; }
+  return { x: Math.min(Math.max(cx - w / 2, 0), W - w), y: Math.min(Math.max(cy - h / 2, 0), H - h), w: w, h: h };
+}
+async function zoomTo(f) {
+  const z = fit($('zc')), g = z.getContext('2d'), W = frozen.width, H = frozen.height, asp = z.width / z.height;
+  $('zc').style.display = ''; $('ov').style.display = 'none';
+  const a = { x: 0, y: 0, w: W, h: H }, b = cropFor(f, W, H, asp), T = REDUCED ? 1 : 900, t0 = performance.now();
+  await new Promise(res => { (function step(now) {
+    const p = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - p, 3);
+    const r = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, w: a.w + (b.w - a.w) * e, h: a.h + (b.h - a.h) * e };
+    g.drawImage(frozen, r.x, r.y, r.w, r.h, 0, 0, z.width, z.height);
+    if (p < 1) requestAnimationFrame(step); else res(); })(t0); });
+  $('res').textContent = 'คนนี้! ถึงตาคุณแล้ว'; $('res').classList.add('on');
+  $('b-back').style.display = 'inline-flex'; $('b-roll').disabled = false; $('b-roll').textContent = 'สุ่มอีกครั้ง'; setSt('ซูมใบหน้าแล้ว', 'ok');
+}
+function backToCam() {
+  frozen = null; const z = $('zc'); z.width = 0; z.height = 0; z.style.display = 'none'; $('ov').style.display = '';
+  $('res').classList.remove('on'); $('b-back').style.display = 'none'; $('b-roll').textContent = 'สุ่มซูมใบหน้า';
+  clearInterval(loopT); loopT = setInterval(tick, 220); busy = false;
+}
+// ── แตะเลือกเอง (ใช้เมื่อตรวจอัตโนมัติไม่ได้ หรือพลาดบางคน)
+$('stage').addEventListener('click', async e => {
+  const v = $('vid'); if (!v.videoWidth || frozen || !stream || e.target.closest('button')) return;
+  const r = $('stage').getBoundingClientRect(), s = v.videoWidth / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
+  let f = faces.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+  if (!f) { const side = Math.min(v.videoWidth, v.videoHeight) * 0.16; f = { x: x - side / 2, y: y - side / 2, w: side, h: side }; }
+  clearInterval(loopT); while (busy) await sleep(30);
+  frozen = document.createElement('canvas'); frozen.width = v.videoWidth; frozen.height = v.videoHeight; frozen.getContext('2d').drawImage(v, 0, 0);
+  $('b-roll').disabled = true; await zoomTo(f);
+});
+async function toggleFS() { const s = $('stage'); try { if (document.fullscreenElement) await document.exitFullscreen(); else await s.requestFullscreen(); } catch (e) { toast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ'); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { frozen = null; } });
+addEventListener('pagehide', () => { stopStream(); frozen = null; });
+</script>
+</body>
+</html>

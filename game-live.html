@@ -454,7 +454,7 @@ function togglePJ(on) {
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('pj')) togglePJ(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pj')) togglePJ(false); });
-function goBack() { location.href = SEC ? 'games.html?sectionId=' + encodeURIComponent(SEC) : 'dashboard.html'; }
+function goBack() { location.href = 'games.html' + (SEC ? '?sectionId=' + encodeURIComponent(SEC) : ''); }
 window.kkHasUnsaved = () => false;
 
 if (SESS) { showView('live'); $('stage').innerHTML = '<div class="skel" style="height:36px;width:60%"></div><div class="skel" style="flex:1;min-height:280px"></div>'; load(); }

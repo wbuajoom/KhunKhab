@@ -678,7 +678,7 @@ function sectionLabel() {
   } catch (e) { return ''; }
 }
 function goBack() {
-  const go = () => { location.href = SID ? 'games.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; };
+  const go = () => { location.href = 'games.html' + (SID ? '?sectionId=' + encodeURIComponent(SID) : ''); };
   if (S.on) { kkConfirm({ title: 'ออกจากหน้านี้', msg: 'กำลังวัดอยู่ ถ้าออกตอนนี้ผลการวัดรอบนี้จะหายไป', okText: 'ออกเลย', busyText: 'กำลังออก…', danger: true }, async () => { micStop(); go(); return true; }); return; }
   micStop(); go();
 }

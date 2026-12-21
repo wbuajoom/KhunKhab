@@ -273,7 +273,7 @@ function sectionLabel() {
   } catch (e) { return ''; }
 }
 function goBack() {
-  const go = () => { location.href = SID ? 'games.html?sectionId=' + encodeURIComponent(SID) : 'dashboard.html'; };
+  const go = () => { location.href = 'games.html' + (SID ? '?sectionId=' + encodeURIComponent(SID) : ''); };
   if (R.running) { kkConfirm({ title: 'ออกจากหน้านี้', msg: 'กำลังจับเวลาอยู่ ถ้าออกตอนนี้เวลาที่นับอยู่จะหายไป', okText: 'ออกเลย', busyText: 'กำลังออก…', danger: true }, async () => { go(); return true; }); return; }
   go();
 }

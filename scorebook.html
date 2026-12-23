@@ -51,7 +51,11 @@
   .page-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
   .page-tab:hover { color: var(--text); }
 
-  .container { max-width: 940px; margin: 0 auto; padding: 16px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+  /* ── Layout: คอม = ซ้ายเลือก/ตั้งค่า ขวาทำงาน ; มือถือ = เรียงลงมา ── */
+  .side-title { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+  .main { min-width: 0; }
 
   /* ── Section select ── */
   .select-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -315,6 +319,8 @@
 
   /* ── Print ── */
   @media print {
+    .layout { display: block !important; }
+    .side,
     .topbar, .page-tabs, .actions-bar, .select-row, .assign-tabs, .assign-tabs-area,
     .modal-bg, .scan-mode-overlay, .toast, .btn-back, .btn-export, .btn-print { display: none !important; }
     body { background: white; padding: 0; }
@@ -333,6 +339,30 @@
     body { padding-bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
     .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
   }
+  @media (min-width: 900px) {
+    .layout { display: grid; grid-template-columns: 270px minmax(0,1fr); gap: 20px; align-items: start; }
+    .side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--kk-nav-h, 52px) + 72px); max-height: calc(100vh - var(--kk-nav-h, 52px) - 88px); overflow-y: auto; }
+    .side > * { flex: none; }
+    .side .select-row { margin: 0; }
+    .side .field-group { min-width: 0; }
+    .side .page-tabs { position: static; display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 2px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; }
+    .side .page-tab { border: none; border-radius: 8px; padding: 8px 6px; }
+    .side .page-tab.active { background: var(--primary-light); }
+    .side .assign-tabs { flex-direction: column; margin: 0; }
+    .side .assign-tab { border-radius: 10px; width: 100%; }
+    .side .assign-tab .max { margin-left: auto; padding-left: 6px; }
+    .side .add-row .field-group, .side .add-row .btn { flex: 1 1 100%; max-width: none !important; justify-content: center; }
+    .side .add-card { margin-bottom: 10px; }
+  }
+  @media (max-width: 899px) {
+    .layout { display: flex; flex-direction: column; }
+    .side { display: contents; }
+    .side .page-tabs { order: -2; margin: -16px -16px 16px; }
+    .side .select-row { order: -1; }
+    .side.from-section .select-row { display: none; }
+    #side-categories { order: 1; }
+    .main, .side-panel { width: 100%; }
+  }
 </style>
 <script src="kk-auth.js"></script>
 <script src="kk-wedge.js"></script>
@@ -350,15 +380,8 @@
   </div>
 </div>
 
-<!-- Page tabs -->
-<div class="page-tabs">
-  <button class="page-tab active" onclick="switchPageTab('scores')" id="tab-scores">สมุดคะแนน</button>
-  <button class="page-tab" onclick="switchPageTab('categories')" id="tab-categories">หมวดคะแนน</button>
-  <button class="page-tab" onclick="switchPageTab('scheme')" id="tab-scheme">เกณฑ์เกรด</button>
-  <button class="page-tab" onclick="switchPageTab('report')" id="tab-report">รายงาน</button>
-</div>
-
-<div class="container">
+<div class="container layout">
+  <aside class="side">
   <!-- Section select (shared) -->
   <div class="select-row" id="section-select-row">
     <div class="field-group">
@@ -369,10 +392,37 @@
     </div>
   </div>
 
+<div class="page-tabs">
+  <button class="page-tab active" onclick="switchPageTab('scores')" id="tab-scores">สมุดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('categories')" id="tab-categories">หมวดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('scheme')" id="tab-scheme">เกณฑ์เกรด</button>
+  <button class="page-tab" onclick="switchPageTab('report')" id="tab-report">รายงาน</button>
+</div>
+
+  <div class="side-panel" id="side-scores" style="display:none">
+    <div class="side-title">ช่องคะแนน</div>
+    <div class="assign-tabs" id="assign-tabs"></div>
+  </div>
+  <div class="side-panel" id="side-categories" style="display:none">
+    <div class="add-card" id="cat-add-form">
+      <div class="add-card-title">+ เพิ่มหมวดคะแนน</div>
+      <div class="add-row">
+        <div class="field-group"><label>ชื่อหมวด</label><input type="text" id="cat-name-inp" placeholder="เช่น ใบงาน, กลางภาค"></div>
+        <div class="field-group" style="max-width:100px"><label>น้ำหนัก (%)</label><input type="number" id="cat-weight-inp" min="0" max="100" placeholder="20"></div>
+        <button class="btn btn-primary" id="cat-add-btn" onclick="saveCategory()" style="align-self:flex-end;padding:9px 16px"><i data-lucide="plus"></i>เพิ่ม</button>
+      </div>
+      <div id="cat-add-rooms"></div>
+    </div>
+    <div class="section-card" id="cat-copy" style="display:none;padding:14px 16px;margin-bottom:10px">
+      <div id="cat-copy-rooms"></div>
+      <button class="btn btn-secondary" id="cat-copy-btn" onclick="copyCategories()" style="margin-top:8px"><i data-lucide="copy"></i>คัดลอกหมวดชุดนี้ไปห้องที่เลือก</button>
+    </div>
+  </div>
+  </aside>
+  <main class="main">
   <!-- ══ TAB: สมุดคะแนน ══ -->
   <div id="pane-scores">
     <div id="assign-tabs-area" style="display:none">
-      <div class="assign-tabs" id="assign-tabs"></div>
       <div class="assign-current" id="assign-current" style="display:none"></div>
       <div class="actions-bar">
         <button class="btn btn-secondary" onclick="openAddAssignModal()"><i data-lucide="plus"></i>ช่องคะแนน</button>
@@ -390,19 +440,6 @@
   <div id="pane-categories" style="display:none">
     <div id="cat-weight-status"></div>
     <div id="cat-list"></div>
-    <div class="section-card" id="cat-copy" style="display:none;padding:14px 16px;margin-bottom:10px">
-      <div id="cat-copy-rooms"></div>
-      <button class="btn btn-secondary" id="cat-copy-btn" onclick="copyCategories()" style="margin-top:8px"><i data-lucide="copy"></i>คัดลอกหมวดชุดนี้ไปห้องที่เลือก</button>
-    </div>
-    <div class="add-card" id="cat-add-form">
-      <div class="add-card-title">+ เพิ่มหมวดคะแนน</div>
-      <div class="add-row">
-        <div class="field-group"><label>ชื่อหมวด</label><input type="text" id="cat-name-inp" placeholder="เช่น ใบงาน, กลางภาค"></div>
-        <div class="field-group" style="max-width:100px"><label>น้ำหนัก (%)</label><input type="number" id="cat-weight-inp" min="0" max="100" placeholder="20"></div>
-        <button class="btn btn-primary" id="cat-add-btn" onclick="saveCategory()" style="align-self:flex-end;padding:9px 16px"><i data-lucide="plus"></i>เพิ่ม</button>
-      </div>
-      <div id="cat-add-rooms"></div>
-    </div>
   </div>
 
   <!-- ══ TAB: เกณฑ์เกรด ══ -->
@@ -422,6 +459,7 @@
   <div id="pane-report" style="display:none">
     <div id="report-area"><div class="empty-state">เลือกกลุ่มเรียนเพื่อดูรายงาน</div></div>
   </div>
+  </main>
 </div>
 
 <!-- Modal: เพิ่มงาน -->
@@ -653,14 +691,23 @@ async function init() {
         const label = [sub.subjectCode, sub.subjectName, sec.sectionName].filter(Boolean).join(' · ');
         document.getElementById('topbar-sub').textContent = label || sec.sectionName || '';
       }
-      if (urlParam) { const wr = document.querySelector('.select-row'); if (wr) wr.style.display = 'none'; }
+      if (urlParam) document.querySelector('.side').classList.add('from-section');
       loadScorebook();
     }
   }
 }
 
+let loadedSection = '';
 function onSectionChange() {
   const sel = document.getElementById('section-select');
+  if (Object.keys(dirtyScores).length) {
+    const next = sel.value;
+    sel.value = loadedSection;
+    kkConfirm({ title: 'ยังไม่ได้บันทึกคะแนน', msg: 'เปลี่ยนห้องตอนนี้ คะแนนที่แก้ไว้จะหายไป', okText: 'เปลี่ยนห้อง' }, async () => {
+      dirtyScores = {}; sel.value = next; onSectionChange(); return true;
+    });
+    return;
+  }
   const selOpt = sel.selectedOptions[0];
   if (selOpt && selOpt.value) {
     document.getElementById('topbar-sub').textContent = selOpt.textContent.trim();
@@ -682,10 +729,16 @@ function switchPageTab(tab) {
     document.getElementById('tab-'+t).classList.toggle('active', t===tab);
     document.getElementById('pane-'+t).style.display = t===tab ? '' : 'none';
   });
+  document.getElementById('side-categories').style.display = tab==='categories' ? '' : 'none';
+  showSideScores();
   if (tab === 'categories') renderCategories();
   else if (tab === 'scheme') renderScheme();
   else if (tab === 'report') renderReport();
   else if (tab === 'scores' && !scoreData) loadScorebook();
+}
+
+function showSideScores() {
+  document.getElementById('side-scores').style.display = currentPageTab === 'scores' && scoreData ? '' : 'none';
 }
 
 // ── Scorebook tab ──────────────────────────────────────────────
@@ -694,19 +747,22 @@ async function loadScorebook() {
   if (!sectionId) {
     document.getElementById('score-area').innerHTML = '<div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div>';
     document.getElementById('assign-tabs-area').style.display = 'none';
+    showSideScores();
     return;
   }
   const skRow = () => `<div class="sk-score-row"><div class="sk sk-score-num"></div><div class="sk sk-score-name"></div><div class="sk sk-score-cell"></div></div>`;
   document.getElementById('score-area').innerHTML =
     `<div class="sk-tabs"><div class="sk sk-tab"></div><div class="sk sk-tab"></div><div class="sk sk-tab"></div></div>` + skRow().repeat(6);
+  showSideScores();
   const r = await callAPI('getScorebook', { courseSectionId: sectionId });
   if (!r.ok) {
     document.getElementById('score-area').innerHTML = `<div class="loading" style="color:var(--error)">โหลดไม่ได้: ${r.error||'unknown error'}</div>`;
     return;
   }
-  scoreData = r; dirtyScores = {}; updateDirtyUI();
+  scoreData = r; loadedSection = sectionId; dirtyScores = {}; updateDirtyUI();
   renderTabs(); renderScoreTable();
   document.getElementById('assign-tabs-area').style.display = '';
+  showSideScores();
   lucide.createIcons();
 }
 
@@ -1093,7 +1149,7 @@ function renderCategories() {
   }
 
   if (!cats.length) {
-    document.getElementById('cat-list').innerHTML = '<div class="empty-state" style="padding:24px">ยังไม่มีหมวดคะแนน<br><small>เพิ่มหมวดด้านล่าง</small></div>';
+    document.getElementById('cat-list').innerHTML = '<div class="empty-state" style="padding:24px">ยังไม่มีหมวดคะแนน<br><small>เพิ่มได้ที่ช่อง "เพิ่มหมวดคะแนน"</small></div>';
     return;
   }
   document.getElementById('cat-list').innerHTML = cats.map(c => `

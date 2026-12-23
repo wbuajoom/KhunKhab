@@ -48,13 +48,17 @@
     cursor: pointer; transition: all .15s; background: none; border-top: none;
     border-left: none; border-right: none; font-family: 'Noto Sans Thai',sans-serif;
   }
+  .page-tab { display: flex; align-items: center; gap: 7px; flex: none; }
+  .page-tab svg, .page-tab i { width: 16px; height: 16px; flex: none; }
   .page-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
   .page-tab:hover { color: var(--text); }
 
-  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 16px; }
 
-  /* ── Layout: คอม = ซ้ายเลือก/ตั้งค่า ขวาทำงาน ; มือถือ = เรียงลงมา ── */
-  .side-title { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+  /* ── Layout: คอม = ซ้ายเลือกห้อง/เมนู ขวาทำงาน ; มือถือ = เรียงลงมา ── */
+  .side-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .side-title { margin-right: 4px; font-size: 14px; font-weight: 700; color: var(--text); }
+  .side-head .btn { height: 32px; padding: 0 10px; gap: 4px; }
   .main { min-width: 0; }
 
   /* ── Section select ── */
@@ -95,11 +99,9 @@
   /* ── Actions bar ── */
   .actions-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
   .actions-bar .btn { height: 36px; justify-content: center; white-space: nowrap; }
-  #assign-tabs-area #btn-save { margin-left: auto; }
+  #assign-tabs-area .actions-bar { justify-content: flex-end; }
   @media (max-width: 520px) {
-    #assign-tabs-area .actions-bar .btn { flex: 1 1 40%; }
-    #assign-tabs-area .actions-bar .dirty-count { flex-basis: 100%; }
-    #assign-tabs-area #btn-save { flex-basis: 100%; margin-left: 0; }
+    #assign-tabs-area .actions-bar .btn { flex: 1; }
   }
 
   /* ── Score table ── */
@@ -179,21 +181,28 @@
   .grade-dist-p { font-size: 11px; color: var(--text-dim); }
 
   /* ── Assignment tabs (within scorebook tab) ── */
-  .assign-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .assign-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .side-panel { margin-bottom: 12px; }
+  #cat-add-form { margin-bottom: 10px; }
+  .assign-row { display: flex; align-items: center; gap: 2px; max-width: 100%; padding-right: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; transition: background .15s, border-color .15s; }
+  .assign-row:hover { border-color: var(--primary); }
+  .assign-row.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .assign-tab {
-    display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 5px 14px; border-radius: 999px;
-    border: 1.5px solid var(--border2); background: var(--surface); color: var(--text-muted); cursor: pointer;
-    font-size: 12px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif; transition: all .15s; text-align: left;
+    flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; padding: 6px 4px 6px 12px;
+    background: none; border: none; border-radius: 10px; color: inherit; cursor: pointer; text-align: left;
+    font-size: 13px; font-weight: 600; line-height: 1.4; font-family: 'Noto Sans Thai',sans-serif;
   }
-  .assign-tab:hover { border-color: var(--primary); color: var(--primary); }
-  .assign-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
-  .assign-tab .max { font-weight: 400; opacity: .7; }
-  .assign-tab.active .multi-sec-badge { background: rgba(255,255,255,.25); color: #fff; }
-  .assign-current { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-  .assign-current-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .assign-current .btn { flex: none; height: 34px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border2); color: var(--text-muted); }
-  .assign-current .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-  .assign-current .btn.del:hover { border-color: #FECACA; color: var(--error); background: #FEF2F2; }
+  .assign-row:first-child .assign-tab { padding-right: 12px; }
+  .assign-tab .name { overflow-wrap: anywhere; }
+  .assign-tab .max { font-size: 12px; font-weight: 400; opacity: .65; }
+  .assign-tab .multi-sec-badge, .assign-tab .nc-tag { margin: 0; }
+  .assign-row.active .multi-sec-badge, .assign-row.active .nc-tag { background: rgba(255,255,255,.22); color: #fff; }
+  .assign-act { flex: none; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: var(--text-dim); cursor: pointer; transition: background .15s, color .15s; }
+  .assign-act svg, .assign-act i { width: 14px; height: 14px; }
+  .assign-act:hover { background: var(--primary-light); color: var(--primary); }
+  .assign-act.del:hover { background: #FEF2F2; color: var(--error); }
+  .assign-row.active .assign-act { color: rgba(255,255,255,.9); }
+  .assign-row.active .assign-act:hover { background: rgba(255,255,255,.2); color: #fff; }
   .nc-tag { display: inline-block; font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: #e2e8f0; color: #475569; vertical-align: middle; margin-left: 4px; }
   .assign-tab.active .nc-tag { background: rgba(255,255,255,.25); color: #fff; }
   .sw { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1.5px solid var(--border2); border-radius: 10px; cursor: pointer; position: relative; margin-bottom: 14px; }
@@ -344,15 +353,28 @@
     .side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--kk-nav-h, 52px) + 72px); max-height: calc(100vh - var(--kk-nav-h, 52px) - 88px); overflow-y: auto; }
     .side > * { flex: none; }
     .side .select-row { margin: 0; }
-    .side .field-group { min-width: 0; }
-    .side .page-tabs { position: static; display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 2px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; }
-    .side .page-tab { border: none; border-radius: 8px; padding: 8px 6px; }
+    .side .page-tabs { position: static; flex-direction: column; gap: 2px; padding: 6px; overflow: visible; border: 1px solid var(--border); border-radius: 12px; }
+    .side .page-tab { width: 100%; gap: 10px; padding: 9px 12px; text-align: left; border: none; border-radius: 8px; }
     .side .page-tab.active { background: var(--primary-light); }
-    .side .assign-tabs { flex-direction: column; margin: 0; }
-    .side .assign-tab { border-radius: 10px; width: 100%; }
-    .side .assign-tab .max { margin-left: auto; padding-left: 6px; }
+    .side .field-group { min-width: 0; }
     .side .add-row .field-group, .side .add-row .btn { flex: 1 1 100%; max-width: none !important; justify-content: center; }
     .side .add-card { margin-bottom: 10px; }
+  }
+  @media (max-width: 480px) {
+    .side .page-tabs { padding: 0 4px; }
+    .side .page-tab { flex: 1; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 12px; justify-content: center; }
+  }
+  /* จอกว้าง: 3 คอลัมน์ — เมนู | ช่องคะแนน/ฟอร์มหมวด | ตารางหรือรายการ */
+  @media (min-width: 1100px) {
+    .layout { grid-template-columns: 230px minmax(0,1fr); }
+    #pane-scores, #pane-categories { display: grid; grid-template-columns: 280px minmax(0,1fr); grid-template-rows: auto 1fr; column-gap: 20px; align-items: start; }
+    #side-scores, #side-categories { grid-column: 1; grid-row: 1 / span 2; margin: 0; position: sticky; top: calc(var(--kk-nav-h, 52px) + 72px); max-height: calc(100vh - var(--kk-nav-h, 52px) - 88px); overflow-y: auto; }
+    #assign-tabs-area, #cat-weight-status { grid-column: 2; grid-row: 1; }
+    #score-area, #cat-list { grid-column: 2; grid-row: 2; min-width: 0; }
+    #side-scores .assign-tabs { flex-direction: column; flex-wrap: nowrap; }
+    #side-scores .assign-row { flex: none; }
+    #side-scores .side-title { flex: 1; }
+    #side-categories .add-row .field-group, #side-categories .add-row .btn { flex: 1 1 100%; max-width: none !important; justify-content: center; }
   }
   @media (max-width: 899px) {
     .layout { display: flex; flex-direction: column; }
@@ -360,8 +382,7 @@
     .side .page-tabs { order: -2; margin: -16px -16px 16px; }
     .side .select-row { order: -1; }
     .side.from-section .select-row { display: none; }
-    #side-categories { order: 1; }
-    .main, .side-panel { width: 100%; }
+    .main { width: 100%; }
   }
 </style>
 <script src="kk-auth.js"></script>
@@ -392,18 +413,42 @@
     </div>
   </div>
 
+
 <div class="page-tabs">
-  <button class="page-tab active" onclick="switchPageTab('scores')" id="tab-scores">สมุดคะแนน</button>
-  <button class="page-tab" onclick="switchPageTab('categories')" id="tab-categories">หมวดคะแนน</button>
-  <button class="page-tab" onclick="switchPageTab('scheme')" id="tab-scheme">เกณฑ์เกรด</button>
-  <button class="page-tab" onclick="switchPageTab('report')" id="tab-report">รายงาน</button>
+  <button class="page-tab active" onclick="switchPageTab('scores')" id="tab-scores"><i data-lucide="notebook-pen"></i>สมุดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('categories')" id="tab-categories"><i data-lucide="chart-pie"></i>หมวดคะแนน</button>
+  <button class="page-tab" onclick="switchPageTab('scheme')" id="tab-scheme"><i data-lucide="award"></i>เกณฑ์เกรด</button>
+  <button class="page-tab" onclick="switchPageTab('report')" id="tab-report"><i data-lucide="chart-column"></i>รายงาน</button>
 </div>
 
-  <div class="side-panel" id="side-scores" style="display:none">
-    <div class="side-title">ช่องคะแนน</div>
-    <div class="assign-tabs" id="assign-tabs"></div>
+  </aside>
+  <main class="main">
+  <!-- ══ TAB: สมุดคะแนน ══ -->
+  <div id="pane-scores">
+    <div class="side-panel" id="side-scores" style="display:none">
+      <div class="side-head">
+        <span class="side-title">ช่องคะแนน</span>
+        <button class="btn btn-primary" onclick="openAddAssignModal()" title="เพิ่มช่องคะแนน" aria-label="เพิ่มช่องคะแนน"><i data-lucide="plus"></i>เพิ่ม</button>
+        <button class="btn btn-scan" onclick="openScanner()" title="สแกน QR ให้คะแนน"><i data-lucide="scan-line"></i>สแกน</button>
+      </div>
+      <div class="assign-tabs" id="assign-tabs"></div>
+    </div>
+    <div id="assign-tabs-area" style="display:none">
+      <div class="actions-bar">
+        <span class="dirty-count" id="dirty-count" style="display:none"></span>
+        <button class="btn btn-primary" id="btn-save" onclick="saveScores()" disabled>
+          <i data-lucide="save"></i>บันทึกคะแนน
+        </button>
+      </div>
+    </div>
+    <div id="score-area"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div></div>
   </div>
-  <div class="side-panel" id="side-categories" style="display:none">
+
+  <!-- ══ TAB: หมวดคะแนน ══ -->
+  <div id="pane-categories" style="display:none">
+    <div id="cat-weight-status"></div>
+    <div id="cat-list"></div>
+    <div class="side-panel" id="side-categories" style="display:none">
     <div class="add-card" id="cat-add-form">
       <div class="add-card-title">+ เพิ่มหมวดคะแนน</div>
       <div class="add-row">
@@ -418,28 +463,6 @@
       <button class="btn btn-secondary" id="cat-copy-btn" onclick="copyCategories()" style="margin-top:8px"><i data-lucide="copy"></i>คัดลอกหมวดชุดนี้ไปห้องที่เลือก</button>
     </div>
   </div>
-  </aside>
-  <main class="main">
-  <!-- ══ TAB: สมุดคะแนน ══ -->
-  <div id="pane-scores">
-    <div id="assign-tabs-area" style="display:none">
-      <div class="assign-current" id="assign-current" style="display:none"></div>
-      <div class="actions-bar">
-        <button class="btn btn-secondary" onclick="openAddAssignModal()"><i data-lucide="plus"></i>ช่องคะแนน</button>
-        <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
-        <span class="dirty-count" id="dirty-count" style="display:none"></span>
-        <button class="btn btn-primary" id="btn-save" onclick="saveScores()" disabled>
-          <i data-lucide="save"></i>บันทึกคะแนน
-        </button>
-      </div>
-    </div>
-    <div id="score-area"><div class="loading" style="color:var(--text-dim)">เลือกกลุ่มเรียนเพื่อดูคะแนน</div></div>
-  </div>
-
-  <!-- ══ TAB: หมวดคะแนน ══ -->
-  <div id="pane-categories" style="display:none">
-    <div id="cat-weight-status"></div>
-    <div id="cat-list"></div>
   </div>
 
   <!-- ══ TAB: เกณฑ์เกรด ══ -->
@@ -769,28 +792,24 @@ async function loadScorebook() {
 function renderTabs() {
   const assignments = scoreData.assignments || [];
   const area = document.getElementById('assign-tabs');
-  const bar = document.getElementById('assign-current');
   if (!assignments.length) {
-    area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีช่องคะแนน — กด "+ ช่องคะแนน"</span>';
-    bar.style.display = 'none'; currentAssignId = null; return;
+    area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีช่องคะแนน — กด "เพิ่ม" เพื่อเริ่ม</span>';
+    currentAssignId = null; return;
   }
   if (!currentAssignId || (currentAssignId !== '__all__' && !assignments.find(a => a.assignmentId === currentAssignId))) currentAssignId = assignments[0].assignmentId;
   area.innerHTML =
-    `<button class="assign-tab ${currentAssignId==='__all__'?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button>` +
+    `<div class="assign-row ${currentAssignId==='__all__'?'active':''}"><button class="assign-tab" onclick="switchTab('__all__')">ทั้งหมด</button></div>` +
     assignments.map(a => {
       const isMulti = a.targetSections && a.targetSections.length > 1;
       const badge = isMulti ? `<span class="multi-sec-badge">${a.targetSections.length} ห้อง</span>` : '';
-      return `<button class="assign-tab ${a.assignmentId===currentAssignId?'active':''}" onclick="switchTab('${a.assignmentId}')">
-          ${a.title} <span class="max">/${a.maxScore}</span>${badge}${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'}
-        </button>`;
+      return `<div class="assign-row ${a.assignmentId===currentAssignId?'active':''}">
+        <button class="assign-tab" onclick="switchTab('${a.assignmentId}')">
+          <span class="name">${a.title}</span><span class="max">/${a.maxScore}</span>${badge}${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'}
+        </button>
+        <button class="assign-act" title="แก้ไข" aria-label="แก้ไข ${a.title.replace(/"/g,'&quot;')}" onclick="openEditAssign('${a.assignmentId}')"><i data-lucide="pencil"></i></button>
+        <button class="assign-act del" title="ลบ" aria-label="ลบ ${a.title.replace(/"/g,'&quot;')}" onclick="confirmDeleteAssignment('${a.assignmentId}')"><i data-lucide="trash-2"></i></button>
+      </div>`;
     }).join('');
-
-  const cur = assignments.find(a => a.assignmentId === currentAssignId);
-  bar.style.display = cur ? '' : 'none';
-  bar.innerHTML = cur ? `<span class="assign-current-name">${cur.title}</span>
-    <button class="btn" onclick="openEditAssign('${cur.assignmentId}')"><i data-lucide="pencil"></i>แก้ไข</button>
-    <button class="btn del" onclick="confirmDeleteAssignment('${cur.assignmentId}')"><i data-lucide="trash-2"></i>ลบ</button>` : '';
-  if (cur) bar.style.display = 'flex';
   lucide.createIcons();
 }
 
@@ -812,7 +831,7 @@ function renderScoreTable() {
 
   const assign = assignments.find(a => a.assignmentId === currentAssignId);
   if (!assign) {
-    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีช่องคะแนนในกลุ่มนี้<br><small>กด "+ ช่องคะแนน" เพื่อเริ่ม</small></div>';
+    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีช่องคะแนนในกลุ่มนี้<br><small>กด "เพิ่ม" ที่หัวข้อช่องคะแนนเพื่อเริ่ม</small></div>';
     return;
   }
   document.getElementById('score-area').innerHTML = `

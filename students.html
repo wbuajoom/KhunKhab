@@ -34,7 +34,7 @@
   .btn-back i { width: 20px; height: 20px; }
   .topbar-title { font-size: 16px; font-weight: 700; flex: 1; }
 
-  .container { max-width: 860px; margin: 0 auto; padding: 16px; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 16px; }
 
   /* Tabs */
   .tabs { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
@@ -45,6 +45,9 @@
 
   /* Section select */
   .field-group { margin-bottom: 14px; }
+  .kk-side .field-group { margin: 0; }
+  .kk-side { --kk-side-top: calc(var(--kk-nav-h, 52px) + 72px); }
+  .kk-main .actions-bar .btn { justify-content: center; }
   .field-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
   .field-group select {
     width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2); border-radius: 8px;
@@ -89,6 +92,8 @@
   .td-name { font-size: 14px; font-weight: 500; color: var(--text); }
   .td-id { font-size: 12px; color: var(--text-dim); font-family: 'Work Sans',monospace; }
   .td-actions { width: 100px; text-align: right; }
+  .td-actions { white-space: nowrap; }
+  @media (max-width: 600px) { th, td { padding-left: 6px; padding-right: 6px; } .td-actions { width: 1%; } th[style] { width: auto !important; } }
   .btn-icon { background: none; border: none; cursor: pointer; color: var(--text-dim); padding: 5px; border-radius: 6px; transition: all .15s; display: inline-flex; }
   .btn-icon:hover { background: var(--surface2); color: var(--primary); }
   .btn-icon.del:hover { color: var(--error); background: #FEF2F2; }
@@ -231,6 +236,7 @@
     .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
   }
 </style>
+<link rel="stylesheet" href="kk-side.css">
 <script src="kk-auth.js"></script>
 </head>
 <body>
@@ -243,20 +249,26 @@
 </div>
 
 <div class="container">
-  <div class="tabs">
+  <div class="kk-layout">
+  <aside class="kk-side">
+  <div class="tabs kk-menu">
     <button class="tab active" id="tab-section" onclick="switchTab('section')"><i data-lucide="users"></i>รายชื่อในวิชา</button>
     <button class="tab" id="tab-all" onclick="switchTab('all')"><i data-lucide="database"></i>นักเรียนทั้งหมด</button>
     <button class="tab" id="tab-import" onclick="switchTab('import')"><i data-lucide="file-up"></i>Import CSV</button>
   </div>
 
-  <!-- Tab: Section students -->
-  <div id="pane-section">
+  <div id="side-group">
     <div class="field-group">
       <label>กลุ่มเรียน</label>
       <select id="section-select" onchange="loadSectionStudents()">
         <option value="">— เลือกกลุ่มเรียน —</option>
       </select>
     </div>
+  </div>
+  </aside>
+  <div class="kk-main">
+  <!-- Tab: Section students -->
+  <div id="pane-section">
     <div class="actions-bar">
       <div class="search-wrap">
         <span class="s-icon"><i data-lucide="search"></i></span>
@@ -328,6 +340,8 @@
         </div>
       </div>
     </div>
+  </div>
+  </div>
   </div>
 </div>
 
@@ -466,6 +480,7 @@ async function init() {
 }
 
 function switchTab(tab) {
+  document.getElementById('side-group').style.display = tab === 'section' ? '' : 'none';
   currentTab = tab;
   ['section','all','import'].forEach(t => {
     document.getElementById('tab-'+t).classList.toggle('active', t===tab);

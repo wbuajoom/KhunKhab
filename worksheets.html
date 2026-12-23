@@ -58,6 +58,8 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 @media(min-width:768px){.page{padding:20px 24px 60px}}
 .pg-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
 .pg-head h1{font-size:20px;font-weight:800;flex:1 1 auto}
+.side-acts{display:flex;gap:8px;flex-wrap:wrap}.side-acts .btn{flex:1 1 140px}
+@media(min-width:900px){.side-acts{flex-direction:column}.side-acts .btn{flex:none}.kk-main .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .chip-f{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--slate-300);background:#fff;color:var(--slate-600);min-height:34px}
 .chip-f[aria-pressed="true"]{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
@@ -281,6 +283,7 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
   .paper.bp:last-child{break-after:auto;page-break-after:auto}
 }
 </style>
+<link rel="stylesheet" href="kk-side.css">
 <script src="kk-auth.js"></script>
 </head>
 <body>
@@ -291,12 +294,18 @@ textarea.inp{resize:vertical;line-height:1.5;min-height:42px}
 <div class="page" id="list-view">
   <div class="pg-head">
     <h1>ใบงาน</h1>
-    <a class="btn" href="worksheet-check.html"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>ตรวจใบงาน</a>
-    <button class="btn primary" id="btn-new" onclick="openCreate()"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>สร้างใบงาน</button>
   </div>
   <div class="notice hide" id="notice"><span class="grow" id="notice-text"></span><button class="btn sm" onclick="loadBoot()">ลองใหม่</button></div>
-  <div class="chips hide" id="subj-chips" role="group" aria-label="กรองตามวิชา"></div>
-  <div id="list"></div>
+  <div class="kk-layout">
+    <aside class="kk-side">
+      <div class="side-acts">
+        <button class="btn primary" id="btn-new" onclick="openCreate()"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>สร้างใบงาน</button>
+        <a class="btn" href="worksheet-check.html"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>ตรวจใบงาน</a>
+      </div>
+      <nav class="chips kk-menu hide" id="subj-chips" aria-label="กรองตามวิชา"></nav>
+    </aside>
+    <div class="kk-main" id="list"></div>
+  </div>
 </div>
 
 <!-- ══════════ ตัวแก้ไข ══════════ -->
@@ -455,8 +464,8 @@ function renderChips() {
   const el = $('subj-chips'), subs = BOOT.subjects;
   if (subs.length < 2) { el.classList.add('hide'); return; }
   el.classList.remove('hide');
-  el.innerHTML = '<button class="chip-f" aria-pressed="' + (!FILTER) + '" onclick="setFilter(\'\')">ทุกวิชา</button>' +
-    subs.map(s => '<button class="chip-f" aria-pressed="' + (FILTER === s.subjectId) + '" onclick="setFilter(\'' + esc(s.subjectId) + '\')">' + esc(s.subjectCode) + ' ' + esc(s.subjectName) + '</button>').join('');
+  el.innerHTML = '<button class="chip-f" aria-pressed="' + (!FILTER) + '" onclick="setFilter(\'\')"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>ทุกวิชา</button>' +
+    subs.map(s => '<button class="chip-f" aria-pressed="' + (FILTER === s.subjectId) + '" onclick="setFilter(\'' + esc(s.subjectId) + '\')"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>' + esc(s.subjectCode) + ' ' + esc(s.subjectName) + '</button>').join('');
 }
 function setFilter(id) { FILTER = id; renderList(); }
 function renderList() {

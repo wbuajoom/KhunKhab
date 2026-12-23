@@ -17,7 +17,7 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
 button,input,a{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
 .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
 .iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
@@ -49,9 +49,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #0F76
 .open{min-height:44px;padding:0 16px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-left:auto}
 .open:hover{background:var(--primary-d)}
 .empty{grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--muted);font-size:15px}
+.kk-side .search{width:100%}.kk-side .chk{margin:0}.kk-main{display:flex;flex-direction:column;gap:14px}
 .note{background:var(--primary-l);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.55;color:#115E59}
 @media (max-width:560px){.search{width:100%}.chk{margin-left:0}}
 </style>
+<link rel="stylesheet" href="kk-side.css">
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -60,14 +62,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #0F76
   <div class="head">
     <button class="iconbtn" aria-label="กลับไปห้องเรียน" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
     <div class="ttl"><h1>เกมการเรียนรู้</h1><p id="sub">เลือกเกมให้นักเรียนมีส่วนร่วมในคาบ</p></div>
-    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="ค้นหาเกม" placeholder="ค้นหาเกม" oninput="Q=this.value;render()"></div>
   </div>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="หมวดเกม" id="cats"></div>
-    <label class="chk"><input type="checkbox" id="rdy" onchange="ONLY=this.checked;render()">เฉพาะที่พร้อมใช้</label>
-  </div>
+  <div class="kk-layout">
+    <aside class="kk-side">
+      <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" aria-label="ค้นหาเกม" placeholder="ค้นหาเกม" oninput="Q=this.value;render()"></div>
+      <nav class="kk-menu" aria-label="หมวดเกม" id="cats"></nav>
+      <label class="chk"><input type="checkbox" id="rdy" onchange="ONLY=this.checked;render()">เฉพาะที่พร้อมใช้</label>
+    </aside>
+    <div class="kk-main">
   <div class="note" id="note"></div>
   <div class="grid" id="grid" aria-live="polite"></div>
+    </div>
+  </div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -122,8 +128,10 @@ function matches(g) {
   const q = Q.trim().toLowerCase(); if (q && (g.name + ' ' + g.desc).toLowerCase().indexOf(q) < 0) return false;
   return true;
 }
+const CAT_ICON = { all: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', idea: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 20l1-4.6A8 8 0 1 1 21 12z"/>', know: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>', comp: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', group: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14a7 7 0 0 1 4 7"/>', mood: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.500 2 4 2 4-2 4-2M9 9v.01M15 9v.01"/>' };
+function catIcon(k) { return '<svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (CAT_ICON[k] || CAT_ICON.all) + '</svg>'; }
 function render() {
-  $('cats').innerHTML = CATS.map(c => '<button aria-pressed="' + (CAT === c[0]) + '" onclick="CAT=\'' + c[0] + '\';render()">' + c[1] + '<span>' + (c[0] === 'all' ? GAMES.length : GAMES.filter(g => g.cat === c[0]).length) + '</span></button>').join('');
+  $('cats').innerHTML = CATS.map(c => '<button aria-pressed="' + (CAT === c[0]) + '" onclick="CAT=\'' + c[0] + '\';render()">' + catIcon(c[0]) + c[1] + '<span class="kk-count">' + (c[0] === 'all' ? GAMES.length : GAMES.filter(g => g.cat === c[0]).length) + '</span></button>').join('');
   const list = GAMES.filter(matches).sort((a, b) => (PINS.indexOf(b.id) >= 0) - (PINS.indexOf(a.id) >= 0) || (!!b.ready - !!a.ready));
   $('grid').innerHTML = list.length ? list.map(g => {
     const pinned = PINS.indexOf(g.id) >= 0;

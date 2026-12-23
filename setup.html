@@ -165,7 +165,14 @@
     body { padding-bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 24px); }
     .toast { bottom: calc(var(--kk-bnav-h) + env(safe-area-inset-bottom, 0px) + 14px); }
   }
+  /* เลย์เอาต์ 2 คอลัมน์: ขั้นตอนอยู่ซ้าย */
+  .container { max-width: 1200px; }
+  .kk-side { --kk-side-top: calc(var(--kk-nav-h, 52px) + 72px); }
+  .steps-nav .step-sep { display: none; }
+  .steps-nav .step-item > svg { width: 16px; height: 16px; flex: none; }
+  .steps-nav .step-item.active .step-label { color: inherit; }
 </style>
+<link rel="stylesheet" href="kk-side.css">
 <script src="kk-auth.js"></script>
 </head>
 <body>
@@ -200,33 +207,42 @@
   <div id="page-content" style="display:none">
 
   <!-- Step navigator -->
-  <div class="steps-nav" id="steps-nav">
+  <div class="kk-layout">
+  <aside class="kk-side">
+  <div class="steps-nav kk-menu" id="steps-nav">
     <div class="step-item active" id="step-btn-1" onclick="goStep(1)">
       <div class="step-num">1</div>
+      <i data-lucide="calendar"></i>
       <span class="step-label">ปีการศึกษา</span>
     </div>
     <div class="step-sep" id="sep-1"></div>
     <div class="step-item" id="step-btn-2" onclick="goStep(2)">
       <div class="step-num">2</div>
+      <i data-lucide="book-open"></i>
       <span class="step-label">วิชา</span>
     </div>
     <div class="step-sep" id="sep-2"></div>
     <div class="step-item" id="step-btn-3" onclick="goStep(3)">
       <div class="step-num">3</div>
+      <i data-lucide="users"></i>
       <span class="step-label">กลุ่มเรียน</span>
     </div>
     <div class="step-sep" id="sep-3"></div>
     <div class="step-item" id="step-btn-4" onclick="goStep(4)">
       <div class="step-num">4</div>
+      <i data-lucide="clock"></i>
       <span class="step-label">คาบเรียน</span>
     </div>
     <div class="step-sep" id="sep-4"></div>
     <div class="step-item" id="step-btn-5" onclick="goStep(5)">
       <div class="step-num">5</div>
+      <i data-lucide="table-2"></i>
       <span class="step-label">ตารางสอน</span>
     </div>
   </div>
 
+  </aside>
+  <div class="kk-main">
   <!-- Step 1: Academic Year & Semester -->
   <div id="pane-1">
     <div class="section-card">
@@ -438,6 +454,8 @@
     <div style="flex:1"></div>
     <button class="btn btn-primary" id="btn-next" onclick="goStep(currentStep+1)">ถัดไป<i data-lucide="arrow-right"></i></button>
   </div>
+  </div><!-- /kk-main -->
+  </div><!-- /kk-layout -->
   </div><!-- /page-content -->
 </div>
 

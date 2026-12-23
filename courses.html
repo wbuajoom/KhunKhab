@@ -23,7 +23,7 @@
 body{font-family:'Noto Sans Thai',system-ui,sans-serif;background:var(--slate-50);color:var(--slate-800);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
-.page{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+.page{max-width:1440px;margin:0 auto;padding:16px 14px 80px}
 @media(min-width:768px){.page{padding:22px 24px 60px}}
 @media(max-width:767px){.page{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px) + 28px)}}
 :focus-visible{outline:2px solid var(--teal-600);outline-offset:2px;border-radius:6px}
@@ -61,12 +61,15 @@ button{font-family:inherit}
 .rchip:hover{background:var(--teal-50);border-color:var(--teal-200);color:var(--teal-700)}
 .sk{background:linear-gradient(90deg,var(--slate-100) 25%,var(--slate-200) 50%,var(--slate-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.kk-side .tools{flex-direction:column;align-items:stretch}.kk-side .sel select{width:100%;max-width:none}.kk-side .btn{justify-content:center}
+@media(min-width:900px){.kk-main .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}}
 .empty{background:#fff;border:1px dashed var(--slate-300);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--slate-600);display:flex;flex-direction:column;align-items:center;gap:14px}
 .empty b{font-size:16px;color:var(--slate-800)}
 .empty p{font-size:14px;line-height:1.6;max-width:420px}
 .err{color:var(--red-600)}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
+<link rel="stylesheet" href="kk-side.css">
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -88,7 +91,7 @@ const IC = {
 const ic = (k, n) => `<svg viewBox="0 0 24 24" width="${n||18}" height="${n||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const SEL_KEY = 'kk_courses_sem';
 
-let DATA = null, SEM = '';
+let DATA = null, SEM = '', SUBJ = '';
 
 function myIdentity() {
   const email = (localStorage.getItem('kk_email') || '').toLowerCase();
@@ -132,7 +135,7 @@ function render() {
   const app = $('#app');
   const sems = (DATA.semesters || []).slice().sort(semOrder);
   if (!sems.length) {
-    app.innerHTML = head('', false) + emptyBox('ยังไม่ได้ตั้งค่าปีการศึกษาและภาคเรียน', 'ตั้งปีการศึกษา ภาคเรียน และเพิ่มรายวิชาที่ตั้งค่า แล้วกลับมาที่หน้านี้เพื่อเข้าห้องเรียนแต่ละห้อง', setupBtn('เริ่มตั้งค่า'));
+    app.innerHTML = head() + emptyBox('ยังไม่ได้ตั้งค่าปีการศึกษาและภาคเรียน', 'ตั้งปีการศึกษา ภาคเรียน และเพิ่มรายวิชาที่ตั้งค่า แล้วกลับมาที่หน้านี้เพื่อเข้าห้องเรียนแต่ละห้อง', setupBtn('เริ่มตั้งค่า'));
     return;
   }
   const sem = sems.find(s => s.semesterId === SEM) || sems[0];
@@ -150,11 +153,12 @@ function render() {
   const list = [...groups.values()].sort((a, b) => String(a.code || a.name).localeCompare(String(b.code || b.name), 'th', { numeric: true }));
   list.forEach(g => g.rooms.sort((a, b) => String(a.sectionName).localeCompare(String(b.sectionName), 'th', { numeric: true })));
 
+  if (SUBJ && !list.some(g => g.key === SUBJ)) SUBJ = '';
   let body;
   if (!list.length) {
     body = emptyBox('ภาคเรียนนี้ยังไม่มีรายวิชา', 'เพิ่มรายวิชาและสร้างกลุ่มเรียนของภาคเรียนนี้ที่หน้าตั้งค่า', setupBtn('ไปตั้งค่ารายวิชา'));
   } else {
-    body = '<div class="grid">' + list.map(g => `
+    body = '<div class="grid">' + list.filter(g => !SUBJ || g.key === SUBJ).map(g => `
       <section class="card" aria-label="${esc(g.name)}">
         <div class="top">
           <span class="cnt" aria-hidden="true">${g.rooms.length}<small>ห้อง</small></span>
@@ -163,7 +167,11 @@ function render() {
         <div class="chips">${g.rooms.map(r => `<a class="rchip" href="${esc(secHref(r.courseSectionId))}" aria-label="เปิดห้อง ${esc(r.sectionName)} ${esc(g.name)}">${esc(r.sectionName)}</a>`).join('')}</div>
       </section>`).join('') + '</div>';
   }
-  app.innerHTML = head(sem, true, sems) + body;
+  const menu = list.length > 1 ? `<nav class="kk-menu" aria-label="เลือกวิชา">
+      <button aria-pressed="${!SUBJ}" data-sub=""><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>ทุกวิชา</button>${list.map(g => `
+      <button aria-pressed="${SUBJ === g.key}" data-sub="${esc(g.key)}"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>${esc(g.name)}<span class="kk-count">${g.rooms.length}</span></button>`).join('')}</nav>` : '';
+  app.innerHTML = head(sem, false) + `<div class="kk-layout"><aside class="kk-side">${tools(sem, sems)}${menu}</aside><div class="kk-main">${body}</div></div>`;
+  app.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { SUBJ = b.dataset.sub; render(); });
   const sel = $('#sem'); if (sel) sel.onchange = () => { SEM = sel.value; try { sessionStorage.setItem(SEL_KEY, SEM); } catch (e) {} render(); $('#sem').focus(); };
 }
 
@@ -172,19 +180,21 @@ function semChip(sem) {
   if (sem.status === 'upcoming') return '<span class="chip next">กำลังจะมาถึง</span>';
   return '<span class="chip past">ภาคเรียนที่ผ่านมา</span>';
 }
-function head(sem, withTools, sems) {
-  const opts = withTools ? (sems || []).map(s => `<option value="${esc(s.semesterId)}"${s.semesterId === sem.semesterId ? ' selected' : ''}>${esc(semLabel(s))}</option>`).join('') : '';
+function head(sem) {
   return `<div class="head">
-    <div><h1>รายวิชา</h1><p>${withTools ? semChip(sem) : 'วิชาที่คุณสอนในแต่ละภาคเรียน'}</p></div>
-    ${withTools ? `<div class="tools">
+    <div><h1>รายวิชา</h1><p>${sem ? semChip(sem) : 'วิชาที่คุณสอนในแต่ละภาคเรียน'}</p></div>
+  </div>`;
+}
+function tools(sem, sems) {
+  const opts = (sems || []).map(s => `<option value="${esc(s.semesterId)}"${s.semesterId === sem.semesterId ? ' selected' : ''}>${esc(semLabel(s))}</option>`).join('');
+  return `<div class="tools">
       <div class="sel"><label class="sr" for="sem" style="position:absolute;left:-9999px">เลือกภาคเรียน</label><select id="sem">${opts}</select>${ic('chev', 16)}</div>
       <a class="btn" href="setup.html">${ic('gear')}ตั้งค่ารายวิชา</a>
-    </div>` : ''}
-  </div>`;
+    </div>`;
 }
 
 function showError(msg) {
-  $('#app').innerHTML = head('', false) + `<div class="empty"><b class="err">โหลดข้อมูลไม่สำเร็จ</b><p>${esc(msg)}</p><button class="btn pri" onclick="load()">ลองใหม่</button></div>`;
+  $('#app').innerHTML = head() + `<div class="empty"><b class="err">โหลดข้อมูลไม่สำเร็จ</b><p>${esc(msg)}</p><button class="btn pri" onclick="load()">ลองใหม่</button></div>`;
 }
 
 async function load() {

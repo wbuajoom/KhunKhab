@@ -59,7 +59,7 @@
 body { font-family: var(--font); background: var(--slate-50); color: var(--slate-800); min-height: 100vh; font-size: 15px; }
 button { font-family: var(--font); cursor: pointer; border: none; background: none; }
 select, input { font-family: var(--font); }
-.page { max-width: 1100px; margin: 0 auto; padding: 16px 14px calc(62px + env(safe-area-inset-bottom, 0px) + 24px); }
+.page { max-width: 1440px; margin: 0 auto; padding: 16px 14px calc(62px + env(safe-area-inset-bottom, 0px) + 24px); }
 @media (min-width: 768px) { .page { padding: 22px 24px 60px; } }
 
 .pg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
@@ -67,7 +67,7 @@ select, input { font-family: var(--font); }
 .seg { display: inline-flex; background: var(--slate-100); border-radius: 9px; padding: 2px; }
 .seg button { padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--slate-600); transition: all var(--tr); }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--teal-700); box-shadow: var(--shadow-sm); }
-.mode-hint { font-size: 12px; color: var(--slate-500); margin: -6px 0 14px; }
+.mode-hint { font-size: 12px; line-height: 1.5; color: var(--slate-500); margin-top: 6px; }
 .back { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-size: 13px; font-weight: 700; color: var(--teal-700); margin-bottom: 10px; }
 .back svg { width: 16px; height: 16px; }
 
@@ -193,6 +193,7 @@ tr:hover td.sticky { background: var(--slate-50); }
 @media print { .pg-head .seg, .tools, .btn, .back, .sel { display: none !important; } .page { padding: 0; } }
 
 </style>
+<link rel="stylesheet" href="kk-side.css">
 <script src="kk-auth.js"></script>
 </head>
 <body>
@@ -203,18 +204,30 @@ tr:hover td.sticky { background: var(--slate-50); }
 <div class="page" id="app">
   <div class="pg-head">
     <h1>ผลการเรียน</h1>
-    <div class="seg" id="tab-seg">
-      <button data-t="subjects" aria-pressed="true" onclick="setTab('subjects')">รายวิชา</button>
-      <button data-t="students" aria-pressed="false" onclick="setTab('students')">รายบุคคล</button>
-    </div>
-    <div class="seg" id="mode-seg" title="โหมดคำนวณ">
-      <button data-m="progress" aria-pressed="true" onclick="setMode(false)">ระหว่างเทอม</button>
-      <button data-m="final" aria-pressed="false" onclick="setMode(true)">ตัดเกรด</button>
-    </div>
   </div>
-  <div class="mode-hint" id="mode-hint"></div>
+  <div class="kk-layout">
+    <aside class="kk-side">
+      <div>
+        <span class="kk-side-label">มุมมอง</span>
+        <nav class="kk-menu" id="tab-seg">
+          <button data-t="subjects" aria-pressed="true" onclick="setTab('subjects')"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>รายวิชา</button>
+          <button data-t="students" aria-pressed="false" onclick="setTab('students')"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>รายบุคคล</button>
+        </nav>
+      </div>
+      <div>
+        <span class="kk-side-label">โหมดคำนวณ</span>
+        <nav class="kk-menu" id="mode-seg">
+          <button data-m="progress" aria-pressed="true" onclick="setMode(false)"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>ระหว่างเทอม</button>
+          <button data-m="final" aria-pressed="false" onclick="setMode(true)"><svg class="kk-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg>ตัดเกรด</button>
+        </nav>
+        <div class="mode-hint" id="mode-hint"></div>
+      </div>
+    </aside>
+    <div class="kk-main">
   <div class="notice" id="notice" style="display:none"><span id="notice-text"></span><button class="btn" onclick="reload()">ลองใหม่</button></div>
   <div id="view"></div>
+    </div>
+  </div>
 </div>
 
 <div class="overlay" id="ov-settings"><div class="sheet" id="settings-sheet"></div></div>

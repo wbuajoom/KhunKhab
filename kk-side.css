@@ -1,0 +1,25 @@
+/* คุณคาบ — เลย์เอาต์ร่วมของทุกเมนู (ยกเว้นหน้าวันนี้): ซ้าย = เลือก/เมนู/ตัวกรอง · ขวา = พื้นที่ทำงาน
+ * คอม (≥900px) เป็นคอลัมน์ · มือถือเรียงลงมา เมนูเป็นแถวเลื่อนแนวนอน */
+.kk-layout{display:flex;flex-direction:column;gap:12px;min-width:0}
+.kk-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.kk-main{min-width:0}
+.kk-side-label{display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:5px}
+.kk-side svg.kk-mi,.kk-menu svg,.kk-menu i{width:16px;height:16px;flex:none}
+
+/* เมนูเลือก: ใช้กับปุ่ม ลิงก์ หรือขั้นตอน — คลาสซ้อนสองครั้งให้ชนะสไตล์เดิมของแต่ละหน้า */
+.kk-menu.kk-menu{display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;overflow-x:auto;margin:0;padding:4px;min-width:0;width:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;scrollbar-width:none}
+.kk-menu.kk-menu::-webkit-scrollbar{display:none}
+.kk-menu.kk-menu>button,.kk-menu.kk-menu>a,.kk-menu.kk-menu>.step-item{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:0;padding:8px 12px;border:none;border-radius:8px;background:none;box-shadow:none;color:#475569;font-family:'Noto Sans Thai',sans-serif;font-size:13px;font-weight:600;line-height:1.35;text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}
+.kk-menu.kk-menu>button:hover,.kk-menu.kk-menu>a:hover,.kk-menu.kk-menu>.step-item:hover{background:#f1f5f9}
+.kk-menu.kk-menu>button[aria-pressed="true"],.kk-menu.kk-menu>.active{background:#f0fdfa;color:#0f766e;font-weight:700}
+.kk-menu .kk-count{margin-left:auto;padding-left:6px;font-size:12px;font-weight:600;opacity:.6}
+@media (max-width:480px){.kk-menu.kk-menu>button,.kk-menu.kk-menu>a,.kk-menu.kk-menu>.step-item{gap:6px;padding:8px 9px}}
+
+@media (min-width:900px){
+  .kk-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+  .kk-side{position:sticky;top:var(--kk-side-top,calc(var(--kk-nav-h,52px) + 16px));max-height:calc(100vh - var(--kk-side-top,calc(var(--kk-nav-h,52px) + 16px)) - 16px);overflow-y:auto}
+  .kk-side>*{flex:none}
+  .kk-menu.kk-menu{flex-direction:column;gap:2px;padding:6px;overflow:visible}
+  .kk-menu.kk-menu>button,.kk-menu.kk-menu>a,.kk-menu.kk-menu>.step-item{flex:none;width:100%;justify-content:flex-start;gap:10px;white-space:normal}
+}
+@media print{.kk-side{display:none !important}.kk-layout{display:block !important}}

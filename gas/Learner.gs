@@ -487,9 +487,8 @@ function lrn_course_(body) {
   if (!inCourse || !online) return { ok: false, error: 'ไม่พบวิชานี้ในบัญชีของคุณ' };
 
   const sc = lrn_scoreSummary_(ss, courseSectionId, acc.studentId);
-  const cats = sheetToObjects(getOrCreateSheet(ss, 'ScoreCategories', ['categoryId', 'courseSectionId', 'name', 'weight', 'order', 'createdAt']))
-    .filter(c => c.courseSectionId === courseSectionId).sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
-  const catName = {}; cats.forEach(c => { catName[c.categoryId] = c.name; });
+  const cats = sheetToObjects(getOrCreateSheet(ss, 'ScoreCategories', ['categoryId', 'courseSectionId', 'name', 'weight', 'order', 'createdAt']));
+  const catName = {}; cats.forEach(c => { catName[c.categoryId] = c.name; });   // ทุกห้อง: งานที่ใช้หลายห้องอ้างหมวดของห้องต้นทาง
   const byCat = {};
   const assignments = sc.assignments.map(a => {
     const has = sc.scoreMap[a.assignmentId] !== undefined && isFinite(sc.scoreMap[a.assignmentId]);

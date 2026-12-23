@@ -188,8 +188,11 @@ function gr_updateAssignment_(body, user) {
     if (body.scoreCategoryId !== undefined) {
       const cid = String(body.scoreCategoryId || '');
       if (cid) {
+        // งานที่ใช้หลายห้อง: เลือกหมวดจากห้องไหนที่ใช้งานนี้ก็ได้ ห้องอื่นจับคู่ตามชื่อหมวด
+        const tsC = col('targetSections');
+        const rooms = parseTargetSections(tsC >= 0 ? row[tsC] : '', String(row[secC]));
         const ok = sheetToObjects(getOrCreateSheet(ss, 'ScoreCategories', GR_HEADERS.ScoreCategories))
-          .some(c => c.categoryId === cid && c.courseSectionId === String(row[secC]));
+          .some(c => c.categoryId === cid && rooms.indexOf(c.courseSectionId) >= 0 && userHasAccessToSection(teachers, c.courseSectionId, user));
         if (!ok) throw new Error('ไม่พบหมวดคะแนนนี้ในห้องนี้');
       }
       sets.scoreCategoryId = cid;
@@ -258,11 +261,12 @@ function gr_index_(L, sectionIds) {
     if (st && !gr_on_(st.active)) return;
     (I.roster[r.courseSectionId] = I.roster[r.courseSectionId] || []).push({ studentId: r.studentId, studentNumber: r.studentNumber || '', enrollmentId: r.enrollmentId || '' });
   });
+  const allCats = L.rd('ScoreCategories');
   I.asg = {};
   L.rd('Assignments').forEach(a => {
     if (!gr_on_(a.countScore)) return;                                        // งานที่ตั้งเป็น "ไม่นับคะแนน" ไม่เข้าการคำนวณ (ค่าว่าง = นับ)
     parseTargetSections(a.targetSections, a.courseSectionId).forEach(sid => {
-      if (ids.has(sid)) (I.asg[sid] = I.asg[sid] || []).push(a);
+      if (ids.has(sid)) (I.asg[sid] = I.asg[sid] || []).push(Object.assign({}, a, { scoreCategoryId: gr_localCatId_(a.scoreCategoryId, sid, allCats) }));
     });
   });
   I.scores = {};                                                              // assignmentId → { studentId: number }
@@ -272,7 +276,7 @@ function gr_index_(L, sectionIds) {
     (I.scores[s.assignmentId] = I.scores[s.assignmentId] || {})[s.studentId] = n;
   });
   I.cats = {};
-  L.rd('ScoreCategories').forEach(c => { if (ids.has(c.courseSectionId)) (I.cats[c.courseSectionId] = I.cats[c.courseSectionId] || []).push(c); });
+  allCats.forEach(c => { if (ids.has(c.courseSectionId)) (I.cats[c.courseSectionId] = I.cats[c.courseSectionId] || []).push(c); });
   Object.keys(I.cats).forEach(k => I.cats[k].sort((a, b) => Number(a.order || 999) - Number(b.order || 999)));
   I.scheme = {};
   L.rd('GradeSchemes').forEach(r => {
@@ -297,6 +301,24 @@ function gr_index_(L, sectionIds) {
     (I.recs[r.sessionId] = I.recs[r.sessionId] || {})[r.studentId] = r.status;
   });
   return I;
+}
+
+// หมวดคะแนนเป็นของแต่ละห้อง แต่งานที่ใช้หลายห้องเก็บ categoryId ไว้ค่าเดียว
+// คืน categoryId ของห้อง sectionId ที่ชื่อตรงกัน ('' = ห้องนี้ไม่มีหมวดชื่อนั้น)
+function gr_localCatId_(categoryId, sectionId, cats) {
+  if (!categoryId) return '';
+  const src = cats.filter(c => c.categoryId === categoryId)[0];
+  if (!src) return '';
+  if (src.courseSectionId === sectionId) return categoryId;
+  const name = String(src.name).trim();
+  const local = cats.filter(c => c.courseSectionId === sectionId && String(c.name).trim() === name)[0];
+  return local ? local.categoryId : '';
+}
+
+// ใช้จาก getScorebook ใน Code.gs
+function gr_localCats_(ss, assignments, sectionId) {
+  const cats = sheetToObjects(getOrCreateSheet(ss, 'ScoreCategories', GR_HEADERS.ScoreCategories));
+  return assignments.map(a => Object.assign({}, a, { scoreCategoryId: gr_localCatId_(a.scoreCategoryId, sectionId, cats) }));
 }
 
 function gr_settingsOf_(I, secId) {

@@ -531,6 +531,24 @@
     </div>
   </div>
 </div>
+<div class="modal-bg" id="modal-edit-cat">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ec-title">
+    <div class="modal-title" id="ec-title">แก้ไขหมวดคะแนน</div>
+    <div class="modal-field">
+      <label for="ec-name">ชื่อหมวด</label>
+      <input type="text" id="ec-name" maxlength="100">
+    </div>
+    <div class="modal-field">
+      <label for="ec-weight">น้ำหนัก (%)</label>
+      <input type="number" id="ec-weight" min="1" max="100">
+    </div>
+    <div id="ec-rooms"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-cat')">ยกเลิก</button>
+      <button class="btn btn-primary" id="ec-ok" onclick="saveEditCategory()">บันทึก</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="modal-edit-assign">
   <div class="modal">
     <div class="modal-title">แก้ไขงาน</div>
@@ -1178,7 +1196,8 @@ function renderCategories() {
         <div class="cat-weight-label">น้ำหนัก</div>
       </div>
       <div class="cat-weight">${c.weight}<small style="font-size:14px">%</small></div>
-      <button class="btn btn-danger" style="padding:6px 10px" onclick="deleteCategory('${c.categoryId}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+      <button class="btn btn-secondary" style="padding:6px 10px" title="แก้ไขหมวด" aria-label="แก้ไขหมวด" onclick="openEditCategory('${c.categoryId}')"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
+      <button class="btn btn-danger" style="padding:6px 10px" title="ลบหมวด" aria-label="ลบหมวด" onclick="deleteCategory('${c.categoryId}')"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
     </div>`).join('');
   lucide.createIcons();
 }
@@ -1218,6 +1237,40 @@ async function copyCategories() {
   btn.disabled = false; btn.innerHTML = label; lucide.createIcons();
   box.querySelectorAll('input').forEach(c => c.checked = false);
   showToast(kkRoomsSummary(out), out.failed.length ? 'err' : 'ok');
+}
+
+let editCatId = '';
+function openEditCategory(categoryId) {
+  const c = (scoreData.categories || []).find(x => x.categoryId === categoryId);
+  if (!c) return;
+  editCatId = categoryId;
+  document.getElementById('ec-name').value = c.name;
+  document.getElementById('ec-weight').value = c.weight;
+  const box = document.getElementById('ec-rooms');
+  kkRenderRooms(box, kkSiblingRooms(allSections, document.getElementById('section-select').value), 'แก้หมวดชื่อเดียวกันในห้องอื่นด้วย');
+  box.querySelectorAll('input').forEach(i => i.checked = true);   // ชื่อหมวดตรงกันทุกห้อง คะแนนช่องที่ใช้ร่วมกันจึงยังนับถูกหมวด
+  document.getElementById('modal-edit-cat').classList.add('open');
+}
+
+async function saveEditCategory() {
+  const name = document.getElementById('ec-name').value.trim();
+  const weight = Number(document.getElementById('ec-weight').value);
+  if (!name) { showToast('ต้องระบุชื่อหมวด', 'err'); return; }
+  if (!(weight > 0) || weight > 100) { showToast('น้ำหนักต้องอยู่ระหว่าง 1–100', 'err'); return; }
+  const rooms = kkCheckedRooms(document.getElementById('ec-rooms'));
+  const btn = document.getElementById('ec-ok');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  const r = await callAPI('updateScoreCategory', { categoryId: editCatId, name, weight, alsoSections: rooms.map(x => x.id) });
+  btn.disabled = false; btn.textContent = 'บันทึก';
+  if (!r.ok) { showToast(/unknown action/i.test(r.error || '') ? 'ต้องอัปเดต Grades.gs ใน Apps Script ก่อน' : (r.error || 'บันทึกไม่ได้'), 'err'); return; }
+  const c = (scoreData.categories || []).find(x => x.categoryId === editCatId);
+  if (c) { c.name = name; c.weight = weight; }
+  closeModal('modal-edit-cat');
+  const names = ids => rooms.filter(x => (ids || []).includes(x.id)).map(x => x.name).join(', ');
+  showToast('บันทึกหมวดแล้ว'
+    + (r.updatedSections.length ? ' · แก้ให้ ' + names(r.updatedSections) + ' ด้วย' : '')
+    + (r.skippedSections.length ? ' · ข้าม ' + names(r.skippedSections) : ''), 'ok');
+  renderCategories();
 }
 
 function deleteCategory(categoryId) {

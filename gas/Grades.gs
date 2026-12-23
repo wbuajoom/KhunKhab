@@ -15,7 +15,7 @@
 //  - GPA รวม = Σ(เกรด × หน่วยกิต) / Σหน่วยกิต เฉพาะวิชาเกรดที่มีผลเกรดแล้ว (ไม่รวม ร, มส, ผ/มผ)
 
 const GR_TZ = 'Asia/Bangkok';
-const GR_ACTIONS = ['getGradeReport', 'getSubjectGradeStats', 'getStudentGradeBook', 'saveGradeOverride', 'saveSectionGradeSettings', 'saveSubjectGrading', 'updateAssignment'];
+const GR_ACTIONS = ['getGradeReport', 'getSubjectGradeStats', 'getStudentGradeBook', 'saveGradeOverride', 'saveSectionGradeSettings', 'saveSubjectGrading', 'updateAssignment', 'updateScoreCategory'];
 const GR_DEFAULT_SCHEME = [
   { minScore: 80, gp: 4 }, { minScore: 75, gp: 3.5 }, { minScore: 70, gp: 3 }, { minScore: 65, gp: 2.5 },
   { minScore: 60, gp: 2 }, { minScore: 55, gp: 1.5 }, { minScore: 50, gp: 1 }, { minScore: 0, gp: 0 }
@@ -115,6 +115,7 @@ function gradesApi(action, body, user) {
   if (action === 'saveSectionGradeSettings') return gr_saveSettings_(body, user);
   if (action === 'saveSubjectGrading')       return gr_saveSubjectGrading_(body, user);
   if (action === 'updateAssignment')         return gr_updateAssignment_(body, user);
+  if (action === 'updateScoreCategory')      return gr_updateCategory_(body, user);
   throw new Error('Unknown grades action: ' + action);
 }
 
@@ -223,6 +224,47 @@ function gr_updateAssignment_(body, user) {
 // ════════════════════════════════════════════════════════
 // HELPERS
 // ════════════════════════════════════════════════════════
+// แก้ชื่อ/น้ำหนักหมวดคะแนน — categoryId เดิม งานที่ผูกไว้จึงไม่หลุด
+// alsoSections: ห้องอื่นที่จะแก้หมวด "ชื่อเดิมเดียวกัน" ไปพร้อมกัน
+function gr_updateCategory_(body, user) {
+  const id = String(body.categoryId || '');
+  const name = String(body.name || '').trim().slice(0, 100);
+  const weight = Number(body.weight);
+  if (!id) throw new Error('ต้องระบุ categoryId');
+  if (!name) throw new Error('ต้องระบุชื่อหมวด');
+  if (!(weight > 0) || weight > 100) throw new Error('น้ำหนักต้องอยู่ระหว่าง 1–100');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('ScoreCategories');
+  if (!sheet) throw new Error('ไม่พบหมวดคะแนน');
+  const teachers = sheetToObjects(getOrCreateSheet(ss, 'CourseTeachers', GR_HEADERS.CourseTeachers));
+  return gr_withLock_(function () {
+    const data = sheet.getDataRange().getValues();
+    const head = data[0];
+    const idC = head.indexOf('categoryId'), secC = head.indexOf('courseSectionId'), nameC = head.indexOf('name'), wC = head.indexOf('weight');
+    let ri = -1;
+    for (let i = 1; i < data.length; i++) if (String(data[i][idC]) === id) { ri = i; break; }
+    if (ri < 0) throw new Error('ไม่พบหมวดคะแนน');
+    const secId = String(data[ri][secC]);
+    if (!userHasAccessToSection(teachers, secId, user)) throw new Error('ไม่มีสิทธิ์');
+    const oldName = String(data[ri][nameC]).trim();
+    const taken = sec => data.some((r, i) => i > 0 && String(r[secC]) === sec && String(r[nameC]).trim() === name && String(r[nameC]).trim() !== oldName);
+    if (taken(secId)) throw new Error('มีหมวดชื่อนี้อยู่แล้ว');
+    const rows = [ri], updated = [], skipped = [];
+    (Array.isArray(body.alsoSections) ? body.alsoSections.map(String) : []).forEach(sec => {
+      if (sec === secId || !userHasAccessToSection(teachers, sec, user)) return;
+      let found = -1;
+      for (let i = 1; i < data.length; i++) if (String(data[i][secC]) === sec && String(data[i][nameC]).trim() === oldName) { found = i; break; }
+      if (found < 0 || taken(sec)) { skipped.push(sec); return; }
+      rows.push(found); updated.push(sec);
+    });
+    rows.forEach(i => {
+      sheet.getRange(i + 1, nameC + 1).setValue(name);
+      sheet.getRange(i + 1, wC + 1).setValue(weight);
+    });
+    return { ok: true, categoryId: id, name: name, weight: weight, updatedSections: updated, skippedSections: skipped };
+  });
+}
+
 function gr_on_(v) { return String(v).toLowerCase() !== 'false'; }
 function gr_round_(x) { return Math.floor(x + 0.5 + 1e-9); }                 // ปัดครึ่งขึ้น
 function gr_fix2_(x) { return Math.round(x * 100 + 1e-9) / 100; }

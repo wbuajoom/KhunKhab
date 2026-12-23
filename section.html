@@ -242,7 +242,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 /* ── Buttons ── */
 .btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
-.btn i{width:14px;height:14px}
+.btn i,.btn svg{width:14px;height:14px;flex:none}
 .btn-primary{background:var(--primary);color:#fff}
 .btn-primary:hover{background:var(--primary-hover)}
 .btn-primary:disabled{background:#A7F3D0;cursor:not-allowed}
@@ -251,7 +251,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 /* ── Toast ── */
 .toast-wrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
-.toast{background:#1F2937;color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;animation:toast-in .2s ease}
+.toast{background:#1F2937;color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;max-width:calc(100vw - 32px);text-align:center;animation:toast-in .2s ease}
 .toast.ok{background:var(--teal-700)}
 .toast.err{background:var(--error)}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -443,6 +443,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 }
 </style>
 <script src="kk-auth.js"></script>
+<script src="kk-rooms.js"></script>
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -688,7 +689,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           </button>
           <button class="btn btn-secondary" id="score-cancel-btn" onclick="cancelScores()" style="display:none">ยกเลิก</button>
           <button class="btn btn-primary" onclick="openAddAssignModal()">
-            <i data-lucide="plus"></i> เพิ่มงาน
+            <i data-lucide="plus"></i> ช่องคะแนน
           </button>
         </div>
       </div>
@@ -706,9 +707,9 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
       <div id="score-empty" style="display:none">
         <div class="empty-state" style="padding:40px 16px">
           <i data-lucide="clipboard-list"></i>
-          <p style="margin-bottom:14px">ยังไม่มีงาน — กดเพิ่มงานเพื่อเริ่มบันทึกคะแนน</p>
+          <p style="margin-bottom:14px">ยังไม่มีช่องคะแนน — กด "+ ช่องคะแนน" เพื่อเริ่มบันทึกคะแนน</p>
           <button class="btn btn-primary" onclick="openAddAssignModal()">
-            <i data-lucide="plus"></i> เพิ่มงานแรก
+            <i data-lucide="plus"></i> ช่องคะแนนแรก
           </button>
         </div>
       </div>
@@ -734,7 +735,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 <div id="modal-assign" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeAssignModal()">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)">
     <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-      <span style="font-size:16px;font-weight:700">เพิ่มงาน</span>
+      <span style="font-size:16px;font-weight:700">+ช่องคะแนน</span>
       <button onclick="closeAssignModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px"><i data-lucide="x" style="width:18px;height:18px"></i></button>
     </div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
@@ -794,7 +795,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
     <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
       <button class="btn btn-secondary" onclick="closeAssignModal()">ยกเลิก</button>
       <button class="btn btn-primary" id="assign-modal-submit" onclick="submitAddAssign()">
-        <i data-lucide="plus"></i> เพิ่มงาน
+        <i data-lucide="plus"></i> ช่องคะแนน
       </button>
     </div>
   </div>
@@ -845,7 +846,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
 
 <!-- ═══ Modal: เพิ่มหมวดคะแนน ═══ -->
 <div id="modal-cat" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)closeCatModal()">
-  <div style="background:#fff;border-radius:16px;width:100%;max-width:360px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:360px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)">
     <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:16px;font-weight:700">เพิ่มหมวดคะแนน</span>
       <button onclick="closeCatModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px"><i data-lucide="x" style="width:18px;height:18px"></i></button>
@@ -863,6 +864,7 @@ body{font-family:'Noto Sans Thai','Work Sans',sans-serif;background:var(--bg);co
           style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:'Noto Sans Thai',sans-serif;outline:none"
           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border2)'">
       </div>
+      <div id="cat-modal-rooms"></div>
       <div id="cat-modal-err" style="display:none;padding:8px 12px;background:var(--red-50);border-radius:8px;color:var(--red-600);font-size:13px"></div>
     </div>
     <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end">
@@ -2144,12 +2146,12 @@ async function submitAddAssign() {
   });
 
   btn.disabled = false;
-  btn.innerHTML = '<i data-lucide="plus"></i> เพิ่มงาน';
+  btn.innerHTML = '<i data-lucide="plus"></i> ช่องคะแนน';
   lucide.createIcons();
 
   if (!r.ok) { errEl.textContent = r.error || 'เพิ่มไม่ได้'; errEl.style.display=''; return; }
 
-  showToast(`เพิ่มงาน "${title}" แล้ว`, 'ok');
+  showToast(`เพิ่มช่องคะแนน "${title}" แล้ว`, 'ok');
   closeAssignModal();
   await loadScores(); // reload
 }
@@ -2233,6 +2235,9 @@ function openAddCatModal() {
   document.getElementById('new-cat-name').value   = '';
   document.getElementById('new-cat-weight').value = '';
   document.getElementById('cat-modal-err').style.display = 'none';
+  const bs = JSON.parse(localStorage.getItem('kk_bootstrap')||'{}');
+  kkRenderRooms(document.getElementById('cat-modal-rooms'), kkSiblingRooms(bs.sections || bs.data?.sections || [], _sectionId),
+    'เพิ่มหมวดนี้ให้ห้องอื่นในวิชาเดียวกันด้วย');
 
   const m = document.getElementById('modal-cat');
   m.style.display = 'flex';
@@ -2256,7 +2261,11 @@ async function submitAddCat() {
   const btn = document.getElementById('cat-modal-submit');
   btn.disabled = true; btn.textContent = 'กำลังเพิ่ม...';
 
+  const rooms = kkCheckedRooms(document.getElementById('cat-modal-rooms'));
   const r = await callAPI('saveScoreCategory', { courseSectionId: _sectionId, name, weight });
+  const out = r.ok && rooms.length
+    ? await kkAddCategoriesToRooms(callAPI, rooms, [{ name, weight }], (i, n) => btn.textContent = `ห้อง ${i}/${n}...`)
+    : null;
 
   btn.disabled = false;
   btn.innerHTML = '<i data-lucide="plus"></i> เพิ่มหมวด';
@@ -2264,7 +2273,7 @@ async function submitAddCat() {
 
   if (!r.ok) { errEl.textContent = r.error || 'เพิ่มไม่ได้'; errEl.style.display=''; return; }
 
-  showToast(`เพิ่มหมวด "${name}" แล้ว`, 'ok');
+  showToast(`เพิ่มหมวด "${name}" แล้ว` + (out ? ' · ' + kkRoomsSummary(out) : ''), out && out.failed.length ? 'err' : 'ok');
   closeCatModal();
   await loadScores();
 }

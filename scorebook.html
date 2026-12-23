@@ -32,7 +32,7 @@
   }
   .btn-back { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; padding: 6px; border-radius: 8px; transition: all .15s; }
   .btn-back:hover { background: var(--surface2); color: var(--text); }
-  .btn-back i { width: 20px; height: 20px; }
+  .btn-back i, .btn-back svg { width: 20px; height: 20px; flex: none; }
   .topbar-title { font-size: 16px; font-weight: 700; }
 
   /* ── Page tabs ── */
@@ -74,7 +74,7 @@
     font-size: 13px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif;
     display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
   }
-  .btn i { width: 14px; height: 14px; }
+  .btn i, .btn svg { width: 14px; height: 14px; flex: none; }
   .btn-primary { background: var(--primary); color: white; }
   .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(13,148,136,0.3); }
   .btn-primary:disabled { background: #A7F3D0; cursor: not-allowed; box-shadow: none; }
@@ -90,6 +90,13 @@
 
   /* ── Actions bar ── */
   .actions-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .actions-bar .btn { height: 36px; justify-content: center; white-space: nowrap; }
+  #assign-tabs-area #btn-save { margin-left: auto; }
+  @media (max-width: 520px) {
+    #assign-tabs-area .actions-bar .btn { flex: 1 1 40%; }
+    #assign-tabs-area .actions-bar .dirty-count { flex-basis: 100%; }
+    #assign-tabs-area #btn-save { flex-basis: 100%; margin-left: 0; }
+  }
 
   /* ── Score table ── */
   .score-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
@@ -168,33 +175,21 @@
   .grade-dist-p { font-size: 11px; color: var(--text-dim); }
 
   /* ── Assignment tabs (within scorebook tab) ── */
-  .assign-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
-  .assign-tab-wrap { display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; }
+  .assign-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .assign-tab {
-    padding: 7px 14px; border-radius: 20px 0 0 20px; border: 1.5px solid var(--border2); border-right: none;
-    background: var(--surface); color: var(--text-muted); cursor: pointer;
-    font-size: 12px; font-weight: 600; white-space: nowrap; transition: all .15s;
-    font-family: 'Noto Sans Thai',sans-serif;
+    display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 5px 14px; border-radius: 999px;
+    border: 1.5px solid var(--border2); background: var(--surface); color: var(--text-muted); cursor: pointer;
+    font-size: 12px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif; transition: all .15s; text-align: left;
   }
-  .assign-tab-wrap .assign-tab-all { border-radius: 20px; border-right: 1.5px solid var(--border2); }
   .assign-tab:hover { border-color: var(--primary); color: var(--primary); }
   .assign-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
-  .assign-tab-all.active { background: #374151; border-color: #374151; }
-  .btn-del-assign {
-    padding: 7px 8px; border-radius: 0 20px 20px 0; border: 1.5px solid var(--border2); border-left: none;
-    background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all .15s;
-    font-size: 11px; display: flex; align-items: center;
-  }
-  .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
-  .assign-tab.active + .btn-del-assign { border-color: var(--primary); background: #d1fae5; color: #065f46; }
-  .assign-tab.active + .btn-del-assign:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
-  .btn-edit-assign {
-    padding: 7px 8px; border: 1.5px solid var(--border2); border-left: none; border-radius: 0;
-    background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all .15s; display: flex; align-items: center;
-  }
-  .btn-edit-assign:hover { background: #ecfdf5; color: var(--primary); }
-  .assign-tab.active + .btn-edit-assign { border-color: var(--primary); background: #d1fae5; color: #065f46; }
-  .btn-edit-assign + .btn-del-assign { border-left: none; }
+  .assign-tab .max { font-weight: 400; opacity: .7; }
+  .assign-tab.active .multi-sec-badge { background: rgba(255,255,255,.25); color: #fff; }
+  .assign-current { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .assign-current-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assign-current .btn { flex: none; height: 34px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border2); color: var(--text-muted); }
+  .assign-current .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .assign-current .btn.del:hover { border-color: #FECACA; color: var(--error); background: #FEF2F2; }
   .nc-tag { display: inline-block; font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 999px; background: #e2e8f0; color: #475569; vertical-align: middle; margin-left: 4px; }
   .assign-tab.active .nc-tag { background: rgba(255,255,255,.25); color: #fff; }
   .sw { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1.5px solid var(--border2); border-radius: 10px; cursor: pointer; position: relative; margin-bottom: 14px; }
@@ -209,10 +204,10 @@
   .warn-box { padding: 10px 12px; background: #FEF3C7; border-radius: 8px; color: #92400E; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
   @media (prefers-reduced-motion: reduce) { .sw .tr, .sw .tr::after { transition: none; } }
   /* section checkboxes in modal */
-  .section-checks { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; padding: 4px 0; }
-  .section-check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-  .section-check-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
-  .section-check-item label { cursor: pointer; flex: 1; }
+  .section-checks { display: flex; flex-direction: column; gap: 2px; }
+  .section-checks .section-check-item, .modal .section-check-item { display: flex; align-items: center; gap: 10px; min-height: 32px; margin: 0; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; }
+  .modal .section-check-item input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--primary); cursor: pointer; }
+  .section-check-item span { flex: 1; min-width: 0; line-height: 1.45; }
   .multi-sec-badge { display: inline-block; font-size: 10px; font-weight: 700; background: #d1fae5; color: #065f46; border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
 
   /* ── Modal ── */
@@ -223,7 +218,7 @@
   .modal-bg.open { display: flex; }
   .modal {
     background: var(--surface); border-radius: 16px; padding: 24px;
-    width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    width: 100%; max-width: 400px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
   }
   .modal-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
   .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
@@ -244,7 +239,7 @@
   .scan-topbar-title { flex: 1; font-size: 14px; font-weight: 700; color: #f1f5f9; }
   .scan-topbar-assign { font-size: 12px; color: #94a3b8; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btn-close-scanner { padding: 7px 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 6px; }
-  .btn-close-scanner i { width: 14px; height: 14px; }
+  .btn-close-scanner i, .btn-close-scanner svg { width: 14px; height: 14px; flex: none; }
   .scan-body { display: grid; grid-template-columns: 1fr 320px; flex: 1; overflow: hidden; }
   @media (max-width: 680px) { .scan-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
   .scan-camera-pane { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; }
@@ -281,13 +276,13 @@
   .scan-count-num { font-size: 14px; font-weight: 700; color: #94a3b8; }
   .btn-scan-save-all { padding: 7px 14px; background: #ca8a04; border: none; color: white; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; font-family: 'Noto Sans Thai',sans-serif; display: flex; align-items: center; gap: 5px; }
   .btn-scan-save-all:hover { background: #a16207; }
-  .btn-scan-save-all i { width: 13px; height: 13px; }
+  .btn-scan-save-all i, .btn-scan-save-all svg { width: 13px; height: 13px; flex: none; }
   .scan-idle { text-align: center; padding: 24px 16px; color: #475569; }
   .scan-idle i { width: 36px; height: 36px; margin-bottom: 10px; display: block; margin-inline: auto; opacity: .4; }
   .scan-idle p { font-size: 13px; line-height: 1.6; }
   .scan-mode-toggle { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #334155; flex-shrink: 0; }
   .btn-mode { flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid #334155; background: transparent; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Noto Sans Thai',sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
-  .btn-mode i { width: 14px; height: 14px; }
+  .btn-mode i, .btn-mode svg { width: 14px; height: 14px; flex: none; }
   .btn-mode.active { background: #0f172a; border-color: var(--primary); color: #6ee7b7; }
   .scan-kb-pane { display: none; flex-direction: column; align-items: center; justify-content: center; background: #000; position: relative; overflow: hidden; gap: 16px; }
   .scan-kb-pane.active { display: flex; }
@@ -300,7 +295,7 @@
   #kb-scanner-input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; left: -9999px; }
 
   /* ── Toast ── */
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; background: var(--text); color: white; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); text-align: center; background: var(--text); color: white; }
   .toast.show { opacity: 1; }
   .toast.err { background: var(--error); }
   .toast.ok  { background: var(--success); }
@@ -341,6 +336,7 @@
 </style>
 <script src="kk-auth.js"></script>
 <script src="kk-wedge.js"></script>
+<script src="kk-rooms.js"></script>
 </head>
 <body>
 <script src="kk-busy.js"></script>
@@ -377,10 +373,10 @@
   <div id="pane-scores">
     <div id="assign-tabs-area" style="display:none">
       <div class="assign-tabs" id="assign-tabs"></div>
+      <div class="assign-current" id="assign-current" style="display:none"></div>
       <div class="actions-bar">
-        <button class="btn btn-secondary" onclick="openAddAssignModal()"><i data-lucide="plus"></i>เพิ่มงาน</button>
+        <button class="btn btn-secondary" onclick="openAddAssignModal()"><i data-lucide="plus"></i>ช่องคะแนน</button>
         <button class="btn btn-scan" onclick="openScanner()"><i data-lucide="scan-line"></i>สแกน QR</button>
-        <button class="btn btn-secondary" onclick="switchTab('__all__')"><i data-lucide="layout-list"></i>ดูทั้งหมด</button>
         <span class="dirty-count" id="dirty-count" style="display:none"></span>
         <button class="btn btn-primary" id="btn-save" onclick="saveScores()" disabled>
           <i data-lucide="save"></i>บันทึกคะแนน
@@ -394,13 +390,18 @@
   <div id="pane-categories" style="display:none">
     <div id="cat-weight-status"></div>
     <div id="cat-list"></div>
+    <div class="section-card" id="cat-copy" style="display:none;padding:14px 16px;margin-bottom:10px">
+      <div id="cat-copy-rooms"></div>
+      <button class="btn btn-secondary" id="cat-copy-btn" onclick="copyCategories()" style="margin-top:8px"><i data-lucide="copy"></i>คัดลอกหมวดชุดนี้ไปห้องที่เลือก</button>
+    </div>
     <div class="add-card" id="cat-add-form">
       <div class="add-card-title">+ เพิ่มหมวดคะแนน</div>
       <div class="add-row">
         <div class="field-group"><label>ชื่อหมวด</label><input type="text" id="cat-name-inp" placeholder="เช่น ใบงาน, กลางภาค"></div>
         <div class="field-group" style="max-width:100px"><label>น้ำหนัก (%)</label><input type="number" id="cat-weight-inp" min="0" max="100" placeholder="20"></div>
-        <button class="btn btn-primary" onclick="saveCategory()" style="align-self:flex-end;padding:9px 16px"><i data-lucide="plus"></i>เพิ่ม</button>
+        <button class="btn btn-primary" id="cat-add-btn" onclick="saveCategory()" style="align-self:flex-end;padding:9px 16px"><i data-lucide="plus"></i>เพิ่ม</button>
       </div>
+      <div id="cat-add-rooms"></div>
     </div>
   </div>
 
@@ -426,8 +427,8 @@
 <!-- Modal: เพิ่มงาน -->
 <div class="modal-bg" id="modal-add-assign">
   <div class="modal">
-    <div class="modal-title">เพิ่มงาน / ชิ้นงาน</div>
-    <div class="modal-sub">งานจะปรากฏในสมุดคะแนนของห้องที่เลือก</div>
+    <div class="modal-title">+ช่องคะแนน</div>
+    <div class="modal-sub">ช่องคะแนนจะปรากฏในสมุดคะแนนของห้องที่เลือก</div>
     <div class="modal-field">
       <label>ชื่องาน</label>
       <input type="text" id="new-assign-title" placeholder="เช่น ใบงานที่ 1, ภาคปฏิบัติ">
@@ -448,12 +449,12 @@
       <span><b>นับเข้าคะแนน</b><small>ปิดไว้ถ้าไม่คิดคะแนน เช่น แบบทดสอบก่อนเรียน — ยังบันทึกคะแนนได้ แต่ไม่รวมในผลรวมและเกรด</small></span>
     </label>
     <div class="modal-field" id="assign-sections-field" style="display:none">
-      <label>ให้งานกับห้องเรียน <span style="font-weight:400;color:var(--text-dim)">(เลือกได้หลายห้อง)</span></label>
+      <label>ใช้กับห้องเรียน <span style="font-weight:400;color:var(--text-dim)">(เลือกได้หลายห้อง)</span></label>
       <div class="section-checks" id="assign-section-checks"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-add-assign')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="createAssignment()"><i data-lucide="plus"></i>เพิ่มงาน</button>
+      <button class="btn btn-primary" onclick="createAssignment()"><i data-lucide="plus"></i>ช่องคะแนน</button>
     </div>
   </div>
 </div>
@@ -568,6 +569,7 @@ if (!localStorage.getItem('kk_token')) location.href = 'index.html';
 const kkTok = () => localStorage.getItem('kk_token') || '';  // อ่านสดทุกครั้ง เผื่อล็อกอินซ้ำกลางหน้า
 
 // ── State ─────────────────────────────────────────────────────
+let allSections   = [];
 let scoreData     = null;   // { students, assignments, scores, categories, gradeScheme }
 let dirtyScores   = {};
 window.kkHasUnsaved = () => Object.keys(dirtyScores).length > 0;
@@ -630,6 +632,7 @@ async function init() {
     return;
   }
   const sections = setup.sections || [];
+  allSections = sections;
   const subjects = setup.subjects || [];
   const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
   const sel = document.getElementById('section-select');
@@ -710,25 +713,29 @@ async function loadScorebook() {
 function renderTabs() {
   const assignments = scoreData.assignments || [];
   const area = document.getElementById('assign-tabs');
-  if (!assignments.length) { area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีงาน — กด "+ เพิ่มงาน"</span>'; currentAssignId = null; return; }
+  const bar = document.getElementById('assign-current');
+  if (!assignments.length) {
+    area.innerHTML = '<span style="color:var(--text-dim);font-size:13px">ยังไม่มีช่องคะแนน — กด "+ ช่องคะแนน"</span>';
+    bar.style.display = 'none'; currentAssignId = null; return;
+  }
   if (!currentAssignId || (currentAssignId !== '__all__' && !assignments.find(a => a.assignmentId === currentAssignId))) currentAssignId = assignments[0].assignmentId;
-  const isAll = currentAssignId === '__all__';
-  // Build sibling badge helper
-  const currentSectionId = document.getElementById('section-select').value;
   area.innerHTML =
-    `<div class="assign-tab-wrap"><button class="assign-tab assign-tab-all ${isAll?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button></div>` +
+    `<button class="assign-tab ${currentAssignId==='__all__'?'active':''}" onclick="switchTab('__all__')">ทั้งหมด</button>` +
     assignments.map(a => {
       const isMulti = a.targetSections && a.targetSections.length > 1;
       const badge = isMulti ? `<span class="multi-sec-badge">${a.targetSections.length} ห้อง</span>` : '';
-      return `<div class="assign-tab-wrap">
-        <button class="assign-tab ${a.assignmentId===currentAssignId&&!isAll?'active':''}" onclick="switchTab('${a.assignmentId}')">
-          ${a.title}${badge}${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'} <span style="font-weight:400;opacity:.7">/${a.maxScore}</span>
-        </button><button class="btn-edit-assign" title="แก้ไขงานนี้" onclick="openEditAssign('${a.assignmentId}')" aria-label="แก้ไขงาน">
-          <i data-lucide="pencil" style="width:12px;height:12px"></i>
-        </button><button class="btn-del-assign" title="ลบงานนี้" onclick="confirmDeleteAssignment('${a.assignmentId}','${a.title.replace(/'/g,'\\\'')}')" aria-label="ลบ">
-          <i data-lucide="trash-2" style="width:12px;height:12px"></i>
-        </button></div>`;
+      return `<button class="assign-tab ${a.assignmentId===currentAssignId?'active':''}" onclick="switchTab('${a.assignmentId}')">
+          ${a.title} <span class="max">/${a.maxScore}</span>${badge}${isCounted(a)?'':'<span class="nc-tag">ไม่นับ</span>'}
+        </button>`;
     }).join('');
+
+  const cur = assignments.find(a => a.assignmentId === currentAssignId);
+  bar.style.display = cur ? '' : 'none';
+  bar.innerHTML = cur ? `<span class="assign-current-name">${cur.title}</span>
+    <button class="btn" onclick="openEditAssign('${cur.assignmentId}')"><i data-lucide="pencil"></i>แก้ไข</button>
+    <button class="btn del" onclick="confirmDeleteAssignment('${cur.assignmentId}')"><i data-lucide="trash-2"></i>ลบ</button>` : '';
+  if (cur) bar.style.display = 'flex';
+  lucide.createIcons();
 }
 
 function switchTab(assignId) {
@@ -749,7 +756,7 @@ function renderScoreTable() {
 
   const assign = assignments.find(a => a.assignmentId === currentAssignId);
   if (!assign) {
-    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีงานในกลุ่มนี้<br><small>กด "+ เพิ่มงาน" เพื่อเริ่ม</small></div>';
+    document.getElementById('score-area').innerHTML = '<div class="empty-state">ยังไม่มีช่องคะแนนในกลุ่มนี้<br><small>กด "+ ช่องคะแนน" เพื่อเริ่ม</small></div>';
     return;
   }
   document.getElementById('score-area').innerHTML = `
@@ -912,32 +919,23 @@ function openAddAssignModal() {
 
   // Build sibling section checkboxes (same subjectId)
   const currentSectionId = document.getElementById('section-select').value;
-  const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
-  const sections = bs.sections || (bs.data && bs.data.sections) || [];
-  const subjects = bs.subjects || (bs.data && bs.data.subjects) || [];
-  const currentSec = sections.find(s => s.courseSectionId === currentSectionId || s.sectionId === currentSectionId);
-  const subjectId = currentSec?.subjectId || '';
-  const siblings = subjectId ? sections.filter(s => s.subjectId === subjectId && s.courseSectionId !== currentSectionId && s.status !== 'inactive') : [];
+  const currentSec = allSections.find(s => s.courseSectionId === currentSectionId) || {};
+  const siblings = kkSiblingRooms(allSections, currentSectionId);
 
   const field = document.getElementById('assign-sections-field');
   const checksContainer = document.getElementById('assign-section-checks');
 
   if (siblings.length > 0) {
-    const subMap = {}; subjects.forEach(s => subMap[s.subjectId] = s);
     checksContainer.innerHTML =
       // Current section always checked and disabled
       `<label class="section-check-item">
         <input type="checkbox" checked disabled value="${currentSectionId}">
-        <label style="color:var(--text-muted)">${document.getElementById('topbar-sub').textContent || currentSectionId} <span style="font-size:11px;color:var(--primary)">(ห้องนี้)</span></label>
+        <span>${currentSec.sectionName || currentSectionId} <small style="color:var(--primary)">(ห้องนี้)</small></span>
       </label>` +
-      siblings.map(s => {
-        const sub = subMap[s.subjectId] || {};
-        const label = s.sectionName || s.courseSectionId;
-        return `<label class="section-check-item">
-          <input type="checkbox" value="${s.courseSectionId}" id="sec-chk-${s.courseSectionId}">
-          <label for="sec-chk-${s.courseSectionId}">${label}</label>
-        </label>`;
-      }).join('');
+      siblings.map(s => `<label class="section-check-item">
+          <input type="checkbox" value="${s.courseSectionId}">
+          <span>${s.sectionName || s.courseSectionId}</span>
+        </label>`).join('');
     field.style.display = '';
   } else {
     field.style.display = 'none';
@@ -967,10 +965,10 @@ async function createAssignment() {
   });
 
   const r = await callAPI('createAssignment', { courseSectionId: sectionId, title, maxScore, scoreCategoryId, targetSections, countScore: document.getElementById('new-assign-count').checked });
-  if (!r.ok) { showToast(r.error||'เพิ่มงานไม่ได้', 'err'); return; }
+  if (!r.ok) { showToast(r.error||'เพิ่มช่องคะแนนไม่ได้', 'err'); return; }
   closeModal('modal-add-assign');
   const secLabel = targetSections.length > 1 ? ` (${targetSections.length} ห้อง)` : '';
-  showToast(`เพิ่มงาน "${title}"${secLabel} แล้ว`, 'ok');
+  showToast(`เพิ่มช่องคะแนน "${title}"${secLabel} แล้ว`, 'ok');
   await loadScorebook();
   currentAssignId = r.assignmentId;
   renderTabs(); renderScoreTable();
@@ -1041,7 +1039,8 @@ async function saveEditAssign() {
 
 // ── Delete Assignment ─────────────────────────────────────────
 let _delAssign = null;
-function confirmDeleteAssignment(assignmentId, title) {
+function confirmDeleteAssignment(assignmentId) {
+  const title = (scoreData?.assignments || []).find(x => x.assignmentId === assignmentId)?.title || '';
   _delAssign = { id: assignmentId, title };
   document.getElementById('da-msg').textContent = `ลบงาน "${title}" ? คะแนนทั้งหมดของงานนี้จะหายไปด้วย และกู้คืนไม่ได้`;
   document.getElementById('modal-del-assign').classList.add('open');
@@ -1074,6 +1073,17 @@ function renderCategories() {
   const cats = scoreData.categories || [];
   const totalW = cats.reduce((s,c) => s + Number(c.weight||0), 0);
 
+  // ห้องอื่นของวิชาเดียวกัน — สร้างใหม่เฉพาะเมื่อเปลี่ยนห้อง จะได้ไม่ล้างที่ติ๊กไว้
+  const rooms = kkSiblingRooms(allSections, sectionId);
+  const addBox = document.getElementById('cat-add-rooms'), copyBox = document.getElementById('cat-copy-rooms');
+  if (addBox.dataset.for !== sectionId) {
+    addBox.dataset.for = sectionId;
+    kkRenderRooms(addBox, rooms, 'เพิ่มหมวดนี้ให้ห้องอื่นในวิชาเดียวกันด้วย');
+    kkRenderRooms(copyBox, rooms, 'ใช้หมวดชุดนี้กับห้องอื่น');
+  }
+  document.getElementById('cat-copy').style.display = cats.length && rooms.length ? '' : 'none';
+  lucide.createIcons();
+
   if (totalW === 100) {
     document.getElementById('cat-weight-status').innerHTML = `<div class="weight-ok">✓ น้ำหนักรวม ${totalW}% — ครบ 100%</div>`;
   } else if (cats.length) {
@@ -1105,13 +1115,34 @@ async function saveCategory() {
   if (!sectionId) { showToast('เลือกกลุ่มเรียนก่อน', 'err'); return; }
   if (!name) { showToast('ต้องระบุชื่อหมวด', 'err'); return; }
   if (!weight || weight <= 0) { showToast('ต้องระบุน้ำหนัก', 'err'); return; }
+  const addBox = document.getElementById('cat-add-rooms');
+  const rooms = kkCheckedRooms(addBox);
+  const btn = document.getElementById('cat-add-btn'), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'กำลังเพิ่ม...';
   const r = await callAPI('saveScoreCategory', { courseSectionId: sectionId, name, weight });
+  const out = r.ok && rooms.length
+    ? await kkAddCategoriesToRooms(callAPI, rooms, [{ name, weight }], (i, n) => btn.textContent = `ห้อง ${i}/${n}...`)
+    : null;
+  btn.disabled = false; btn.innerHTML = label; lucide.createIcons();
   if (!r.ok) { showToast(r.error||'บันทึกไม่ได้', 'err'); return; }
   document.getElementById('cat-name-inp').value = '';
   document.getElementById('cat-weight-inp').value = '';
-  showToast(`เพิ่มหมวด "${name}" แล้ว`, 'ok');
+  addBox.querySelectorAll('input').forEach(c => c.checked = false);
+  showToast(`เพิ่มหมวด "${name}" แล้ว` + (out ? ' · ' + kkRoomsSummary(out) : ''), out && out.failed.length ? 'err' : 'ok');
   await loadScorebook();
   renderCategories();
+}
+
+async function copyCategories() {
+  const box = document.getElementById('cat-copy-rooms');
+  const rooms = kkCheckedRooms(box);
+  if (!rooms.length) { showToast('เลือกห้องก่อน', 'err'); return; }
+  const btn = document.getElementById('cat-copy-btn'), label = btn.innerHTML;
+  btn.disabled = true;
+  const out = await kkAddCategoriesToRooms(callAPI, rooms, scoreData.categories || [], (i, n) => btn.textContent = `กำลังคัดลอก ห้อง ${i}/${n}...`);
+  btn.disabled = false; btn.innerHTML = label; lucide.createIcons();
+  box.querySelectorAll('input').forEach(c => c.checked = false);
+  showToast(kkRoomsSummary(out), out.failed.length ? 'err' : 'ok');
 }
 
 function deleteCategory(categoryId) {

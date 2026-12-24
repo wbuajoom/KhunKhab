@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — วาดภาพทายคำ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--dim:#64748B;--red:#B91C1C;--red-l:#FEE2E2;--amber-l:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button,input,textarea{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:160px}.ttl .k{font-size:12.5px;font-weight:600;color:var(--muted)}.ttl h1{font-size:20px;font-weight:800;line-height:1.3}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.btn.danger{background:#B91C1C}.btn.danger:hover:not(:disabled){background:#991B1B}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.inp{width:100%;min-height:48px;border:1.5px solid var(--border2);border-radius:12px;padding:10px 14px;font-size:16px;background:#fff;color:var(--text)}
+.inp:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(13,148,136,.2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.on{background:#DCFCE7;color:#166534}.pill.off{background:#E2E8F0;color:#334155}
+.view{display:none}.view.on{display:block}
+.form{display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.seg{display:inline-flex;background:#E2E8F0;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap;align-self:flex-start}
+.seg button{min-height:44px;min-width:48px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:15px;font-weight:600;color:#334155}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary-d);font-weight:800;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;border:none;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--text)}
+.sw .t{flex:1}.sw .t small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.sw .tr{width:48px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .tr{background:var(--primary)}.sw[aria-checked=true] .tr::after{left:22px}
+.opt{display:flex;gap:8px;align-items:center}
+.opt .inp{flex:1}
+.opt .rm{width:44px;height:44px;border:none;background:none;color:var(--dim);border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .rm:hover{color:var(--red);background:var(--red-l)}
+.opt .cor{width:44px;height:44px;border:1.5px solid var(--border2);background:#fff;border-radius:10px;color:#94A3B8;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .cor[aria-pressed=true]{background:#DCFCE7;border-color:#16A34A;color:#166534}
+.err{background:var(--red-l);color:#7F1D1D;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5}
+.resume{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.resume:first-of-type{border-top:none}.resume .n{flex:1;min-width:0;font-weight:700;font-size:15px}.resume .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+
+.live{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stage{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;min-height:460px;display:flex;flex-direction:column;gap:14px}
+.stage h2{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.3}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.code{font-size:48px;line-height:1;letter-spacing:.06em;color:var(--primary-d);text-align:center}
+.qr{background:#fff;padding:8px;border:1px solid var(--border);border-radius:12px;width:200px;height:200px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.qr canvas,.qr img{max-width:100%;height:auto}
+.jurl{font-size:12.5px;color:var(--muted);text-align:center;word-break:break-all}
+.cnt{display:flex;gap:10px}.cnt>div{flex:1;background:#F8FAFC;border-radius:10px;padding:8px 10px}.cnt .v{font-size:26px;line-height:1.1}.cnt .hint{font-size:12px}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;align-content:center;flex:1;padding:8px 0;min-height:300px}
+.cloud .w{line-height:1.15;font-weight:800;border:none;background:none;padding:2px 4px;border-radius:8px}
+.cloud .w.mod{cursor:pointer;outline:1.5px dashed #CBD5E1}.cloud .w.mod:hover{background:var(--red-l)}
+.cloud .w sup{font-size:.4em;font-weight:700;opacity:.7;margin-left:2px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:17px;text-align:center;min-height:260px}
+.bars{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.brow{display:grid;grid-template-columns:minmax(80px,200px) 1fr 90px;gap:12px;align-items:center}
+.brow .nm{font-size:clamp(16px,2vw,22px);font-weight:700;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.brow .tk{height:36px;background:#E2E8F0;border-radius:10px;overflow:hidden}
+.brow .tk i{display:block;height:100%;width:0;background:#0F766E;border-radius:10px;transition:width .4s}
+.brow.c .tk i{background:#15803D}.brow.x{opacity:.55}
+.brow .vv{font-size:clamp(18px,2.4vw,26px);text-align:right}.brow .vv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.qlist{display:flex;flex-direction:column;gap:10px}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.q .vt{min-width:52px;text-align:center;font-size:24px;line-height:1.1;color:var(--primary-d)}.q .vt small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:'Noto Sans Thai'}
+.q .tx{flex:1;font-size:clamp(17px,2vw,22px);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.q.ans{background:#F8FAFC}.q.ans .tx{color:var(--muted);text-decoration:line-through}.q.pen{background:var(--amber-l);border-color:#FCD34D}
+.q .ac{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E2E8F0;color:#334155}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:#F1F5F9;font-size:14px;font-weight:600}
+.chip button{min-height:34px;border:none;background:#fff;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;color:var(--primary-d);border:1px solid var(--border2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.skel{background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:10px}
+@keyframes sk{to{background-position:-200% 0}}
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
+body.pj .head,body.pj .nopj{display:none!important}
+body.pj .wrap{max-width:none;padding:18px 24px}
+body.pj .stage{min-height:calc(100vh - 36px);background:#fff}
+body.pj .pjx{display:flex}
+.pjx{display:none;position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:10px;border:1px solid #475569;background:#0F172A;color:#fff;align-items:center;justify-content:center;z-index:50}
+@media (max-width:900px){.live{grid-template-columns:1fr}.brow{grid-template-columns:90px 1fr 70px}.stage{min-height:360px}}
+@media (prefers-reduced-motion:reduce){.brow .tk i,.skel{transition:none;animation:none}}
+
+.srow{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:48px}
+.srow .no{color:var(--dim);font-size:14px;text-align:right}.srow .nm{font-weight:700;font-size:15px;overflow-wrap:anywhere;min-width:0}.srow .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.srow.picked{border-color:var(--primary-d);background:var(--primary-l)}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.st i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.st.in{background:#DCFCE7;color:#166534}.st.away{background:#FEF3C7;color:#92400E}.st.lost{background:#FEE2E2;color:#991B1B}.st.none{background:#E2E8F0;color:#475569}
+.slist{display:flex;flex-direction:column;gap:6px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.big{font-size:clamp(34px,7vw,72px);font-weight:800;text-align:center;line-height:1.2;color:var(--primary-d);overflow-wrap:anywhere}
+.alert{background:var(--amber-l);border:1px solid #FCD34D;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;color:#78350F}
+.atbl{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.arow{display:grid;grid-template-columns:36px 1fr 140px;gap:10px;align-items:center}
+.arow select{min-height:44px;border:1.5px solid var(--border2);border-radius:10px;font-size:15px;padding:0 8px;background:#fff}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:700;display:none;align-items:center;justify-content:center;padding:16px}.mask.on{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:92vh}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+
+.cv{width:min(100%,68vh);aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid var(--border2);border-radius:14px;display:block;touch-action:none}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar .grow{flex:1;min-width:140px}
+.tm{font-size:clamp(28px,4vw,48px);line-height:1;color:var(--primary-d)}.tm.low{color:#B91C1C}
+.word{font-size:clamp(28px,5vw,56px);font-weight:800;color:var(--primary-d);text-align:center}
+.sb{display:flex;flex-direction:column;gap:6px}.sbr{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:#F8FAFC;font-size:15px}.sbr .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+.tdot{width:12px;height:12px;border-radius:50%;flex:none}
+textarea.inp{min-height:150px;resize:vertical;font-size:16px;line-height:1.5}
+.hint2{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<script src="kk-busy.js"></script>
+<script src="kk-nav.js" data-active="games"></script>
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับ" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="ttl"><div class="k" id="sub">เกมในคาบ</div><h1>วาดภาพทายคำ</h1></div>
+    <button class="btn ghost" id="b-pj" style="display:none" onclick="togglePJ(true)">ฉายจอ</button>
+    <button class="btn danger" id="b-close" style="display:none" onclick="closeGame()">จบเกม</button>
+  </div>
+  <div id="banner"></div>
+
+  <div class="view" id="v-setup"><div class="card"><div class="form">
+    <div class="field"><span class="lbl">โหมดเล่น</span><div class="seg" role="group"><button id="m-solo" aria-pressed="true" onclick="setMode('solo')">เดี่ยว ผลัดกันวาด ทั้งห้องทาย</button><button id="m-team" aria-pressed="false" onclick="setMode('team')">ทีม แข่งกันทาย</button></div></div>
+    <div class="field" id="f-teams" style="display:none"><span class="lbl">จำนวนทีม</span><div class="seg" role="group" id="g-teams"></div></div>
+    <div class="field"><span class="lbl">เวลาวาดต่อตา</span><div class="seg" role="group" id="g-sec"></div></div>
+    <div class="field"><label class="lbl" for="f-words">คำให้วาด (บรรทัดละ 1 คำ)</label><textarea class="inp" id="f-words" placeholder="แมว/เหมียว&#10;ช้าง&#10;ภูเขาไฟ"></textarea><span class="hint2">ใส่คำที่ยอมรับได้หลายแบบคั่นด้วย / เช่น แมว/เหมียว  ไม่สุ่มซ้ำจนครบทุกคำ (สูงสุด 60 คำ)</span></div>
+    <div class="field"><label class="lbl" for="f-title">ชื่อกิจกรรม (ไม่ใส่ก็ได้)</label><input class="inp" id="f-title" maxlength="60"></div>
+    <button class="btn" id="b-open" onclick="openGame()">เปิดห้องเกม</button>
+  </div></div></div>
+
+  <div class="view" id="v-live"><div class="live">
+    <div class="stage" id="stage"></div>
+    <div class="side nopj">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="lbl" style="text-align:center">เข้าร่วมด้วยรหัสห้อง</div>
+        <div class="num code" id="code">------</div>
+        <div class="qr" id="qr" aria-label="QR สำหรับเข้าร่วม"></div>
+        <div class="jurl" id="jurl"></div>
+        <div class="cnt"><div><div class="num v" id="c-p">0</div><div class="hint">ผู้เล่น</div></div><div><div class="num v" id="c-t">0</div><div class="hint">ตา</div></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px" id="ctl"></div>
+      <div class="card"><div class="lbl" style="margin-bottom:6px" id="sb-t">คะแนน</div><div class="sb" id="sb"></div></div>
+      <div class="card"><div class="lbl" style="margin-bottom:6px">คำที่ทายผิดล่าสุด</div><div class="sb" id="feed"></div></div>
+    </div>
+  </div></div>
+</div>
+<button class="pjx" aria-label="ออกจากโหมดฉาย" onclick="togglePJ(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<div class="mask" id="m-aw" role="dialog" aria-modal="true" aria-label="ให้คะแนนผู้ทาย"><div class="modal"><h1 style="font-size:19px">ใครทายถูก</h1><p class="hint">เลือกคนที่ทายถูกด้วยเสียง ระบบจะให้คะแนนและเฉลย</p><div class="atbl" id="aw-list"></div><div style="display:flex;justify-content:flex-end"><button class="btn ghost" onclick="$('m-aw').classList.remove('on')">ยกเลิก</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const P = new URLSearchParams(location.search);
+let SEC = P.get('sectionId') || '';
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+if (!SEC) { try { SEC = localStorage.getItem('kk_games_sec') || ''; } catch (e) {} }
+const COLORS = ['#0F172A', '#DC2626', '#2563EB', '#16A34A', '#F59E0B', '#9333EA', '#EA580C', '#FFFFFF'];
+const TEAMS = ['ทีมแดง', 'ทีมน้ำเงิน', 'ทีมเหลือง', 'ทีมเขียว', 'ทีมม่วง', 'ทีมส้ม'], TCOL = ['#DC2626', '#2563EB', '#CA8A04', '#16A34A', '#9333EA', '#EA580C'];
+let F = { mode: 'solo', teams: 2, sec: 90 }, SESS = null, L = null, turn = 0, seq = 0, pieces = [], off = 0, peek = false, pollT = null, tickT = null, busy = false;
+async function api(action, body) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: localStorage.getItem('kk_token') || '' }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', net: true }; }
+}
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+function showErr(m) { $('banner').innerHTML = m ? '<div class="err" role="alert">' + esc(m) + '</div>' : ''; }
+function goBack() { location.href = 'games.html' + (SEC ? '?sectionId=' + encodeURIComponent(SEC) : ''); }
+function togglePJ(on) { document.body.classList.toggle('pj', on); }
+function sectionLabel() {
+  try { const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}'), secs = bs.sections || bs.mySections || [], subs = bs.subjects || [];
+    const s = secs.find(x => x.courseSectionId === SEC); if (!s) return ''; const sub = subs.find(x => x.subjectId === s.subjectId) || {}; return [s.sectionName, sub.subjectName].filter(Boolean).join(' · '); } catch (e) { return ''; }
+}
+function showView(v) { $('v-setup').classList.toggle('on', v === 'setup'); $('v-live').classList.toggle('on', v === 'live'); ['b-pj', 'b-close'].forEach(i => $(i).style.display = v === 'live' ? '' : 'none'); }
+
+/* ตั้งค่า */
+function seg(id, vals, cur, fn, fmt) { $(id).innerHTML = vals.map(v => '<button aria-pressed="' + (v === cur) + '" onclick="' + fn + '(' + v + ')">' + fmt(v) + '</button>').join(''); }
+function drawSetup() { seg('g-teams', [2, 3, 4, 5, 6], F.teams, 'setTeams', v => v + ' ทีม'); seg('g-sec', [45, 60, 90, 120, 180], F.sec, 'setSec', v => v + ' วิ'); $('m-solo').setAttribute('aria-pressed', F.mode === 'solo'); $('m-team').setAttribute('aria-pressed', F.mode === 'team'); $('f-teams').style.display = F.mode === 'team' ? '' : 'none'; }
+function setMode(m) { F.mode = m; drawSetup(); } function setTeams(n) { F.teams = n; drawSetup(); } function setSec(n) { F.sec = n; drawSetup(); }
+async function openGame() {
+  const words = $('f-words').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!words.length) { showErr('ใส่คำให้วาดอย่างน้อย 1 คำ'); return; } showErr('');
+  const b = $('b-open'); b.disabled = true; b.textContent = 'กำลังเปิดห้อง';
+  const r = await api('openDrawSession', { courseSectionId: SEC, config: { mode: F.mode, teams: F.teams, sec: F.sec, words: words, title: $('f-title').value } });
+  b.disabled = false; b.textContent = 'เปิดห้องเกม';
+  if (!r.ok) { showErr(/Unknown action/i.test(r.error || '') ? 'ระบบเกมวาดภาพยังไม่ถูกติดตั้งในเซิร์ฟเวอร์ (วางไฟล์ Draw.gs)' : r.error); return; }
+  startLive(r.session);
+}
+function joinUrl(code) { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'draw.html?c=' + code; }
+let qrFor = '';
+function startLive(s) {
+  SESS = s; showView('live'); turn = 0; seq = 0; pieces = [];
+  const url = joinUrl(s.code); $('code').textContent = s.code; $('jurl').textContent = url.replace(/^https?:\/\//, '');
+  if (window.QRCode && qrFor !== url) { qrFor = url; $('qr').innerHTML = ''; new QRCode($('qr'), { text: url, width: 184, height: 184, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  $('stage').innerHTML = '<div class="bar"><div class="grow"><div class="lbl" id="st-l"></div><div class="word" id="st-w" style="text-align:left"></div></div><div class="num tm" id="tm"></div></div><canvas class="cv" id="cv" width="1000" height="1000" aria-label="ภาพที่นักเรียนวาด"></canvas><div id="res"></div>';
+  clearInterval(pollT); clearInterval(tickT); poll(); pollT = setInterval(poll, 1000); tickT = setInterval(drawTimer, 250);
+}
+async function poll() {
+  if (busy || document.hidden || !SESS) return; busy = true;
+  const r = await api('getDrawLive', { sessionId: SESS.sessionId, turn: turn, after: seq }); busy = false;
+  if (!r.ok) { if (!r.net) showErr(r.error); return; } showErr('');
+  off = r.now - Date.now(); L = r; SESS = r.session;
+  if (r.state.turn !== turn) { turn = r.state.turn; seq = 0; pieces = []; render(); redraw(); return; }
+  if (r.strokes.length) { r.strokes.forEach(c => { c.d.forEach(applyOp); seq = Math.max(seq, c.i); }); redraw(); }
+  if (r.seq > seq && !r.strokes.length) seq = seq; render();
+}
+function applyOp(o) {
+  if (o.x) pieces = []; else if (o.u) { if (pieces.length) { const k = pieces[pieces.length - 1].k; pieces = pieces.filter(p => p.k !== k); } } else pieces.push(o);
+}
+function redraw() {
+  const cv = $('cv'); if (!cv) return; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1000); g.lineCap = g.lineJoin = 'round';
+  pieces.forEach(s => { g.strokeStyle = COLORS[s.c] || '#000'; g.lineWidth = [0, 6, 12, 22, 40][s.w] || 12; g.beginPath(); g.moveTo(s.p[0], s.p[1]); for (let i = 2; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]); if (s.p.length === 2) g.lineTo(s.p[0] + .1, s.p[1]); g.stroke(); });
+}
+function remain() { if (!L || L.state.phase !== 'draw') return 0; return Math.max(0, Math.ceil((L.state.startAt + L.state.sec * 1000 - (Date.now() + off)) / 1000)); }
+function drawTimer() { const t = $('tm'); if (!t || !L) return; const r = remain(); t.textContent = L.state.phase === 'draw' ? r : ''; t.className = 'num tm' + (r <= 10 ? ' low' : ''); }
+function tn(p) { return p.t >= 0 && SESS.config.mode === 'team' ? ' (' + TEAMS[p.t] + ')' : ''; }
+function render() {
+  if (!L) return; const s = L.state, cfg = SESS.config, closed = SESS.status === 'closed';
+  $('c-p').textContent = L.players.length; $('c-t').textContent = s.turn;
+  const lbl = $('st-l'), w = $('st-w'); if (!lbl) return;
+  if (closed) { lbl.textContent = 'จบเกมแล้ว'; w.textContent = ''; }
+  else if (s.phase === 'idle') { lbl.textContent = L.players.length < 2 ? 'รอผู้เล่นสแกน QR (ต้องมีอย่างน้อย 2 คน)' : 'พร้อมแล้ว กดเริ่มตาแรกได้เลย'; w.textContent = ''; }
+  else if (s.phase === 'draw') { lbl.textContent = 'ตาที่ ' + s.turn + ' · ' + s.drawer.n + tn(s.drawer) + ' กำลังวาด'; w.textContent = peek ? s.word.split('/')[0] : ''; }
+  else { lbl.textContent = 'ตาที่ ' + s.turn + ' จบแล้ว'; w.textContent = ''; }
+  const res = $('res');
+  if (s.phase === 'reveal' && s.result) res.innerHTML = '<div class="card" style="text-align:center;border-color:var(--primary-d)"><div class="lbl">คำตอบคือ</div><div class="big">' + esc(s.result.word.split('/')[0]) + '</div><div class="hint">' + (s.result.none ? 'ไม่มีใครทายถูก' : esc(s.result.winner.n) + tn(s.result.winner) + ' ทายถูก +' + s.result.pts) + '</div></div>'; else res.innerHTML = '';
+  // ปุ่มควบคุม
+  const ctl = $('ctl'); if (document.activeElement && ctl.contains(document.activeElement) && false) return;
+  ctl.innerHTML = closed ? '<div class="hint">เกมจบแล้ว</div>' :
+    '<button class="btn" onclick="step(\'start\')">' + (s.turn === 0 ? 'เริ่มตาแรก' : s.phase === 'draw' ? 'ข้ามไปตาถัดไป' : 'ตาถัดไป') + '</button>' +
+    (s.phase === 'draw' ? '<button class="btn ghost" onclick="openAward()">ทายออกเสียง ให้คะแนน</button><button class="btn ghost" onclick="step(\'end\')">เฉลย ไม่มีใครถูก</button><button class="sw" role="switch" aria-checked="' + peek + '" onclick="peek=!peek;render()"><span class="t">แสดงคำบนจอนี้<small>ปิดไว้ตอนฉายให้นักเรียนดู</small></span><span class="tr"></span></button>' : '');
+  // คะแนน
+  if (cfg.mode === 'team') { $('sb-t').textContent = 'คะแนนทีม'; $('sb').innerHTML = s.teamScores.map((v, i) => ({ i: i, v: v })).sort((a, b) => b.v - a.v).map(x => '<div class="sbr"><span class="tdot" style="background:' + TCOL[x.i] + '"></span><span class="nm">' + TEAMS[x.i] + ' <small class="hint2">' + L.players.filter(p => p.t === x.i).length + ' คน</small></span><b class="num">' + x.v + '</b></div>').join(''); }
+  else { $('sb-t').textContent = 'คะแนน'; $('sb').innerHTML = L.board.slice(0, 8).map(p => '<div class="sbr"><span class="nm">' + esc(p.n) + '</span><b class="num">' + p.s + '</b></div>').join('') || '<div class="hint">ยังไม่มีผู้เล่น</div>'; }
+  $('feed').innerHTML = L.feed.length ? L.feed.slice(0, 8).map(f => '<div class="sbr"><span class="nm">' + esc(f.t) + '</span><small class="hint2">' + esc(f.n) + '</small></div>').join('') : '<div class="hint">ยังไม่มี</div>';
+}
+async function step(s) { const r = await api('stepDraw', { sessionId: SESS.sessionId, step: s }); if (!r.ok) { toast(r.error); return; } poll(); }
+function openAward() {
+  const dh = L.state.drawer && L.state.drawer.h, dt = L.state.drawer && L.state.drawer.t, team = SESS.config.mode === 'team';
+  const c = L.players.filter(p => p.h !== dh && !(team && p.t === dt)); if (!c.length) { toast('ไม่มีผู้ทายที่ให้คะแนนได้'); return; }
+  $('aw-list').innerHTML = c.map(p => '<button class="btn ghost" style="justify-content:flex-start" onclick="award(\'' + esc(p.h) + '\')">' + esc(p.n) + tn(p) + '</button>').join(''); $('m-aw').classList.add('on');
+}
+async function award(h) { $('m-aw').classList.remove('on'); const r = await api('stepDraw', { sessionId: SESS.sessionId, step: 'award', hash: h }); if (!r.ok) toast(r.error); else poll(); }
+async function closeGame() { if (!confirm('จบเกมนี้ใช่หรือไม่')) return; const r = await api('closeDrawSession', { sessionId: SESS.sessionId }); if (!r.ok) { toast(r.error); return; } clearInterval(tickT); await poll(); clearInterval(pollT); toast('จบเกมแล้ว'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('m-aw').classList.remove('on'); togglePJ(false); } });
+(async function init() {
+  $('sub').textContent = sectionLabel() || 'เกมในคาบ'; drawSetup();
+  if (!SEC) { showView('setup'); showErr('เลือกห้องจากหน้าเกมก่อน'); return; }
+  const r = await api('getOpenDraw', { courseSectionId: SEC });
+  if (r.ok && r.session) { startLive(r.session); return; }
+  if (!r.ok && /Unknown action/i.test(r.error || '')) showErr('ระบบเกมวาดภาพยังไม่ถูกติดตั้งในเซิร์ฟเวอร์ (วางไฟล์ Draw.gs)');
+  showView('setup');
+})();
+</script>
+</body>
+</html>

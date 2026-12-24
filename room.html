@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — เข้าห้องเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--red:#B91C1C;--red-l:#FEE2E2;--amber-l:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh}
+button,input,textarea{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--primary-d);font-size:16px}
+.brand img{width:30px;height:auto}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;font-weight:800;line-height:1.35}
+h2{font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+p,.hint{font-size:14px;color:var(--muted);line-height:1.55}
+.inp{width:100%;min-height:52px;border:1.5px solid var(--border2);border-radius:14px;padding:12px 14px;font-size:18px;background:#fff;color:var(--text)}
+textarea.inp{min-height:96px;resize:vertical}
+.inp:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(13,148,136,.2)}
+.codein{text-align:center;letter-spacing:.3em;font-size:28px;font-family:'Work Sans',sans-serif;font-weight:700}
+.btn{min-height:52px;padding:0 20px;border-radius:14px;border:none;background:var(--primary);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2)}
+.err{background:var(--red-l);color:#7F1D1D;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+.ok{background:#DCFCE7;color:#14532D;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;display:flex;gap:8px;align-items:center}
+.warn{background:var(--amber-l);color:#78350F;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px}
+.o{min-height:60px;padding:12px 16px;border-radius:14px;border:2px solid var(--border2);background:#fff;font-size:18px;font-weight:700;text-align:left;display:flex;align-items:center;gap:12px;color:var(--text)}
+.o[aria-pressed=true]{border-color:var(--primary-d);background:var(--primary-l);color:#134E4A}
+.o:disabled{cursor:default;opacity:.7}
+.stat{display:flex;align-items:center;gap:14px}
+.dot{width:16px;height:16px;border-radius:50%;background:#16A34A;flex:none;box-shadow:0 0 0 6px rgba(22,163,74,.18)}
+.dot.bad{background:#B45309;box-shadow:0 0 0 6px rgba(180,83,9,.18)}
+.sk{border-radius:12px;background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cover{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.88)}
+.cover .box{background:#fff;border-radius:20px;padding:26px 22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.cover.pick .box{background:var(--primary-d);color:#fff}
+.cover.pick h2{font-size:34px}
+.cover.pick .btn{background:#fff;color:var(--primary-d)}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="brand"><img src="assets/favicon-64.png" alt="">คุณคาบ</div><div class="sk" style="height:140px"></div></div>
+<div id="cover"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let CODE = (new URLSearchParams(location.search).get('c') || '').replace(/\D/g, '').slice(0, 6);
+let DEV = ''; try { DEV = localStorage.getItem('kk_room_dev') || ''; if (!DEV) { DEV = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kk_room_dev', DEV); } } catch (e) { DEV = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+const SKEY = () => 'kk_room_' + CODE;
+let S = null;        // { token, name, number }
+let stateSt = null;  // ผลล่าสุดจาก ping
+let away = false, pingT = null, sending = false, draft = '', typing = false;
+try { S = JSON.parse(localStorage.getItem(SKEY()) || 'null'); } catch (e) {}
+
+async function api(action, body) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, code: CODE }, body || {})), keepalive: !!(body && body._ka) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต', net: true }; }
+}
+const noBackend = e => /Unknown action/i.test(e || '');
+function show(h) { $('app').innerHTML = '<div class="brand"><img src="assets/favicon-64.png" alt="">คุณคาบ</div>' + h; }
+const IC = {
+  check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+};
+
+/* ───── ใส่รหัสห้อง ───── */
+function screenCode(err) {
+  show('<div class="card"><h1>เข้าห้องเรียน</h1><p>พิมพ์รหัสห้อง 6 หลักที่ครูแสดงบนจอ หรือสแกน QR</p>' + (err ? '<div class="err" role="alert">' + esc(err) + '</div>' : '') +
+    '<label class="hint" for="i-code">รหัสห้อง</label><input class="inp codein" id="i-code" inputmode="numeric" maxlength="6" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key===\'Enter\')goCode()"><button class="btn" onclick="goCode()">ต่อไป</button></div>');
+  $('i-code').focus();
+}
+function goCode() { const v = $('i-code').value.replace(/\D/g, ''); if (v.length !== 6) { screenCode('รหัสห้องต้องมี 6 หลัก'); return; } location.href = 'room.html?c=' + v; }
+
+/* ───── เลขประจำตัว → ยืนยันชื่อ → เข้าห้อง ───── */
+let who = null;
+function screenId(err, code5) {
+  show('<div class="card"><h1>เช็กอินเข้าห้อง</h1><p>กรอกเลขประจำตัวนักเรียน 5 หลักของตัวเอง</p>' + (err ? '<div class="err" role="alert">' + esc(err) + '</div>' : '') +
+    '<label class="hint" for="i-id">เลขประจำตัว</label><input class="inp codein" id="i-id" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="go" value="' + esc(code5 || '') + '" onkeydown="if(event.key===\'Enter\')lookup()"><button class="btn" id="b-go" onclick="lookup()">ตรวจสอบ</button></div>' +
+    '<p class="hint">เมื่อเข้าห้องแล้ว ให้เปิดหน้านี้ค้างไว้ตลอดคาบ ถ้าสลับแอปหรือปิดหน้าจอ ครูจะเห็นสถานะ</p>');
+  $('i-id').focus();
+}
+async function lookup() {
+  const v = $('i-id').value.replace(/\D/g, ''); if (v.length !== 5) { screenId('เลขประจำตัวต้องเป็นตัวเลข 5 หลัก', v); return; }
+  $('b-go').disabled = true; $('b-go').textContent = 'กำลังตรวจสอบ';
+  const r = await api('roomLookup', { studentCode: v });
+  if (!r.ok) { if (noBackend(r.error)) { fatal('ระบบห้องเรียนสดยังไม่ถูกติดตั้ง แจ้งครู'); return; } screenId(r.error, v); return; }
+  who = { code5: v, name: r.name, number: r.number, joinOpen: r.joinOpen };
+  show('<div class="card"><p>ใช่คุณหรือไม่</p><h2>' + esc(r.name) + '</h2><p>เลขที่ <b class="num">' + esc(r.number || '-') + '</b></p>' +
+    (r.joinOpen ? '' : '<div class="warn">ครูปิดรับการเข้าห้องแล้ว ถ้ามาสายให้แจ้งครู</div>') +
+    '<button class="btn" id="b-ok" onclick="join()" ' + (r.joinOpen ? '' : 'disabled') + '>ใช่ เข้าห้อง</button><button class="btn ghost" onclick="screenId()">ไม่ใช่ กรอกใหม่</button></div>');
+}
+async function join() {
+  $('b-ok').disabled = true; $('b-ok').textContent = 'กำลังเข้าห้อง';
+  const r = await api('roomJoin', { studentCode: who.code5, deviceId: DEV, token: S && S.token || '' });
+  if (!r.ok) { screenId(r.error, who.code5); return; }
+  S = { token: r.token, name: r.name, number: r.number }; try { localStorage.setItem(SKEY(), JSON.stringify(S)); } catch (e) {}
+  startRoom();
+}
+function fatal(m) { show('<div class="err" role="alert">' + esc(m) + '</div>'); }
+
+/* ───── อยู่ในห้อง ───── */
+function startRoom() { stateSt = null; away = false; drawRoom(); sendPing(true); clearInterval(pingT); pingT = setInterval(() => sendPing(true), 6000); }
+function isAway() { return document.hidden || !document.hasFocus(); }
+async function sendPing(force) {
+  if (!S || sending && !force) return;
+  const vis = isAway() ? 0 : 1;
+  if (vis === 0 && !force) return;
+  const r = await api('roomPing', { token: S.token, vis: vis, _ka: vis === 0 });
+  if (!r.ok) {
+    if (/ไม่พบเครื่องนี้ในห้อง/.test(r.error || '')) { try { localStorage.removeItem(SKEY()); } catch (e) {} S = null; clearInterval(pingT); screenId('ครูรีเซ็ตการเข้าห้องของคุณ หรือห้องถูกปิด กรอกเลขประจำตัวเพื่อเข้าใหม่'); return; }
+    if (/ไม่พบห้อง/.test(r.error || '')) { clearInterval(pingT); fatal('ครูปิดห้องนี้แล้ว'); return; }
+    if (r.net) { stateSt = Object.assign({}, stateSt, { offline: true }); if (!typing) drawRoom(); } return;
+  }
+  const prev = stateSt; stateSt = r;
+  if (r.returned && vis === 1) showAwayNotice(r);
+  if (r.picked && (!prev || !prev.picked || prev.picked.at !== r.picked.at) && !pickSeen(r.picked.at)) showPick(r.picked.at);
+  if (!typing) drawRoom();
+}
+function pickSeen(at) { try { return localStorage.getItem('kk_room_pick_' + CODE) === String(at); } catch (e) { return false; } }
+function showPick(at) {
+  $('cover').innerHTML = '<div class="cover pick" role="alertdialog" aria-live="assertive"><div class="box"><p style="color:#CCFBF1">ครูเรียกชื่อ</p><h2>ถึงตาคุณแล้ว!</h2><p style="color:#CCFBF1">' + esc(S.name) + '</p><button class="btn" onclick="closeCover(' + at + ')">รับทราบ</button></div></div>';
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function closeCover(at) { if (at) try { localStorage.setItem('kk_room_pick_' + CODE, String(at)); } catch (e) {} $('cover').innerHTML = ''; }
+function showAwayNotice(r) {
+  $('cover').innerHTML = '<div class="cover" role="alertdialog"><div class="box"><h2>คุณออกจากหน้าห้องเรียน</h2><p>ครูเห็นสถานะนี้แล้ว รวมออกไป <b class="num">' + r.you.exits + '</b> ครั้ง · <b class="num">' + fmtSec(r.you.awaySec) + '</b></p><p>กรุณาอยู่ที่หน้านี้ตลอดคาบ</p><button class="btn" onclick="closeCover()">รับทราบ</button></div></div>';
+}
+function fmtSec(s) { s = Math.round(s || 0); return s >= 60 ? Math.floor(s / 60) + ' นาที ' + (s % 60) + ' วินาที' : s + ' วินาที'; }
+
+function drawRoom() {
+  const st = stateSt;
+  if (!st) { show('<div class="sk" style="height:160px"></div>'); return; }
+  if (st.roomStatus === 'closed') { clearInterval(pingT); show('<div class="card"><h2>ครูปิดห้องแล้ว</h2><p>จบคาบ ขอบคุณที่ร่วมกิจกรรม</p></div>'); return; }
+  let h = '<div class="card"><div class="stat"><span class="dot' + (st.offline ? ' bad' : '') + '"></span><div><h2>' + (st.offline ? 'สัญญาณหลุด' : 'อยู่ในห้องเรียนแล้ว') + '</h2><p>' + esc(S.name) + ' · เลขที่ <b class="num">' + esc(S.number || '-') + '</b></p></div></div>' +
+    (st.offline ? '<div class="warn">เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต ครูจะเห็นว่าขาดสัญญาณ</div>' : '<div class="ok">' + IC.check + 'ครูเห็นว่าคุณอยู่ในห้อง</div>') +
+    '<p>เปิดหน้านี้ค้างไว้ตลอดคาบ ถ้าสลับแอปหรือดับหน้าจอ ครูจะเห็น' + (st.you.exits ? ' · ออกไปแล้ว <b class="num">' + st.you.exits + '</b> ครั้ง' : '') + '</p></div>';
+  const p = st.prompt;
+  if (p) {
+    if (p.status === 'open') {
+      if (p.kind === 'choice') h += '<div class="card"><h2>' + esc(p.text) + '</h2><div class="opts" role="group" aria-label="ตัวเลือก">' + p.options.map((o, i) => '<button class="o" aria-pressed="' + (p.mine === i) + '" onclick="ans(' + i + ')">' + esc(o) + '</button>').join('') + '</div>' + (p.mine !== undefined ? '<div class="ok">' + IC.check + 'ส่งคำตอบแล้ว เปลี่ยนได้จนกว่าครูปิดรับ</div>' : '') + '</div>';
+      else h += '<div class="card"><h2>' + esc(p.text) + '</h2><label class="hint" for="i-ans">คำตอบของคุณ</label><textarea class="inp" id="i-ans" maxlength="300" oninput="draft=this.value" onfocus="typing=true" onblur="typing=false">' + esc(draft || (p.mine !== undefined ? p.mine : '')) + '</textarea><button class="btn" onclick="ansText()">' + (p.mine !== undefined ? 'ส่งคำตอบใหม่' : 'ส่งคำตอบ') + '</button>' + (p.mine !== undefined ? '<div class="ok">' + IC.check + 'ส่งแล้ว เปลี่ยนได้จนกว่าครูปิดรับ</div>' : '') + '</div>';
+    } else h += '<div class="card"><p>คำถามล่าสุด</p><h2>' + esc(p.text) + '</h2><p>ครูปิดรับคำตอบแล้ว</p></div>';
+  }
+  show(h + (MSG ? '<div class="err" role="alert">' + esc(MSG) + '</div>' : ''));
+  const a = $('i-ans'); if (a && draft) a.value = draft;
+}
+let MSG = '';
+async function ans(i) { MSG = ''; const p = stateSt.prompt; p.mine = i; drawRoom(); const r = await api('roomAnswer', { token: S.token, promptId: p.promptId, value: i }); if (!r.ok) { MSG = r.error; delete p.mine; drawRoom(); } }
+async function ansText() {
+  const v = ($('i-ans').value || '').trim(); if (!v) { MSG = 'พิมพ์คำตอบก่อน'; drawRoom(); return; }
+  MSG = ''; const p = stateSt.prompt; const r = await api('roomAnswer', { token: S.token, promptId: p.promptId, value: v });
+  if (!r.ok) { MSG = r.error; drawRoom(); return; } p.mine = v; draft = ''; typing = false; drawRoom();
+}
+
+/* ───── ตรวจจับการออกจากหน้าจอ ───── */
+function onVis() { const a = isAway(); if (a === away) return; away = a; if (S) sendPing(true); }
+document.addEventListener('visibilitychange', onVis); addEventListener('blur', onVis); addEventListener('focus', onVis); addEventListener('pagehide', () => { away = true; if (S) api('roomPing', { token: S.token, vis: 0, _ka: true }); });
+
+/* ───── เริ่มต้น ───── */
+(function init() {
+  if (CODE.length !== 6) { screenCode(); return; }
+  if (S && S.token) { startRoom(); return; }
+  screenId();
+})();
+</script>
+</body>
+</html>

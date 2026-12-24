@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+<title>คุณคาบ — ห้องเรียนสด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#F3F4F6;--border:#E5E7EB;--border2:#CBD5E1;--primary:#0D9488;--primary-d:#0F766E;--primary-l:#F0FDFA;--text:#0F172A;--muted:#475569;--dim:#64748B;--red:#B91C1C;--red-l:#FEE2E2;--amber-l:#FEF3C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Thai','Work Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(var(--kk-bnav-h,0px) + 24px)}
+button,input,textarea{font-family:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #0F766E;outline-offset:2px}
+.num{font-family:'Work Sans',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 0;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary-d)}
+.ttl{flex:1;min-width:160px}.ttl .k{font-size:12.5px;font-weight:600;color:var(--muted)}.ttl h1{font-size:20px;font-weight:800;line-height:1.3}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){background:var(--primary-d)}.btn:disabled{background:#94A3B8;cursor:default}
+.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--border2);font-weight:600}
+.btn.ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary-d)}
+.btn.danger{background:#B91C1C}.btn.danger:hover:not(:disabled){background:#991B1B}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.inp{width:100%;min-height:48px;border:1.5px solid var(--border2);border-radius:12px;padding:10px 14px;font-size:16px;background:#fff;color:var(--text)}
+.inp:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(13,148,136,.2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.on{background:#DCFCE7;color:#166534}.pill.off{background:#E2E8F0;color:#334155}
+.view{display:none}.view.on{display:block}
+.form{display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.seg{display:inline-flex;background:#E2E8F0;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap;align-self:flex-start}
+.seg button{min-height:44px;min-width:48px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:15px;font-weight:600;color:#334155}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary-d);font-weight:800;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;border:none;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--text)}
+.sw .t{flex:1}.sw .t small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.sw .tr{width:48px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .tr{background:var(--primary)}.sw[aria-checked=true] .tr::after{left:22px}
+.opt{display:flex;gap:8px;align-items:center}
+.opt .inp{flex:1}
+.opt .rm{width:44px;height:44px;border:none;background:none;color:var(--dim);border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .rm:hover{color:var(--red);background:var(--red-l)}
+.opt .cor{width:44px;height:44px;border:1.5px solid var(--border2);background:#fff;border-radius:10px;color:#94A3B8;display:flex;align-items:center;justify-content:center;flex:none}
+.opt .cor[aria-pressed=true]{background:#DCFCE7;border-color:#16A34A;color:#166534}
+.err{background:var(--red-l);color:#7F1D1D;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5}
+.resume{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.resume:first-of-type{border-top:none}.resume .n{flex:1;min-width:0;font-weight:700;font-size:15px}.resume .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+
+.live{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stage{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;min-height:460px;display:flex;flex-direction:column;gap:14px}
+.stage h2{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.3}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.code{font-size:48px;line-height:1;letter-spacing:.06em;color:var(--primary-d);text-align:center}
+.qr{background:#fff;padding:8px;border:1px solid var(--border);border-radius:12px;width:200px;height:200px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.qr canvas,.qr img{max-width:100%;height:auto}
+.jurl{font-size:12.5px;color:var(--muted);text-align:center;word-break:break-all}
+.cnt{display:flex;gap:10px}.cnt>div{flex:1;background:#F8FAFC;border-radius:10px;padding:8px 10px}.cnt .v{font-size:26px;line-height:1.1}.cnt .hint{font-size:12px}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;align-content:center;flex:1;padding:8px 0;min-height:300px}
+.cloud .w{line-height:1.15;font-weight:800;border:none;background:none;padding:2px 4px;border-radius:8px}
+.cloud .w.mod{cursor:pointer;outline:1.5px dashed #CBD5E1}.cloud .w.mod:hover{background:var(--red-l)}
+.cloud .w sup{font-size:.4em;font-weight:700;opacity:.7;margin-left:2px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:17px;text-align:center;min-height:260px}
+.bars{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center}
+.brow{display:grid;grid-template-columns:minmax(80px,200px) 1fr 90px;gap:12px;align-items:center}
+.brow .nm{font-size:clamp(16px,2vw,22px);font-weight:700;display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.brow .tk{height:36px;background:#E2E8F0;border-radius:10px;overflow:hidden}
+.brow .tk i{display:block;height:100%;width:0;background:#0F766E;border-radius:10px;transition:width .4s}
+.brow.c .tk i{background:#15803D}.brow.x{opacity:.55}
+.brow .vv{font-size:clamp(18px,2.4vw,26px);text-align:right}.brow .vv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.qlist{display:flex;flex-direction:column;gap:10px}
+.q{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.q .vt{min-width:52px;text-align:center;font-size:24px;line-height:1.1;color:var(--primary-d)}.q .vt small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:'Noto Sans Thai'}
+.q .tx{flex:1;font-size:clamp(17px,2vw,22px);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.q.ans{background:#F8FAFC}.q.ans .tx{color:var(--muted);text-decoration:line-through}.q.pen{background:var(--amber-l);border-color:#FCD34D}
+.q .ac{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#E2E8F0;color:#334155}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:#F1F5F9;font-size:14px;font-weight:600}
+.chip button{min-height:34px;border:none;background:#fff;border-radius:999px;padding:0 12px;font-size:13px;font-weight:700;color:var(--primary-d);border:1px solid var(--border2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--kk-bnav-h,0px) + 20px);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.skel{background:linear-gradient(90deg,#E2E8F0,#F1F5F9,#E2E8F0);background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:10px}
+@keyframes sk{to{background-position:-200% 0}}
+body.pj{background:#0F172A;padding-bottom:0}
+body.pj .kk-topnav,body.pj .kk-bnav,body.pj .kk-more{display:none!important}
+body.pj .head,body.pj .nopj{display:none!important}
+body.pj .wrap{max-width:none;padding:18px 24px}
+body.pj .stage{min-height:calc(100vh - 36px);background:#fff}
+body.pj .pjx{display:flex}
+.pjx{display:none;position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:10px;border:1px solid #475569;background:#0F172A;color:#fff;align-items:center;justify-content:center;z-index:50}
+@media (max-width:900px){.live{grid-template-columns:1fr}.brow{grid-template-columns:90px 1fr 70px}.stage{min-height:360px}}
+@media (prefers-reduced-motion:reduce){.brow .tk i,.skel{transition:none;animation:none}}
+
+.srow{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:48px}
+.srow .no{color:var(--dim);font-size:14px;text-align:right}.srow .nm{font-weight:700;font-size:15px;overflow-wrap:anywhere;min-width:0}.srow .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.srow.picked{border-color:var(--primary-d);background:var(--primary-l)}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.st i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.st.in{background:#DCFCE7;color:#166534}.st.away{background:#FEF3C7;color:#92400E}.st.lost{background:#FEE2E2;color:#991B1B}.st.none{background:#E2E8F0;color:#475569}
+.slist{display:flex;flex-direction:column;gap:6px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.big{font-size:clamp(34px,7vw,72px);font-weight:800;text-align:center;line-height:1.2;color:var(--primary-d);overflow-wrap:anywhere}
+.alert{background:var(--amber-l);border:1px solid #FCD34D;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;color:#78350F}
+.atbl{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.arow{display:grid;grid-template-columns:36px 1fr 140px;gap:10px;align-items:center}
+.arow select{min-height:44px;border:1.5px solid var(--border2);border-radius:10px;font-size:15px;padding:0 8px;background:#fff}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:700;display:none;align-items:center;justify-content:center;padding:16px}.mask.on{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:92vh}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<div class="wrap">
+  <div class="head">
+    <button class="iconbtn" aria-label="กลับ" onclick="goBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="ttl"><div class="k" id="sub">ห้องเรียนสด</div><h1 id="h1">เช็กอินเข้าห้อง</h1></div>
+    <button class="btn ghost" id="b-pj" style="display:none" onclick="togglePJ(true)">ฉายจอ</button>
+    <button class="btn" id="b-att" style="display:none" onclick="openAtt()">เช็กชื่อจากห้องนี้</button>
+    <button class="btn danger" id="b-close" style="display:none" onclick="closeRoom()">ปิดห้อง</button>
+  </div>
+  <div id="banner"></div>
+  <div class="live">
+    <div class="stage" id="stage"><div class="skel" style="height:44px"></div><div class="sgrid"><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div></div></div>
+    <div class="side nopj">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="lbl" style="text-align:center">สแกนหรือใส่รหัสห้อง</div>
+        <div class="num code" id="code">------</div>
+        <div class="qr" id="qr" aria-label="QR สำหรับเข้าห้อง"></div>
+        <div class="jurl" id="jurl"></div>
+        <button class="sw" id="sw-join" role="switch" aria-checked="true" onclick="toggleJoin()"><span class="t">รับนักเรียนเข้าห้อง<small>ปิดเมื่อเช็กอินครบแล้ว</small></span><span class="tr"></span></button>
+        <div class="cnt"><div><div class="num v" id="c-in">0</div><div class="hint">อยู่ในห้อง</div></div><div><div class="num v" id="c-bad">0</div><div class="hint">ออกจากหน้า/หลุด</div></div><div><div class="num v" id="c-none">0</div><div class="hint">ยังไม่เข้า</div></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="lbl">สุ่มเรียกชื่อ</div>
+        <button class="btn" onclick="doPick()">สุ่มนักเรียนที่อยู่ในห้อง</button>
+        <div class="hint" id="pick-info">ไม่สุ่มซ้ำจนกว่าจะครบทุกคน</div>
+      </div>
+      <div class="card" id="q-card" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+</div>
+<button class="pjx" aria-label="ออกจากโหมดฉาย" onclick="togglePJ(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<div class="mask" id="m-att" role="dialog" aria-modal="true" aria-label="ยืนยันการเช็กชื่อ"><div class="modal"><h1 style="font-size:19px">ยืนยันการเช็กชื่อ</h1><p class="hint">ตรวจสอบก่อนบันทึก ระบบตั้งต้นให้คนที่อยู่ในห้องเป็น มา และคนที่ยังไม่เข้าเป็น ขาด</p><div class="atbl" id="att-list"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="closeAtt()">ยกเลิก</button><button class="btn" id="b-attsave" onclick="saveAtt()">บันทึกการเช็กชื่อ</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzzjcklOEs2uKhuV198lVSwkvC3qbQx5HLpF5MucP1rI4AVzLfDYCOna514md5Y5tLL/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const P = new URLSearchParams(location.search);
+let SEC = P.get('sectionId') || '';
+if (!localStorage.getItem('kk_token')) location.href = 'index.html';
+if (!SEC) { try { SEC = localStorage.getItem('kk_games_sec') || ''; } catch (e) {} }
+let ROOM = null, LIVE = null, pollT = null, showNames = true, qForm = { kind: 'text', text: '', options: ['', ''] }, pickedSet = [], pickShow = null, busy = false;
+async function api(action, body) {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action: action, token: localStorage.getItem('kk_token') || '' }, body || {})) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', net: true }; }
+}
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2400); }
+function showErr(m) { $('banner').innerHTML = m ? '<div class="err" role="alert">' + esc(m) + '</div>' : ''; }
+function goBack() { location.href = 'games.html' + (SEC ? '?sectionId=' + encodeURIComponent(SEC) : ''); }
+function sectionLabel() {
+  try {
+    const bs = JSON.parse(localStorage.getItem('kk_bootstrap') || '{}');
+    const secs = bs.sections || bs.mySections || (bs.data && bs.data.sections) || [];
+    const subs = bs.subjects || (bs.data && bs.data.subjects) || [];
+    const s = secs.find(x => x.courseSectionId === SEC); if (!s) return '';
+    const sub = subs.find(x => x.subjectId === s.subjectId) || {};
+    return [s.sectionName, sub.subjectName].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+const ST = { in: 'อยู่ในห้อง', away: 'ออกจากหน้า', lost: 'ขาดสัญญาณ', none: 'ยังไม่เข้า' };
+function togglePJ(on) { document.body.classList.toggle('pj', on); }
+function joinUrl(code) { return location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'room.html?c=' + code; }
+let qrFor = '';
+function drawQR(code) {
+  const url = joinUrl(code); $('code').textContent = code; $('jurl').textContent = url.replace(/^https?:\/\//, '');
+  if (qrFor !== url && window.QRCode) { qrFor = url; $('qr').innerHTML = ''; new QRCode($('qr'), { text: url, width: 184, height: 184, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+}
+
+async function init() {
+  $('sub').textContent = sectionLabel() || 'ห้องเรียนสด';
+  if (!SEC) { $('stage').innerHTML = '<div class="empty">เลือกห้องจากหน้าเกมก่อน<button class="btn" onclick="goBack()">ไปหน้าเกม</button></div>'; return; }
+  const r = await api('openRoom', { courseSectionId: SEC });
+  if (!r.ok) { $('stage').innerHTML = '<div class="empty"></div>'; showErr(/Unknown action/i.test(r.error || '') ? 'ระบบห้องเรียนสดยังไม่ถูกติดตั้งในเซิร์ฟเวอร์ (ดูขั้นตอนติดตั้ง ClassRoom.gs)' : r.error); return; }
+  ROOM = r.room; ['b-pj', 'b-att', 'b-close'].forEach(i => $(i).style.display = ''); drawQR(ROOM.joinCode); setJoinUi();
+  try { pickedSet = JSON.parse(sessionStorage.getItem('kk_rpick_' + ROOM.roomId) || '[]'); } catch (e) {}
+  await poll(); pollT = setInterval(poll, 3000);
+}
+async function poll() {
+  if (!ROOM || busy || document.hidden) return;
+  const r = await api('getRoomLive', { roomId: ROOM.roomId });
+  if (!r.ok) { if (r.net) showErr('เชื่อมต่อไม่ได้ กำลังลองใหม่'); else { showErr(r.error); } return; }
+  showErr(''); LIVE = r; ROOM = r.room; if (ROOM.status === 'closed') { clearInterval(pollT); }
+  render();
+}
+function render() {
+  const L = LIVE, c = L.counts; $('c-in').textContent = c.in; $('c-bad').textContent = c.away + c.lost; $('c-none').textContent = c.none; setJoinUi();
+  let h = '';
+  if (ROOM.status === 'closed') h += '<div class="alert">ปิดห้องแล้ว</div>';
+  const alerts = L.students.filter(s => s.state === 'away' || s.state === 'lost');
+  if (alerts.length) h += '<div class="alert" role="status">กำลังออกจากหน้าหรือขาดสัญญาณ ' + alerts.length + ' คน: ' + alerts.slice(0, 6).map(s => esc(s.nick || s.name)).join(', ') + (alerts.length > 6 ? ' ...' : '') + '</div>';
+  if (pickShow && ROOM.picked) { const s = L.students.find(x => x.studentId === ROOM.picked.studentId); if (s) h += '<div class="card" style="text-align:center;border-color:var(--primary-d)"><div class="lbl">ถึงตาคุณแล้ว</div><div class="big">' + esc(s.name) + '</div><div class="hint">เลขที่ ' + esc(s.number) + '</div><button class="btn ghost sm" onclick="clearPick()">ล้างการเรียก</button></div>'; }
+  if (L.prompt) h += promptHtml(L.prompt);
+  h += '<div class="slist" style="display:none"></div><div class="sgrid">' + L.students.map(rowHtml).join('') + '</div>';
+  $('stage').innerHTML = h; qCard();
+}
+function rowHtml(s) {
+  const pk = ROOM.picked && ROOM.picked.studentId === s.studentId;
+  const ex = s.exits ? '<span class="hint num" title="ออกไป ' + s.exits + ' ครั้ง">' + s.exits + ' ครั้ง · ' + Math.round(s.awaySec) + ' วิ</span>' : '<span></span>';
+  return '<div class="srow' + (pk ? ' picked' : '') + '"><span class="no num">' + esc(s.number) + '</span><span class="nm">' + esc(s.name) + (s.nick ? '<small>' + esc(s.nick) + '</small>' : '') + '</span>' + ex + '<span><span class="st ' + s.state + '"><i></i>' + ST[s.state] + '</span>' + (s.state !== 'none' ? ' <button class="btn ghost sm" style="min-height:32px;padding:0 8px;font-size:12px" aria-label="รีเซ็ตเครื่องของ ' + esc(s.name) + '" onclick="resetMem(\'' + esc(s.studentId) + '\')">รีเซ็ต</button>' : '') + '</span></div>';
+}
+function promptHtml(p) {
+  const A = p.answers || [], n = A.length;
+  let b = '';
+  if (p.kind === 'choice') {
+    const cnt = p.options.map((_, i) => A.filter(a => Number(a.value) === i).length), mx = Math.max(1, ...cnt);
+    b = '<div class="bars">' + p.options.map((o, i) => '<div class="brow"><div class="nm">' + esc(o) + '</div><div class="tk"><i style="width:' + Math.round(cnt[i] / mx * 100) + '%"></i></div><div class="vv num">' + cnt[i] + '</div></div>').join('') + '</div>';
+  } else {
+    const nm = id => { const s = LIVE.students.find(x => x.studentId === id); return s ? s.name : ''; };
+    b = '<div class="qlist">' + (n ? A.slice().sort((a, c) => c.at - a.at).map(a => '<div class="q"><div class="tx">' + esc(a.value) + '</div>' + (showNames ? '<span class="tag">' + esc(nm(a.studentId)) + '</span>' : '') + '</div>').join('') : '<div class="empty" style="min-height:80px">รอคำตอบ</div>') + '</div>';
+  }
+  return '<div class="card"><div class="lbl">คำถาม · ' + (p.status === 'open' ? 'กำลังรับคำตอบ' : 'ปิดรับแล้ว') + ' · ตอบแล้ว <b class="num">' + n + '</b>/' + LIVE.counts.total + '</div><h2 style="font-size:clamp(20px,3vw,30px);font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere">' + esc(p.text) + '</h2>' + b + '</div>';
+}
+function qCard() {
+  const el = $('q-card'), p = LIVE && LIVE.prompt;
+  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
+  if (p && p.status === 'open') { el.innerHTML = '<div class="lbl">คำถามที่กำลังถาม</div><button class="btn" onclick="closePrompt()">ปิดรับคำตอบ</button>' + (p.kind === 'text' ? '<button class="sw" role="switch" aria-checked="' + showNames + '" onclick="showNames=!showNames;render()"><span class="t">แสดงชื่อผู้ตอบ</span><span class="tr"></span></button>' : ''); return; }
+  const f = qForm;
+  el.innerHTML = '<div class="lbl">ถามนักเรียน</div><div class="seg" role="group"><button aria-pressed="' + (f.kind === 'text') + '" onclick="qForm.kind=\'text\';qCardForce()">พิมพ์ตอบ</button><button aria-pressed="' + (f.kind === 'choice') + '" onclick="qForm.kind=\'choice\';qCardForce()">เลือกตอบ</button></div>' +
+    '<label class="hint" for="q-t">คำถาม</label><input class="inp" id="q-t" maxlength="200" value="' + esc(f.text) + '" oninput="qForm.text=this.value">' +
+    (f.kind === 'choice' ? f.options.map((o, i) => '<div class="opt"><input class="inp" aria-label="ตัวเลือก ' + (i + 1) + '" maxlength="80" value="' + esc(o) + '" oninput="qForm.options[' + i + ']=this.value">' + (f.options.length > 2 ? '<button class="rm" aria-label="ลบตัวเลือก" onclick="qForm.options.splice(' + i + ',1);qCardForce()">ลบ</button>' : '') + '</div>').join('') + (f.options.length < 6 ? '<button class="btn ghost sm" onclick="qForm.options.push(\'\');qCardForce()">เพิ่มตัวเลือก</button>' : '') : '') +
+    '<button class="btn" onclick="sendPrompt()">ส่งคำถามให้นักเรียน</button>' + (p ? '<div class="hint">คำถามล่าสุดปิดรับแล้ว ส่งใหม่เพื่อแทนที่</div>' : '');
+}
+function qCardForce() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); qCard(); }
+async function sendPrompt() {
+  const f = qForm; if (!f.text.trim()) { toast('พิมพ์คำถามก่อน'); return; }
+  const opts = f.options.map(o => o.trim()).filter(Boolean); if (f.kind === 'choice' && opts.length < 2) { toast('ใส่ตัวเลือกอย่างน้อย 2 ข้อ'); return; }
+  const r = await api('createRoomPrompt', { roomId: ROOM.roomId, kind: f.kind, text: f.text.trim(), options: opts });
+  if (!r.ok) { toast(r.error); return; } qForm = { kind: f.kind, text: '', options: ['', ''] }; toast('ส่งคำถามแล้ว'); poll();
+}
+async function closePrompt() { const r = await api('closeRoomPrompt', { roomId: ROOM.roomId }); if (!r.ok) toast(r.error); else poll(); }
+function setJoinUi() { const sw = $('sw-join'); if (sw && ROOM) sw.setAttribute('aria-checked', String(!!ROOM.joinOpen)); }
+async function toggleJoin() { const open = !ROOM.joinOpen; ROOM.joinOpen = open; setJoinUi(); const r = await api('setRoomJoin', { roomId: ROOM.roomId, open: open }); if (!r.ok) { ROOM.joinOpen = !open; setJoinUi(); toast(r.error); } }
+async function resetMem(id) { if (!confirm('รีเซ็ตเครื่องของนักเรียนคนนี้ เพื่อให้เข้าห้องใหม่จากเครื่องอื่นได้ ใช่หรือไม่')) return; const r = await api('resetRoomMember', { roomId: ROOM.roomId, studentId: id }); toast(r.ok ? 'รีเซ็ตแล้ว' : r.error); poll(); }
+
+/* สุ่ม: ไม่ซ้ำจนครบ */
+async function doPick() {
+  if (!LIVE) return;
+  const pool = LIVE.students.filter(s => s.state !== 'none');
+  if (!pool.length) { toast('ยังไม่มีนักเรียนเข้าห้อง'); return; }
+  let cand = pool.filter(s => pickedSet.indexOf(s.studentId) < 0); if (!cand.length) { pickedSet = []; cand = pool; toast('ครบทุกคนแล้ว เริ่มรอบใหม่'); }
+  const s = cand[Math.floor(Math.random() * cand.length)]; pickedSet.push(s.studentId); try { sessionStorage.setItem('kk_rpick_' + ROOM.roomId, JSON.stringify(pickedSet)); } catch (e) {}
+  $('pick-info').textContent = 'เรียกแล้ว ' + pickedSet.length + '/' + pool.length + ' คน';
+  pickShow = true; ROOM.picked = { studentId: s.studentId, at: Date.now() }; render();
+  const r = await api('pickRoomStudent', { roomId: ROOM.roomId, studentId: s.studentId }); if (!r.ok) toast(r.error);
+}
+async function clearPick() { pickShow = false; ROOM.picked = null; render(); await api('pickRoomStudent', { roomId: ROOM.roomId, studentId: '' }); }
+
+/* เช็กชื่อ */
+const AST = [['present', 'มา'], ['late', 'สาย'], ['absent', 'ขาด'], ['leave', 'ลา']];
+function openAtt() {
+  if (!LIVE) return;
+  $('att-list').innerHTML = LIVE.students.map(s => '<div class="arow"><span class="num hint" style="text-align:right">' + esc(s.number) + '</span><span style="font-weight:700;font-size:15px;overflow-wrap:anywhere">' + esc(s.name) + '<small class="hint" style="display:block">' + ST[s.state] + (s.exits ? ' · ออก ' + s.exits + ' ครั้ง' : '') + '</small></span><select data-id="' + esc(s.studentId) + '" aria-label="สถานะของ ' + esc(s.name) + '">' + AST.map(a => '<option value="' + a[0] + '"' + ((s.state === 'none' ? 'absent' : 'present') === a[0] ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></div>').join('');
+  $('m-att').classList.add('on');
+}
+function closeAtt() { $('m-att').classList.remove('on'); }
+async function saveAtt() {
+  const recs = Array.from(document.querySelectorAll('#att-list select')).map(s => ({ studentId: s.getAttribute('data-id'), status: s.value, method: 'room' }));
+  const b = $('b-attsave'); b.disabled = true; b.textContent = 'กำลังบันทึก';
+  const r = await api('saveAttendance', { courseSectionId: SEC, date: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), records: recs });
+  b.disabled = false; b.textContent = 'บันทึกการเช็กชื่อ';
+  if (!r.ok) { toast(r.error || 'บันทึกไม่สำเร็จ'); return; } closeAtt(); toast('บันทึกการเช็กชื่อแล้ว ' + recs.length + ' คน');
+}
+async function closeRoom() {
+  if (!confirm('ปิดห้อง นักเรียนจะเข้าห้องนี้ไม่ได้อีก ใช่หรือไม่')) return;
+  const r = await api('closeRoom', { roomId: ROOM.roomId }); if (!r.ok) { toast(r.error); return; } toast('ปิดห้องแล้ว'); await poll();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAtt(); togglePJ(false); } });
+init();
+</script>
+</body>
+</html>
